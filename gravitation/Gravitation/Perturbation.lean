@@ -54,6 +54,8 @@ transformation.
 - `bardeenEvolution` : the Bardeen evolution (master) equation, obtained from
   the energy and pressure equations in a perfect fluid with no anisotropic
   stress.
+- `bardeenEvolution_dust` : the dust (`c_s = 0`) reduction of the master
+  equation.
 
 ## iii. Table of contents
 
@@ -375,6 +377,17 @@ lemma bardeenEvolution (a H H1 κ c_s : ℝ) (D : BardeenData) (T : ScalarStress
   rw [hcs] at hP
   rw [hPhi, hLap]
   nlinarith [hE, hP]
+
+/-- The Bardeen evolution equation for dust: the pressure perturbation
+vanishes (`c_s = 0`), so the master equation reduces to
+`Psi'' + 3 H Psi' + (2 H' + H^2) Phi = 0`. -/
+lemma bardeenEvolution_dust (a H H1 κ : ℝ) (D : BardeenData) (T : ScalarStress)
+    (hPhi : D.Phi = D.Psi) (hPhi1 : D.Phi1 = D.Psi1) (hLap : D.lapPhi = D.lapPsi)
+    (hcs : T.deltaP = 0)
+    (hE : energyEquation a H D T κ) (hP : pressureEquation a H H1 D T κ) :
+    D.Psi2 + 3 * H * D.Psi1 + (2 * H1 + H ^ 2) * D.Phi = 0 := by
+  have h := bardeenEvolution a H H1 κ 0 D T hPhi hPhi1 hLap (by simp [hcs]) hE hP
+  simpa using h
 
 end FLRW
 

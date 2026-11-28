@@ -406,7 +406,8 @@ formalised core on which a promotion would build is the AQUAL action route
 (one-dimensional and whole-line), the PPN language (`PPNParameters`), the Dirac
 degree-of-freedom count with the smeared Proca and unit-vector brackets
 (`DiracCounting`), and the FLRW linear-perturbation layer (`Perturbation`),
-whose Bardeen-form field equations and master equation are proved. The
+whose Bardeen-form field equations and master equation are proved, together
+with its dust reduction. The
 per-theory derivations (STVG and TeVeS from their actions, the PPN parameters
 of each theory, the continuum brackets) remain open.
 
