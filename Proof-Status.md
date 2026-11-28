@@ -583,6 +583,12 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.lightDeflectionFactor_teves` | `Gravitation/PPNParameters.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.perihelionPrecessionFactor_teves` | `Gravitation/PPNParameters.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.nordtvedtParameter_teves` | `Gravitation/PPNParameters.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.mogParameters` | `Gravitation/PPNParameters.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.lightDeflectionFactor_mog` | `Gravitation/PPNParameters.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.perihelionPrecessionFactor_mog` | `Gravitation/PPNParameters.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.nordtvedtParameter_mog` | `Gravitation/PPNParameters.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.lightDeflectionFactor_mog_moffat` | `Gravitation/PPNParameters.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.lightDeflectionFactor_mog_deng` | `Gravitation/PPNParameters.lean` | propext, Classical.choice, Quot.sound | proved |
 | `Cosmology.FLRW.ScalarPerturbation` | `Gravitation/Perturbation.lean` | (none) | proved |
 | `Cosmology.FLRW.ScalarPerturbation.zero` | `Gravitation/Perturbation.lean` | propext, Classical.choice, Quot.sound | proved |
 | `Cosmology.FLRW.perturbationMetric` | `Gravitation/Perturbation.lean` | propext, Classical.choice, Quot.sound | proved |

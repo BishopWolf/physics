@@ -43,6 +43,12 @@ comparison is to be made.
   with the preferred-frame parameters `alpha_1, alpha_2` left as data; the
   observables `lightDeflectionFactor_teves`, `perihelionPrecessionFactor_teves`
   and `nordtvedtParameter_teves` record the resulting factors.
+- `mogParameters` : the MOG/STVG values with `beta = 1`, the preferred-frame and
+  conservation parameters zero, and `gamma` left as data because the two
+  published treatments disagree; `lightDeflectionFactor_mog`,
+  `perihelionPrecessionFactor_mog` and `nordtvedtParameter_mog` record the
+  resulting factors, with the Moffat–Toth (`gamma = 1`) and Deng–Xie–Huang
+  (`gamma = 1/3`) light-deflection values.
 
 ## iii. Table of contents
 
@@ -52,6 +58,7 @@ comparison is to be made.
 - D. Solar-System observables
 - E. Theory parameters: Brans–Dicke
 - F. Theory parameters: TeVeS
+- G. Theory parameters: MOG / STVG
 
 ## iv. References
 
@@ -283,5 +290,46 @@ vanishes when the preferred-frame parameters do. -/
 lemma nordtvedtParameter_teves (alpha1 alpha2 : ℝ) :
     nordtvedtParameter (tevesParameters alpha1 alpha2) = -alpha1 + (2 / 3) * alpha2 := by
   norm_num [nordtvedtParameter, tevesParameters]
+
+/-! ## G. Theory parameters: MOG / STVG -/
+
+/-- The MOG/STVG post-Newtonian parameters: `beta = 1` and the preferred-frame
+and conservation parameters zero, with `gamma` left as data because the
+Moffat–Toth and Deng–Xie–Huang treatments disagree on its value.  The vector
+couples to matter, so the standard PPN map is conditional. -/
+noncomputable def mogParameters (gamma : ℝ) : PPNParameters :=
+  { gamma := gamma, beta := 1, alpha1 := 0, alpha2 := 0, xi := 0
+    zeta1 := 0, zeta2 := 0, zeta3 := 0, zeta4 := 0 }
+
+/-- In MOG the light-deflection factor is `(1 + gamma) / 2`. -/
+lemma lightDeflectionFactor_mog (gamma : ℝ) :
+    lightDeflectionFactor (mogParameters gamma) = (1 + gamma) / 2 := by
+  simp [lightDeflectionFactor, mogParameters]
+
+/-- In MOG the perihelion-precession factor is `(1 + 2 gamma) / 3`. -/
+lemma perihelionPrecessionFactor_mog (gamma : ℝ) :
+    perihelionPrecessionFactor (mogParameters gamma) = (1 + 2 * gamma) / 3 := by
+  simp [perihelionPrecessionFactor, mogParameters]
+  ring
+
+/-- In MOG the Nordtvedt parameter is `1 - gamma`. -/
+lemma nordtvedtParameter_mog (gamma : ℝ) :
+    nordtvedtParameter (mogParameters gamma) = 1 - gamma := by
+  simp [nordtvedtParameter, mogParameters]
+  ring
+
+/-- The Moffat–Toth treatment (`gamma = 1`) gives the general-relativistic
+light-deflection factor `1`. -/
+lemma lightDeflectionFactor_mog_moffat :
+    lightDeflectionFactor (mogParameters 1) = 1 := by
+  rw [lightDeflectionFactor_mog]
+  norm_num
+
+/-- The Deng–Xie–Huang treatment (`gamma = 1/3`) gives the light-deflection
+factor `2/3`. -/
+lemma lightDeflectionFactor_mog_deng :
+    lightDeflectionFactor (mogParameters (1 / 3)) = 2 / 3 := by
+  rw [lightDeflectionFactor_mog]
+  norm_num
 
 end GeneralRelativity

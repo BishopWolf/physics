@@ -340,7 +340,10 @@ with their GR values $1$, $1$, $0$. The Brans–Dicke parameter
 `tevesParameters` ($\gamma=\beta=1$, $\xi=\zeta_i=0$, preferred-frame
 $\alpha_1,\alpha_2$ as data) give `lightDeflectionFactor_teves` $=1$,
 `perihelionPrecessionFactor_teves` $=1$ and `nordtvedtParameter_teves`
-$=-\alpha_1+\tfrac23\alpha_2$. What remains open is the derivation of each
+$=-\alpha_1+\tfrac23\alpha_2$. The MOG values `mogParameters` keep $\gamma$ as
+data ($\beta=1$, preferred-frame and conservation parameters zero), with
+`lightDeflectionFactor_mog` $=(1+\gamma)/2$ giving $1$ for the Moffat–Toth
+treatment and $2/3$ for Deng–Xie–Huang. What remains open is the derivation of each
 theory's parameters and the comparison with the Solar-System bounds; the
 framework in which that comparison is to be made is now fixed.
 
