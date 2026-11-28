@@ -39,6 +39,10 @@ comparison is to be made.
 - `bransDickeGamma` : the Brans–Dicke parameter `gamma = (1 + omega)/(2 + omega)`,
   with `bransDickeGamma_lt_one` (`gamma < 1` for `omega > -2`) and
   `bransDickeGamma_zero` (`gamma = 1/2` at `omega = 0`).
+- `tevesParameters` : the TeVeS values `gamma = beta = 1`, `xi = zeta_i = 0`,
+  with the preferred-frame parameters `alpha_1, alpha_2` left as data; the
+  observables `lightDeflectionFactor_teves`, `perihelionPrecessionFactor_teves`
+  and `nordtvedtParameter_teves` record the resulting factors.
 
 ## iii. Table of contents
 
@@ -47,6 +51,7 @@ comparison is to be made.
 - C. The Newtonian limit
 - D. Solar-System observables
 - E. Theory parameters: Brans–Dicke
+- F. Theory parameters: TeVeS
 
 ## iv. References
 
@@ -235,5 +240,48 @@ lemma bransDickeGamma_cassini (omega ε : ℝ) (hω : -2 < omega) (hε : 0 < ε)
     rw [div_lt_iff₀ hε]
     linarith
   linarith
+
+/-! ## F. Theory parameters: TeVeS -/
+
+/-- The TeVeS post-Newtonian parameters (Bekenstein): `gamma = beta = 1`,
+`xi = zeta_1 = ... = zeta_4 = 0`, and the preferred-frame parameters
+`alpha_1, alpha_2` left as data because they are generically nonzero and are
+constrained by Solar-System bounds rather than fixed by the theory. -/
+noncomputable def tevesParameters (alpha1 alpha2 : ℝ) : PPNParameters :=
+  { gamma := 1, beta := 1, alpha1 := alpha1, alpha2 := alpha2, xi := 0
+    zeta1 := 0, zeta2 := 0, zeta3 := 0, zeta4 := 0 }
+
+/-- TeVeS has `gamma = 1`. -/
+lemma tevesParameters_gamma (alpha1 alpha2 : ℝ) :
+    (tevesParameters alpha1 alpha2).gamma = 1 := rfl
+
+/-- TeVeS has `beta = 1`. -/
+lemma tevesParameters_beta (alpha1 alpha2 : ℝ) :
+    (tevesParameters alpha1 alpha2).beta = 1 := rfl
+
+/-- TeVeS has `xi = 0` and `zeta_i = 0`. -/
+lemma tevesParameters_xi_zeta (alpha1 alpha2 : ℝ) :
+    (tevesParameters alpha1 alpha2).xi = 0
+      ∧ (tevesParameters alpha1 alpha2).zeta1 = 0
+      ∧ (tevesParameters alpha1 alpha2).zeta2 = 0
+      ∧ (tevesParameters alpha1 alpha2).zeta3 = 0
+      ∧ (tevesParameters alpha1 alpha2).zeta4 = 0 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> rfl
+
+/-- In TeVeS the light-deflection factor is `1`, as in general relativity. -/
+lemma lightDeflectionFactor_teves (alpha1 alpha2 : ℝ) :
+    lightDeflectionFactor (tevesParameters alpha1 alpha2) = 1 := by
+  norm_num [lightDeflectionFactor, tevesParameters]
+
+/-- In TeVeS the perihelion-precession factor is `1`, as in general relativity. -/
+lemma perihelionPrecessionFactor_teves (alpha1 alpha2 : ℝ) :
+    perihelionPrecessionFactor (tevesParameters alpha1 alpha2) = 1 := by
+  norm_num [perihelionPrecessionFactor, tevesParameters]
+
+/-- In TeVeS the Nordtvedt parameter is `-alpha_1 + (2/3) alpha_2`, so it
+vanishes when the preferred-frame parameters do. -/
+lemma nordtvedtParameter_teves (alpha1 alpha2 : ℝ) :
+    nordtvedtParameter (tevesParameters alpha1 alpha2) = -alpha1 + (2 / 3) * alpha2 := by
+  norm_num [nordtvedtParameter, tevesParameters]
 
 end GeneralRelativity
