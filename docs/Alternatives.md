@@ -89,7 +89,9 @@ regularity hypothesis.
 
 **Verdict.** V1 stated, with the Euler-Lagrange residual assembled, its two
 partial derivatives computed, and stationarity proved equivalent to the field
-equation in a one-dimensional model. A finite-graph version computes the first
+equation in a one-dimensional model, with the field equation making the
+first-variation integral vanish for every endpoint-vanishing test function. A
+finite-graph version computes the first
 variation, proves summation by parts, and derives the discrete Euler-Lagrange
 equation from stationarity, and the exact quadratic profile on a three-site path
 reproduces the Poisson solution. On an interval, integration by parts converts

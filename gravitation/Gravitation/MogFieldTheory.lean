@@ -47,6 +47,9 @@ post-Newtonian or stability statement is made.
 - `procaFirstVariationIntegral`,
   `proca_first_variation_eq_neg_integral_residual` : the first-variation
   integral equals minus the integral of the Euler–Lagrange residual.
+- `proca_first_variation_eq_zero_of_field_eq` : if the field equation holds, the
+  first-variation integral vanishes, so the field equation is a stationarity
+  condition.
 
 ## iii. Table of contents
 
@@ -200,6 +203,32 @@ theorem proca_first_variation_eq_neg_integral_residual
     rw [← intervalIntegral.integral_add hφ''ψ hiφψ]
     exact intervalIntegral.integral_congr (fun x _ => by ring)
   rw [hsplit]
+  ring
+
+/-- If the one-dimensional Proca field equation holds throughout the interval,
+the first variation of the Proca action vanishes for every test function that
+vanishes at both endpoints: the field equation is a stationarity condition. -/
+theorem proca_first_variation_eq_zero_of_field_eq
+    (mu : ℝ) (φ φ' φ'' ψ ψ' : ℝ → ℝ) (a b : ℝ)
+    (hφ' : ContinuousOn φ' (Set.uIcc a b)) (hψ : ContinuousOn ψ (Set.uIcc a b))
+    (hφ'' : ∀ x ∈ Set.Ioo (min a b) (max a b), HasDerivAt φ' (φ'' x) x)
+    (hψ' : ∀ x ∈ Set.Ioo (min a b) (max a b), HasDerivAt ψ (ψ' x) x)
+    (hiφ'' : IntervalIntegrable φ'' MeasureTheory.volume a b)
+    (hiψ' : IntervalIntegrable ψ' MeasureTheory.volume a b)
+    (hiφψ : IntervalIntegrable (fun x => mu ^ 2 * φ x * ψ x) MeasureTheory.volume a b)
+    (hiφ'ψ' : IntervalIntegrable (fun x => φ' x * ψ' x) MeasureTheory.volume a b)
+    (hψa : ψ a = 0) (hψb : ψ b = 0)
+    (hfield : ∀ x ∈ Set.uIcc a b, φ'' x + mu ^ 2 * φ x = 0) :
+    procaFirstVariationIntegral mu φ φ' ψ ψ' a b = 0 := by
+  rw [proca_first_variation_eq_neg_integral_residual mu φ φ' φ'' ψ ψ' a b
+    hφ' hψ hφ'' hψ' hiφ'' hiψ' hiφψ hiφ'ψ' hψa hψb]
+  have hz : (∫ x in a..b, (φ'' x + mu ^ 2 * φ x) * ψ x ∂MeasureTheory.volume) = 0 := by
+    calc
+      (∫ x in a..b, (φ'' x + mu ^ 2 * φ x) * ψ x ∂MeasureTheory.volume)
+          = ∫ x in a..b, 0 ∂MeasureTheory.volume :=
+        intervalIntegral.integral_congr (fun x hx => by rw [hfield x hx]; ring)
+      _ = 0 := intervalIntegral.integral_zero
+  rw [hz]
   ring
 
 end GeneralRelativity
