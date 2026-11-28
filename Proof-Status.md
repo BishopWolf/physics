@@ -542,6 +542,7 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.procaFirstVariationIntegral` | `Gravitation/MogFieldTheory.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.proca_first_variation_eq_neg_integral_residual` | `Gravitation/MogFieldTheory.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.proca_first_variation_eq_zero_of_field_eq` | `Gravitation/MogFieldTheory.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.proca_field_eq_of_first_variation_eq_zero` | `Gravitation/MogFieldTheory.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.mondMu` | `Gravitation/MondFieldTheory.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.mondMu_zero` | `Gravitation/MondFieldTheory.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.mondMu_pos` | `Gravitation/MondFieldTheory.lean` | propext, Classical.choice, Quot.sound | proved |

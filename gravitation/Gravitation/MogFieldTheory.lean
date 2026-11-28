@@ -50,6 +50,8 @@ post-Newtonian or stability statement is made.
 - `proca_first_variation_eq_zero_of_field_eq` : if the field equation holds, the
   first-variation integral vanishes, so the field equation is a stationarity
   condition.
+- `proca_field_eq_of_first_variation_eq_zero` : the converse for `C^3` fields,
+  the fundamental lemma of the calculus of variations for the Proca action.
 
 ## iii. Table of contents
 
@@ -230,5 +232,90 @@ theorem proca_first_variation_eq_zero_of_field_eq
       _ = 0 := intervalIntegral.integral_zero
   rw [hz]
   ring
+
+/-- Converse to `proca_first_variation_eq_zero_of_field_eq`: if the first
+variation of the one-dimensional Proca action vanishes for every `C^1` test
+function that vanishes at both endpoints, then the Proca field equation holds
+in the interior.  The test function is `r * ((x - a) * (b - x))` with
+`r = phi'' + mu^2 phi`, which is `C^1` when `phi` is `C^3`; this is the
+fundamental lemma of the calculus of variations for the Proca action. -/
+theorem proca_field_eq_of_first_variation_eq_zero
+    (mu : ℝ) (φ φ' φ'' φ''' : ℝ → ℝ) (a b : ℝ) (hab : a < b)
+    (hφcont : ContinuousOn φ (Set.uIcc a b))
+    (hφ' : ContinuousOn φ' (Set.uIcc a b))
+    (hφ''cont : ContinuousOn φ'' (Set.uIcc a b))
+    (hφ'''cont : ContinuousOn φ''' (Set.uIcc a b))
+    (hφ'' : ∀ x ∈ Set.Ioo (min a b) (max a b), HasDerivAt φ' (φ'' x) x)
+    (hφ'deriv : ∀ x ∈ Set.Ioo (min a b) (max a b), HasDerivAt φ (φ' x) x)
+    (hφ''' : ∀ x ∈ Set.Ioo (min a b) (max a b), HasDerivAt φ'' (φ''' x) x)
+    (h : ∀ ψ ψ' : ℝ → ℝ, ContinuousOn ψ (Set.uIcc a b) →
+        (∀ x ∈ Set.Ioo (min a b) (max a b), HasDerivAt ψ (ψ' x) x) →
+        IntervalIntegrable ψ' MeasureTheory.volume a b →
+        IntervalIntegrable (fun x => mu ^ 2 * φ x * ψ x) MeasureTheory.volume a b →
+        IntervalIntegrable (fun x => φ' x * ψ' x) MeasureTheory.volume a b →
+        ψ a = 0 → ψ b = 0 →
+        procaFirstVariationIntegral mu φ φ' ψ ψ' a b = 0)
+    {x : ℝ} (hx : x ∈ Set.Ioo a b) : φ'' x + mu ^ 2 * φ x = 0 := by
+  by_contra hxr
+  let r : ℝ → ℝ := fun y => φ'' y + mu ^ 2 * φ y
+  let w : ℝ → ℝ := fun y => (y - a) * (b - y)
+  let v : ℝ → ℝ := fun y => r y * w y
+  let v' : ℝ → ℝ := fun y => (φ''' y + mu ^ 2 * φ' y) * w y + r y * (a + b - 2 * y)
+  have hr : ContinuousOn r (Set.uIcc a b) :=
+    hφ''cont.add (continuous_const.continuousOn.mul hφcont)
+  have hw : ContinuousOn w (Set.uIcc a b) := by fun_prop
+  have hv : ContinuousOn v (Set.uIcc a b) := hr.mul hw
+  have hr' : ContinuousOn (fun y => φ''' y + mu ^ 2 * φ' y) (Set.uIcc a b) :=
+    hφ'''cont.add (continuous_const.continuousOn.mul hφ')
+  have hw' : ContinuousOn (fun y => a + b - 2 * y) (Set.uIcc a b) := by fun_prop
+  have hv' : ContinuousOn v' (Set.uIcc a b) := (hr'.mul hw).add (hr.mul hw')
+  have hva : v a = 0 := by simp [v, w]
+  have hvb : v b = 0 := by simp [v, w]
+  have hv'deriv : ∀ y ∈ Set.Ioo (min a b) (max a b), HasDerivAt v (v' y) y := by
+    intro y hy
+    have hr_deriv : HasDerivAt r (φ''' y + mu ^ 2 * φ' y) y := by
+      unfold r
+      exact (hφ''' y hy).add ((hφ'deriv y hy).const_mul (mu ^ 2))
+    have hw_deriv : HasDerivAt w (a + b - 2 * y) y := by
+      unfold w
+      have h1 : HasDerivAt (fun z : ℝ => z - a) 1 y :=
+        HasDerivAt.sub_const a (hasDerivAt_id (x := y))
+      have h2 : HasDerivAt (fun z : ℝ => b - z) (-1) y :=
+        HasDerivAt.const_sub b (hasDerivAt_id (x := y))
+      convert (h1.mul h2) using 1; ring
+    convert hr_deriv.mul hw_deriv using 1
+  have hiφv : IntervalIntegrable (fun x => mu ^ 2 * φ x * v x) MeasureTheory.volume a b :=
+    ((continuous_const.continuousOn.mul hφcont).mul hv).intervalIntegrable
+  have hiφ'v' : IntervalIntegrable (fun x => φ' x * v' x) MeasureTheory.volume a b :=
+    (hφ'.mul hv').intervalIntegrable
+  have hint := h v v' hv hv'deriv hv'.intervalIntegrable hiφv hiφ'v' hva hvb
+  have hneg := proca_first_variation_eq_neg_integral_residual mu φ φ' φ'' v v' a b
+    hφ' hv hφ'' hv'deriv hφ''cont.intervalIntegrable hv'.intervalIntegrable hiφv hiφ'v' hva hvb
+  rw [hneg] at hint
+  have hint0 : (∫ y in a..b, r y * v y ∂MeasureTheory.volume) = 0 := neg_eq_zero.mp hint
+  have hintw : (∫ y in a..b, r y ^ 2 * w y ∂MeasureTheory.volume) = 0 := by
+    rw [← hint0]
+    apply intervalIntegral.integral_congr
+    intro y _
+    dsimp [v]
+    ring
+  have hcont : ContinuousOn (fun y => r y ^ 2 * w y) (Set.uIcc a b) := (hr.pow 2).mul hw
+  have hnonneg : ∀ y ∈ Set.Ioc a b, 0 ≤ r y ^ 2 * w y := by
+    intro y hy
+    exact mul_nonneg (sq_nonneg _) (mul_nonneg (sub_nonneg.mpr hy.1.le) (sub_nonneg.mpr hy.2))
+  have hrx : 0 < r x ^ 2 := by
+    have hne : r x ≠ 0 := by
+      intro hz
+      apply hxr
+      exact hz
+    simpa [pow_two] using mul_self_pos.mpr hne
+  have hwx : 0 < w x := by
+    unfold w
+    exact mul_pos (sub_pos.mpr hx.1) (sub_pos.mpr hx.2)
+  have hxpos : 0 < r x ^ 2 * w x := mul_pos hrx hwx
+  have hpos : 0 < ∫ y in a..b, r y ^ 2 * w y ∂MeasureTheory.volume :=
+    intervalIntegral.integral_pos hab (by rwa [← Set.uIcc_of_le hab.le]) hnonneg
+      ⟨x, ⟨hx.1.le, hx.2.le⟩, hxpos⟩
+  exact (ne_of_gt hpos) hintw
 
 end GeneralRelativity
