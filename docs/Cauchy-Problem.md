@@ -334,14 +334,73 @@ $H^s$ problem is open. M5 is complete at abstract Zorn and 1D open-domain
 scope, while geometric Lorentzian patching remains open. M6 is complete at
 explicit coordinate and $t=0$ slice scope.
 
-A useful intermediate target, weaker than full Choquet–Bruhat–Geroch, is local
-existence in a fixed gauge for smooth data. It would already give a
-machine-checked Cauchy theorem for a neighbourhood of the slice, and it avoids
-the maximality problem until M5.
+### 7.1 The theorem that is missing
+
+The Choquet–Bruhat–Geroch theorem is the statement that the initial value
+problem for the Einstein equations has a solution and that the solution is as
+large as possible. Concretely: let $\Sigma$ be a connected orientable
+3-manifold, let $(h,K)$ be initial data on $\Sigma$ satisfying the Hamiltonian
+and momentum constraints, with $h$ complete and of Sobolev regularity
+$H^s_{\mathrm{loc}}(\Sigma)$, $s>5/2$. Then there is a globally hyperbolic
+spacetime $(M,g)$ with an embedding $\iota:\Sigma\to M$ whose induced first and
+second fundamental forms are $(h,K)$ and whose metric satisfies the Einstein
+equations; among all such developments there is one that is maximal under
+isometric embedding, and it is unique up to isometry.
+
+No part of that statement exists in Lean today. The repository proves
+chart-level curvature identities, explicit solutions and model equations, but
+it has neither a manifold-level globally hyperbolic spacetime nor a
+manifold-level development, so even the conclusion of the theorem cannot be
+written down yet. This subsection fixes the decomposition and the order in
+which the missing layers should be built, so that each one has a checkable
+acceptance criterion rather than a vague target.
+
+### 7.2 Decomposition into formalisation layers
+
+| Layer | What it must provide | What exists today | Acceptance criterion |
+| --- | --- | --- | --- |
+| C1. Manifold Lorentzian geometry | Smooth atlas, Lorentzian metric, time and causal orientation, Cauchy surface and global hyperbolicity, isometry of spacetimes, restriction of a development to a chart | M1 at chart/global-chart scope: `ChartSpacetime`, coordinate curvature, chart Cauchy surface, Minkowski global hyperbolicity, isometric chart transitions | A `GloballyHyperbolic` predicate on manifold spacetimes, isometry laws, and a theorem that every chart of a globally hyperbolic spacetime is a `ChartSpacetime` with a Cauchy surface |
+| C2. Analysis on the slice | $H^s(\Sigma)$ as a Banach space with chart-invariant norm, trace and embedding theorems, constraint operator and its solvability as an input hypothesis | M2 at 1D/3D-box and curved-slice scope: `sobolev_embedding_1D`, `trace_estimate_1D`, `sobolevH1NormSq3D`, derived ADM constraints, explicit slices | $H^s$ spaces with the trace/embedding bounds for $s>5/2$, and an interface `ConstraintData` packaging a solution of the constraints; general elliptic solving stays a cited input |
+| C3. Reduced local existence | Wave-gauge reduction of the Einstein equations and local existence/uniqueness for the quasilinear reduced system at $H^s$, $s>5/2$ | M3 at linearized 3D box and nonlinear flat-FLRW scope only | A theorem producing, for arbitrary smooth constraint data on a ball, a reduced solution on a neighbourhood of the slice, unique among reduced solutions with the same data |
+| C4. Gauge recovery and propagation | A reduced solution satisfies the wave gauge and the full Einstein equations, and the constraints propagate, at the regularity of C3 | M4 at linearized-box and FLRW scope: `linearizedBox_gaugeRecovery`, `flrw_full_einstein_of_reduced`, Bianchi constraint split | A theorem turning the C3 solution into a development of the given data, with no symmetry assumption |
+| C5. Patching and maximality | Geometric amalgamation of developments along isometric boundaries, and the Zorn argument producing a maximal one, unique up to isometry | M5 at abstract Zorn and 1D open-domain scope: `OrderedDevelopmentSystem`, `MaximalDevelopmentCertificate`, interval instance | An amalgamation theorem for developments of the same data and a maximal development theorem whose uniqueness is isometry of spacetimes |
+| C6. Statement and composition | The CBG theorem itself, with exactly the C1–C5 results as hypotheses and no additional assumptions | interfaces only (`ReducedCauchyProblem`, `GaugeRecoveryCertificate`, `DevelopmentInterface`, `MaximalDevelopmentCertificate`) | `theorem choquetBruhatGeroch` whose statement is §7.1 and whose proof is the composition of C1–C5 |
+
+### 7.3 Ordering
+
+The dependencies force the following order; C1 and C2 are independent and can
+be built in parallel, everything else is sequential.
+
+1. **C1 and C2 first.** C3 needs both a manifold-level slice with a Cauchy
+   surface and $H^s$ data on it. Neither can be replaced by its chart-level or
+   box-level shadow, because C4 and C5 quantify over developments rather than
+   over solutions in a fixed chart.
+2. **C3 before C4.** Gauge recovery is a statement about the solution C3
+   produces; without local existence there is nothing to recover.
+3. **C4 before C5.** Uniqueness of the maximal development uses that two
+   developments with the same data agree on overlaps; that is constraint
+   propagation, not a patching argument.
+4. **C5 before C6.** Maximality and its uniqueness are the content of the last
+   clause of §7.1.
+5. **C6 last, and only when each earlier layer has met its acceptance
+   criterion.** Until then the honest statement is the conditional one already
+   in `Gravitation/MaximalDevelopment.lean`, which is an interface over
+   hypotheses, not the theorem.
+
+### 7.4 Nearest target
+
+The nearest milestone is not the full theorem but C3 restricted to smooth data
+in a fixed gauge. It gives a machine-checked local Cauchy theorem for a
+neighbourhood of the slice, avoids both the $H^s$ theory of C2 and the
+maximality problem of C5, and is the first layer whose statement is meaningful
+without any of the later ones. The acceptance criterion is a theorem
+constructing a development from smooth constraint data on a ball, with
+uniqueness among reduced solutions in the same gauge. The $H^s$ version, the
+gauge-recovery step and maximality then follow in the order above.
 
 ## 8. Relation to Paper I
 
-The development audited in Paper I has 1552 declarations. It contains the
+The development audited in Paper I has 1580 declarations. It contains the
 constraint, geodesic, wave, energy, uniqueness, chart, Bianchi, Sobolev,
 reduced-Cauchy, gauge-recovery, maximal-development and explicit-development
 layers discussed here, together with the solution theory, the alternative
@@ -362,7 +421,7 @@ take for granted when they exhibit a solution.
 The build is silent, no declaration uses `sorry`, `admit` or an axiom of its
 own, and every axiom report stays inside
 $\{\mathrm{propext},\mathrm{Classical.choice},\mathrm{Quot.sound}\}$. The
-axiom audit covers 1552 declarations, 945 of them theorem-like, and the
+axiom audit covers 1580 declarations, 957 of them theorem-like, and the
 generated proof-status table is checked against the audit. The commands are:
 
 ```sh
