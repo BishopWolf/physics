@@ -5,55 +5,57 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import Gravitation.KretschmannTotal
-public import Gravitation.WaveCauchy
-public import Gravitation.WaveEnergy
-public import Gravitation.WaveUniqueness
+
+
+
+
+
+
+
+public import Gravitation.AqualVariation
+public import Gravitation.Bianchi
+public import Gravitation.CauchyInterfaces
+public import Gravitation.ClassicalMechanics.OrbitalMechanics.NewtonianGravity
+public import Gravitation.ConformalDecomposition
+public import Gravitation.Cosmology.FLRW.Basic
+public import Gravitation.Cosmology.FLRW.ChristoffelForFriedmann
+public import Gravitation.Cosmology.FLRW.FriedmannCurvature
+public import Gravitation.Cosmology.FLRW.FriedmannEquations
+public import Gravitation.Cosmology.FLRW.LinearGrowth
+public import Gravitation.DiracCounting
 public import Gravitation.Divergence3D
-public import Gravitation.WaveEnergy3D
-public import Gravitation.WaveEnergy3DConservation
-public import Gravitation.WaveEnergy3DWave
-public import Gravitation.WaveUniqueness3D
+public import Gravitation.EddingtonFinkelstein
+public import Gravitation.ExplicitDevelopments
+public import Gravitation.GaugeRecovery
+public import Gravitation.InitialDataInterface
+public import Gravitation.KretschmannTotal
+public import Gravitation.KruskalSzekeres
 public import Gravitation.LinearizedWaveGauge
 public import Gravitation.ManifoldInterface
-public import Gravitation.EddingtonFinkelstein
-public import Gravitation.KruskalSzekeres
-public import Gravitation.Bianchi
-public import Gravitation.InitialDataInterface
-public import Gravitation.SobolevInitialData
-public import Gravitation.ConformalDecomposition
+public import Gravitation.ManifoldSobolev
+public import Gravitation.Mathematics.Analysis.SecondDifference
+public import Gravitation.Mathematics.Calculus.CoordDeriv
+public import Gravitation.Mathematics.GeneralizedKronecker
+public import Gravitation.Mathematics.GraphDivergence
+public import Gravitation.MaximalDevelopment
+public import Gravitation.MogFieldTheory
 public import Gravitation.MondFieldTheory
 public import Gravitation.PPNParameters
-public import Gravitation.ManifoldSobolev
-public import Gravitation.MogFieldTheory
-public import Gravitation.TeVeSFieldTheory
-public import Gravitation.AqualVariation
-public import Gravitation.DiracCounting
-public import Gravitation.SchwarzschildManifold
-public import Gravitation.CauchyInterfaces
-public import Gravitation.ReducedWave3D
+public import Gravitation.Perturbation
 public import Gravitation.ReducedCauchy
-public import Gravitation.GaugeRecovery
-public import Gravitation.MaximalDevelopment
-public import Gravitation.ExplicitDevelopments
-public import Gravitation.ClassicalMechanics.OrbitalMechanics.NewtonianGravity
-public import Gravitation.Cosmology.FLRW.Basic
-public import Gravitation.Cosmology.FLRW.Christoffel
-public import Gravitation.Cosmology.FLRW.Curvature
-public import Gravitation.Cosmology.FLRW.FriedmannEquations
-public import Gravitation.Mathematics.Calculus.CoordDeriv
-public import Gravitation.Mathematics.FinSum
-public import Gravitation.Mathematics.GeneralizedKronecker
-public import Gravitation.Relativity.General.FrameSumOfSquares
+public import Gravitation.ReducedWave3D
+public import Gravitation.Relativity.General.Bianchi.Chart
+public import Gravitation.Relativity.General.Bianchi.Contracted
 public import Gravitation.Relativity.General.GeodesicSystem
 public import Gravitation.Relativity.General.GravitationalConstant
 public import Gravitation.Relativity.General.InitialData.AnisotropicSlice
 public import Gravitation.Relativity.General.InitialData.Basic
+public import Gravitation.Relativity.General.InitialData.CovariantDerivTensor2
 public import Gravitation.Relativity.General.InitialData.FlatSlice
 public import Gravitation.Relativity.General.Kerr.Basic
-public import Gravitation.Relativity.General.Kerr.Christoffel
-public import Gravitation.Relativity.General.Kerr.MetricDeriv
-public import Gravitation.Relativity.General.Kerr.RicciCurvature
+public import Gravitation.Relativity.General.Kerr.ChristoffelForKerr
+public import Gravitation.Relativity.General.Kerr.KerrCurvature
+public import Gravitation.Relativity.General.Kerr.KerrMetric
 public import Gravitation.Relativity.General.Linearized.Basic
 public import Gravitation.Relativity.General.Linearized.GaugeTransform
 public import Gravitation.Relativity.General.Linearized.Laplacian3
@@ -69,28 +71,20 @@ public import Gravitation.Relativity.General.Linearized.TraceReversed
 public import Gravitation.Relativity.General.MinkowskiCoordinateMetric
 public import Gravitation.Relativity.General.ReissnerNordstrom.Basic
 public import Gravitation.Relativity.General.Schwarzschild.Basic
-public import Gravitation.Relativity.General.Schwarzschild.CoordinateCurvature
 public import Gravitation.Relativity.General.Schwarzschild.ElectricWeyl
-public import PhyslibAlpha.Relativity.General.Schwarzschild.IncompressibleSphere
+public import Gravitation.Relativity.General.Schwarzschild.Embedding
+public import Gravitation.Relativity.General.Schwarzschild.IncompressibleSphere
+public import Gravitation.Relativity.General.Schwarzschild.SchwarzschildCurvature
 public import Gravitation.Relativity.General.SchwarzschildDeSitter.Basic
-public import Gravitation.Relativity.General.SchwarzschildDeSitter.CoordinateCurvature
 public import Gravitation.Relativity.General.SchwarzschildDeSitter.DeSitterFrame
+public import Gravitation.Relativity.General.SchwarzschildDeSitter.SchwarzschildDeSitterCurvature
 public import Gravitation.Relativity.Metrics.Basic
 public import Gravitation.Relativity.Metrics.Christoffel
-public import Gravitation.Relativity.Metrics.ConformalMetric
-public import Gravitation.Relativity.Metrics.SpaceTimeDerivBridge
+public import Gravitation.Relativity.Metrics.Conformal.ConformalMetric
+public import Gravitation.Relativity.Metrics.Conformal.NullVector
 public import Gravitation.Relativity.Metrics.CoordinateMetric
-public import Gravitation.Relativity.General.InitialData.CovariantDerivTensor2
-public import Gravitation.Relativity.Metrics.CurvatureBridge
-public import Gravitation.Relativity.Metrics.CurvatureDerivatives
-public import Gravitation.Relativity.Metrics.Einstein
 public import Gravitation.Relativity.Metrics.MetricTrace
 public import Gravitation.Relativity.Metrics.Minkowski
-public import Gravitation.Relativity.Metrics.NullVector
-public import Gravitation.Relativity.Metrics.Ricci
-public import Gravitation.Relativity.Metrics.RicciScalar
-public import Gravitation.Relativity.Metrics.Riemann
-public import Gravitation.Relativity.Metrics.RiemannFromData
 public import Gravitation.Relativity.Metrics.StaticSphericalMetric.Basic
 public import Gravitation.Relativity.Metrics.StaticSphericalMetric.Christoffel
 public import Gravitation.Relativity.Modified.BransDicke
@@ -108,26 +102,39 @@ public import Gravitation.Relativity.Modified.KaluzaKlein.TriangularFactorizatio
 public import Gravitation.Relativity.Modified.Lovelock.Basic
 public import Gravitation.Relativity.Modified.Lovelock.ConstantCurvature
 public import Gravitation.Relativity.Modified.Lovelock.Contract5
+public import Gravitation.Relativity.Modified.MOG
 public import Gravitation.Relativity.Modified.MOND
 public import Gravitation.Relativity.Modified.MassiveGravity.Basic
 public import Gravitation.Relativity.Modified.MassiveGravity.DRGT
 public import Gravitation.Relativity.Modified.MassiveGravity.FierzPauli
 public import Gravitation.Relativity.Modified.MassiveGravity.VDVZ
-public import Gravitation.Perturbation
 public import Gravitation.Relativity.Modified.Nordstrom
 public import Gravitation.Relativity.Modified.Ostrogradsky
 public import Gravitation.Relativity.Modified.TeVeS
 public import Gravitation.Relativity.Modified.Teleparallel.Basic
 public import Gravitation.Relativity.Modified.Teleparallel.FLRWTorsion
 public import Gravitation.Relativity.Modified.Teleparallel.FTGravity
-public import Gravitation.Relativity.Tensors.EMFieldStrength
-public import Gravitation.Relativity.Tensors.EinsteinTensor
-public import Gravitation.Relativity.Tensors.MaxwellStressEnergy
+public import Gravitation.Relativity.Tensors.Einstein.EinsteinMetric
+public import Gravitation.Relativity.Tensors.Einstein.EinsteinTensor
+public import Gravitation.Relativity.Tensors.Einstein.EinsteinTensorConservation
+public import Gravitation.Relativity.Tensors.Maxwell.MaxwellFieldStrength
+public import Gravitation.Relativity.Tensors.Maxwell.MaxwellStressEnergy
 public import Gravitation.Relativity.Tensors.PerfectFluidStressEnergy
-public import Gravitation.Relativity.Tensors.RicciTensor
-public import Gravitation.Relativity.Tensors.RiemannTensor
+public import Gravitation.Relativity.Tensors.Ricci.RicciCurvature
+public import Gravitation.Relativity.Tensors.Ricci.RicciMetric
+public import Gravitation.Relativity.Tensors.Ricci.RicciScalar
+public import Gravitation.Relativity.Tensors.Ricci.RicciTensor
+public import Gravitation.Relativity.Tensors.Riemann.RiemannCurvature
+public import Gravitation.Relativity.Tensors.Riemann.RiemannMetric
+public import Gravitation.Relativity.Tensors.Riemann.RiemannTensor
 public import Gravitation.Relativity.Tensors.Tensor2
-public import Gravitation.Relativity.General.SchwarzschildDeSitter.Embedding
+public import Gravitation.SchwarzschildManifold
+public import Gravitation.SobolevInitialData
+public import Gravitation.TeVeSFieldTheory
+public import Gravitation.WaveCauchy
+public import Gravitation.WaveEnergy
+public import Gravitation.WaveEnergy3D
+
 /-!
 
 # General relativity: the Physlib development

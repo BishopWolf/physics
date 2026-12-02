@@ -19,8 +19,8 @@ Rank-2 covariant tensor components in a fixed frame or coordinate chart and symm
 
 A rank-2 covariant tensor in an `n`-dimensional coordinate chart or frame is represented as a real
 `n × n` matrix of components (`Tensor2 n`). This module defines `Tensor2` and aliases `IsSymm` to
-Mathlib's `Matrix.IsSymm` for use across `PhyslibAlpha.Relativity.Metrics` and
-`PhyslibAlpha.Relativity.General`.
+Mathlib's `Matrix.IsSymm` for use across `Gravitation.Relativity.Metrics` and
+`Gravitation.Relativity.General`.
 
 ## ii. Key results
 
@@ -44,7 +44,7 @@ Mathlib's `Matrix.IsSymm` for use across `PhyslibAlpha.Relativity.Metrics` and
 
 @[expose] public section
 
-namespace GeneralRelativity
+namespace GeneralRelativity.Tensors
 
 /-!
 
@@ -62,4 +62,4 @@ abbrev Tensor2 (n : ℕ) : Type := Matrix (Fin n) (Fin n) ℝ
 and `j`). -/
 abbrev IsSymm {n : ℕ} (T : Tensor2 n) : Prop := Matrix.IsSymm T
 
-end GeneralRelativity
+end GeneralRelativity.Tensors

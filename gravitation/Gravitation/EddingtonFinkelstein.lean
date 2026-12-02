@@ -1,6 +1,27 @@
 /-
-Copyright (c) 2026 The Gravitation formalisation contributors.
+Copyright (c) 2026 Alex Vergara Gil.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alex Vergara Gil
+-/
+
+module
+
+public import Gravitation.ManifoldInterface
+public import Gravitation.Relativity.Metrics.Basic
+public import Gravitation.Relativity.Metrics.CoordinateMetric
+public import Gravitation.Relativity.General.Schwarzschild.SchwarzschildCurvature
+public import Gravitation.SchwarzschildManifold
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Tactic
+
+/-!
 
 # Ingoing Eddington–Finkelstein chart
 
@@ -24,6 +45,12 @@ the open set `r ≠ 0 ∧ sin θ ≠ 0`.  The coordinate curvature pipeline is
 evaluated directly on the EF components, so Ricci flatness below does not pass
 through the Schwarzschild chart and does not assume `1 - 2M/r ≠ 0`.
 
+Conventions: the signature is `(-, +, +, +)`, the cross component is the
+positive `g_{vr} = g_{rv} = 1`, and the Schwarzschild mass enters only as
+`2M/r`, so the chart is stated in units with `G = c = 1`.  These are the
+conventions of both cited sources, so the signs below are not a different
+choice from theirs.
+
 ## ii. Key results
 
 - `metric`, `metricInv` : the ingoing Eddington–Finkelstein components and
@@ -43,49 +70,47 @@ through the Schwarzschild chart and does not assume `1 - 2M/r ≠ 0`.
   `r = 2M`.
 - `tortoiseStar`, `deriv_tortoiseStar` : the tortoise coordinate on `r > 2M`
   and its derivative `(1 - 2M/r)⁻¹`.
-- `schwarzschildToEF`, `transitionJacobian`, `schwarzschild_eq_pullback` :
-  the overlap transition map to Schwarzschild coordinates, its Jacobian, and
-  the metric pullback identity on the exterior overlap.
+- `schwarzschildToEF`, `transitionJacobian`, `schwarzschild_eq_pullback` : the
+  overlap transition map to Schwarzschild coordinates, its Jacobian, and the
+  metric pullback identity on the exterior overlap.
 - `schwarzschildEFTransition` : the EF–Schwarzschild exterior overlap as a
   `PartialChartTransition`.
 
 ## iii. Table of contents
 
 - A. Metric and inverse
-- B. The horizon `r = 2M`
-- C. Direct Ricci flatness
-- D. Overlap with the Schwarzschild exterior chart
+- B. Direct Christoffel and Ricci computation
+- C. The partial chart
+- D. The horizon `r = 2M`
+- E. The tortoise coordinate
+- F. Overlap with the Schwarzschild exterior chart
 
 ## iv. References
 
 * S. M. Carroll, *Lecture Notes on General Relativity*, arXiv:gr-qc/9712019,
   Ch. 7, pp. 174–175. [ref: Carroll1997, pp. 174–175]
+* R. M. Wald, *General Relativity*, University of Chicago Press, 1984, Ch. 6.
+  [ref: wald_1984_general_relativity, Ch. 6]
+
 -/
-
-module
-
-public import Gravitation.ManifoldInterface
-public import Gravitation.Relativity.Metrics.Basic
-public import Gravitation.Relativity.Metrics.CoordinateMetric
-public import Gravitation.Relativity.General.Schwarzschild.CoordinateCurvature
-public import Gravitation.SchwarzschildManifold
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Ring
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Tactic
-
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors.Riemann GeneralRelativity.Tensors.Ricci GeneralRelativity.Tensors
+    GeneralRelativity.Metrics GeneralRelativity.Metrics.StaticSphericalMetric
+
+open GeneralRelativity
+
+open GeneralRelativity.Schwarzschild
+
+open GeneralRelativity.InitialData
+
+namespace GeneralRelativity.Schwarzschild
 
 namespace EddingtonFinkelstein
 
 open scoped ContDiff
+
+/-! ## A. Metric and inverse -/
 
 /-- Ingoing Eddington–Finkelstein metric in `(v, r, θ, φ)` coordinates. -/
 noncomputable def metric (M : ℝ) (x : Fin 4 → ℝ) : Tensor2 4 :=
@@ -138,9 +163,9 @@ lemma metricInv_mul (M : ℝ) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
 set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
 
-/-! ### Direct Christoffel and Ricci computation -/
+/-! ## B. Direct Christoffel and Ricci computation -/
 
-@[simp] private lemma deriv_const_mul_inv_sq (M r : ℝ) (hr : r ≠ 0) :
+private lemma deriv_const_mul_inv_sq (M r : ℝ) (hr : r ≠ 0) :
     deriv (fun s : ℝ => M * s⁻¹ ^ 2) r = -2 * M / r ^ 3 := by
   have h := (hasDerivAt_inv hr).pow 2
   have h' := h.const_mul M
@@ -151,7 +176,7 @@ set_option linter.unreachableTactic false
   field_simp [hr]
   simp [hr]
 
-@[simp] private lemma deriv_const_mul_inv_cube (M r : ℝ) (hr : r ≠ 0) :
+private lemma deriv_const_mul_inv_cube (M r : ℝ) (hr : r ≠ 0) :
     deriv (fun s : ℝ => M * s⁻¹ ^ 3) r = -3 * M / r ^ 4 := by
   have h := (hasDerivAt_inv hr).pow 3
   have h' := h.const_mul M
@@ -162,7 +187,7 @@ set_option linter.unreachableTactic false
   field_simp [hr]
   simp [hr]
 
-@[simp] private lemma deriv_gamma_100 (M r : ℝ) (hr : r ≠ 0) :
+private lemma deriv_gamma_100 (M r : ℝ) (hr : r ≠ 0) :
     deriv (fun s : ℝ => M * s⁻¹ ^ 2 - 2 * M ^ 2 * s⁻¹ ^ 3) r =
       -2 * M / r ^ 3 + 6 * M ^ 2 / r ^ 4 := by
   change deriv ((fun s : ℝ => M * s⁻¹ ^ 2) - fun s : ℝ => 2 * M ^ 2 * s⁻¹ ^ 3) r =
@@ -172,7 +197,7 @@ set_option linter.unreachableTactic false
   field_simp [hr]
   ring
 
-@[simp] private lemma deriv_gamma_100_alt (M r : ℝ) (hr : r ≠ 0) :
+private lemma deriv_gamma_100_alt (M r : ℝ) (hr : r ≠ 0) :
     deriv (fun s : ℝ => M * s * s⁻¹ ^ 3 - M ^ 2 * s⁻¹ ^ 3 * 2) r =
       -2 * M / r ^ 3 + 6 * M ^ 2 / r ^ 4 := by
   have h : (fun s : ℝ => M * s * s⁻¹ ^ 3 - M ^ 2 * s⁻¹ ^ 3 * 2) =ᶠ[nhds r]
@@ -242,22 +267,20 @@ private noncomputable def efGammaDeriv (M : ℝ) (x : Fin 4 → ℝ) (μ k i j :
     else 0
   else 0
 
-set_option maxHeartbeats 2000000 in
 private lemma christoffel_eq_efGamma (M : ℝ) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
     (hsin : Real.sin (x 2) ≠ 0) (k i j : Fin 4) :
-    CoordinateCurvature.christoffel (metric M) (metricInv M) x k i j = efGamma M x k i j := by
+    GeneralRelativity.Metrics.christoffel (metric M) (metricInv M) x k i j = efGamma M x k i j := by
   fin_cases k <;> fin_cases i <;> fin_cases j <;>
-    simp [CoordinateCurvature.christoffel, CoordinateCurvature.coordDeriv, efGamma, metric, metricInv,
-      Fin.sum_univ_four] <;>
+    simp [christoffel, CoordinateCurvature.coordDeriv_eq_deriv_update, efGamma,
+      metric, metricInv, Fin.sum_univ_four] <;>
     try field_simp [hr, hsin] <;>
     try ring_nf
 
-set_option maxHeartbeats 2000000 in
-private lemma coordDeriv_efGamma_eq (M : ℝ) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
+private lemma CoordinateCurvature.coordDeriv_efGamma_eq (M : ℝ) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
     (hsin : Real.sin (x 2) ≠ 0) (μ k i j : Fin 4) :
     CoordinateCurvature.coordDeriv μ (fun y => efGamma M y k i j) x = efGammaDeriv M x μ k i j := by
   fin_cases μ <;> fin_cases k <;> fin_cases i <;> fin_cases j <;>
-    simp [CoordinateCurvature.coordDeriv, efGamma, efGammaDeriv, hr, hsin] <;>
+    simp [CoordinateCurvature.coordDeriv_eq_deriv_update, efGamma, efGammaDeriv, hr, hsin] <;>
     try ring_nf <;>
     try field_simp [hr, hsin] <;>
     try rw [deriv_gamma_100_alt M (x 1) hr] <;>
@@ -270,30 +293,32 @@ private lemma coordDeriv_efGamma_eq (M : ℝ) (x : Fin 4 → ℝ) (hr : x 1 ≠ 
   all_goals try ring_nf
   all_goals try nlinarith [Real.sin_sq_add_cos_sq (x 2)]
 
-set_option maxHeartbeats 4000000
-
 /-- **Direct Ricci flatness in Eddington–Finkelstein coordinates.**  The
 coordinate Ricci tensor obtained from `metric` and `metricInv` vanishes at every
 point with `r ≠ 0` and `sin θ ≠ 0`.  No condition on `1 - 2M/r` is used, so the
 statement includes the horizon `r = 2M`. -/
 lemma ricciTensorOf_metric (M : ℝ) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
     (hsin : Real.sin (x 2) ≠ 0) (σ ν : Fin 4) :
-    CoordinateCurvature.ricciTensor (metric M) (metricInv M) x σ ν = 0 := by
+    ricciTensor (metric M) (metricInv M) x σ ν = 0 := by
   have hr' : ∀ᶠ y in nhds x, y 1 ≠ 0 :=
     (continuous_apply 1).continuousAt.eventually_ne hr
   have hsin' : ∀ᶠ y in nhds x, Real.sin (y 2) ≠ 0 :=
     (Real.continuous_sin.continuousAt.comp (continuous_apply 2).continuousAt).eventually_ne hsin
   have hcoord : ∀ (μ k i j : Fin 4),
       CoordinateCurvature.coordDeriv μ
-        (fun y => CoordinateCurvature.christoffel (metric M) (metricInv M) y k i j) x =
+        (fun y => GeneralRelativity.Metrics.christoffel (metric M) (metricInv M) y k i j) x =
       CoordinateCurvature.coordDeriv μ (fun y => efGamma M y k i j) x := by
     intro μ k i j
     apply CoordinateCurvature.coordDeriv_congr_nhds
     filter_upwards [hr', hsin'] with y hy1 hy2
     exact christoffel_eq_efGamma M y hy1 hy2 k i j
+  obtain hdata := riemann_of_christoffel_data
+    (metric M) (metricInv M) (efGamma M) (fun μ y => efGammaDeriv M y μ) x
+    (fun a b c => christoffel_eq_efGamma M x hr hsin a b c)
+    (fun μ a b c => hcoord μ a b c)
+    (fun μ a b c => CoordinateCurvature.coordDeriv_efGamma_eq M x hr hsin μ a b c)
   fin_cases σ <;> fin_cases ν <;>
-    simp [CoordinateCurvature.ricciTensor, CoordinateCurvature.riemann, hcoord, coordDeriv_efGamma_eq,
-      christoffel_eq_efGamma, Fin.sum_univ_four, hr, hsin]
+    simp [ricciTensor, hdata, Fin.sum_univ_four]
   all_goals simp [efGamma, efGammaDeriv]
   all_goals try field_simp [hr, hsin]
   all_goals try ring_nf
@@ -309,6 +334,8 @@ noncomputable def metricTensor (M : ℝ) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
   symm := metric_symm M x
   inv_left := metric_mul_inv M x hr hsin
   inv_right := metricInv_mul M x hr hsin
+
+/-! ## C. The partial chart -/
 
 /-- The open Eddington–Finkelstein chart domain: `r ≠ 0` and `sin θ ≠ 0`. -/
 def partialChartDomain : Set (Fin 4 → ℝ) :=
@@ -392,6 +419,8 @@ noncomputable def restrictedChart (M : ℝ) : PartialChartSpacetime :=
 noncomputable def restrictedChartSpacetime (M : ℝ) : PartialChartSpacetime :=
   partialChart M
 
+/-! ## D. The horizon `r = 2M` -/
+
 /-- The horizon point `r = 2M` in Eddington–Finkelstein coordinates. -/
 def horizonPoint (M v θ φ : ℝ) : Fin 4 → ℝ :=
   ![v, 2 * M, θ, φ]
@@ -438,7 +467,7 @@ vanishing coordinate Ricci tensor.  This is the same direct computation as
 continuation from the exterior Schwarzschild chart. -/
 lemma ricciTensorOf_metric_horizon (M v θ φ : ℝ) (hM : M ≠ 0)
     (hsin : Real.sin θ ≠ 0) (σ ν : Fin 4) :
-    CoordinateCurvature.ricciTensor (metric M) (metricInv M) (horizonPoint M v θ φ) σ ν = 0 := by
+    ricciTensor (metric M) (metricInv M) (horizonPoint M v θ φ) σ ν = 0 := by
   exact ricciTensorOf_metric M (horizonPoint M v θ φ)
     (by
       simp only [horizonPoint_one]
@@ -446,7 +475,7 @@ lemma ricciTensorOf_metric_horizon (M v θ φ : ℝ) (hM : M ≠ 0)
     (by
       simpa [horizonPoint] using hsin) σ ν
 
-/-! ### D. Overlap with the Schwarzschild exterior chart -/
+/-! ## E. The tortoise coordinate -/
 
 /-- The tortoise coordinate `r* = r + 2M ln(r/2M - 1)` on the exterior `r > 2M`. -/
 noncomputable def tortoiseStar (M r : ℝ) : ℝ :=
@@ -529,6 +558,8 @@ lemma contDiffOn_tortoiseStar (M : ℝ) (hM : 0 < M) :
     {r : ℝ | 2 * M < r}
   exact contDiffOn_id.add (contDiffOn_const.mul hlog)
 
+/-! ## F. Overlap with the Schwarzschild exterior chart -/
+
 /-- The overlap transition map: Schwarzschild `(t, r, θ, φ)` to EF
 `(v, r, θ, φ)` via `v = t + r*`. -/
 noncomputable def schwarzschildToEF (M : ℝ) (x : SpacetimeChart) : SpacetimeChart :=
@@ -596,7 +627,8 @@ lemma schwarzschild_eq_pullback (M : ℝ) (x : SpacetimeChart) (hM : 0 < M)
   ext σ ν
   fin_cases σ <;> fin_cases ν <;>
     simp [Schwarzschild.SchwarzschildSpacetime.metric, Schwarzschild.SchwarzschildSpacetime.metric,
-      StaticSpherical.StaticSphericalMetric.metric, schwarzschildSpacetime, Schwarzschild.SchwarzschildSpacetime.metricFn,
+      StaticSpherical.StaticSphericalMetric.metric, schwarzschildSpacetime,
+        Schwarzschild.SchwarzschildSpacetime.metricFn,
       Schwarzschild.SchwarzschildSpacetime.toStaticSpherical,
       metric, schwarzschildToEF, transitionJacobian,
       Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four] <;>
@@ -649,4 +681,4 @@ noncomputable def eddingtonFinkelsteinRestrictedChart (M : ℝ) : PartialChartSp
 noncomputable def eddingtonFinkelsteinChart (M : ℝ) : PartialChartSpacetime :=
   EddingtonFinkelstein.partialChart M
 
-end GeneralRelativity
+end GeneralRelativity.Schwarzschild

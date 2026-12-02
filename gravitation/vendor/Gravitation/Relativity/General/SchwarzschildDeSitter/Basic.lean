@@ -76,10 +76,12 @@ leaving the Weyl tidal field unchanged.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Metrics
+    GeneralRelativity.Metrics.StaticSphericalMetric
 
-namespace SchwarzschildDeSitter
+open GeneralRelativity
 
+namespace GeneralRelativity.SchwarzschildDeSitter
 /-!
 
 ## A. Metric function, half-derivative, and Christoffel symbols
@@ -108,7 +110,8 @@ noncomputable def metricFn (S : SchwarzschildDeSitterSpacetime) (r : ℝ) : ℝ 
 noncomputable def metricFnHalfDeriv (S : SchwarzschildDeSitterSpacetime) (r : ℝ) : ℝ :=
   S.M / r ^ 2 - S.Λ * r / 3
 
-/-- View a Schwarzschild–de Sitter spacetime as a `StaticSpherical.StaticSphericalMetric` with profile
+/-- View a Schwarzschild–de Sitter spacetime as a `StaticSpherical.StaticSphericalMetric` with
+  profile
 `S.metricFn`. -/
 noncomputable def toStaticSpherical (S : SchwarzschildDeSitterSpacetime) :
     StaticSpherical.StaticSphericalMetric :=
@@ -132,11 +135,11 @@ noncomputable def metric (S : SchwarzschildDeSitterSpacetime) (x : Fin 4 → ℝ
 noncomputable def metricInv (S : SchwarzschildDeSitterSpacetime) (x : Fin 4 → ℝ) : Tensor2 4 :=
   S.toStaticSpherical.metricInv x
 
-/-- The covariant field of `S.toCoordinateMetric` is `S.metric`. -/
+/-- The metric field of the chart is the metric of the spacetime. -/
 @[simp] lemma toCoordinateMetric_g (S : SchwarzschildDeSitterSpacetime) :
     S.toCoordinateMetric.g = S.metric := rfl
 
-/-- The inverse field of `S.toCoordinateMetric` is `S.metricInv`. -/
+/-- The inverse-metric field of the chart is the inverse metric of the spacetime. -/
 @[simp] lemma toCoordinateMetric_ginv (S : SchwarzschildDeSitterSpacetime) :
     S.toCoordinateMetric.ginv = S.metricInv := rfl
 
@@ -394,6 +397,4 @@ lemma weyl_phiphi (S : SchwarzschildDeSitterSpacetime) (r th : ℝ) (hr : r ≠ 
 
 end SchwarzschildDeSitterSpacetime
 
-end SchwarzschildDeSitter
-
-end GeneralRelativity
+end GeneralRelativity.SchwarzschildDeSitter

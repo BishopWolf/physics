@@ -41,13 +41,15 @@ dimensions while the Lanczos variation is non-zero in five.
   Sec. 2-3 (https://arxiv.org/pdf/1302.2151#page=4). [ref: PadmanabhanKothawala2013]
 -/
 
+-- The `simp` calls below rewrite inside `constantCurvature` component sums; the simplifier
+-- reports several `ite` lemmas there as unused, but dropping them leaves the goals unsolved.
+set_option linter.unusedSimpArgs false
+
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors
 
-namespace Modified
-
-namespace Lovelock
+namespace GeneralRelativity.Modified.Lovelock
 
 /-!
 
@@ -221,8 +223,4 @@ lemma lanczosTensor_constantCurvature_five (κ : ℝ) (i : Fin 5) :
     simp only [Fin.sum_univ_five, Fin.isValue, Fin.reduceEq, ↓reduceIte] <;>
     ring
 
-end Lovelock
-
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified.Lovelock

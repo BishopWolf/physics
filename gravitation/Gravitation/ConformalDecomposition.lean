@@ -5,7 +5,7 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import Gravitation.Relativity.Metrics.ConformalMetric
+public import Gravitation.Relativity.Metrics.Conformal.ConformalMetric
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -58,22 +58,23 @@ constraint equations.
 
 ## iv. References
 
-* A. Lichnerowicz, *L'integration des equations de la gravitation relativiste
-  et le probleme des n corps*, J. Math. Pures Appl. 23 (1944) 37-63.
+* A. Lichnerowicz, *L'intégration des équations de la gravitation relativiste
+  et le problème des n corps*, J. Math. Pures Appl. 23 (1944) 37-63.
+  [ref: Lichnerowicz1944]
 * J. W. York, *Gravitational energy and the initial-value problem*,
-  Phys. Rev. Lett. 26 (1971) 1656.
-* Y. Choquet-Bruhat and J. W. York, *The Cauchy problem*, in *General
-  Relativity and Gravitation* (Plenum, 1980).
+  Phys. Rev. Lett. 26 (1971) 1656. [ref: York1971]
 * R. Bartnik and J. Isenberg, *The constraint equations*, in *The Einstein
-  Equations and the Large Scale Behavior of Gravitational Fields* (2004),
-  arXiv:gr-qc/0405092.
+  Equations and the Large Scale Behavior of Gravitational Fields* (2004)
+  (https://arxiv.org/pdf/gr-qc/0405092#page=1). [ref: BartnikIsenberg2004]
 -/
 
 @[expose] public section
 
 open scoped ContDiff
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors
+
+namespace GeneralRelativity.Metrics.Conformal
 
 /-! ## A. Conformal data -/
 
@@ -105,7 +106,7 @@ lemma physicalMetric_g (D : ConformalData) :
     D.physicalMetric.g = fun i j => D.phi ^ 4 * D.seed.g i j := by
   rfl
 
-/-! The physical extrinsic curvature `K = phi^{-2} sigma + (tau/3) h`. -/
+/-- The physical extrinsic curvature `K = phi^{-2} sigma + (tau/3) h`. -/
 noncomputable def extrinsicCurvature (D : ConformalData) : Tensor2 3 :=
   fun i j => (D.phi ^ 2)⁻¹ * D.sigma i j
     + (D.meanCurvature / 3) * D.physicalMetric.g i j
@@ -183,7 +184,7 @@ line `phi + t psi` (with Laplacian `lapPhi + t lapPsi`) the residual has
 derivative `linearisedHamiltonianResidual` at `t = 0`, provided `phi ≠ 0`.
 This is the algebraic first variation; existence and estimates for the operator
 are the elliptic layer and are not claimed here. -/
-theorem hasDerivAt_hamiltonianResidual
+lemma hasDerivAt_hamiltonianResidual
     (lapPhi lapPsi R sigmaSq phi psi : ℝ) (hphi : phi ≠ 0) :
     HasDerivAt
       (fun t : ℝ => hamiltonianResidual (lapPhi + t * lapPsi) R sigmaSq (phi + t * psi))
@@ -197,7 +198,8 @@ theorem hasDerivAt_hamiltonianResidual
     (HasDerivAt.sub (HasDerivAt.const_mul 8 hlin) (HasDerivAt.const_mul R hphit))
     (HasDerivAt.div (hasDerivAt_const (0 : ℝ) sigmaSq) hpow (by simpa using pow_ne_zero 7 hphi))
   have hfun : (fun t : ℝ => hamiltonianResidual (lapPhi + t * lapPsi) R sigmaSq (phi + t * psi)) =
-      (fun t => 8 * (lapPhi + t * lapPsi) - R * (phi + t * psi) + sigmaSq / (phi + t * psi) ^ 7) := by
+      (fun t => 8 * (lapPhi + t * lapPsi) - R * (phi + t * psi) +
+        sigmaSq / (phi + t * psi) ^ 7) := by
     funext t
     simp [hamiltonianResidual]
   rw [hfun]
@@ -252,4 +254,4 @@ structure IsShiftSolution (D : ConformalData) (divKilling divSigma gradTau : Fin
   /-- The momentum constraint for the shift vanishes. -/
   momentum : ∀ i, shiftMomentumResidual divKilling divSigma gradTau D.phi i = 0
 
-end GeneralRelativity
+end GeneralRelativity.Metrics.Conformal

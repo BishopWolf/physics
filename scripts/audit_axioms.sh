@@ -7,10 +7,9 @@
 # and Quot.sound (Lean/Mathlib; Physlib adds none).
 #
 # The development audited here is the repository's own module (the umbrella
-# `Gravitation` root) together with the full vendored `gravity` tree and the
-# `PhyslibAlpha/Relativity/General/` modules left in the pinned Physlib revision
-# (`Schwarzschild/IncompressibleSphere`): the theorems this repository reports on
-# are the Physlib ones, so the audit has to cover them, not just the local imports.
+# `Gravitation` root), the local modules under `Gravitation/`, and the full
+# vendored `gravity` tree (which includes the branch's
+# `Schwarzschild/IncompressibleSphere`).
 #
 # The script
 #   1. rejects any axiom/constant/opaque/unsafe/sorry/admit/native_decide,
@@ -29,19 +28,17 @@ export LC_ALL=C
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PROJ="$ROOT/gravitation"
 SRC="$PROJ/Gravitation"
-PKG="$PROJ/.lake/packages/physlib"
-DEP="$PKG/PhyslibAlpha/Relativity/General"
 VENDOR="$PROJ/vendor/Gravitation"
 GEN="$PROJ/.lake/audit_names.lean"
 OUT="$PROJ/.lake/audit_axioms.txt"
 
-if [ ! -d "$VENDOR" ] || [ ! -d "$DEP" ]; then
-  echo "FAIL: audited sources not found under $VENDOR or $DEP"
+if [ ! -d "$VENDOR" ]; then
+  echo "FAIL: audited sources not found under $VENDOR"
   echo "      run 'cd gravitation && lake build' first"
   exit 1
 fi
 
-FILES=$(find "$SRC" "$VENDOR" "$DEP" -name '*.lean' | sort)
+FILES=$(find "$SRC" "$VENDOR" -name '*.lean' | sort)
 
 echo "== 1. forbidden declarations =="
 # Scan code only: module docstrings in Physlib start at column 0 and contain
@@ -96,8 +93,9 @@ fi
 echo "none"
 
 echo "== 2. collecting declarations =="
-DECLS=$(awk -v proj="$PROJ/" -v pkg="$PKG/" '
+DECLS=$(awk -v proj="$PROJ/" '
   BEGIN { incomment = 0 }
+  FNR == 1 { depth = 0 }
   /^[[:space:]]*\/-/ { incomment = 1; if ($0 ~ /-\//) incomment = 0; next }
   incomment { if ($0 ~ /-\//) incomment = 0; next }
   /^namespace / { ns[++depth] = $2; next }
@@ -118,13 +116,17 @@ DECLS=$(awk -v proj="$PROJ/" -v pkg="$PKG/" '
       name = rest
       sub(/[[:space:]].*/, "", name)
       if (name ~ /^[A-Za-z_][A-Za-z0-9_.]*$/ || name ~ /^[A-Za-z_][A-Za-z0-9_.]*'"'"'[A-Za-z0-9_.]*$/) {
-        full = ""
-        for (i = 1; i <= depth; i++) full = full ns[i] "."
+        if (name ~ /^_root_\./) {
+          full = substr(name, 8)
+        } else {
+          full = ""
+          for (i = 1; i <= depth; i++) full = full ns[i] "."
+          full = full name
+        }
         fname = FILENAME
-        sub("^" pkg, "", fname)
-        sub("^" proj, "", fname)
+            sub("^" proj, "", fname)
         sub("^vendor/", "", fname)
-        print full name "\t" fname "\t" FNR
+        print full "\t" fname "\t" FNR
       }
     }
   }

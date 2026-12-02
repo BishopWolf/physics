@@ -1,12 +1,33 @@
 /-
-Copyright (c) 2026 The Gravitation formalisation contributors.
+Copyright (c) 2026 Alex Vergara Gil.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alex Vergara Gil
+-/
+
+module
+
+public import Gravitation.Relativity.Metrics.CoordinateMetric
+public import Gravitation.Relativity.Metrics.Minkowski
+public import Gravitation.Relativity.Tensors.Einstein.EinsteinMetric
+public import Gravitation.Relativity.Tensors.Ricci.RicciMetric
+public import Gravitation.Relativity.Tensors.Ricci.RicciScalar
+public import Gravitation.Relativity.Tensors.Riemann.RiemannMetric
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Geometry.Manifold.ChartedSpace
+public import Mathlib.Geometry.Manifold.IsManifold.Basic
+public import Mathlib.Topology.Basic
+public import Mathlib.Topology.Constructions
+public import Mathlib.Topology.Instances.Real.Lemmas
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+
+/-!
 
 # Chart-level spacetime interface
 
 ## i. Overview
 
-This file provides the chart-level M1 layer supported by the current
+This file provides the chart-level interface supported by the current
 component-based development: a spacetime chart domain, a metric field, the
 coordinate connection and curvature, chart causal classification, and a
 coordinate covariant derivative.  It proves torsion-freeness and Minkowski
@@ -38,9 +59,12 @@ with Minkowski spacetime as its first instance.
 ## iii. Table of contents
 
 - A. Chart spacetime and the Minkowski model
-- B. Coordinate connection and curvature
-- C. Chart causal classification
-- D. Chart-level isometries and embeddings
+- B. Partial charts on restricted domains
+- C. Coordinate connection and curvature
+- D. Chart causal classification
+- E. Covariant derivatives and the Levi-Civita property
+- F. Mathlib charted-manifold bridge and global hyperbolicity
+- G. Chart-level isometries and embeddings
 
 ## iv. References
 
@@ -48,26 +72,18 @@ with Minkowski spacetime as its first instance.
   §3.2, pp. 58 and 72–73. [ref: Carroll1997]
 * B. O'Neill, *Semi-Riemannian Geometry With Applications to Relativity*,
   Ch. 3. [ref: oneill_1983_semi_riemannian]
+
 -/
-
-module
-
-public import Gravitation.Relativity.Metrics.CoordinateMetric
-public import Gravitation.Relativity.Metrics.Minkowski
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
-public import Mathlib.Analysis.Calculus.Deriv.Prod
-public import Mathlib.Geometry.Manifold.ChartedSpace
-public import Mathlib.Geometry.Manifold.IsManifold.Basic
-public import Mathlib.Topology.Basic
-public import Mathlib.Topology.Constructions
-public import Mathlib.Topology.Instances.Real.Lemmas
-public import Mathlib.Analysis.Calculus.ContDiff.Operations
-
 @[expose] public section
+
+open GeneralRelativity.Tensors.Riemann GeneralRelativity.Tensors.Ricci
+    GeneralRelativity.Tensors.Einstein GeneralRelativity.Tensors GeneralRelativity.Metrics
 
 namespace GeneralRelativity
 
 open scoped ContDiff
+
+/-! ## A. Chart spacetime and the Minkowski model -/
 
 /-- The coordinate model for a four-dimensional chart. -/
 abbrev SpacetimeChart : Type := Fin 4 → ℝ
@@ -92,7 +108,7 @@ def minkowskiChart : ChartSpacetime where
   chart := Equiv.refl SpacetimeChart
   metric := fun _ => minkowski
 
-/-! ### Partial charts on restricted domains -/
+/-! ## B. Partial charts on restricted domains -/
 
 /-- A chart-level spacetime interface on a restricted, open subset of
 `SpacetimeChart`.  Unlike `ChartSpacetime`, whose `chart` is a global
@@ -179,6 +195,8 @@ noncomputable def refl (X : PartialChartSpacetime) : PartialChartTransition X X 
 
 end PartialChartTransition
 
+/-! ## C. Coordinate connection and curvature -/
+
 /-- The Minkowski chart carries the Minkowski metric everywhere. -/
 lemma minkowskiChart_metric (x : SpacetimeChart) :
     minkowskiChart.metric x = minkowski := rfl
@@ -200,60 +218,63 @@ noncomputable def ChartSpacetime.coordinateInverseMetric (X : ChartSpacetime) :
 /-- Chart Christoffel symbols computed from the coordinate metric. -/
 noncomputable def ChartSpacetime.christoffel (X : ChartSpacetime)
     (x : SpacetimeChart) (k i j : Fin 4) : ℝ :=
-  CoordinateCurvature.christoffel X.coordinateMetric X.coordinateInverseMetric x k i j
+  GeneralRelativity.Metrics.christoffel X.coordinateMetric X.coordinateInverseMetric x k i j
 
 /-- Chart Riemann curvature computed from the coordinate metric. -/
 noncomputable def ChartSpacetime.riemann (X : ChartSpacetime)
     (x : SpacetimeChart) (ρ σ μ ν : Fin 4) : ℝ :=
-  CoordinateCurvature.riemann X.coordinateMetric X.coordinateInverseMetric x ρ σ μ ν
+  GeneralRelativity.Tensors.Riemann.riemann X.coordinateMetric X.coordinateInverseMetric x ρ σ μ ν
 
 /-- Chart Ricci tensor computed from the coordinate metric. -/
 noncomputable def ChartSpacetime.ricci (X : ChartSpacetime)
     (x : SpacetimeChart) (σ ν : Fin 4) : ℝ :=
-  CoordinateCurvature.ricciTensor X.coordinateMetric X.coordinateInverseMetric x σ ν
+  GeneralRelativity.Tensors.Ricci.ricciTensor X.coordinateMetric X.coordinateInverseMetric x σ ν
 
 /-- Chart scalar curvature computed from the coordinate metric. -/
 noncomputable def ChartSpacetime.scalarCurvature (X : ChartSpacetime)
     (x : SpacetimeChart) : ℝ :=
-  CoordinateCurvature.ricciScalar X.coordinateMetric X.coordinateInverseMetric x
+  GeneralRelativity.Tensors.Ricci.ricciScalar X.coordinateMetric X.coordinateInverseMetric x
 
 /-- Chart Einstein tensor computed from the coordinate metric. -/
 noncomputable def ChartSpacetime.einstein (X : ChartSpacetime)
     (x : SpacetimeChart) (i j : Fin 4) : ℝ :=
-  CoordinateCurvature.einsteinTensor X.coordinateMetric X.coordinateInverseMetric x i j
+  GeneralRelativity.Tensors.Einstein.einsteinTensor X.coordinateMetric X.coordinateInverseMetric x
+      i j
 
 lemma minkowskiChart_christoffel_zero (x : SpacetimeChart) (k i j : Fin 4) :
     minkowskiChart.christoffel x k i j = 0 := by
   simpa [ChartSpacetime.christoffel] using
-    CoordinateCurvature.christoffel_const minkowskiChart.coordinateMetric
+    christoffel_const minkowskiChart.coordinateMetric
       minkowskiChart.coordinateInverseMetric minkowskiMetric4 (fun _ => rfl) x k i j
 
 lemma minkowskiChart_riemann_zero (x : SpacetimeChart)
     (ρ σ μ ν : Fin 4) :
     minkowskiChart.riemann x ρ σ μ ν = 0 := by
   simpa [ChartSpacetime.riemann] using
-    CoordinateCurvature.riemann_const minkowskiChart.coordinateMetric
+    riemann_const minkowskiChart.coordinateMetric
       minkowskiChart.coordinateInverseMetric minkowskiMetric4 (fun _ => rfl) x ρ σ μ ν
 
 lemma minkowskiChart_ricci_zero (x : SpacetimeChart) (σ ν : Fin 4) :
     minkowskiChart.ricci x σ ν = 0 := by
   simpa [ChartSpacetime.ricci, ChartSpacetime.coordinateMetric,
     ChartSpacetime.coordinateInverseMetric, minkowskiChart, minkowski] using
-    CoordinateCurvature.ricciTensor_const minkowskiChart.coordinateMetric
+    ricciTensor_const minkowskiChart.coordinateMetric
       minkowskiChart.coordinateInverseMetric minkowskiMetric4 (fun _ => rfl) x σ ν
 
 lemma minkowskiChart_scalar_zero (x : SpacetimeChart) :
     minkowskiChart.scalarCurvature x = 0 := by
   simpa [ChartSpacetime.scalarCurvature, ChartSpacetime.coordinateMetric,
     ChartSpacetime.coordinateInverseMetric, minkowskiChart, minkowski] using
-    CoordinateCurvature.ricciScalar_const minkowskiChart.coordinateMetric
+    ricciScalar_const minkowskiChart.coordinateMetric
       minkowskiChart.coordinateInverseMetric minkowskiMetric4 (fun _ => rfl) x
 
 lemma minkowskiChart_einstein_zero (x : SpacetimeChart) (i j : Fin 4) :
     minkowskiChart.einstein x i j = 0 := by
   simpa [ChartSpacetime.einstein] using
-    CoordinateCurvature.einsteinTensor_const minkowskiChart.coordinateMetric
+    einsteinTensor_const minkowskiChart.coordinateMetric
       minkowskiChart.coordinateInverseMetric minkowskiMetric4 (fun _ => rfl) x i j
+
+/-! ## D. Chart causal classification -/
 
 /-- The squared Lorentzian norm of a chart tangent vector. -/
 noncomputable def ChartSpacetime.normSq (X : ChartSpacetime)
@@ -352,6 +373,8 @@ lemma ChartSpacetime.causalCharacter_eq_spacelike_of_pos
     linarith
   simp [ChartSpacetime.causalCharacter, ht, hn]
 
+/-! ## E. Covariant derivatives and the Levi-Civita property -/
+
 /-- The coordinate covariant derivative of a vector field,
 `∇_i v^k = ∂_i v^k + Γ^k_{ij} v^j`. -/
 noncomputable def ChartSpacetime.covariantDerivVector
@@ -371,7 +394,7 @@ lemma minkowskiChart_covariantDerivVector_const
 lemma ChartSpacetime.christoffel_symm (X : ChartSpacetime)
     (x : SpacetimeChart) (k i j : Fin 4) :
     X.christoffel x k i j = X.christoffel x k j i := by
-  simp only [ChartSpacetime.christoffel, CoordinateCurvature.christoffel]
+  simp only [ChartSpacetime.christoffel, GeneralRelativity.Metrics.christoffel]
   congr 1
   apply Finset.sum_congr rfl
   intro l _
@@ -397,7 +420,8 @@ lemma minkowskiChart_metricCovariantDeriv_zero
     (x : SpacetimeChart) (i j k : Fin 4) :
     minkowskiChart.metricCovariantDeriv x i j k = 0 := by
   rw [ChartSpacetime.metricCovariantDeriv]
-  have hpd : CoordinateCurvature.coordDeriv i (fun y => minkowskiChart.coordinateMetric y j k) x = 0 := by
+  have hpd : CoordinateCurvature.coordDeriv i (fun y => minkowskiChart.coordinateMetric y j k) x
+    = 0 := by
     have hconst : ∀ y, minkowskiChart.coordinateMetric y j k = minkowskiMetric4 j k := by
       intro y
       simp [ChartSpacetime.coordinateMetric, minkowskiChart, minkowski]
@@ -447,7 +471,7 @@ lemma ChartSpacetime.metricCovariantDeriv_eq_zero (X : ChartSpacetime)
           + CoordinateCurvature.coordDeriv p (fun y => X.coordinateMetric y i q) x
           - CoordinateCurvature.coordDeriv q (fun y => X.coordinateMetric y i p) x) := by
     intro p q
-    simp only [ChartSpacetime.christoffel, CoordinateCurvature.christoffel,
+    simp only [ChartSpacetime.christoffel, GeneralRelativity.Metrics.christoffel,
       Finset.mul_sum, Finset.sum_mul]
     rw [Finset.sum_comm]
     calc
@@ -456,7 +480,8 @@ lemma ChartSpacetime.metricCovariantDeriv_eq_zero (X : ChartSpacetime)
             + CoordinateCurvature.coordDeriv p (fun y => X.coordinateMetric y i m) x
             - CoordinateCurvature.coordDeriv m (fun y => X.coordinateMetric y i p) x)) *
           X.coordinateMetric x l q
-          = ∑ m : Fin 4, (1 / 2) * (CoordinateCurvature.coordDeriv i (fun y => X.coordinateMetric y p m) x
+          = ∑ m : Fin 4, (1 / 2)
+            * (CoordinateCurvature.coordDeriv i (fun y => X.coordinateMetric y p m) x
               + CoordinateCurvature.coordDeriv p (fun y => X.coordinateMetric y i m) x
               - CoordinateCurvature.coordDeriv m (fun y => X.coordinateMetric y i p) x) *
               (∑ l : Fin 4, X.coordinateInverseMetric x l m * X.coordinateMetric x l q) := by
@@ -517,7 +542,7 @@ lemma ChartSpacetime.causalCharacter_cases (X : ChartSpacetime)
       X.causalCharacter x v = .spacelike := by
   cases X.causalCharacter x v <;> simp
 
-/-! ### Mathlib charted-manifold bridge and global hyperbolicity -/
+/-! ## F. Mathlib charted-manifold bridge and global hyperbolicity -/
 
 /-- A `ChartSpacetime` whose chart bijection is a Mathlib homeomorphism,
 equipping its carrier with a `ChartedSpace SpacetimeChart` manifold atlas. -/
@@ -586,7 +611,7 @@ lemma hasDerivAt_coord_zero_pos {γ : ℝ → SpacetimeChart}
   simpa [hpi.deriv] using hpos t
 
 /-- The constant-time slice `t = 0` is a Cauchy surface in `minkowskiChart`. -/
-theorem minkowskiChart_t0_cauchySurface :
+lemma minkowskiChart_t0_cauchySurface :
     minkowskiChart.IsCauchySurface {x : SpacetimeChart | x 0 = 0} := by
   intro γ ⟨hdiff, _htime, hpos⟩ hsurj
   obtain ⟨t₀, ht₀⟩ := hsurj 0
@@ -597,11 +622,11 @@ theorem minkowskiChart_t0_cauchySurface :
   exact hmono.injective (by simpa [Set.mem_ofPred_eq, ht₀] using ht)
 
 /-- Minkowski spacetime is globally hyperbolic. -/
-theorem minkowskiChart_globallyHyperbolic :
+lemma minkowskiChart_globallyHyperbolic :
     minkowskiChart.IsGloballyHyperbolic :=
   ⟨{x : SpacetimeChart | x 0 = 0}, minkowskiChart_t0_cauchySurface⟩
 
-/-! ## Chart-level isometries and embeddings
+/-! ## G. Chart-level isometries and embeddings
 
 These structures supply the isometry/embedding API needed by the maximal-
 development layer at chart scope.  They preserve the chart coordinate and the
@@ -671,17 +696,17 @@ def ChartSpacetime.IsIsometric (X Y : ChartSpacetime) : Prop :=
   Nonempty (ChartSpacetime.Isometry X Y)
 
 /-- Chart isometry is reflexive. -/
-theorem ChartSpacetime.isometric_refl (X : ChartSpacetime) :
+lemma ChartSpacetime.isometric_refl (X : ChartSpacetime) :
     ChartSpacetime.IsIsometric X X :=
   ⟨ChartSpacetime.Isometry.refl X⟩
 
 /-- Chart isometry is symmetric. -/
-theorem ChartSpacetime.isometric_symm {X Y : ChartSpacetime}
+lemma ChartSpacetime.isometric_symm {X Y : ChartSpacetime}
     (h : ChartSpacetime.IsIsometric X Y) : ChartSpacetime.IsIsometric Y X :=
   h.elim fun e => ⟨e.symm⟩
 
 /-- Chart isometry is transitive. -/
-theorem ChartSpacetime.isometric_trans {X Y Z : ChartSpacetime}
+lemma ChartSpacetime.isometric_trans {X Y Z : ChartSpacetime}
     (hXY : ChartSpacetime.IsIsometric X Y) (hYZ : ChartSpacetime.IsIsometric Y Z) :
     ChartSpacetime.IsIsometric X Z :=
   hXY.elim fun e => hYZ.elim fun f => ⟨e.trans f⟩

@@ -49,11 +49,9 @@ to `kkMetric g4 (A + ∂λ) φ`.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors
 
-namespace Modified
-
-namespace KaluzaKlein
+namespace GeneralRelativity.Modified.KaluzaKlein
 
 /-!
 
@@ -95,7 +93,7 @@ lemma kkGaugeJacobian_pullback (g4 : Tensor2 4) (A dlam : Fin 4 → ℝ) (φ : �
       kkMetric g4 (fun μ => A μ + dlam μ) φ := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Matrix.transpose_apply, sum_fin5_split, Fin.sum_univ_four,
+    simp [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_castSucc,
       kkMetric, metric4Ext, kkGaugeJacobian, extendedPotential] <;>
     ring
 
@@ -105,8 +103,4 @@ lemma KaluzaKleinData.gaugeJacobian_pullback (D : KaluzaKleinData) (dlam : Fin 4
       (D.gaugeShift dlam).metric :=
   kkGaugeJacobian_pullback D.M.g D.A dlam D.φ
 
-end KaluzaKlein
-
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified.KaluzaKlein

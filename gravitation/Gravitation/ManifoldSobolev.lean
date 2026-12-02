@@ -31,13 +31,16 @@ It is layer L1 of the paper on the constraint equations.
 ## iv. References
 
 * R. A. Adams, J. J. F. Fournier, *Sobolev Spaces*, 2nd ed., 2003.
-* R. Bartnik, J. Isenberg, *The constraint equations*, 2004,
-  arXiv:gr-qc/0405092.
+  [ref: AdamsFournier2003]
+* R. Bartnik, J. Isenberg, *The constraint equations*, 2004
+  (https://arxiv.org/pdf/gr-qc/0405092#page=1). [ref: BartnikIsenberg2004]
 -/
 
 @[expose] public section
 
-namespace GeneralRelativity
+namespace GeneralRelativity.InitialData
+
+/-! ## A. The interface -/
 
 /-- Sobolev `H^s` data on a compact three-manifold, for `s` large enough that
 the space embeds into bounded functions and is closed under multiplication.
@@ -81,4 +84,4 @@ structure ManifoldSobolev (s : ℝ) where
   /-- The product is bounded by the product of the norms. -/
   mul_bound : ∃ C : ℝ, 0 ≤ C ∧ ∀ u v, norm (mul u v) ≤ C * norm u * norm v
 
-end GeneralRelativity
+end GeneralRelativity.InitialData

@@ -38,10 +38,14 @@ bracket is not formalised.
 
 ## ii. Key results
 
-- `DiracCount` and `DiracCount.dof` : the counting formula.
+- `ConstraintCount` and `ConstraintCount.dof` : the canonical components and the
+  numbers of first- and second-class constraints, and Dirac's formula for the
+  resulting number of degrees of freedom.
 - `procaCount_dof`, `unitVectorCount_dof`, `realScalarCount_dof`,
   `gravitonCount_dof` : `3`, `3`, `1` and `2` degrees of freedom.
 - `stvgCount_dof`, `tevesCount_dof` : `6` for both, with the sums made explicit.
+- `STVGContent.count`, `TeVeSContent.count` : the same counts read off the field
+  content of the two theories, which have `6` degrees of freedom.
 - `procaDiracMatrix_det`, `proca_constraints_second_class` : the Proca Dirac
   matrix has determinant `m^4`, nonzero for `m != 0`.
 - `smearedBracket_primary_gauss`, `smeared_constraints_second_class` : the
@@ -63,18 +67,21 @@ bracket is not formalised.
 ## iv. References
 
 * P. A. M. Dirac, *Lectures on Quantum Mechanics*, Yeshiva University, 1964.
+  [ref: Dirac1964Lectures]
 * M. Henneaux, C. Teitelboim, *Quantization of Gauge Systems*, Princeton, 1992.
+  [ref: HenneauxTeitelboim1992]
 -/
 
 @[expose] public section
 
-namespace GeneralRelativity
+namespace GeneralRelativity.Modified
 
 /-! ## A. The counting formula -/
 
-/-- A field content counted the Dirac way: canonical fields and the numbers of
-first- and second-class constraints. -/
-structure DiracCount where
+/-- A field content counted the Dirac way: the number of canonical components and
+the numbers of first- and second-class constraints.  Its degree-of-freedom count
+is `ConstraintCount.dof`. -/
+structure ConstraintCount where
   /-- Number of canonical field components. -/
   components : ℕ
   /-- Number of first-class constraints. -/
@@ -82,59 +89,149 @@ structure DiracCount where
   /-- Number of second-class constraints. -/
   secondClass : ℕ
 
-/-- Dirac's formula `(2N - 2N1 - N2) / 2` for the number of degrees of
-freedom.  The subtraction is truncated natural-number subtraction; all the
-instances below have `2N >= 2N1 + N2`. -/
-def DiracCount.dof (D : DiracCount) : ℕ :=
+/-- Dirac's formula `(2N - 2N1 - N2) / 2` for the number of degrees of freedom,
+where `N` counts the canonical components, `N1` the first-class constraints and
+`N2` the second-class ones: every component carries a coordinate and a momentum,
+a first-class constraint removes one conjugate pair and a second-class constraint
+a single degree of freedom.  The subtraction is truncated natural-number
+subtraction; all the instances below have `2N >= 2N1 + N2`. -/
+def ConstraintCount.dof (D : ConstraintCount) : ℕ :=
   (2 * D.components - 2 * D.firstClass - D.secondClass) / 2
 
 /-! ## B. Applications -/
 
 /-- A massive Proca vector: four components, two second-class constraints. -/
-def procaCount : DiracCount := ⟨4, 0, 2⟩
+def procaCount : ConstraintCount := ⟨4, 0, 2⟩
 
 /-- The Proca field has three degrees of freedom. -/
-theorem procaCount_dof : procaCount.dof = 3 := by decide
+lemma procaCount_dof : procaCount.dof = 3 := by decide
 
 /-- A unit timelike vector: four components, one first-class constraint. -/
-def unitVectorCount : DiracCount := ⟨4, 1, 0⟩
+def unitVectorCount : ConstraintCount := ⟨4, 1, 0⟩
 
 /-- The unit timelike vector has three degrees of freedom. -/
-theorem unitVectorCount_dof : unitVectorCount.dof = 3 := by decide
+lemma unitVectorCount_dof : unitVectorCount.dof = 3 := by decide
 
 /-- A real scalar field: one component, no constraints. -/
-def realScalarCount : DiracCount := ⟨1, 0, 0⟩
+def realScalarCount : ConstraintCount := ⟨1, 0, 0⟩
 
 /-- The real scalar has one degree of freedom. -/
-theorem realScalarCount_dof : realScalarCount.dof = 1 := by decide
+lemma realScalarCount_dof : realScalarCount.dof = 1 := by decide
 
 /-- The two metric modes: two components, no constraints. -/
-def gravitonCount : DiracCount := ⟨2, 0, 0⟩
+def gravitonCount : ConstraintCount := ⟨2, 0, 0⟩
 
 /-- The metric contributes two degrees of freedom. -/
-theorem gravitonCount_dof : gravitonCount.dof = 2 := by decide
+lemma gravitonCount_dof : gravitonCount.dof = 2 := by decide
 
 /-- STVG: two metric modes, a Proca vector and one scalar. -/
-def stvgCount : DiracCount := ⟨7, 0, 2⟩
+def stvgCount : ConstraintCount := ⟨7, 0, 2⟩
 
 /-- STVG has six degrees of freedom. -/
-theorem stvgCount_dof : stvgCount.dof = 6 := by decide
+lemma stvgCount_dof : stvgCount.dof = 6 := by decide
 
 /-- The STVG count is the sum of its sectors. -/
-theorem stvgCount_dof_eq_sum :
+lemma stvgCount_dof_eq_sum :
     stvgCount.dof = gravitonCount.dof + procaCount.dof + realScalarCount.dof := by
   decide
 
 /-- TeVeS: two metric modes, a unit timelike vector and one scalar. -/
-def tevesCount : DiracCount := ⟨7, 1, 0⟩
+def tevesCount : ConstraintCount := ⟨7, 1, 0⟩
 
 /-- TeVeS has six degrees of freedom. -/
-theorem tevesCount_dof : tevesCount.dof = 6 := by decide
+lemma tevesCount_dof : tevesCount.dof = 6 := by decide
 
 /-- The TeVeS count is the sum of its sectors. -/
-theorem tevesCount_dof_eq_sum :
+lemma tevesCount_dof_eq_sum :
     tevesCount.dof = gravitonCount.dof + unitVectorCount.dof + realScalarCount.dof := by
   decide
+
+/-- A vector field and its counting type: the four-component Proca vector, with
+its two second-class constraints, or the unit timelike vector, with its single
+first-class constraint. -/
+inductive VectorContent where
+  /-- A massive Proca vector: four components, two second-class constraints. -/
+  | proca
+  /-- A unit timelike vector: four components, one first-class constraint. -/
+  | unitTimelike
+
+deriving DecidableEq, Repr
+
+/-- The constraint count of a vector content: the Proca count or the
+unit-vector count. -/
+def VectorContent.count : VectorContent → ConstraintCount
+  | .proca => procaCount
+  | .unitTimelike => unitVectorCount
+
+/-- The field content of STVG: a metric and a Proca vector, with no scalar sector
+(`AqualVariation` supplies the scalar separately). -/
+structure STVGContent where
+  /-- The metric sector. -/
+  metric : Bool
+  /-- The vector sector: STVG carries a massive (Proca) vector. -/
+  vector : VectorContent
+
+/-- The constraint count of the metric sector: two modes and no constraints. -/
+def STVGContent.metricCount (_S : STVGContent) : ConstraintCount := gravitonCount
+
+/-- The constraint count of an STVG field content: the metric and the vector
+sectors. -/
+def STVGContent.count (S : STVGContent) : ConstraintCount :=
+  ⟨S.metricCount.components + S.vector.count.components,
+    S.metricCount.firstClass + S.vector.count.firstClass,
+    S.metricCount.secondClass + S.vector.count.secondClass⟩
+
+/-- The STVG field content with its vector sector.
+-/
+def stvgContent : STVGContent := ⟨true, .proca⟩
+
+/-- `STVGContent.count` and `TeVeSContent.count` read the same degrees of
+freedom off the field content: the metric gives two and the vector gives three,
+plus one for the TeVeS scalar. -/
+lemma STVGContent.count_dof (S : STVGContent) :
+    S.count.dof = 2 + S.vector.count.dof := by
+  cases h : S.vector with
+  | proca =>
+    simp [STVGContent.count, STVGContent.metricCount, VectorContent.count,
+      ConstraintCount.dof, procaCount, gravitonCount, h]
+  | unitTimelike =>
+    simp [STVGContent.count, STVGContent.metricCount, VectorContent.count,
+      ConstraintCount.dof, unitVectorCount, gravitonCount, h]
+
+/-- The TeVeS field content: a metric, a unit timelike vector and a real scalar.
+-/
+structure TeVeSContent where
+  /-- The metric sector. -/
+  metric : Bool
+  /-- The vector sector: TeVeS carries a unit timelike (Einstein–aether) vector. -/
+  vector : VectorContent
+  /-- The scalar sector: TeVeS carries one real scalar. -/
+  scalar : Bool
+
+/-- The constraint count of the metric sector: two modes and no constraints. -/
+def TeVeSContent.metricCount (_T : TeVeSContent) : ConstraintCount := gravitonCount
+
+/-- The constraint count of a TeVeS field content: the metric, the vector and the
+scalar sectors. -/
+def TeVeSContent.count (T : TeVeSContent) : ConstraintCount :=
+  ⟨T.metricCount.components + T.vector.count.components + realScalarCount.components,
+    T.metricCount.firstClass + T.vector.count.firstClass + realScalarCount.firstClass,
+    T.metricCount.secondClass + T.vector.count.secondClass + realScalarCount.secondClass⟩
+
+/-- The TeVeS field content with its vector and scalar sectors. -/
+def tevesContent : TeVeSContent := ⟨true, .unitTimelike, true⟩
+
+/-- TeVeS has two degrees of freedom from the metric, three from the unit vector
+and one from the scalar, so six in all. -/
+lemma TeVeSContent.count_dof (T : TeVeSContent) :
+    T.count.dof = 2 + T.vector.count.dof + 1 := by
+  cases h : T.vector with
+  | proca =>
+    simp [TeVeSContent.count, TeVeSContent.metricCount, VectorContent.count,
+      ConstraintCount.dof, procaCount, gravitonCount, realScalarCount, h]
+  | unitTimelike =>
+    simp [TeVeSContent.count, TeVeSContent.metricCount, VectorContent.count,
+      ConstraintCount.dof, unitVectorCount, gravitonCount, realScalarCount, h]
 
 /-! ## C. Dirac brackets for the Proca constraints -/
 
@@ -187,7 +284,7 @@ lemma procaDiracMatrix_det (m : ℝ) : (procaDiracMatrix m).det = m ^ 4 := by
   simp [procaDiracMatrix, Matrix.det_fin_two]; ring
 
 /-- For nonzero mass the two Proca constraints are second-class. -/
-theorem proca_constraints_second_class (m : ℝ) (hm : m ≠ 0) :
+lemma proca_constraints_second_class (m : ℝ) (hm : m ≠ 0) :
     (procaDiracMatrix m).det ≠ 0 := by
   rw [procaDiracMatrix_det]
   exact pow_ne_zero 4 hm
@@ -242,7 +339,7 @@ lemma smearedBracket_primary_gauss {ι : Type*} [Fintype ι] (m : ℝ)
 /-- For nonzero mass no nonzero smearing function is null: some smeared Gauss
 constraint has a nonzero bracket with it, so the smeared Proca constraints are
 second-class. -/
-theorem smeared_constraints_second_class {ι : Type*} [Fintype ι] (m : ℝ)
+lemma smeared_constraints_second_class {ι : Type*} [Fintype ι] (m : ℝ)
     (hm : m ≠ 0) (D : (ι → ℝ) →ₗ[ℝ] (ι → ℝ)) (ξ : ι → ℝ) (hξ : ξ ≠ 0) :
     ∃ η : ι → ℝ, smearedBracket (smearedPrimary ξ) (smearedGauss m D η) ≠ 0 := by
   classical
@@ -286,7 +383,7 @@ def unitVectorPrimary (ξ : Fin 4 → ℝ) : UnitVectorObservable where
 /-- The smeared primary constraints of the unit-vector sector are abelian, hence
 first-class; the unit-norm condition is the gauge slice, not an independent
 constraint.  This is the bracket behind the `4 - 1 = 3` count. -/
-theorem unitVectorPrimary_first_class (ξ η : Fin 4 → ℝ) :
+lemma unitVectorPrimary_first_class (ξ η : Fin 4 → ℝ) :
     unitVectorBracket (unitVectorPrimary ξ) (unitVectorPrimary η) = 0 := by
   simp [unitVectorBracket, unitVectorPrimary]
 
@@ -316,10 +413,10 @@ def smearedUnitVectorPrimary {ι : Type*} (ξ : ι → Fin 4 → ℝ) :
 /-- The smeared primary constraints of the unit-vector sector are abelian,
 hence first-class; this is the field-theoretic (lattice) form of
 `unitVectorPrimary_first_class`. -/
-theorem smearedUnitVectorPrimary_first_class {ι : Type*} [Fintype ι]
+lemma smearedUnitVectorPrimary_first_class {ι : Type*} [Fintype ι]
     (ξ η : ι → Fin 4 → ℝ) :
     smearedUnitVectorBracket (smearedUnitVectorPrimary ξ)
       (smearedUnitVectorPrimary η) = 0 := by
   simp [smearedUnitVectorBracket, smearedUnitVectorPrimary]
 
-end GeneralRelativity
+end GeneralRelativity.Modified

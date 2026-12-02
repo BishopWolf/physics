@@ -44,13 +44,11 @@ contraction `L^i_j`. The contraction vanishes whenever `n < 5`, so `H^i_j = 0` i
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors
 
-namespace Modified
+namespace GeneralRelativity.Modified.Lovelock
 
-namespace Lovelock
-
-open Equiv GeneralizedKronecker
+open Equiv GeneralizedKronecker KroneckerDelta
 
 /-!
 
@@ -86,21 +84,22 @@ private lemma sum4_ite_eq_mul {n : ℕ} (a₁ a₂ a₃ a₄ : Fin n)
 lemma lovelockContract5_eq_kronecker_sum {n : ℕ} (C : AlgebraicCurvature n) (i j : Fin n) :
     (∑ a : Fin n, ∑ b : Fin n, ∑ c : Fin n, ∑ d : Fin n,
       ∑ e : Fin n, ∑ f : Fin n, ∑ g : Fin n, ∑ h : Fin n,
-        generalizedKroneckerDelta 5 ![i, a, b, c, d] ![j, e, f, g, h] *
+        generalizedKroneckerDelta ![i, a, b, c, d] ![j, e, f, g, h] *
           C.rUp e f a b * C.rUp g h c d)
       = lovelockContract5 C i j := by
   simp only [lovelockContract5]
   refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ =>
     Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun d _ => ?_
   have hgk : ∀ e f g h : Fin n,
-      generalizedKroneckerDelta 5 ![i, a, b, c, d] ![j, e, f, g, h] =
+      generalizedKroneckerDelta ![i, a, b, c, d] ![j, e, f, g, h] =
         ∑ p : Perm (Fin 5), ((Perm.sign p : ℤ) : ℝ) *
           (if ![i, a, b, c, d] (p 0) = j then (1 : ℝ) else 0) *
           ((if ![i, a, b, c, d] (p 1) = e then (1 : ℝ) else 0) *
            (if ![i, a, b, c, d] (p 2) = f then (1 : ℝ) else 0) *
            (if ![i, a, b, c, d] (p 3) = g then (1 : ℝ) else 0) *
            (if ![i, a, b, c, d] (p 4) = h then (1 : ℝ) else 0)) :=
-    generalizedKroneckerDelta_five_eq_sum_perm i j a b c d
+    fun e f g h => by
+      exact_mod_cast generalizedKroneckerDelta_five_eq_sum_perm i j a b c d e f g h
   simp_rw [hgk, Finset.sum_mul]
   have hcomm : ∀ (F : Fin n → Perm (Fin 5) → ℝ),
       (∑ x : Fin n, ∑ p : Perm (Fin 5), F x p) = ∑ p : Perm (Fin 5), ∑ x : Fin n, F x p :=
@@ -478,9 +477,4 @@ lemma bach_lanczos_four (C : AlgebraicCurvature 4) (i j : Fin 4) :
     C.lanczosTensor i j = 0 :=
   bach_lanczos_lt_five (by decide) C i j
 
-
-end Lovelock
-
-end Modified
-
-end GeneralRelativity
+end GeneralRelativity.Modified.Lovelock

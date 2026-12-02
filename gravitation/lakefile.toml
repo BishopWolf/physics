@@ -35,4 +35,4 @@ globs = [
 [[require]]
 name = "physlib"
 git = "https://github.com/leanprover-community/physlib.git"
-rev = "7910f51f9129ee4c5829216251c25a3a82042f1e"
+rev = "0674d615973b4cbc892f1adce0915dc383e94e0d"

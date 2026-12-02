@@ -1,8 +1,15 @@
 /-
-Copyright (c) 2026 The Gravitation formalisation contributors.
+Copyright (c) 2026 Alex Vergara Gil.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alex Vergara Gil
+-/
 
-# Interface certificates for M3–M6
+module
+
+public import Gravitation.InitialDataInterface
+/-!
+
+# Interface certificates for the reduced Cauchy problem and its completions
 
 ## i. Overview
 
@@ -13,28 +20,41 @@ none of the fields is asserted as true.  A consumer must provide the missing
 local-existence, gauge-recovery, constraint-propagation, maximality, or
 explicit-solution recovery input.
 
-The chart-level M1 and M2 layers live in `ManifoldInterface` and
-`InitialDataInterface`; this module deliberately adds no manifold, Sobolev, PDE,
+The chart-level initial data (`ChartInitialData`, `ManifoldInitialData`) live in
+`ChartInitialData`, and this module does not redefine them; it also deliberately
+adds no manifold, Sobolev, PDE,
 or causality theory.
 
 ## ii. Key results
 
-- `ReducedCauchyProblem`, `ReducedLocalExistenceCertificate` : the M3 reduced
-  Cauchy interface and its missing local existence/uniqueness input.
-- `GaugeRecoveryProblem`, `GaugeRecoveryCertificate` : the M4 gauge and
-  constraint-propagation interface.
-- `DevelopmentInterface`, `MaximalDevelopmentCertificate` : the M5 maximal
+- `ReducedCauchyProblem`, `ReducedLocalExistenceCertificate` : the reduced
+  Cauchy interface and its local existence/uniqueness input.  The certificate is
+  inhabited for the linearized 3D wave-gauge box problem
+  (`ReducedCauchy.linearizedBox_reducedLocalExistence`) and for the flat FLRW
+  reduced Einstein ODE (`ReducedCauchy.flrw_reducedLocalExistence`), and for no
+  other problem in the library.
+- `GaugeRecoveryProblem`, `GaugeRecoveryCertificate` : the gauge and
+  constraint-propagation interface.  Inhabited for the linearized 3D box
+  (`GaugeRecovery.linearizedBox_gaugeRecovery`) and for FLRW
+  (`GaugeRecovery.flrw_gaugeRecovery`).
+- `DevelopmentInterface`, `MaximalDevelopmentCertificate` : the maximal
   development and uniqueness-up-to-isometry interface, universe-polymorphic in
-  its data and spacetime types.
-- `ExplicitDevelopmentObligations`, `ExplicitDevelopmentCertificate` : the M6
-  explicit-solution recovery interface.
+  its data and spacetime types.  Inhabited for every `OrderedDevelopmentSystem`
+  (`MaximalDevelopment.OrderedDevelopmentSystem.maximalDevelopmentCertificate`),
+  in particular for the open-subset model of `ℝ`
+  (`MaximalDevelopment.intervalMaximalDevelopmentCertificate`); no Einstein
+  development system is constructed.
+- `ExplicitDevelopmentObligations`, `ExplicitDevelopmentCertificate` : the
+  explicit-solution recovery interface.  Inhabited for the Schwarzschild,
+  Schwarzschild–de Sitter, Kerr and flat FLRW solutions
+  (`ExplicitDevelopments.explicitSolutions_certificate`).
 
 ## iii. Table of contents
 
-- M3: reduced quasilinear hyperbolic system
-- M4: gauge recovery and constraint propagation
-- M5: maximal development
-- M6: explicit-solution cross-checks
+- A. Reduced quasilinear hyperbolic system
+- B. Gauge recovery and constraint propagation
+- C. Maximal development
+- D. Explicit-solution cross-checks
 
 ## iv. References
 
@@ -43,34 +63,34 @@ or causality theory.
   [ref: sbierski_2013, p. 2]
 -/
 
-module
-
-public import Gravitation.InitialDataInterface
-
 @[expose] public section
 
-namespace GeneralRelativity
+namespace GeneralRelativity.InitialData
 
 universe u v
 
-/-! ## M3: reduced quasilinear hyperbolic system -/
+/-! ## A. Reduced quasilinear hyperbolic system -/
 
 /-- The data of a reduced Cauchy problem.  `Solution` is the type of reduced
 solutions and the predicates are the interface; this structure does not
 construct a solution or a reduced equation. -/
 structure ReducedCauchyProblem (X : ChartSpacetime) where
-  /-- The chart initial data. -/
+  /-- The chart initial data: the spatial metric, extrinsic curvature and matter
+  fields prescribed on the initial slice. -/
   data : ChartInitialData X
-  /-- The type of reduced solutions. -/
+  /-- The type of reduced solutions: the objects claimed to be solutions of the
+  reduced system. -/
   Solution : Type
-  /-- The reduced equation. -/
+  /-- The reduced equation holds: the object satisfies the second-order system
+  obtained from the Einstein equations in the chosen reduction. -/
   IsSolution : Solution → Prop
-  /-- The prescribed Cauchy data. -/
+  /-- The object takes the prescribed Cauchy data on the initial slice. -/
   HasCauchyData : Solution → Prop
-  /-- The harmonic/wave gauge condition. -/
+  /-- The object satisfies the harmonic (wave) gauge condition, which is the
+  gauge choice that makes the reduced system hyperbolic. -/
   IsWaveGauge : Solution → Prop
 
-/-- The missing M3 local-existence and uniqueness input for a reduced problem.
+/-- The missing local-existence and uniqueness input for a reduced problem.
 This is a certificate of an analytic theorem, not a proof of one. -/
 structure ReducedLocalExistenceCertificate {X : ChartSpacetime}
     (P : ReducedCauchyProblem X) : Prop where
@@ -97,7 +117,7 @@ lemma ReducedLocalExistenceCertificate.unique_solution
     (hu₀ : P.HasCauchyData u) (hv₀ : P.HasCauchyData v) : u = v :=
   h.local_uniqueness u v hu hv hu₀ hv₀
 
-/-! ## M4: gauge recovery and constraint propagation -/
+/-! ## B. Gauge recovery and constraint propagation -/
 
 /-- The full-Einstein and constraint predicates attached to reduced solutions.
 The fields are specifications; no implication between them is asserted. -/
@@ -110,7 +130,7 @@ structure GaugeRecoveryProblem {X : ChartSpacetime}
   /-- The reduced solution satisfies the recovered gauge. -/
   GaugeRecovered : P.Solution → Prop
 
-/-- The missing M4 gauge-recovery and constraint-propagation input. -/
+/-- The missing gauge-recovery and constraint-propagation input. -/
 structure GaugeRecoveryCertificate {X : ChartSpacetime}
     {P : ReducedCauchyProblem X} (G : GaugeRecoveryProblem P) : Prop where
   /-- Every reduced solution satisfies the recovered gauge. -/
@@ -141,7 +161,7 @@ lemma GaugeRecoveryCertificate.preservesConstraints
     {u : P.Solution} (hu : P.IsSolution u) : G.ConstraintsPreserved u :=
   h.constraints_preserved u hu
 
-/-! ## M5: maximal development -/
+/-! ## C. Maximal development -/
 
 /-- The development relation and the maximality and isometry predicates.  The
 structure records only the interface needed to state the maximal-development
@@ -159,7 +179,7 @@ structure DevelopmentInterface where
   /-- Isometry between developments. -/
   IsIsometric : Spacetime → Spacetime → Prop
 
-/-- The missing M5 maximal-existence and uniqueness-up-to-isometry input. -/
+/-- The missing maximal-existence and uniqueness-up-to-isometry input. -/
 structure MaximalDevelopmentCertificate (D : DevelopmentInterface.{u, v}) : Prop where
   /-- Every data set has a maximal development. -/
   maximal_existence : ∀ data : D.Data,
@@ -184,22 +204,22 @@ lemma MaximalDevelopmentCertificate.unique_up_to_isometry
     (hmaxM : D.IsMaximal M) (hmaxN : D.IsMaximal N) : D.IsIsometric M N :=
   h.uniqueness_up_to_isometry M N data hM hN hmaxM hmaxN
 
-/-! ## M6: explicit-solution cross-checks -/
+/-! ## D. Explicit-solution cross-checks -/
 
 /-- A chart-level development relation: the chart-induced spatial metric is
 the ADM metric.  This is the only development condition exported at chart
 scope; it does not assert that the chart solves the evolution equations. -/
-def ChartSpacetime.IsChartDevelopment (X : ChartSpacetime)
+def _root_.GeneralRelativity.ChartSpacetime.IsChartDevelopment (X : ChartSpacetime)
     (D : ChartInitialData X) : Prop :=
   X.spatialMetric = D.data.h.g
 
 /-- Minkowski is a chart-level explicit development of its flat initial data. -/
-theorem minkowskiChart_isChartDevelopment :
+lemma minkowskiChart_isChartDevelopment :
     minkowskiChart.IsChartDevelopment minkowskiChartInitialData :=
   minkowskiChartInitialData_metric
 
-/-- Scoped M6 cross-check: the Minkowski initial data have a chart development. -/
-theorem minkowskiChart_explicit_development :
+/-- Scoped cross-check: the Minkowski initial data have a chart development. -/
+lemma minkowskiChart_explicit_development :
     ∃ D : ChartInitialData minkowskiChart,
       minkowskiChart.IsChartDevelopment D :=
   ⟨minkowskiChartInitialData, minkowskiChart_isChartDevelopment⟩
@@ -217,7 +237,7 @@ structure ExplicitDevelopmentObligations where
   /-- FLRW is recovered as a development of its initial data. -/
   flrw : Prop
 
-/-- The missing M6 explicit-solution recovery input. -/
+/-- The missing explicit-solution recovery input. -/
 structure ExplicitDevelopmentCertificate (O : ExplicitDevelopmentObligations) : Prop where
   /-- The Schwarzschild recovery obligation. -/
   schwarzschild : O.schwarzschild
@@ -252,4 +272,4 @@ lemma ExplicitDevelopmentCertificate.flrw_recovered
     O.flrw :=
   h.flrw
 
-end GeneralRelativity
+end GeneralRelativity.InitialData

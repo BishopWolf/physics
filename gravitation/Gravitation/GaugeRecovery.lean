@@ -1,8 +1,27 @@
 /-
-Copyright (c) 2026 The Gravitation formalisation contributors.
+Copyright (c) 2026 Alex Vergara Gil.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alex Vergara Gil
+-/
 
-# M4: Gauge recovery and constraint propagation
+module
+
+public import Gravitation.Relativity.General.Bianchi.Contracted
+public import Gravitation.ReducedCauchy
+public import Gravitation.Cosmology.FLRW.Basic
+public import Gravitation.Cosmology.FLRW.FriedmannEquations
+public import Gravitation.Relativity.Metrics.CoordinateMetric
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Ring
+
+/-!
+
+# Gauge recovery and constraint propagation
+
+## i. Overview
 
 This module proves gauge recovery and constraint propagation and inhabits
 `GaugeRecoveryCertificate` in both the linearized 3D wave-gauge setting and the
@@ -19,37 +38,55 @@ conservation identity:
    `Box.Icc I`, `WaveUniqueness3D.wave_zero_of_zero_data3D` forces `Γ_k = 0`
    on `Box.Icc I`.  Because `Box.Ioo I` is open, Lorenz gauge holds on a
    neighborhood of every interior spacetime point, so
-   `Linearized.linearizedEinstein_eq_zero_of_waveGauge` recovers the full linearized
-   vacuum Einstein equations `G^{(1)}_{ij} = 0` and preserves the `(0, j)`
-   constraints.
+   `Linearized.linearizedEinstein_eq_zero_of_waveGauge` recovers the full
+   linearized vacuum Einstein equations `G^{(1)}_{ij} = 0` and preserves the
+   `(0, j)` constraints.
 3. **Nonlinear 4D flat FLRW Einstein system (`flrw_gaugeRecovery`)**:
    if a scale factor `a` solves the reduced evolution equation
    `2 a a'' + (a')² = Λ a²` on `Ioo (-δ) δ` and satisfies the initial Hamiltonian
    constraint `3 (a'(0))² = Λ a(0)²`, then `d/dt [a (3 (a')² - Λ a²)] = 0`
    propagates `3 (a')² = Λ a²` everywhere on `Ioo (-δ) δ`, and
-   `FLRW.einsteinTensorOf_flrw_iff_friedmann` recovers the full 4D Einstein equations
-   `G_{ij} + Λ g_{ij} = 0` at every regular chart point.
+   `FLRW.einsteinTensorOf_flrw_iff_friedmann` recovers the full 4D Einstein
+   equations `G_{ij} + Λ g_{ij} = 0` at every regular chart point.
+
+## ii. Key results
+
+- `bianchi_constraint_propagation_split` : the nonlinear Bianchi
+  constraint-propagation split.
+- `linearizedBox_gaugeRecovery` : the certificate for the linearized 3D
+  wave-gauge system.
+- `flrw_constraint_propagates`, `flrw_full_einstein_of_reduced` : nonlinear FLRW
+  constraint propagation and full Einstein recovery.
+- `flrw_gaugeRecovery` : the certificate for the nonlinear 4D flat FLRW
+  system.
+
+## iii. Table of contents
+
+- A. General nonlinear Bianchi constraint-propagation split
+- B. Linearized 3D wave-gauge recovery and constraint preservation
+- C. Nonlinear 4D flat FLRW constraint propagation and Einstein recovery
+
+## iv. References
+
+* R. M. Wald, *General Relativity*, University of Chicago Press, 1984, Ch. 7.
+  [ref: wald_1984_general_relativity]
+* S. M. Carroll, *Lecture Notes on General Relativity*, arXiv:gr-qc/9712019,
+  Ch. 7. [ref: Carroll1997]
+
 -/
-
-module
-
-public import Gravitation.Bianchi
-public import Gravitation.ReducedCauchy
-public import Gravitation.Cosmology.FLRW.Basic
-public import Gravitation.Cosmology.FLRW.FriedmannEquations
-public import Gravitation.Relativity.Metrics.CoordinateMetric
-public import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
 
 @[expose] public section
 
 open MeasureTheory BoxIntegral Set
 open scoped Topology
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors.Einstein GeneralRelativity.Tensors GeneralRelativity.Metrics
+
+open GeneralRelativity
+
+open GeneralRelativity.Linearized
+
+namespace GeneralRelativity.InitialData
 
 /-- FLRW spacetime with scale factor `a` and curvature `k`, named so the
 structure-based metric API reads as `(flrwSpacetime a k).metric`. -/
@@ -62,7 +99,7 @@ abbrev flrwSpacetime (a : ℝ → ℝ) (k : ℝ) : Cosmology.FLRW.FLRWSpacetime 
 conservation `∇^μ G_{μl} = 0`, the principal time-derivative term
 `g^{00} ∂₀ G_{0l}` of the `(0, l)` constraint equals minus the remaining
 spatial-derivative and Christoffel coupling terms. -/
-theorem bianchi_constraint_propagation_split
+lemma bianchi_constraint_propagation_split
     (g ginv : (Fin 4 → ℝ) → Tensor2 4) {x : Fin 4 → ℝ}
     (hgSymm : ∀ᶠ y in 𝓝 x, ∀ i j, g y i j = g y j i)
     (hginvSymm : ∀ᶠ y in 𝓝 x, ∀ i j, ginv y i j = ginv y j i)
@@ -72,31 +109,34 @@ theorem bianchi_constraint_propagation_split
       ∑ k, g y i k * ginv y k j = if i = j then 1 else 0)
     (hgC2 : ∀ i j, ContDiffAt ℝ 2 (fun y => g y i j) x)
     (hginvD : ∀ i j, DifferentiableAt ℝ (fun y => ginv y i j) x)
-    (hΓC2 : ∀ k i j, ContDiffAt ℝ 2 (fun y => CoordinateCurvature.christoffel g ginv y k i j) x)
+    (hΓC2 : ∀ k i j, ContDiffAt ℝ 2 (fun y => GeneralRelativity.Metrics.christoffel g ginv y k i j)
+        x)
     (l : Fin 4) :
-    ginv x 0 0 * CoordinateCurvature.coordDeriv 0 (fun y => CoordinateCurvature.einsteinTensor g ginv y 0 l) x =
+    ginv x 0 0 * CoordinateCurvature.coordDeriv 0
+      (fun y => einsteinTensor g ginv y 0 l) x =
       -(ginv x 0 0 *
-          (-(∑ a : Fin 4, CoordinateCurvature.christoffel g ginv x a 0 0 *
-              CoordinateCurvature.einsteinTensor g ginv x a l)
-            - ∑ a : Fin 4, CoordinateCurvature.christoffel g ginv x a 0 l *
-              CoordinateCurvature.einsteinTensor g ginv x 0 a)
+          (-(∑ a : Fin 4, GeneralRelativity.Metrics.christoffel g ginv x a 0 0 *
+              einsteinTensor g ginv x a l)
+            - ∑ a : Fin 4, GeneralRelativity.Metrics.christoffel g ginv x a 0 l *
+              einsteinTensor g ginv x 0 a)
         + ∑ ν : Fin 3, ginv x 0 ν.succ *
-            Bianchi.covDeriv2 g ginv (CoordinateCurvature.einsteinTensor g ginv) x 0 ν.succ l
+            Bianchi.covDeriv2 g ginv (einsteinTensor g ginv) x 0 ν.succ l
         + ∑ μ : Fin 3, ∑ ν : Fin 4, ginv x μ.succ ν *
-            Bianchi.covDeriv2 g ginv (CoordinateCurvature.einsteinTensor g ginv) x μ.succ ν l) := by
+            Bianchi.covDeriv2 g ginv (einsteinTensor g ginv) x μ.succ ν l) := by
   have hdiv := Bianchi.covDiv_einstein_eq_zero g ginv
     hgSymm hginvSymm hInvL hInvR hgC2 hginvD hΓC2 l
   unfold Bianchi.covDiv2 at hdiv
   have hsum4 : ∀ f : Fin 4 → ℝ, (∑ μ : Fin 4, f μ) = f 0 + ∑ μ : Fin 3, f μ.succ :=
     Fin.sum_univ_succ
   rw [hsum4] at hdiv
-  rw [hsum4 (fun ν => ginv x 0 ν * Bianchi.covDeriv2 g ginv (CoordinateCurvature.einsteinTensor g ginv) x 0 ν l)] at hdiv
-  have h00 : Bianchi.covDeriv2 g ginv (CoordinateCurvature.einsteinTensor g ginv) x 0 0 l =
-      CoordinateCurvature.coordDeriv 0 (fun y => CoordinateCurvature.einsteinTensor g ginv y 0 l) x
-        - ∑ a : Fin 4, CoordinateCurvature.christoffel g ginv x a 0 0 *
-            CoordinateCurvature.einsteinTensor g ginv x a l
-        - ∑ a : Fin 4, CoordinateCurvature.christoffel g ginv x a 0 l *
-            CoordinateCurvature.einsteinTensor g ginv x 0 a := rfl
+  rw [hsum4 (fun ν => ginv x 0 ν *
+    Bianchi.covDeriv2 g ginv (einsteinTensor g ginv) x 0 ν l)] at hdiv
+  have h00 : Bianchi.covDeriv2 g ginv (einsteinTensor g ginv) x 0 0 l =
+      CoordinateCurvature.coordDeriv 0 (fun y => einsteinTensor g ginv y 0 l) x
+        - ∑ a : Fin 4, GeneralRelativity.Metrics.christoffel g ginv x a 0 0 *
+            einsteinTensor g ginv x a l
+        - ∑ a : Fin 4, GeneralRelativity.Metrics.christoffel g ginv x a 0 l *
+            einsteinTensor g ginv x 0 a := rfl
   rw [h00] at hdiv
   linarith
 
@@ -112,16 +152,16 @@ def IsLinearizedGaugeReducedSol (I : BoxIntegral.Box (Fin 3))
   (∀ y, P.IsC2At y) ∧
   (∀ y i j, Linearized.minkowskiDalembertian (fun z => P.traceReversed.h z i j) y = 0) ∧
   (∀ k : Fin 4,
-    ∃ (ut : ℝ → Space3 → ℝ) (grad : ℝ → Space3 → Space3)
-      (utt : ℝ → Space3 → ℝ) (gradt : ℝ → Space3 → Space3)
-      (Dut : ℝ → Space3 → Space3 →L[ℝ] ℝ)
-      (Dgrad : ℝ → Space3 → Space3 →L[ℝ] Space3)
-      (lap : ℝ → Space3 → ℝ) (M : ℝ),
+    ∃ (ut : ℝ → SpaceChart → ℝ) (grad : ℝ → SpaceChart → SpaceChart)
+      (utt : ℝ → SpaceChart → ℝ) (gradt : ℝ → SpaceChart → SpaceChart)
+      (Dut : ℝ → SpaceChart → SpaceChart →L[ℝ] ℝ)
+      (Dgrad : ℝ → SpaceChart → SpaceChart →L[ℝ] SpaceChart)
+      (lap : ℝ → SpaceChart → ℝ) (M : ℝ),
       WaveSolution3D (fun t x => Linearized.lorenzDivergence P ![t, x 0, x 1, x 2] k)
         ut grad utt gradt Dut Dgrad lap I M ∧
-      (∀ x : Space3, Linearized.lorenzDivergence P ![0, x 0, x 1, x 2] k = 0) ∧
-      (∀ x : Space3, ut 0 x = 0) ∧
-      (∀ (x : Space3) (i : Fin 3), grad 0 x i = 0))
+      (∀ x : SpaceChart, Linearized.lorenzDivergence P ![0, x 0, x 1, x 2] k = 0) ∧
+      (∀ x : SpaceChart, ut 0 x = 0) ∧
+      (∀ (x : SpaceChart) (i : Fin 3), grad 0 x i = 0))
 
 /-- Linearized wave-gauge reduced Cauchy problem on a spatial box `I`. -/
 noncomputable def linearizedGaugeReducedProblem (I : BoxIntegral.Box (Fin 3)) :
@@ -130,27 +170,27 @@ noncomputable def linearizedGaugeReducedProblem (I : BoxIntegral.Box (Fin 3)) :
   Solution := Linearized.MetricPerturbation
   IsSolution := IsLinearizedGaugeReducedSol I
   HasCauchyData := fun P =>
-    ∀ x : Space3, ∀ k : Fin 4, Linearized.lorenzDivergence P ![0, x 0, x 1, x 2] k = 0
+    ∀ x : SpaceChart, ∀ k : Fin 4, Linearized.lorenzDivergence P ![0, x 0, x 1, x 2] k = 0
   IsWaveGauge := fun P =>
-    ∀ t (x : Space3), x ∈ BoxIntegral.Box.Icc I → ∀ k : Fin 4,
+    ∀ t (x : SpaceChart), x ∈ BoxIntegral.Box.Icc I → ∀ k : Fin 4,
       Linearized.IsLorenzGauge P ![t, x 0, x 1, x 2] k
 
-/-- M4 gauge-recovery problem attached to `linearizedGaugeReducedProblem I`. -/
+/-- Gauge-recovery problem attached to `linearizedGaugeReducedProblem I`. -/
 noncomputable def linearizedBoxGaugeProblem (I : BoxIntegral.Box (Fin 3)) :
     GaugeRecoveryProblem (linearizedGaugeReducedProblem I) where
   GaugeRecovered := fun P =>
-    ∀ t (x : Space3), x ∈ BoxIntegral.Box.Icc I → ∀ k : Fin 4,
+    ∀ t (x : SpaceChart), x ∈ BoxIntegral.Box.Icc I → ∀ k : Fin 4,
       Linearized.IsLorenzGauge P ![t, x 0, x 1, x 2] k
   IsFullEinsteinSolution := fun P =>
-    ∀ t (x : Space3), x ∈ BoxIntegral.Box.Ioo I → ∀ i j : Fin 4,
+    ∀ t (x : SpaceChart), x ∈ BoxIntegral.Box.Ioo I → ∀ i j : Fin 4,
       Linearized.linearizedEinstein P ![t, x 0, x 1, x 2] i j = 0
   ConstraintsPreserved := fun P =>
-    ∀ t (x : Space3), x ∈ BoxIntegral.Box.Ioo I → ∀ j : Fin 4,
+    ∀ t (x : SpaceChart), x ∈ BoxIntegral.Box.Ioo I → ∀ j : Fin 4,
       Linearized.linearizedEinstein P ![t, x 0, x 1, x 2] 0 j = 0
 
 private lemma lorenzGauge_propagates_box (I : BoxIntegral.Box (Fin 3))
     (P : Linearized.MetricPerturbation) (hsol : IsLinearizedGaugeReducedSol I P) :
-    ∀ t (x : Space3), x ∈ BoxIntegral.Box.Icc I → ∀ k : Fin 4,
+    ∀ t (x : SpaceChart), x ∈ BoxIntegral.Box.Icc I → ∀ k : Fin 4,
       Linearized.IsLorenzGauge P ![t, x 0, x 1, x 2] k := by
   intro t x hx k
   rcases hsol.2.2.2 k with ⟨ut, grad, utt, gradt, Dut, Dgrad, lap, M, hS, h0, hv0, hg0⟩
@@ -159,9 +199,9 @@ private lemma lorenzGauge_propagates_box (I : BoxIntegral.Box (Fin 3))
     ut grad utt gradt Dut Dgrad lap I M hS h0 hv0 hg0 t x hx
 
 private lemma isOpen_boxIoo (I : BoxIntegral.Box (Fin 3)) :
-    IsOpen (BoxIntegral.Box.Ioo I : Set Space3) := by
-  have hset : (BoxIntegral.Box.Ioo I : Set Space3) =
-      ⋂ i : Fin 3, (fun y : Space3 => y i) ⁻¹' Set.Ioo (I.lower i) (I.upper i) := by
+    IsOpen (BoxIntegral.Box.Ioo I : Set SpaceChart) := by
+  have hset : (BoxIntegral.Box.Ioo I : Set SpaceChart) =
+      ⋂ i : Fin 3, (fun y : SpaceChart => y i) ⁻¹' Set.Ioo (I.lower i) (I.upper i) := by
     ext y
     exact ⟨fun h => Set.mem_iInter.mpr fun i => h i (Set.mem_univ i),
       fun h i _ => Set.mem_iInter.mp h i⟩
@@ -170,10 +210,11 @@ private lemma isOpen_boxIoo (I : BoxIntegral.Box (Fin 3)) :
 
 private lemma linearizedBox_fullEinstein_aux (I : BoxIntegral.Box (Fin 3))
     (P : Linearized.MetricPerturbation) (hsol : IsLinearizedGaugeReducedSol I P)
-    (t : ℝ) (x : Space3) (hx : x ∈ BoxIntegral.Box.Ioo I) (i j : Fin 4) :
+    (t : ℝ) (x : SpaceChart) (hx : x ∈ BoxIntegral.Box.Ioo I) (i j : Fin 4) :
     Linearized.linearizedEinstein P ![t, x 0, x 1, x 2] i j = 0 := by
   have hgauge := lorenzGauge_propagates_box I P hsol
-  have hopen_pre : IsOpen {y : Fin 4 → ℝ | (fun m : Fin 3 => y m.succ) ∈ BoxIntegral.Box.Ioo I} := by
+  have hopen_pre :
+      IsOpen {y : Fin 4 → ℝ | (fun m : Fin 3 => y m.succ) ∈ BoxIntegral.Box.Ioo I} := by
     have hcont : Continuous (fun y : Fin 4 → ℝ => fun m : Fin 3 => y m.succ) :=
       continuous_pi fun m => continuous_apply m.succ
     exact (isOpen_boxIoo I).preimage hcont
@@ -198,13 +239,13 @@ private lemma linearizedBox_fullEinstein_aux (I : BoxIntegral.Box (Fin 3))
     wave := hsol.2.2.1 ![t, x 0, x 1, x 2] }
   exact Linearized.linearizedEinstein_eq_zero_of_waveGauge P ![t, x 0, x 1, x 2] hwg i j
 
-/-- **M4 Certificate (Linearized 3D wave-gauge recovery and constraint propagation)**:
+/-- **Certificate for linearized 3D wave-gauge recovery and constraint propagation**:
 `WaveUniqueness3D.wave_zero_of_zero_data3D` forces the Lorenz gauge residual
 `Γ_k` to remain zero throughout `ℝ × Box.Icc I`; openness of `Box.Ioo I` then
 gives Lorenz gauge in a spacetime neighborhood of every interior box point,
 so `Linearized.linearizedEinstein_eq_zero_of_waveGauge` yields `G^{(1)}_{ij} = 0` and
 preserves the linearized constraints. -/
-theorem linearizedBox_gaugeRecovery (I : BoxIntegral.Box (Fin 3)) :
+lemma linearizedBox_gaugeRecovery (I : BoxIntegral.Box (Fin 3)) :
     GaugeRecoveryCertificate (linearizedBoxGaugeProblem I) where
   gauge_recovered := fun P hsol => lorenzGauge_propagates_box I P hsol
   full_einstein := fun P hsol t x hx i j =>
@@ -240,7 +281,7 @@ lemma hasDerivAt_flrw_constraint_invariant
 `a(t) ≠ 0`, `2 a a'' + (a')² = Λ a²`, and the initial Hamiltonian constraint
 `3 a'(0)² = Λ a(0)²` holds at `t = 0`, then `3 a'(t)² = Λ a(t)²` for every
 `t ∈ Ioo (-δ) δ`. -/
-theorem flrw_constraint_propagates
+lemma flrw_constraint_propagates
     (a a' a'' : ℝ → ℝ) (Λ δ : ℝ) (hδ : 0 < δ)
     (ha_ne : ∀ t ∈ Ioo (-δ) δ, a t ≠ 0)
     (ha1 : ∀ t ∈ Ioo (-δ) δ, HasDerivAt a (a' t) t)
@@ -287,7 +328,7 @@ evolution `2 a a'' + (a')² = Λ a²` and the initial Hamiltonian constraint
 `3 a'(0)² = Λ a(0)²`, the full 4D Einstein equations
 `einsteinOf (flrwMetric a 0) (flrwMetricInv a 0) x + Λ flrwMetric a 0 x = 0`
 follow at every regular chart point with `x 0 ∈ Ioo (-δ) δ`. -/
-theorem flrw_full_einstein_of_reduced
+lemma flrw_full_einstein_of_reduced
     (a a' a'' : ℝ → ℝ) (Λ δ : ℝ) (hδ : 0 < δ)
     (ha_ne : ∀ t ∈ Ioo (-δ) δ, a t ≠ 0)
     (ha1 : ∀ t ∈ Ioo (-δ) δ, HasDerivAt a (a' t) t)
@@ -296,7 +337,8 @@ theorem flrw_full_einstein_of_reduced
     (hham0 : 3 * a' 0 ^ 2 = Λ * a 0 ^ 2)
     {x : Fin 4 → ℝ} (hx0 : x 0 ∈ Ioo (-δ) δ)
     (hr : x 1 ≠ 0) (hsin : Real.sin (x 2) ≠ 0) (i j : Fin 4) :
-    CoordinateCurvature.einsteinTensor ((flrwSpacetime a 0).metric) ((flrwSpacetime a 0).metricInv) x i j +
+    einsteinTensor ((flrwSpacetime a 0).metric)
+      ((flrwSpacetime a 0).metricInv) x i j +
       Λ * (flrwSpacetime a 0).metric x i j = 0 := by
   have hham := flrw_constraint_propagates a a' a'' Λ δ hδ ha_ne ha1 ha2 hevol hham0
   have ha_x0 : a (x 0) ≠ 0 := ha_ne (x 0) hx0
@@ -323,14 +365,11 @@ theorem flrw_full_einstein_of_reduced
     have hcancel := mul_left_cancel₀ ha_x0 hprod
     field_simp [ha_x0]
     linarith
-  have hiff := (Cosmology.FLRW.FLRWSpacetime.einsteinTensor_iff_friedmann (flrwSpacetime a 0) 1 Λ 1 0 0 x
+  have hiff := (Cosmology.FLRW.FLRWSpacetime.einsteinTensor_iff_friedmann
+    (flrwSpacetime a 0) 1 Λ 1 0 0 x
     ha_x0 hr (by norm_num) hsin hdiff_nhds hd2.differentiableAt).mpr
       ⟨by simpa using hf1, by simpa using hf2⟩ i j
-  have heq : (flrwSpacetime a 0).toCoordinateMetric.einsteinTensor x i j =
-      CoordinateCurvature.einsteinTensor ((flrwSpacetime a 0).metric)
-        ((flrwSpacetime a 0).metricInv) x i j := rfl
-  rw [heq] at hiff
-  simpa [GeneralRelativity.perfectFluidStressEnergy] using hiff
+  simpa [GeneralRelativity.Tensors.perfectFluidStressEnergy] using hiff
 
 /-- Reduced Cauchy problem for flat FLRW with initial Hamiltonian constraint
 `3 a'(0)² = Λ a(0)²`. -/
@@ -347,23 +386,24 @@ noncomputable def flrwConstraintReducedProblem (Λ δ : ℝ) (_hδ : 0 < δ) :
     ∃ v : ℝ, HasDerivAt a v 0 ∧ 3 * v ^ 2 = Λ * a 0 ^ 2
   IsWaveGauge := fun a => ∀ t ∈ Ioo (-δ) δ, a t ≠ 0
 
-/-- M4 gauge-recovery problem attached to `flrwConstraintReducedProblem`. -/
+/-- Gauge-recovery problem attached to `flrwConstraintReducedProblem`. -/
 noncomputable def flrwGaugeRecoveryProblem (Λ δ : ℝ) (hδ : 0 < δ) :
     GaugeRecoveryProblem (flrwConstraintReducedProblem Λ δ hδ) where
   GaugeRecovered := fun a => ∀ t ∈ Ioo (-δ) δ, a t ≠ 0
   IsFullEinsteinSolution := fun a =>
     ∀ x : Fin 4 → ℝ, x 0 ∈ Ioo (-δ) δ → x 1 ≠ 0 → Real.sin (x 2) ≠ 0 →
       ∀ i j : Fin 4,
-        CoordinateCurvature.einsteinTensor ((flrwSpacetime a 0).metric) ((flrwSpacetime a 0).metricInv) x i j +
+        einsteinTensor ((flrwSpacetime a 0).metric)
+      ((flrwSpacetime a 0).metricInv) x i j +
           Λ * (flrwSpacetime a 0).metric x i j = 0
   ConstraintsPreserved := fun a =>
     ∀ t ∈ Ioo (-δ) δ, ∃ a', HasDerivAt a a' t ∧ 3 * a' ^ 2 = Λ * a t ^ 2
 
-/-- **M4 Certificate (Nonlinear 4D flat FLRW constraint propagation and full
+/-- **Certificate for nonlinear 4D flat FLRW constraint propagation and full
 Einstein recovery)**: every reduced solution preserves the nonlinear Hamiltonian
 constraint `3 (a')² = Λ a²` on `Ioo (-δ) δ` and satisfies the full 4D Einstein
 equations `G_{ij} + Λ g_{ij} = 0` at every regular chart point. -/
-theorem flrw_gaugeRecovery (Λ δ : ℝ) (hδ : 0 < δ) :
+lemma flrw_gaugeRecovery (Λ δ : ℝ) (hδ : 0 < δ) :
     GaugeRecoveryCertificate (flrwGaugeRecoveryProblem Λ δ hδ) where
   gauge_recovered := fun _ ⟨_, _, hsol, _⟩ t ht => (hsol t ht).1
   full_einstein := fun a ⟨a', a'', hsol, hham0⟩ _ hx0 hr hsin i j =>
@@ -382,4 +422,4 @@ theorem flrw_gaugeRecovery (Λ δ : ℝ) (hδ : 0 < δ) :
         (fun s hs => (hsol s hs).2.2.2)
         hham0 t ht⟩
 
-end GeneralRelativity
+end GeneralRelativity.InitialData

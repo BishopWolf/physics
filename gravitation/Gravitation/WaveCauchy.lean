@@ -1,8 +1,20 @@
 /-
-Copyright (c) 2026 The Gravitation formalisation contributors.
+Copyright (c) 2026 Alex Vergara Gil.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alex Vergara Gil
+-/
+
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Analysis.Calculus.Deriv.Shift
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+
+/-!
 
 # The one-dimensional wave Cauchy problem
+
+## i. Overview
 
 This file formalises the classical d'Alembert solution of the wave equation
 
@@ -15,20 +27,29 @@ Einstein equations themselves.  Its role is to put a genuine PDE Cauchy layer
 underneath the Cauchy-problem programme, alongside the pointwise constraint
 formalisation and the local geodesic ODE theorem.  No uniqueness theorem is
 claimed here.
+
+## ii. Key results
+
+- `dAlembert`
+- `dAlembert_wave_equation`
+- `dAlembert_cauchy_data`
+
+## iii. Table of contents
+
+- A. The one-dimensional Cauchy problem
+
+## iv. References
+
+* L. C. Evans, *Partial Differential Equations*, 2nd ed., AMS, 2010, §2.4. [ref: Evans2010PDE]
 -/
-
-module
-
-public import Mathlib.Analysis.Calculus.Deriv.Comp
-public import Mathlib.Analysis.Calculus.Deriv.Shift
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-
 @[expose] public section
+
+/-! ## A. The one-dimensional Cauchy problem -/
 
 open scoped Interval Topology
 open MeasureTheory
 
-namespace GeneralRelativity
+namespace GeneralRelativity.InitialData
 
 /-- The d'Alembert formula for the solution of the one-dimensional wave equation
 with initial position `f` and initial velocity `g`. -/
@@ -185,7 +206,7 @@ lemma hasDerivAt_waveX (f' g f'' g' : ℝ → ℝ)
 derivatives `f'` and `f''`, and `g` has first derivative `g'` with `g` continuous,
 then the d'Alembert formula has the prescribed initial position and velocity and
 solves `∂ₜ² u = ∂ₓ² u`. -/
-theorem dAlembert_wave_equation (f g f' f'' g' : ℝ → ℝ)
+lemma dAlembert_wave_equation (f g f' f'' g' : ℝ → ℝ)
     (hf : ∀ y, HasDerivAt f (f' y) y)
     (hf' : ∀ y, HasDerivAt f' (f'' y) y)
     (hg : ∀ y, HasDerivAt g (g' y) y)
@@ -205,10 +226,10 @@ theorem dAlembert_wave_equation (f g f' f'' g' : ℝ → ℝ)
     (hasDerivAt_waveX f' g f'' g' hf' hg t x).deriv]
 
 /-- The d'Alembert formula gives the prescribed Cauchy data. -/
-theorem dAlembert_cauchy_data (f g f' : ℝ → ℝ)
+lemma dAlembert_cauchy_data (f g f' : ℝ → ℝ)
     (hf : ∀ y, HasDerivAt f (f' y) y) (hg : Continuous g) (x : ℝ) :
     dAlembert f g 0 x = f x ∧
       HasDerivAt (fun t : ℝ => dAlembert f g t x) (g x) 0 :=
   ⟨dAlembert_zero f g x, hasDerivAt_dAlembert_zero f g f' hf hg x⟩
 
-end GeneralRelativity
+end GeneralRelativity.InitialData

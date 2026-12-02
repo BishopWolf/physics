@@ -58,7 +58,12 @@ yielding both pointwise `MetricTensor 4` instances and a `CoordinateMetric 4`.
 
 @[expose] public section
 
-namespace GeneralRelativity
+-- The namespace deliberately mirrors the structure name (`StaticSphericalMetric`).
+set_option linter.dupNamespace false
+
+open GeneralRelativity.Tensors
+
+namespace GeneralRelativity.Metrics.StaticSphericalMetric
 
 namespace StaticSpherical
 
@@ -117,7 +122,8 @@ noncomputable def metricInv (S : StaticSphericalMetric) (x : Fin 4 → ℝ) : Te
     else 0
 
 /-- Off-diagonal entries of the static spherically symmetric inverse metric vanish. -/
-@[simp] lemma metricInv_offdiag (S : StaticSphericalMetric) (x : Fin 4 → ℝ) {i j : Fin 4} (hij : i ≠ j) :
+@[simp] lemma metricInv_offdiag (S : StaticSphericalMetric) (x : Fin 4
+  → ℝ) {i j : Fin 4} (hij : i ≠ j) :
     S.metricInv x i j = 0 := by
   simp [metricInv, hij]
 
@@ -181,11 +187,11 @@ noncomputable def toCoordinateMetric (S : StaticSphericalMetric) : CoordinateMet
   inv_left x hx := S.metric_mul_inv x hx.1 hx.2.1 hx.2.2
   inv_right x hx := S.metricInv_mul x hx.1 hx.2.1 hx.2.2
 
-/-- The covariant field of `S.toCoordinateMetric` is `S.metric`. -/
+/-- The metric field of the chart is the metric of the spacetime. -/
 @[simp] lemma toCoordinateMetric_g (S : StaticSphericalMetric) :
     S.toCoordinateMetric.g = S.metric := rfl
 
-/-- The inverse field of `S.toCoordinateMetric` is `S.metricInv`. -/
+/-- The inverse-metric field of the chart is the inverse metric of the spacetime. -/
 @[simp] lemma toCoordinateMetric_ginv (S : StaticSphericalMetric) :
     S.toCoordinateMetric.ginv = S.metricInv := rfl
 
@@ -193,4 +199,4 @@ end StaticSphericalMetric
 
 end StaticSpherical
 
-end GeneralRelativity
+end GeneralRelativity.Metrics.StaticSphericalMetric

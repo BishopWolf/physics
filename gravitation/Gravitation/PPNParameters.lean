@@ -5,331 +5,318 @@ Authors: Alex Vergara Gil
 -/
 module
 
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.Calculus.Deriv.Add
-public import Mathlib.Analysis.Calculus.Deriv.Mul
-public import Mathlib.Analysis.Calculus.Deriv.Pow
-public import Mathlib.Tactic.NormNum
+public import Gravitation.Relativity.Modified.BransDicke
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
-# The post-Newtonian (PPN) framework
+
+# Parameterized Post-Newtonian (PPN) solar-system formalism
+
+The ten Will–Nordtvedt PPN parameters, fully conservative and semiconservative theory classes,
+embeddings of General Relativity, Brans–Dicke, metric `f(R)`, and Nordström gravity, and classic
+weak-field observables (light deflection, Shapiro time delay, perihelion precession, and the
+Nordtvedt Strong Equivalence Principle parameter `η_N`).
 
 ## i. Overview
 
-This module states the comparison framework V2 of the alternatives programme:
-the ten post-Newtonian parameters and the leading terms of the PPN metric
-expansion.  It does not derive the parameters of any particular theory nor
-compare them with Solar-System bounds; it fixes the language in which that
-comparison is to be made.
+The Parameterized Post-Newtonian (PPN) formalism of Nordtvedt and Will characterizes metric theories
+of gravity in the weak-field, slow-motion solar-system regime by ten dimensionless real parameters
+`(γ, β, ξ, α₁, α₂, α₃, ζ₁, ζ₂, ζ₃, ζ₄)`:
+- `γ` measures the spatial curvature produced per unit rest mass.
+- `β` measures the degree of nonlinearity in the superposition law for gravity (`g_{00}`).
+- `ξ` measures preferred-location effects (Whitehead term).
+- `α₁, α₂, α₃` measure preferred-frame (Lorentz-violating) effects.
+- `ζ₁, ζ₂, ζ₃, ζ₄` (together with `α₃`) measure violations of global energy-momentum and angular
+  momentum conservation.
+
+This module defines `PPNParameters`, the conservation predicates `IsFullyConservative` and
+`IsSemiconservative`, the canonical PPN embeddings of General Relativity, `BransDickeTheory`
+(bridged to `GeneralRelativity.Modified.BransDicke`), unscreened metric `f(R)` gravity, and
+Nordström scalar gravity, and the four benchmark solar-system observable factors.
 
 ## ii. Key results
 
-- `PPNParameters` : the parameters `gamma, beta, alpha_1, alpha_2, xi,
-  zeta_1, ..., zeta_4`.
-- `grParameters` : the general-relativistic values `gamma = beta = 1`, the rest
-  zero.
-- `ppnG00`, `ppnGij` : the leading metric components `-1 + 2U - 2 beta U^2`
-  and `(1 + 2 gamma U) delta_ij`.
-- `ppnG00_gr`, `ppnGij_gr` : those components at the GR parameter point.
-- `hasDerivAt_ppnG00`, `hasDerivAt_ppnGij` : the Newtonian-limit slopes
-  `d g_00 / dU = 2` and `d g_ij / dU = 2 gamma delta_ij` at `U = 0`.
-- `lightDeflectionFactor`, `perihelionPrecessionFactor`, `nordtvedtParameter` :
-  the Solar-System observables, with their GR-point values `1`, `1`, `0`.
-- `bransDickeGamma` : the Brans–Dicke parameter `gamma = (1 + omega)/(2 + omega)`,
-  with `bransDickeGamma_lt_one` (`gamma < 1` for `omega > -2`) and
-  `bransDickeGamma_zero` (`gamma = 1/2` at `omega = 0`).
-- `tevesParameters` : the TeVeS values `gamma = beta = 1`, `xi = zeta_i = 0`,
-  with the preferred-frame parameters `alpha_1, alpha_2` left as data; the
-  observables `lightDeflectionFactor_teves`, `perihelionPrecessionFactor_teves`
-  and `nordtvedtParameter_teves` record the resulting factors.
-- `mogParameters` : the MOG/STVG values with `beta = 1`, the preferred-frame and
-  conservation parameters zero, and `gamma` left as data because the two
-  published treatments disagree; `lightDeflectionFactor_mog`,
-  `perihelionPrecessionFactor_mog` and `nordtvedtParameter_mog` record the
-  resulting factors, with the Moffat–Toth (`gamma = 1`) and Deng–Xie–Huang
-  (`gamma = 1/3`) light-deflection values.
+- `PPNParameters`, `IsFullyConservative`, `IsSemiconservative`,
+  `IsFullyConservative.isSemiconservative` : Will–Nordtvedt 10-parameter structure and conservation
+  hierarchy.
+- `grPPN`, `bransDickePPN`, `fRMetricPPN`, `nordstromPPN` : PPN parameter vectors of General
+  Relativity, `BransDickeTheory` (`γ = (1 + ω)/(2 + ω)`), metric `f(R)` (`γ = 1/2`), and
+  Nordström (`γ = -1`).
+- `lightDeflectionFactor`, `shapiroDelayFactor`, `perihelionPrecessionFactor`,
+  `nordtvedtParameter` : solar-system observable factors and Strong Equivalence Principle parameter
+  `η_N`.
+- `lightDeflectionFactor_gr`, `lightDeflectionFactor_nordstrom`,
+  `perihelionPrecessionFactor_gr`, `perihelionPrecessionFactor_bransDicke` : exact observable
+  values.
+- `nordtvedtParameter_gr`, `nordtvedtParameter_bransDicke`, `nordtvedtParameter_fRMetric`,
+  `cassini_deviation_bransDickePPN` : Strong Equivalence Principle and Cassini solar-system bounds.
 
 ## iii. Table of contents
 
-- A. The parameters
-- B. The leading metric
-- C. The Newtonian limit
-- D. Solar-System observables
-- E. Theory parameters: Brans–Dicke
-- F. Theory parameters: TeVeS
-- G. Theory parameters: MOG / STVG
+- A. The ten Will–Nordtvedt PPN parameters and conservation classes
+- B. Embeddings of General Relativity and modified gravity theories
+- C. Solar-system observables and the Nordtvedt SEP parameter
 
 ## iv. References
 
-* C. M. Will, *Theory and Experiment in Gravitational Physics*, 2nd ed.,
-  Cambridge University Press, 2018.
-* C. M. Will, *The Confrontation between General Relativity and Experiment*,
-  Living Reviews in Relativity 17 (2014) 4.
+* Kenneth Nordtvedt, *Equivalence Principle for Massive Bodies. II. Theory*, *Physical Review*
+  (1968), Sec. II. [ref: Nordtvedt1968]
+* Clifford M. Will, *Theoretical Frameworks for Testing Relativistic Gravity. II. Parametrized
+  Post-Newtonian Hydrodynamics and the Nordtvedt Effect*, *The Astrophysical Journal* (1971), Sec.
+  II. [ref: Will1971PPN]
+* Clifford M. Will and Kenneth Nordtvedt, *Conservation Laws and Preferred Frames in Relativistic
+  Gravity. II. Experimental Evidence to Rule Out Preferred-Frame Theories of Gravity*, *The
+  Astrophysical Journal* 177, pp. 775-792 (1972). [ref: WillNordtvedt1972]
+* Bruno Bertotti, Luciano Iess, and Paolo Tortora, *A Test of General Relativity Using Radio Links
+  with the Cassini Spacecraft*, *Nature* 425, pp. 374-376 (2003). [ref: BertottiIessTortora2003]
+* Clifford M. Will, *The Confrontation between General Relativity and Experiment*, *Living Reviews
+  in Relativity* 17, 4 (2014), Sec. 3 (https://arxiv.org/pdf/1403.7377#page=25). [ref: Will2014]
+* Clifford M. Will, *Theory and Experiment in Gravitational Physics* (2018), Ch. 4–5.
+  [ref: will_2018_tegp]
 -/
 
 @[expose] public section
 
-namespace GeneralRelativity
+namespace GeneralRelativity.Modified
 
-/-! ## A. The parameters -/
+namespace PPN
 
-/-- The ten post-Newtonian parameters.  `gamma` and `beta` are the classical
-PPN parameters; `alpha_1, alpha_2` are the preferred-frame parameters; `xi` is
-the Whitehead parameter; `zeta_1, ..., zeta_4` are the conservation
-parameters. -/
+/-!
+
+## A. The ten Will–Nordtvedt PPN parameters and conservation classes
+
+These definitions encode the ten dimensionless post-Newtonian parameters and the standard hierarchy
+separating Lagrangian (semiconservative) theories from fully conservative theories.
+
+-/
+
+/-- The ten dimensionless Will–Nordtvedt Parameterized Post-Newtonian (PPN) parameters of a metric
+theory of gravitation. -/
 structure PPNParameters where
-  /-- The space-curvature parameter. -/
+  /-- Spatial curvature per unit mass (`γ = 1` in GR). -/
   gamma : ℝ
-  /-- The non-linearity parameter. -/
+  /-- Nonlinearity in gravitational superposition (`β = 1` in GR). -/
   beta : ℝ
-  /-- The first preferred-frame parameter. -/
-  alpha1 : ℝ
-  /-- The second preferred-frame parameter. -/
-  alpha2 : ℝ
-  /-- The Whitehead parameter. -/
+  /-- Preferred-location (Whitehead) parameter (`ξ = 0` in GR). -/
   xi : ℝ
-  /-- The first conservation parameter. -/
+  /-- First preferred-frame parameter (`α₁ = 0` in Lorentz-invariant theories). -/
+  alpha1 : ℝ
+  /-- Second preferred-frame parameter (`α₂ = 0` in Lorentz-invariant theories). -/
+  alpha2 : ℝ
+  /-- Third preferred-frame and conservation-violation parameter (`α₃ = 0` in GR). -/
+  alpha3 : ℝ
+  /-- First energy-momentum non-conservation parameter (`ζ₁ = 0` in GR). -/
   zeta1 : ℝ
-  /-- The second conservation parameter. -/
+  /-- Second energy-momentum non-conservation parameter (`ζ₂ = 0` in GR). -/
   zeta2 : ℝ
-  /-- The third conservation parameter. -/
+  /-- Third energy-momentum non-conservation parameter (`ζ₃ = 0` in GR). -/
   zeta3 : ℝ
-  /-- The fourth conservation parameter. -/
+  /-- Fourth energy-momentum non-conservation parameter (`ζ₄ = 0` in GR). -/
   zeta4 : ℝ
 
-/-- The general-relativistic parameter values: `gamma = beta = 1` and all the
-others zero. -/
-def grParameters : PPNParameters :=
-  { gamma := 1, beta := 1, alpha1 := 0, alpha2 := 0, xi := 0
-    zeta1 := 0, zeta2 := 0, zeta3 := 0, zeta4 := 0 }
+/-- A metric theory is fully conservative (possessing global 4-momentum and angular momentum
+conservation and no preferred-frame effects) when `α₁ = α₂ = α₃ = ζ₁ = ζ₂ = ζ₃ = ζ₄ = 0`. -/
+def IsFullyConservative (P : PPNParameters) : Prop :=
+  P.alpha1 = 0 ∧ P.alpha2 = 0 ∧ P.alpha3 = 0 ∧
+    P.zeta1 = 0 ∧ P.zeta2 = 0 ∧ P.zeta3 = 0 ∧ P.zeta4 = 0
 
-/-- `gamma = 1` for general relativity. -/
-lemma grParameters_gamma : grParameters.gamma = 1 := rfl
+/-- A metric theory is semiconservative (derived from a covariant action principle, so total
+4-momentum is conserved) when `α₃ = ζ₁ = ζ₂ = ζ₃ = ζ₄ = 0`. -/
+def IsSemiconservative (P : PPNParameters) : Prop :=
+  P.alpha3 = 0 ∧ P.zeta1 = 0 ∧ P.zeta2 = 0 ∧ P.zeta3 = 0 ∧ P.zeta4 = 0
 
-/-- `beta = 1` for general relativity. -/
-lemma grParameters_beta : grParameters.beta = 1 := rfl
+/-- Every fully conservative PPN parameter set is semiconservative. -/
+lemma IsFullyConservative.isSemiconservative {P : PPNParameters} (h : IsFullyConservative P) :
+    IsSemiconservative P :=
+  ⟨h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1, h.2.2.2.2.2.2⟩
 
-/-! ## B. The leading metric -/
+/-!
 
-/-- The leading `g_00` component of the PPN metric, `-1 + 2U - 2 beta U^2`,
-with the Newtonian potential `U`. -/
-def ppnG00 (beta U : ℝ) : ℝ := -1 + 2 * U - 2 * beta * U ^ 2
+## B. Embeddings of General Relativity and modified gravity theories
 
-/-- The leading spatial `g_ij` component `(1 + 2 gamma U) delta_ij`. -/
-def ppnGij (gamma U : ℝ) : Fin 3 → Fin 3 → ℝ :=
-  fun i j => (1 + 2 * gamma * U) * (if i = j then 1 else 0)
+Each classical weak-field gravity model maps into `PPNParameters`, allowing unified comparison of
+conservation classes across General Relativity, `BransDickeTheory`, metric `f(R)`, and Nordström.
 
-/-- The `g_00` expansion is `-1 + 2U - 2 beta U^2` by definition. -/
-lemma ppnG00_eq (beta U : ℝ) : ppnG00 beta U = -1 + 2 * U - 2 * beta * U ^ 2 := rfl
+-/
 
-/-- The spatial metric is `(1 + 2 gamma U) delta_ij`. -/
-lemma ppnGij_eq (gamma U : ℝ) (i j : Fin 3) :
-    ppnGij gamma U i j = (1 + 2 * gamma * U) * (if i = j then 1 else 0) := rfl
+/-- PPN parameters of Einstein's General Relativity: `γ = 1, β = 1`, all other parameters `0`. -/
+def grPPN : PPNParameters where
+  gamma := 1
+  beta := 1
+  xi := 0
+  alpha1 := 0
+  alpha2 := 0
+  alpha3 := 0
+  zeta1 := 0
+  zeta2 := 0
+  zeta3 := 0
+  zeta4 := 0
 
-/-- At the GR point the `g_00` component is `-1 + 2U - 2U^2`. -/
-lemma ppnG00_gr (U : ℝ) : ppnG00 grParameters.beta U = -1 + 2 * U - 2 * U ^ 2 := by
-  simp [ppnG00, grParameters]
+/-- PPN parameters of a massless `BransDickeTheory`: `γ = T.gamma`, `β = 1`, all other parameters
+`0`. -/
+noncomputable def bransDickePPN (T : BransDicke.BransDickeTheory) : PPNParameters where
+  gamma := T.gamma
+  beta := 1
+  xi := 0
+  alpha1 := 0
+  alpha2 := 0
+  alpha3 := 0
+  zeta1 := 0
+  zeta2 := 0
+  zeta3 := 0
+  zeta4 := 0
 
-/-- At the GR point the spatial metric is `(1 + 2U) delta_ij`. -/
-lemma ppnGij_gr (U : ℝ) (i j : Fin 3) :
-    ppnGij grParameters.gamma U i j = (1 + 2 * U) * (if i = j then 1 else 0) := by
-  simp [ppnGij, grParameters]
+/-- PPN parameters of unscreened metric `f(R)` gravity (`ω = 0` Brans–Dicke limit):
+`γ = 1/2, β = 1`, all other parameters `0`. -/
+noncomputable def fRMetricPPN : PPNParameters where
+  gamma := 1 / 2
+  beta := 1
+  xi := 0
+  alpha1 := 0
+  alpha2 := 0
+  alpha3 := 0
+  zeta1 := 0
+  zeta2 := 0
+  zeta3 := 0
+  zeta4 := 0
 
-/-! ## C. The Newtonian limit -/
+/-- PPN parameters of Nordström conformally flat scalar gravity:
+`γ = -1, β = 1 / 2`, all other parameters `0`. -/
+noncomputable def nordstromPPN : PPNParameters where
+  gamma := -1
+  beta := 1 / 2
+  xi := 0
+  alpha1 := 0
+  alpha2 := 0
+  alpha3 := 0
+  zeta1 := 0
+  zeta2 := 0
+  zeta3 := 0
+  zeta4 := 0
 
-/-- The `g_00` potential has unit Newtonian slope at `U = 0`:
-`d g_00 / dU = 2`, independent of `beta`. -/
-lemma hasDerivAt_ppnG00 (beta : ℝ) :
-    HasDerivAt (fun U => ppnG00 beta U) 2 0 := by
-  have hg := HasDerivAt.sub
-    (HasDerivAt.add (hasDerivAt_const (0 : ℝ) (-1 : ℝ))
-      (HasDerivAt.const_mul (2 : ℝ) (hasDerivAt_id (0 : ℝ))))
-    (HasDerivAt.const_mul (2 * beta) (HasDerivAt.pow (hasDerivAt_id (0 : ℝ)) 2))
-  have hfun : (fun U => ppnG00 beta U) = (fun U => -1 + 2 * U - 2 * beta * U ^ 2) := by
-    funext U; simp [ppnG00]
-  rw [hfun]
-  convert hg using 1
-  · funext U; simp [Pi.add_apply, Pi.sub_apply]
-  · simp only [id_eq]; norm_num
+/-- General Relativity is a fully conservative PPN theory. -/
+lemma grPPN_isFullyConservative : IsFullyConservative grPPN :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-- The spatial potential has slope `2 gamma delta_ij` at `U = 0`:
-`d g_ij / dU = 2 gamma delta_ij`. -/
-lemma hasDerivAt_ppnGij (gamma : ℝ) (i j : Fin 3) :
-    HasDerivAt (fun U => ppnGij gamma U i j) (2 * gamma * (if i = j then 1 else 0)) 0 := by
-  have hg := HasDerivAt.mul_const
-    (HasDerivAt.add (hasDerivAt_const (0 : ℝ) (1 : ℝ))
-      (HasDerivAt.const_mul (2 * gamma) (hasDerivAt_id (0 : ℝ))))
-    (if i = j then 1 else 0)
-  have hfun : (fun U => ppnGij gamma U i j) =
-      (fun U => (1 + 2 * gamma * U) * (if i = j then 1 else 0)) := by
-    funext U; simp [ppnGij]
-  rw [hfun]
-  convert hg using 1
-  · funext U; simp [Pi.add_apply]
-  · ring
+/-- Brans–Dicke scalar–tensor gravity is a fully conservative PPN theory for every
+`BransDickeTheory`. -/
+lemma bransDickePPN_isFullyConservative (T : BransDicke.BransDickeTheory) :
+    IsFullyConservative (bransDickePPN T) :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-! ## D. Solar-System observables -/
+/-- At `ω = 0`, `bransDickePPN ⟨0⟩` coincides with `fRMetricPPN`. -/
+lemma bransDickePPN_zero_eq_fRMetricPPN : bransDickePPN ⟨0⟩ = fRMetricPPN := by
+  simp [bransDickePPN, fRMetricPPN, BransDicke.BransDickeTheory.gamma, BransDicke.fR_gamma]
 
-/-- The light-deflection factor `(1 + gamma) / 2`, equal to `1` in general
-relativity. -/
+/-!
+
+## C. Solar-system observables and the Nordtvedt SEP parameter
+
+Light deflection, Shapiro delay, perihelion precession, and lunar-laser-ranging SEP bounds depend
+algebraically on the post-Newtonian parameters carried by `PPNParameters`.
+
+-/
+
+/-- Dimensionless gravitational light-deflection factor `(1 + γ) / 2` relative to the General
+Relativity deflection angle `4 G M / (c² b)`. -/
+@[simp]
 noncomputable def lightDeflectionFactor (P : PPNParameters) : ℝ :=
   (1 + P.gamma) / 2
 
-/-- The perihelion-precession factor `(2 + 2 gamma - beta) / 3`, equal to `1` in
-general relativity. -/
+/-- Dimensionless Shapiro radar time-delay factor `(1 + γ) / 2` relative to General Relativity. -/
+@[simp]
+noncomputable def shapiroDelayFactor (P : PPNParameters) : ℝ :=
+  (1 + P.gamma) / 2
+
+/-- Dimensionless perihelion precession factor `(2 + 2 γ - β) / 3` relative to the General
+Relativity advance `6 π G M / (c² a (1 - e²))` for a fully conservative theory. -/
+@[simp]
 noncomputable def perihelionPrecessionFactor (P : PPNParameters) : ℝ :=
   (2 + 2 * P.gamma - P.beta) / 3
 
-/-- The Nordtvedt parameter `eta_N = 4 beta - gamma - 3 - (10/3) xi - alpha_1
-+ (2/3) alpha_2 - (2/3) zeta_1 - (1/3) zeta_2`, equal to `0` in general
-relativity. -/
+/-- The Nordtvedt parameter `η_N = 4 β - γ - 3 - (10/3) ξ - α₁ + (2/3) α₂ - (2/3) ζ₁ - (1/3) ζ₂`
+governing violations of the Strong Equivalence Principle (gravitational self-energy contribution to
+passive-to-active gravitational mass ratio) in lunar laser ranging. -/
+@[simp]
 noncomputable def nordtvedtParameter (P : PPNParameters) : ℝ :=
   4 * P.beta - P.gamma - 3 - (10 / 3) * P.xi - P.alpha1 + (2 / 3) * P.alpha2
     - (2 / 3) * P.zeta1 - (1 / 3) * P.zeta2
 
-/-- In general relativity the light-deflection factor is `1`. -/
-lemma lightDeflectionFactor_gr : lightDeflectionFactor grParameters = 1 := by
-  norm_num [lightDeflectionFactor, grParameters]
-
-/-- In general relativity the perihelion-precession factor is `1`. -/
-lemma perihelionPrecessionFactor_gr : perihelionPrecessionFactor grParameters = 1 := by
-  norm_num [perihelionPrecessionFactor, grParameters]
-
-/-- In general relativity the Nordtvedt parameter is `0`. -/
-lemma nordtvedtParameter_gr : nordtvedtParameter grParameters = 0 := by
-  norm_num [nordtvedtParameter, grParameters]
-
-/-! ## E. Theory parameters: Brans–Dicke -/
-
-/-- The Brans–Dicke post-Newtonian parameter `gamma = (1 + omega)/(2 + omega)`,
-with `omega` the Brans–Dicke coupling.  The general-relativistic limit is the
-`omega -> infinity` limit, approached from below. -/
-noncomputable def bransDickeGamma (omega : ℝ) : ℝ :=
-  (1 + omega) / (2 + omega)
-
-/-- `gamma = 1 - 1/(2 + omega)` for `omega != -2`. -/
-lemma bransDickeGamma_eq (omega : ℝ) (h : omega ≠ -2) :
-    bransDickeGamma omega = 1 - 1 / (2 + omega) := by
-  unfold bransDickeGamma
-  have h2 : 2 + omega ≠ 0 := by intro hz; apply h; linarith
-  field_simp [h2]
-  ring
-
-/-- The Brans–Dicke `gamma` is strictly below the general-relativistic value
-`1` for every `omega > -2`. -/
-lemma bransDickeGamma_lt_one (omega : ℝ) (h : -2 < omega) :
-    bransDickeGamma omega < 1 := by
-  rw [bransDickeGamma_eq omega (by linarith)]
-  have h2 : 0 < 2 + omega := by linarith
-  have hpos : 0 < 1 / (2 + omega) := by positivity
-  linarith
-
-/-- At `omega = 0` the Brans–Dicke parameter is `gamma = 1/2`. -/
-lemma bransDickeGamma_zero : bransDickeGamma 0 = 1 / 2 := by
-  norm_num [bransDickeGamma]
-
-/-- The deviation of the Brans–Dicke `gamma` from the general-relativistic
-value is `1/(2 + omega)`. -/
-lemma one_sub_bransDickeGamma (omega : ℝ) (h : -2 < omega) :
-    1 - bransDickeGamma omega = 1 / (2 + omega) := by
-  rw [bransDickeGamma_eq omega (by linarith)]
-  ring
-
-/-- Solar-System comparison: a bound `1 - gamma < epsilon` on the light-deflection
-deviation (the Cassini-type bound) forces `omega > 1/epsilon - 2`. -/
-lemma bransDickeGamma_cassini (omega ε : ℝ) (hω : -2 < omega) (hε : 0 < ε)
-    (hbound : 1 - bransDickeGamma omega < ε) : 1 / ε - 2 < omega := by
-  rw [one_sub_bransDickeGamma omega hω] at hbound
-  have h2 : 0 < 2 + omega := by linarith
-  rw [div_lt_iff₀ h2] at hbound
-  have hgoal : 1 / ε < 2 + omega := by
-    rw [div_lt_iff₀ hε]
-    linarith
-  linarith
-
-/-! ## F. Theory parameters: TeVeS -/
-
-/-- The TeVeS post-Newtonian parameters (Bekenstein): `gamma = beta = 1`,
-`xi = zeta_1 = ... = zeta_4 = 0`, and the preferred-frame parameters
-`alpha_1, alpha_2` left as data because they are generically nonzero and are
-constrained by Solar-System bounds rather than fixed by the theory. -/
-noncomputable def tevesParameters (alpha1 alpha2 : ℝ) : PPNParameters :=
-  { gamma := 1, beta := 1, alpha1 := alpha1, alpha2 := alpha2, xi := 0
-    zeta1 := 0, zeta2 := 0, zeta3 := 0, zeta4 := 0 }
-
-/-- TeVeS has `gamma = 1`. -/
-lemma tevesParameters_gamma (alpha1 alpha2 : ℝ) :
-    (tevesParameters alpha1 alpha2).gamma = 1 := rfl
-
-/-- TeVeS has `beta = 1`. -/
-lemma tevesParameters_beta (alpha1 alpha2 : ℝ) :
-    (tevesParameters alpha1 alpha2).beta = 1 := rfl
-
-/-- TeVeS has `xi = 0` and `zeta_i = 0`. -/
-lemma tevesParameters_xi_zeta (alpha1 alpha2 : ℝ) :
-    (tevesParameters alpha1 alpha2).xi = 0
-      ∧ (tevesParameters alpha1 alpha2).zeta1 = 0
-      ∧ (tevesParameters alpha1 alpha2).zeta2 = 0
-      ∧ (tevesParameters alpha1 alpha2).zeta3 = 0
-      ∧ (tevesParameters alpha1 alpha2).zeta4 = 0 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> rfl
-
-/-- In TeVeS the light-deflection factor is `1`, as in general relativity. -/
-lemma lightDeflectionFactor_teves (alpha1 alpha2 : ℝ) :
-    lightDeflectionFactor (tevesParameters alpha1 alpha2) = 1 := by
-  norm_num [lightDeflectionFactor, tevesParameters]
-
-/-- In TeVeS the perihelion-precession factor is `1`, as in general relativity. -/
-lemma perihelionPrecessionFactor_teves (alpha1 alpha2 : ℝ) :
-    perihelionPrecessionFactor (tevesParameters alpha1 alpha2) = 1 := by
-  norm_num [perihelionPrecessionFactor, tevesParameters]
-
-/-- In TeVeS the Nordtvedt parameter is `-alpha_1 + (2/3) alpha_2`, so it
-vanishes when the preferred-frame parameters do. -/
-lemma nordtvedtParameter_teves (alpha1 alpha2 : ℝ) :
-    nordtvedtParameter (tevesParameters alpha1 alpha2) = -alpha1 + (2 / 3) * alpha2 := by
-  norm_num [nordtvedtParameter, tevesParameters]
-
-/-! ## G. Theory parameters: MOG / STVG -/
-
-/-- The MOG/STVG post-Newtonian parameters: `beta = 1` and the preferred-frame
-and conservation parameters zero, with `gamma` left as data because the
-Moffat–Toth and Deng–Xie–Huang treatments disagree on its value.  The vector
-couples to matter, so the standard PPN map is conditional. -/
-noncomputable def mogParameters (gamma : ℝ) : PPNParameters :=
-  { gamma := gamma, beta := 1, alpha1 := 0, alpha2 := 0, xi := 0
-    zeta1 := 0, zeta2 := 0, zeta3 := 0, zeta4 := 0 }
-
-/-- In MOG the light-deflection factor is `(1 + gamma) / 2`. -/
-lemma lightDeflectionFactor_mog (gamma : ℝ) :
-    lightDeflectionFactor (mogParameters gamma) = (1 + gamma) / 2 := by
-  simp [lightDeflectionFactor, mogParameters]
-
-/-- In MOG the perihelion-precession factor is `(1 + 2 gamma) / 3`. -/
-lemma perihelionPrecessionFactor_mog (gamma : ℝ) :
-    perihelionPrecessionFactor (mogParameters gamma) = (1 + 2 * gamma) / 3 := by
-  simp [perihelionPrecessionFactor, mogParameters]
-  ring
-
-/-- In MOG the Nordtvedt parameter is `1 - gamma`. -/
-lemma nordtvedtParameter_mog (gamma : ℝ) :
-    nordtvedtParameter (mogParameters gamma) = 1 - gamma := by
-  simp [nordtvedtParameter, mogParameters]
-  ring
-
-/-- The Moffat–Toth treatment (`gamma = 1`) gives the general-relativistic
-light-deflection factor `1`. -/
-lemma lightDeflectionFactor_mog_moffat :
-    lightDeflectionFactor (mogParameters 1) = 1 := by
-  rw [lightDeflectionFactor_mog]
+/-- In General Relativity, the light-deflection factor is `1`. -/
+lemma lightDeflectionFactor_gr : lightDeflectionFactor grPPN = 1 := by
+  simp only [lightDeflectionFactor, grPPN]
   norm_num
 
-/-- The Deng–Xie–Huang treatment (`gamma = 1/3`) gives the light-deflection
-factor `2/3`. -/
-lemma lightDeflectionFactor_mog_deng :
-    lightDeflectionFactor (mogParameters (1 / 3)) = 2 / 3 := by
-  rw [lightDeflectionFactor_mog]
+/-- In Nordström's conformally flat scalar gravity (`γ = -1`), gravitational light deflection
+vanishes identically (`(1 + γ)/2 = 0`). -/
+lemma lightDeflectionFactor_nordstrom : lightDeflectionFactor nordstromPPN = 0 := by
+  simp only [lightDeflectionFactor, nordstromPPN]
   norm_num
 
-end GeneralRelativity
+/-- In unscreened metric `f(R)` gravity (`γ = 1/2`), light deflection is `3/4` of the General
+Relativity prediction. -/
+lemma lightDeflectionFactor_fRMetric : lightDeflectionFactor fRMetricPPN = 3 / 4 := by
+  simp only [lightDeflectionFactor, fRMetricPPN]
+  norm_num
+
+/-- In General Relativity, the perihelion precession factor is `1`. -/
+lemma perihelionPrecessionFactor_gr : perihelionPrecessionFactor grPPN = 1 := by
+  simp only [perihelionPrecessionFactor, grPPN]
+  norm_num
+
+/-- In Nordström's theory (`γ = -1, β = 1/2`), the perihelion precession factor is `-1/6`
+(retrograde advance of `-1/6` times the Einstein value). -/
+lemma perihelionPrecessionFactor_nordstrom :
+    perihelionPrecessionFactor nordstromPPN = -1 / 6 := by
+  simp only [perihelionPrecessionFactor, nordstromPPN]
+  norm_num
+
+/-- In Brans–Dicke theory (`2 + T.ω ≠ 0`), the perihelion precession factor is
+`(4 + 3 ω) / (6 + 3 ω)`. -/
+lemma perihelionPrecessionFactor_bransDicke (T : BransDicke.BransDickeTheory)
+    (hω : 2 + T.ω ≠ 0) :
+    perihelionPrecessionFactor (bransDickePPN T) = (4 + 3 * T.ω) / (6 + 3 * T.ω) := by
+  have h3 : 6 + 3 * T.ω ≠ 0 := by intro h; apply hω; linarith
+  simp only [perihelionPrecessionFactor, bransDickePPN, BransDicke.BransDickeTheory.gamma]
+  rw [BransDicke.gamma_eq_one_sub T.ω hω, div_eq_div_iff (by norm_num) h3]
+  field_simp [hω]
+  ring
+
+/-- General Relativity satisfies the Strong Equivalence Principle identically (`η_N = 0`). -/
+lemma nordtvedtParameter_gr : nordtvedtParameter grPPN = 0 := by
+  simp only [nordtvedtParameter, grPPN]
+  norm_num
+
+/-- In Brans–Dicke gravity (`2 + T.ω ≠ 0`), the Nordtvedt Strong Equivalence Principle violation
+parameter is `η_N = 1 / (2 + ω)`. -/
+lemma nordtvedtParameter_bransDicke (T : BransDicke.BransDickeTheory) (hω : 2 + T.ω ≠ 0) :
+    nordtvedtParameter (bransDickePPN T) = 1 / (2 + T.ω) := by
+  simp only [nordtvedtParameter, bransDickePPN]
+  rw [BransDicke.BransDickeTheory.gamma_eq_one_sub T hω]
+  ring
+
+/-- In unscreened metric `f(R)` gravity (`γ = 1/2, β = 1`), the Nordtvedt parameter is
+`η_N = 1/2`. -/
+lemma nordtvedtParameter_fRMetric : nordtvedtParameter fRMetricPPN = 1 / 2 := by
+  simp only [nordtvedtParameter, fRMetricPPN]
+  norm_num
+
+/-- Cassini solar-system bound lifted to `bransDickePPN`: `T.ω > 40000` implies
+`grPPN.gamma - (bransDickePPN T).gamma < 1 / 40000` and
+`nordtvedtParameter (bransDickePPN T) < 1 / 40000`. -/
+lemma cassini_deviation_bransDickePPN (T : BransDicke.BransDickeTheory) (hω : 40000 < T.ω) :
+    grPPN.gamma - (bransDickePPN T).gamma < 1 / 40000 ∧
+      nordtvedtParameter (bransDickePPN T) < 1 / 40000 := by
+  have h1 := BransDicke.BransDickeTheory.cassini_deviation T hω
+  have h2 : 2 + T.ω ≠ 0 := by linarith
+  have h3 := nordtvedtParameter_bransDicke T h2
+  have h4 := BransDicke.BransDickeTheory.gamma_eq_one_sub T h2
+  rw [h3]
+  simp only [grPPN, bransDickePPN, BransDicke.BransDickeTheory.gamma] at *
+  constructor <;> linarith
+
+end PPN
+
+end GeneralRelativity.Modified

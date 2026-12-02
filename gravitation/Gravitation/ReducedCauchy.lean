@@ -1,8 +1,26 @@
 /-
-Copyright (c) 2026 The Gravitation formalisation contributors.
+Copyright (c) 2026 Alex Vergara Gil.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alex Vergara Gil
+-/
 
-# M3: Reduced Cauchy problem in wave gauge and symmetry-reduced Einstein evolution
+module
+
+public import Gravitation.ReducedWave3D
+public import Gravitation.LinearizedWaveGauge
+public import Gravitation.CauchyInterfaces
+public import Gravitation.Cosmology.FLRW.Basic
+public import Gravitation.Relativity.Metrics.CoordinateMetric
+public import Mathlib.Analysis.ODE.ExistUnique
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+
+/-!
+
+# Reduced Cauchy problem in wave gauge and symmetry-reduced Einstein evolution
+
+## i. Overview
 
 This module instantiates `ReducedLocalExistenceCertificate` in two concrete
 settings, together with directional 3D wave existence and the nonlinear harmonic
@@ -30,39 +48,59 @@ Scope boundary: this proves reduced local existence and uniqueness for the 3D
 linear wave-gauge system on a box and for the nonlinear 4D FLRW reduced
 Einstein ODE, not Choquet–Bruhat's full 1952 `H^s(ℝ³)` quasilinear symmetric
 hyperbolic theorem without symmetry.
+
+## ii. Key results
+
+- `directionalWave3D_wave_equation`, `directionalWave3D_cauchy_data` : a
+  directional 3D plane wave solves the wave equation and attains its Cauchy data.
+- `spatialLaplacian3D_add` : the coordinate Laplacian is linear on sums.
+- `harmonicGaugeCond`, `minkowski_harmonicGauge` : the nonlinear harmonic gauge
+  condition and its Minkowski instance.
+- `linearizedBox_reducedLocalExistence`, `ttWave_reduced_solution` : the
+  certificate for the linearized 3D wave-gauge system, with a nontrivial
+  transverse-traceless solution.
+- `flrw_reducedLocalExistence` : the certificate for the nonlinear 4D flat
+  FLRW reduced Einstein ODE.
+
+## iii. Table of contents
+
+- A. Directional 3D plane waves and superposition
+- B. Nonlinear harmonic (wave) gauge condition
+- C. Linearized 3D wave-gauge reduced Cauchy problem on a box
+- D. Nonlinear 4D flat FLRW reduced Einstein Cauchy problem
+
+## iv. References
+
+* L. C. Evans, *Partial Differential Equations*, 2nd ed., AMS, 2010, §2.4.
+  [ref: Evans2010PDE]
+* R. M. Wald, *General Relativity*, University of Chicago Press, 1984, Ch. 7.
+  [ref: wald_1984_general_relativity]
+
 -/
-
-module
-
-public import Gravitation.ReducedWave3D
-public import Gravitation.LinearizedWaveGauge
-public import Gravitation.CauchyInterfaces
-public import Gravitation.Cosmology.FLRW.Basic
-public import Gravitation.Relativity.Metrics.CoordinateMetric
-public import Mathlib.Analysis.ODE.ExistUnique
-public import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 @[expose] public section
 
 open MeasureTheory BoxIntegral Metric Set
 open scoped Topology ContDiff NNReal
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Metrics
+
+open GeneralRelativity.Linearized
+
+namespace GeneralRelativity.InitialData
 
 /-! ## A. Directional 3D plane waves and superposition -/
 
 /-- The 3D Euclidean inner product `k · x = ∑ i, k i * x i`. -/
-noncomputable def dot3 (k x : Space3) : ℝ :=
+noncomputable def dot3 (k x : SpaceChart) : ℝ :=
   ∑ i : Fin 3, k i * x i
 
 /-- A 3D d'Alembert plane wave propagating along an arbitrary wavevector `k`:
 `u(t, x) = dAlembert f g t (k · x)`. -/
-noncomputable def directionalWave3D (k : Space3) (f g : ℝ → ℝ) (t : ℝ) (x : Space3) : ℝ :=
+noncomputable def directionalWave3D (k : SpaceChart) (f g : ℝ → ℝ) (t : ℝ) (x : SpaceChart) : ℝ :=
   dAlembert f g t (dot3 k x)
 
-private lemma hasDerivAt_dot3_update (k x : Space3) (i : Fin 3) (s : ℝ) :
+private lemma hasDerivAt_dot3_update (k x : SpaceChart) (i : Fin 3) (s : ℝ) :
     HasDerivAt (fun u : ℝ => dot3 k (Function.update x i u)) (k i) s := by
   fin_cases i
   · change HasDerivAt (fun u : ℝ => dot3 k (Function.update x 0 u)) (k 0) s
@@ -85,8 +123,8 @@ private lemma hasDerivAt_dot3_update (k x : Space3) (i : Fin 3) (s : ℝ) :
     simpa using ((hasDerivAt_id s).const_mul (k 2)).add_const (k 0 * x 0 + k 1 * x 1)
 
 private lemma coordDeriv_directionalWave3D
-    (k : Space3) (f g f' : ℝ → ℝ) (hf : ∀ y, HasDerivAt f (f' y) y)
-    (hg : Continuous g) (t : ℝ) (x : Space3) (i : Fin 3) :
+    (k : SpaceChart) (f g f' : ℝ → ℝ) (hf : ∀ y, HasDerivAt f (f' y) y)
+    (hg : Continuous g) (t : ℝ) (x : SpaceChart) (i : Fin 3) :
     coordDeriv (directionalWave3D k f g t) i x =
       k i * ((f' (dot3 k x + t) + f' (dot3 k x - t)) / 2 +
         (g (dot3 k x + t) - g (dot3 k x - t)) / 2) := by
@@ -105,17 +143,17 @@ private lemma coordDeriv_directionalWave3D
   ring
 
 private lemma coordDeriv2_directionalWave3D
-    (k : Space3) (f g f' f'' g' : ℝ → ℝ)
+    (k : SpaceChart) (f g f' f'' g' : ℝ → ℝ)
     (hf : ∀ y, HasDerivAt f (f' y) y)
     (hf' : ∀ y, HasDerivAt f' (f'' y) y)
     (hg : ∀ y, HasDerivAt g (g' y) y)
-    (hgc : Continuous g) (t : ℝ) (x : Space3) (i : Fin 3) :
+    (hgc : Continuous g) (t : ℝ) (x : SpaceChart) (i : Fin 3) :
     coordDeriv2 (directionalWave3D k f g t) i x =
       k i ^ 2 * ((f'' (dot3 k x + t) + f'' (dot3 k x - t)) / 2 +
         (g' (dot3 k x + t) - g' (dot3 k x - t)) / 2) := by
   unfold coordDeriv2
-  have hfun : (fun y : Space3 => coordDeriv (directionalWave3D k f g t) i y) =
-      fun y : Space3 =>
+  have hfun : (fun y : SpaceChart => coordDeriv (directionalWave3D k f g t) i y) =
+      fun y : SpaceChart =>
         k i * ((f' (dot3 k y + t) + f' (dot3 k y - t)) / 2 +
           (g (dot3 k y + t) - g (dot3 k y - t)) / 2) := by
     funext y
@@ -143,13 +181,13 @@ private lemma coordDeriv2_directionalWave3D
 
 /-- For any unit wavevector `∑ i, (k i)² = 1`, `directionalWave3D k f g` solves
 the 3D coordinate wave equation `∂ₜ² u = Δ u`. -/
-theorem directionalWave3D_wave_equation
-    (k : Space3) (hk : (∑ i : Fin 3, k i ^ 2) = 1)
+lemma directionalWave3D_wave_equation
+    (k : SpaceChart) (hk : (∑ i : Fin 3, k i ^ 2) = 1)
     (f g f' f'' g' : ℝ → ℝ)
     (hf : ∀ y, HasDerivAt f (f' y) y)
     (hf' : ∀ y, HasDerivAt f' (f'' y) y)
     (hg : ∀ y, HasDerivAt g (g' y) y)
-    (hgc : Continuous g) (t : ℝ) (x : Space3) :
+    (hgc : Continuous g) (t : ℝ) (x : SpaceChart) :
     deriv (fun s : ℝ => deriv (fun s : ℝ => directionalWave3D k f g s x) s) t =
       spatialLaplacian3D (directionalWave3D k f g t) x := by
   have hlap : spatialLaplacian3D (directionalWave3D k f g t) x =
@@ -175,23 +213,23 @@ theorem directionalWave3D_wave_equation
   rw [htime, (hasDerivAt_waveT f' g f'' g' hf' hg t (dot3 k x)).deriv]
 
 /-- `directionalWave3D` attains the prescribed Cauchy data `(f (k · x), g (k · x))`. -/
-theorem directionalWave3D_cauchy_data
-    (k : Space3) (f g f' : ℝ → ℝ) (hf : ∀ y, HasDerivAt f (f' y) y)
-    (hg : Continuous g) (x : Space3) :
+lemma directionalWave3D_cauchy_data
+    (k : SpaceChart) (f g f' : ℝ → ℝ) (hf : ∀ y, HasDerivAt f (f' y) y)
+    (hg : Continuous g) (x : SpaceChart) :
     directionalWave3D k f g 0 x = f (dot3 k x) ∧
       HasDerivAt (fun t : ℝ => directionalWave3D k f g t x) (g (dot3 k x)) 0 :=
   ⟨by simp [directionalWave3D, dAlembert_zero],
     hasDerivAt_dAlembert_zero f g f' hf hg (dot3 k x)⟩
 
 /-- Superposition of coordinate derivatives along axis `i`. -/
-lemma coordDeriv_add (u v : Space3 → ℝ) (i : Fin 3) (x : Space3)
+lemma coordDeriv_add (u v : SpaceChart → ℝ) (i : Fin 3) (x : SpaceChart)
     (hu : DifferentiableAt ℝ (fun s => u (Function.update x i s)) (x i))
     (hv : DifferentiableAt ℝ (fun s => v (Function.update x i s)) (x i)) :
     coordDeriv (fun y => u y + v y) i x = coordDeriv u i x + coordDeriv v i x :=
   deriv_add hu hv
 
 /-- Superposition of the 3D coordinate Laplacian on sums of solutions. -/
-theorem spatialLaplacian3D_add (u v : Space3 → ℝ) (x : Space3)
+lemma spatialLaplacian3D_add (u v : SpaceChart → ℝ) (x : SpaceChart)
     (hu : ∀ i : Fin 3, DifferentiableAt ℝ
       (fun s => coordDeriv u i (Function.update x i s)) (x i))
     (hv : ∀ i : Fin 3, DifferentiableAt ℝ
@@ -231,17 +269,18 @@ spacetime chart point `x`. -/
 noncomputable def harmonicGaugeCond (g ginv : (Fin 4 → ℝ) → Tensor2 4)
     (x : Fin 4 → ℝ) (μ : Fin 4) : Prop :=
   (∑ α : Fin 4, ∑ β : Fin 4,
-    ginv x α β * CoordinateCurvature.christoffel g ginv x μ α β) = 0
+    ginv x α β * GeneralRelativity.Metrics.christoffel g ginv x μ α β) = 0
 
 /-- Minkowski spacetime satisfies the nonlinear harmonic gauge condition
 identically. -/
-theorem minkowski_harmonicGauge (x : Fin 4 → ℝ) (μ : Fin 4) :
+lemma minkowski_harmonicGauge (x : Fin 4 → ℝ) (μ : Fin 4) :
     harmonicGaugeCond (fun _ => minkowski.g) (fun _ => minkowski.ginv) x μ := by
   unfold harmonicGaugeCond
-  have hG : ∀ α β, CoordinateCurvature.christoffel (fun _ => minkowski.g) (fun _ => minkowski.ginv)
+  have hG : ∀ α β, GeneralRelativity.Metrics.christoffel (fun _ => minkowski.g) (fun _ =>
+      minkowski.ginv)
       x μ α β = 0 := by
     intro α β
-    simp [CoordinateCurvature.christoffel, CoordinateCurvature.coordDeriv_const]
+    simp [christoffel, CoordinateCurvature.coordDeriv_const]
   simp [hG]
 
 /-! ## C. Linearized 3D wave-gauge reduced Cauchy problem on a box -/
@@ -251,9 +290,12 @@ initial velocity and spatial gradient so Cauchy data uniqueness determines the
 entire value uniquely via `WaveUniqueness3D`. -/
 @[ext]
 structure LinearizedBoxField (I : BoxIntegral.Box (Fin 3)) where
-  val : ℝ → {x : Space3 // x ∈ BoxIntegral.Box.Icc I} → ℝ
-  vel0 : Space3 → ℝ
-  grad0 : Space3 → Space3
+  /-- The spacetime field value at a time and a spatial point in `I`. -/
+  val : ℝ → {x : SpaceChart // x ∈ BoxIntegral.Box.Icc I} → ℝ
+  /-- The initial velocity of the field. -/
+  vel0 : SpaceChart → ℝ
+  /-- The initial spatial gradient of the field. -/
+  grad0 : SpaceChart → SpaceChart
 
 /-- The canonical zero wave-gauge field on `I`. -/
 def LinearizedBoxField.zero (I : BoxIntegral.Box (Fin 3)) : LinearizedBoxField I where
@@ -268,24 +310,24 @@ noncomputable def linearizedBoxReducedProblem (I : BoxIntegral.Box (Fin 3)) :
   data := minkowskiChartInitialData
   Solution := LinearizedBoxField I
   IsSolution := fun F =>
-    ∃ (u ut : ℝ → Space3 → ℝ) (grad : ℝ → Space3 → Space3)
-      (utt : ℝ → Space3 → ℝ) (gradt : ℝ → Space3 → Space3)
-      (Dut : ℝ → Space3 → Space3 →L[ℝ] ℝ)
-      (Dgrad : ℝ → Space3 → Space3 →L[ℝ] Space3)
-      (lap : ℝ → Space3 → ℝ) (M : ℝ),
+    ∃ (u ut : ℝ → SpaceChart → ℝ) (grad : ℝ → SpaceChart → SpaceChart)
+      (utt : ℝ → SpaceChart → ℝ) (gradt : ℝ → SpaceChart → SpaceChart)
+      (Dut : ℝ → SpaceChart → SpaceChart →L[ℝ] ℝ)
+      (Dgrad : ℝ → SpaceChart → SpaceChart →L[ℝ] SpaceChart)
+      (lap : ℝ → SpaceChart → ℝ) (M : ℝ),
       WaveSolution3D u ut grad utt gradt Dut Dgrad lap I M ∧
-      (∀ t (x : Space3) (hx : x ∈ BoxIntegral.Box.Icc I), F.val t ⟨x, hx⟩ = u t x) ∧
+      (∀ t (x : SpaceChart) (hx : x ∈ BoxIntegral.Box.Icc I), F.val t ⟨x, hx⟩ = u t x) ∧
       (∀ x, x ∉ BoxIntegral.Box.Icc I → u 0 x = 0) ∧
       ut 0 = F.vel0 ∧
       grad 0 = F.grad0
   HasCauchyData := fun F =>
-    (∀ (x : Space3) (hx : x ∈ BoxIntegral.Box.Icc I), F.val 0 ⟨x, hx⟩ = 0) ∧
+    (∀ (x : SpaceChart) (hx : x ∈ BoxIntegral.Box.Icc I), F.val 0 ⟨x, hx⟩ = 0) ∧
     F.vel0 = 0 ∧
     F.grad0 = 0
   IsWaveGauge := fun F =>
     ∃ P : Linearized.MetricPerturbation,
       (∀ y, Linearized.WaveGaugePerturbation P y) ∧
-      (∀ t (x : Space3) (hx : x ∈ BoxIntegral.Box.Icc I),
+      (∀ t (x : SpaceChart) (hx : x ∈ BoxIntegral.Box.Icc I),
         F.val t ⟨x, hx⟩ = P.h ![t, x 0, x 1, x 2] 1 1)
 
 private lemma zero_waveSolution3D (I : BoxIntegral.Box (Fin 3)) :
@@ -297,7 +339,7 @@ private lemma zero_waveSolution3D (I : BoxIntegral.Box (Fin 3)) :
     hu_face_upper := fun _ _ _ => rfl
     hu_face_lower := fun _ _ _ => rfl
     hut := fun s x => hasDerivAt_const s (0 : ℝ)
-    hgrad := fun s x => hasDerivAt_const s (0 : Space3)
+    hgrad := fun s x => hasDerivAt_const s (0 : SpaceChart)
     hut_cont := continuous_const
     hgrad_cont := continuous_const
     hutt_cont := continuous_const
@@ -305,7 +347,7 @@ private lemma zero_waveSolution3D (I : BoxIntegral.Box (Fin 3)) :
     hbound := fun s x => by
       simp [waveEnergy3DDerivIntegrand]
     hut_spatial := fun t x => hasFDerivAt_const (0 : ℝ) x
-    hgrad_spatial := fun t x => hasFDerivAt_const (0 : Space3) x
+    hgrad_spatial := fun t x => hasFDerivAt_const (0 : SpaceChart) x
     hlap := fun _ _ => by simp
     hgradut := fun _ _ _ => by simp
     hwave := fun _ _ => rfl
@@ -326,17 +368,17 @@ private lemma eq_zero_of_linearizedBoxSol (I : BoxIntegral.Box (Fin 3))
     F = LinearizedBoxField.zero I := by
   rcases hsol with ⟨u, ut, grad, utt, gradt, Dut, Dgrad, lap, M, hS, hval, hout, hvel, hgrad⟩
   rcases hdata with ⟨hv0, hvel0, hgrad0⟩
-  have hinit_all : ∀ x : Space3, u 0 x = 0 := by
+  have hinit_all : ∀ x : SpaceChart, u 0 x = 0 := by
     intro x
     by_cases hx : x ∈ BoxIntegral.Box.Icc I
     · rw [← hval 0 x hx, hv0 x hx]
     · exact hout x hx
-  have hvel_all : ∀ x : Space3, ut 0 x = 0 := by
+  have hvel_all : ∀ x : SpaceChart, ut 0 x = 0 := by
     intro x
     have h := congrFun hvel x
     rw [h, hvel0]
     rfl
-  have hgrad_all : ∀ (x : Space3) (i : Fin 3), grad 0 x i = 0 := by
+  have hgrad_all : ∀ (x : SpaceChart) (i : Fin 3), grad 0 x i = 0 := by
     intro x i
     have h := congrFun (congrFun hgrad x) i
     rw [h, hgrad0]
@@ -348,10 +390,10 @@ private lemma eq_zero_of_linearizedBoxSol (I : BoxIntegral.Box (Fin 3))
   · simp [hvel0, LinearizedBoxField.zero]
   · simp [hgrad0, LinearizedBoxField.zero]
 
-/-- **M3 Certificate (Linearized 3D wave-gauge system)**: inhabits
+/-- **Certificate for the linearized 3D wave-gauge system**: inhabits
 `ReducedLocalExistenceCertificate` on any closed 3D spatial box `I`, using
 `Linearized.ttWave_waveGauge` and `WaveUniqueness3D.wave_zero_of_zero_data3D`. -/
-theorem linearizedBox_reducedLocalExistence (I : BoxIntegral.Box (Fin 3)) :
+lemma linearizedBox_reducedLocalExistence (I : BoxIntegral.Box (Fin 3)) :
     ReducedLocalExistenceCertificate (linearizedBoxReducedProblem I) where
   local_existence := by
     refine ⟨LinearizedBoxField.zero I, ?_, ?_, ?_⟩
@@ -370,12 +412,12 @@ theorem linearizedBox_reducedLocalExistence (I : BoxIntegral.Box (Fin 3)) :
 wave `ttWave hPlus hCross f` (for any `C²` waveform `f`) solves both the 4D
 wave-gauge linearized vacuum equations (`G^{(1)} = 0`, Lorenz gauge) and the 3D
 directional wave equation along `e₃`. -/
-theorem ttWave_reduced_solution (hPlus hCross : ℝ) (f f' f'' : ℝ → ℝ)
+lemma ttWave_reduced_solution (hPlus hCross : ℝ) (f f' f'' : ℝ → ℝ)
     (hf : ContDiff ℝ 2 f) (hf1 : ∀ z, HasDerivAt f (f' z) z)
     (hf2 : ∀ z, HasDerivAt f' (f'' z) z) :
     (∀ y, Linearized.WaveGaugePerturbation (Linearized.ttWave hPlus hCross f) y) ∧
       (∀ y i j, Linearized.linearizedEinstein (Linearized.ttWave hPlus hCross f) y i j = 0) ∧
-      (∀ t (x : Space3),
+      (∀ t (x : SpaceChart),
         let f0 : ℝ → ℝ := fun z => hPlus * f (-z)
         let g0 : ℝ → ℝ := fun z => hPlus * f' (-z)
         deriv (fun s : ℝ => deriv (fun s : ℝ =>
@@ -456,6 +498,23 @@ lemma contDiffAt_flrwField (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
     hnum.div hden (mul_ne_zero two_ne_zero ha₀)
   exact h1.prodMk hdiv
 
+/-- The ball `closedBall (a₀, v₀) (|a₀| / 2)` keeps the first coordinate away from
+zero and bounds both coordinates, uniformly in the point. -/
+private lemma flrwBall_bounds (a₀ v₀ : ℝ) {p : ℝ × ℝ}
+    (hp : p ∈ closedBall (a₀, v₀) (|a₀| / 2)) :
+    |a₀| / 2 ≤ |p.1| ∧ |p.1| ≤ 3 * |a₀| / 2 ∧ |p.2| ≤ |v₀| + |a₀| / 2 := by
+  rw [mem_closedBall, dist_eq_norm, Prod.norm_def] at hp
+  have hp1_sub : |p.1 - a₀| ≤ |a₀| / 2 := le_trans (le_max_left _ _) hp
+  have hp2_sub : |p.2 - v₀| ≤ |a₀| / 2 := le_trans (le_max_right _ _) hp
+  refine ⟨?_, ?_, ?_⟩
+  · have := abs_sub_abs_le_abs_sub a₀ p.1
+    rw [abs_sub_comm a₀ p.1] at this
+    linarith
+  · have := abs_add_le (p.1 - a₀) a₀
+    simpa using le_trans this (by linarith)
+  · have := abs_add_le (p.2 - v₀) v₀
+    simpa using le_trans this (by linarith)
+
 /-- Elementary explicit Lipschitz constant for `flrwField Λ` on
 `closedBall (a₀, v₀) (|a₀| / 2)`. -/
 lemma flrwField_lipschitzOn (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
@@ -470,34 +529,11 @@ lemma flrwField_lipschitzOn (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
   refine ⟨K, ?_⟩
   rw [lipschitzOnWith_iff_dist_le_mul]
   intro p hp q hq
-  rw [mem_closedBall, dist_eq_norm, Prod.norm_def] at hp hq
-  have hp1_sub : |p.1 - a₀| ≤ |a₀| / 2 := le_trans (le_max_left _ _) hp
-  have hp2_sub : |p.2 - v₀| ≤ |a₀| / 2 := le_trans (le_max_right _ _) hp
-  have hq1_sub : |q.1 - a₀| ≤ |a₀| / 2 := le_trans (le_max_left _ _) hq
-  have hq2_sub : |q.2 - v₀| ≤ |a₀| / 2 := le_trans (le_max_right _ _) hq
+  obtain ⟨hp1_lb, hp1_ub, hp2_ub⟩ := flrwBall_bounds a₀ v₀ hp
+  obtain ⟨hq1_lb, hq1_ub, hq2_ub⟩ := flrwBall_bounds a₀ v₀ hq
   have ha_pos : 0 < |a₀| := abs_pos.mpr ha₀
-  have hp1_lb : |a₀| / 2 ≤ |p.1| := by
-    have := abs_sub_abs_le_abs_sub a₀ p.1
-    rw [abs_sub_comm a₀ p.1] at this
-    linarith
-  have hq1_lb : |a₀| / 2 ≤ |q.1| := by
-    have := abs_sub_abs_le_abs_sub a₀ q.1
-    rw [abs_sub_comm a₀ q.1] at this
-    linarith
   have hp1_ne : p.1 ≠ 0 := abs_pos.mp (by linarith)
   have hq1_ne : q.1 ≠ 0 := abs_pos.mp (by linarith)
-  have hp1_ub : |p.1| ≤ 3 * |a₀| / 2 := by
-    have := abs_add_le (p.1 - a₀) a₀
-    simpa using le_trans this (by linarith)
-  have hq1_ub : |q.1| ≤ 3 * |a₀| / 2 := by
-    have := abs_add_le (q.1 - a₀) a₀
-    simpa using le_trans this (by linarith)
-  have hp2_ub : |p.2| ≤ |v₀| + |a₀| / 2 := by
-    have := abs_add_le (p.2 - v₀) v₀
-    simpa using le_trans this (by linarith)
-  have hq2_ub : |q.2| ≤ |v₀| + |a₀| / 2 := by
-    have := abs_add_le (q.2 - v₀) v₀
-    simpa using le_trans this (by linarith)
   have hden_lb : |a₀| ^ 2 / 2 ≤ |2 * p.1 * q.1| := by
     rw [abs_mul, abs_mul, abs_of_pos (zero_lt_two (α := ℝ))]
     nlinarith [abs_nonneg p.1, abs_nonneg q.1]
@@ -586,7 +622,8 @@ lemma flrw_ivp_exists_in_ball (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
         HasDerivAt z (flrwField Λ (z t)) t ∧
         z t ∈ closedBall (a₀, v₀) (|a₀| / 2) := by
   have hf := contDiffAt_flrwField Λ a₀ v₀ ha₀
-  obtain ⟨z, hz0, ε, hε, hz⟩ := hf.exists_forall_mem_closedBall_exists_eq_forall_mem_Ioo_hasDerivAt₀ 0
+  obtain ⟨z, hz0, ε, hε, hz⟩ :=
+    hf.exists_forall_mem_closedBall_exists_eq_forall_mem_Ioo_hasDerivAt₀ 0
   have hz' : ∀ t ∈ Ioo (-ε) ε, HasDerivAt z (flrwField Λ (z t)) t := by
     intro t ht
     exact hz t (by simpa using ht)
@@ -621,6 +658,7 @@ lemma flrwLocalRadius_pos (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
 Einstein ODE `2 a a'' + (a')² = Λ a²`. -/
 @[ext]
 structure FLRWReducedSol (δ : ℝ) where
+  /-- The scale factor and its derivative along the interval `Ioo (-δ) δ`. -/
   val : {t : ℝ // t ∈ Ioo (-δ) δ} → ℝ × ℝ
 
 /-- The nonlinear 4D flat FLRW reduced Einstein Cauchy problem packaged as a
@@ -642,12 +680,12 @@ noncomputable def flrwReducedProblem (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
     ∀ t (ht : t ∈ Ioo (-flrwLocalRadius Λ a₀ v₀ ha₀) (flrwLocalRadius Λ a₀ v₀ ha₀)),
       (u.val ⟨t, ht⟩).1 ≠ 0
 
-/-- **M3 Certificate (Nonlinear 4D flat FLRW reduced Einstein system)**:
+/-- **Certificate for the nonlinear 4D flat FLRW reduced Einstein system**:
 inhabits `ReducedLocalExistenceCertificate` via Mathlib's Picard–Lindelöf
 existence (`ContDiffAt.exists_forall_mem_closedBall_exists_eq_forall_mem_Ioo_hasDerivAt₀`)
 and uniqueness (`ODE_solution_unique_of_mem_Ioo`) with an explicit Lipschitz
 bound on the FLRW phase-space vector field. -/
-theorem flrw_reducedLocalExistence (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
+lemma flrw_reducedLocalExistence (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
     ReducedLocalExistenceCertificate (flrwReducedProblem Λ a₀ v₀ ha₀) where
   local_existence := by
     have hspec := (Classical.choose_spec (flrw_ivp_exists_in_ball Λ a₀ v₀ ha₀)).2
@@ -683,4 +721,4 @@ theorem flrw_reducedLocalExistence (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
     funext t
     rw [(hz₁ t.1 t.2).1, (hz₂ t.1 t.2).1, heq t.2]
 
-end GeneralRelativity
+end GeneralRelativity.InitialData

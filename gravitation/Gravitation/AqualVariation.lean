@@ -6,6 +6,8 @@ Authors: Alex Vergara Gil
 module
 
 public import Gravitation.MondFieldTheory
+public import Gravitation.Mathematics.Analysis.SecondDifference
+public import Gravitation.Mathematics.GraphDivergence
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 public import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -59,7 +61,7 @@ its derivative data and the identification `F' = mu ∘ sqrt` as hypotheses.
 - `aqualEulerLagrangeResidual_eq` : the residual is the AQUAL residual divided
   by `4 pi G`.
 - `aqual_euler_lagrange_iff` : stationarity is the MOND field equation.
-- `sum_link_mul_difference` : summation by parts on a finite graph.
+- `GraphDivergence.sum_link_mul_difference` : summation by parts on a finite graph.
 - `discrete_stationary_iff` : stationarity of the discrete action is the
   discrete Euler-Lagrange equation away from a chosen Dirichlet set.
 - `quadraticProfile_stationary` : the exact quadratic solution on a three-site
@@ -76,8 +78,9 @@ its derivative data and the identification `F' = mu ∘ sqrt` as hypotheses.
   arbitrary nonlinear free function.
 - `sampledPath_residual_eq`, `sampledPath_residual_tendsto` : the discrete
   residual of a sampled profile and its continuum limit.
-- `secondDifference_tendsto`, `sampledPath_residual_tendsto_of_contDiff` : the
-  `C^2` Taylor limit and the unconditional fixed-site residual convergence.
+- `secondDifference_tendsto` (`Mathematics/Analysis/SecondDifference.lean`),
+  `sampledPath_residual_tendsto_of_contDiff` : the `C^2` Taylor limit and the
+  unconditional fixed-site residual convergence.
 - `hasDerivAt_aqualAction1D_of_hasDerivAt`,
   `hasDerivAt_aqualActionLine_of_support` : the global-derivative and
   compact-support whole-line versions.
@@ -97,13 +100,15 @@ its derivative data and the identification `F' = mu ∘ sqrt` as hypotheses.
 
 ## iv. References
 
-* J. Bekenstein, M. Milgrom, ApJ 286 (1984) 7.
-* M. Milgrom, ApJ 270 (1983) 365.
+* J. Bekenstein, M. Milgrom, *Does the missing mass problem signal the breakdown of
+  Newtonian gravity?*, ApJ 286 (1984) 7. [ref: BekensteinMilgrom1984]
+* M. Milgrom, *A modification of the Newtonian dynamics as a possible alternative to
+  the hidden mass hypothesis*, ApJ 270 (1983) 365. [ref: Milgrom1983a]
 -/
 
 @[expose] public section
 
-namespace GeneralRelativity
+namespace GeneralRelativity.Modified
 
 /-! ## A. The free function and the one-dimensional density -/
 
@@ -165,7 +170,7 @@ lemma aqualEulerLagrangeResidual_eq (a0 G rho phi' phi'' : ℝ) (F' F'' : ℝ �
 
 /-- Stationarity of the one-dimensional AQUAL action is the MOND field equation,
 with the one-dimensional divergence playing the role of `div (mu grad phi)`. -/
-theorem aqual_euler_lagrange_iff (a0 G rho phi' phi'' : ℝ) (F' F'' : ℝ → ℝ)
+lemma aqual_euler_lagrange_iff (a0 G rho phi' phi'' : ℝ) (F' F'' : ℝ → ℝ)
     (hG : G ≠ 0) :
     aqualEulerLagrangeResidual a0 G rho phi' phi'' F' F'' = 0 ↔
       IsAqualSolution G rho (aqualDivergence1D a0 phi' phi'' F' F'') := by
@@ -195,7 +200,7 @@ theorem aqual_euler_lagrange_iff (a0 G rho phi' phi'' : ℝ) (F' F'' : ℝ → �
 
 /-- With the free function's derivative data, stationarity of the
 one-dimensional AQUAL action is the MOND field equation. -/
-theorem aqualFreeFunction_stationary_iff (A : AqualFreeFunction) (a0 G rho phi' phi'' : ℝ)
+lemma aqualFreeFunction_stationary_iff (A : AqualFreeFunction) (a0 G rho phi' phi'' : ℝ)
     (hG : G ≠ 0) :
     aqualEulerLagrangeResidual a0 G rho phi' phi'' A.F' A.F'' = 0 ↔
       IsAqualSolution G rho (aqualDivergence1D a0 phi' phi'' A.F' A.F'') :=
@@ -260,6 +265,8 @@ lemma aqualMomentumDensity_deriv (a0 G : ℝ) (F' F'' : ℝ → ℝ) (φ ψ : �
 
 variable {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V]
 
+open GraphDivergence
+
 /-- The action of the one-dimensional model on a finite graph with link length
 `h`, for the free function `F(s) = s`, whose Euler-Lagrange equation is the
 Poisson equation.  The measure `h` multiplies both the gradient and the source
@@ -272,39 +279,6 @@ noncomputable def discreteAction (a b : E → V) (G h : ℝ) (ρ φ : V → ℝ)
 of the outgoing links at a site. -/
 noncomputable def discreteDivergence (a b : E → V) (d : E → ℝ) (x : V) : ℝ :=
   (∑ e : E, if b e = x then d e else 0) - ∑ e : E, if a e = x then d e else 0
-
-/-- Summation by parts on a finite graph: the link pairing of a difference with
-a link field equals the site pairing of the field with the divergence. -/
-lemma sum_link_mul_difference (a b : E → V) (d : E → ℝ) (v : V → ℝ) :
-    (∑ e : E, d e * (v (b e) - v (a e)))
-      = ∑ x : V, v x * discreteDivergence a b d x := by
-  have hb : (∑ x : V, v x * (∑ e : E, if b e = x then d e else 0))
-      = ∑ e : E, d e * v (b e) := by
-    simp only [Finset.mul_sum]
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro e _
-    rw [Finset.sum_eq_single (b e)]
-    · simp [mul_comm]
-    · intro x _ hx
-      simp [Ne.symm hx]
-    · intro hmem
-      exact absurd (Finset.mem_univ (b e)) hmem
-  have ha : (∑ x : V, v x * (∑ e : E, if a e = x then d e else 0))
-      = ∑ e : E, d e * v (a e) := by
-    simp only [Finset.mul_sum]
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro e _
-    rw [Finset.sum_eq_single (a e)]
-    · simp [mul_comm]
-    · intro x _ hx
-      simp [Ne.symm hx]
-    · intro hmem
-      exact absurd (Finset.mem_univ (a e)) hmem
-  simp only [discreteDivergence]
-  simp only [mul_sub, Finset.sum_sub_distrib]
-  rw [hb, ha]
 
 /-- The link momentum of the discrete model,
 `(phi (b e) - phi (a e)) / (4 pi G h)`. -/
@@ -342,9 +316,11 @@ lemma discreteFirstVariation_eq_neg_sum (a b : E → V) (G h : ℝ) (ρ φ v : V
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl (fun x _ => by ring)
   simp only [discreteFirstVariation, discreteResidual, hgrad, hcoef,
-    sum_link_mul_difference a b (discreteMomentum a b G h φ) v]
+    GraphDivergence.sum_link_mul_difference a b (discreteMomentum a b G h φ) v]
   simp only [mul_add, Finset.sum_add_distrib, hsrc]
-  ring
+  simp only [GraphDivergence.discreteDivergence]
+  rw [neg_add]
+  congr 1
 
 omit [DecidableEq V] in
 /-- The derivative of the discrete action at `phi` in the direction `v` is the
@@ -417,7 +393,7 @@ lemma hasDerivAt_discreteAction (a b : E → V) (G h : ℝ) (ρ φ v : V → ℝ
 /-- Stationarity of the discrete action under every variation that vanishes on
 a chosen set `S` of sites (the Dirichlet boundary) is the discrete
 Euler-Lagrange equation at every site outside `S`. -/
-theorem discrete_stationary_iff (a b : E → V) (G h : ℝ) (ρ φ : V → ℝ) (S : Set V) :
+lemma discrete_stationary_iff (a b : E → V) (G h : ℝ) (ρ φ : V → ℝ) (S : Set V) :
     (∀ v : V → ℝ, (∀ x ∈ S, v x = 0) →
         discreteFirstVariation a b G h ρ φ v = 0) ↔
       ∀ x : V, x ∉ S → discreteResidual a b G h ρ φ x = 0 := by
@@ -487,7 +463,7 @@ lemma path_momentum_one (G h C : ℝ) :
 Euler-Lagrange equation at the middle site for every link length: its grid
 values are exactly the continuum Poisson solution `2 pi G rho x^2` sampled at
 `x = i h`. -/
-theorem quadraticProfile_residual_mid (G h ρ : ℝ) (hG : G ≠ 0) :
+lemma quadraticProfile_residual_mid (G h ρ : ℝ) (hG : G ≠ 0) :
     discreteResidual pathA pathB G h (fun _ : Fin 3 => ρ)
       (quadraticProfile (2 * Real.pi * G * h ^ 2 * ρ)) 1 = 0 := by
   simp [discreteResidual, path_divergence_mid, path_momentum_zero, path_momentum_one]
@@ -496,7 +472,7 @@ theorem quadraticProfile_residual_mid (G h ρ : ℝ) (hG : G ≠ 0) :
 
 /-- Consequently the quadratic profile is stationary under every variation that
 vanishes at the two endpoints of the path. -/
-theorem quadraticProfile_stationary (G h ρ : ℝ) (hG : G ≠ 0) :
+lemma quadraticProfile_stationary (G h ρ : ℝ) (hG : G ≠ 0) :
     ∀ v : Fin 3 → ℝ, (∀ x ∈ ({0, 2} : Set (Fin 3)), v x = 0) →
       discreteFirstVariation pathA pathB G h (fun _ : Fin 3 => ρ)
         (quadraticProfile (2 * Real.pi * G * h ^ 2 * ρ)) v = 0 := by
@@ -510,14 +486,13 @@ theorem quadraticProfile_stationary (G h ρ : ℝ) (hG : G ≠ 0) :
 
 /-- The continuum profile has second derivative `4 pi G rho`, the Poisson
 equation sourced by the same density. -/
-theorem quadraticProfile_second_deriv (G ρ : ℝ) (x : ℝ) :
+lemma quadraticProfile_second_deriv (G ρ : ℝ) (x : ℝ) :
     deriv (deriv (fun y : ℝ => 2 * Real.pi * G * ρ * y ^ 2)) x
       = 4 * Real.pi * G * ρ := by
   have h1 : deriv (fun z : ℝ => 2 * Real.pi * G * ρ * z ^ 2)
       = fun y : ℝ => 4 * Real.pi * G * ρ * y := by
     funext y
-    simp
-    ring
+    simp; ring
   rw [h1]
   simp
 
@@ -525,14 +500,16 @@ theorem quadraticProfile_second_deriv (G ρ : ℝ) (x : ℝ) :
 
 /-- Integration by parts on an interval when the test function vanishes at both
 endpoints. -/
-theorem aqual_integral_mul_deriv_eq_neg_integral_deriv_mul
+lemma aqual_integral_mul_deriv_eq_neg_integral_deriv_mul
     {u v u' v' : ℝ → ℝ} {a b : ℝ}
     (hu : ContinuousOn u (Set.uIcc a b)) (hv : ContinuousOn v (Set.uIcc a b))
     (hu' : ∀ x ∈ Set.Ioo (min a b) (max a b), HasDerivAt u (u' x) x)
     (hv' : ∀ x ∈ Set.Ioo (min a b) (max a b), HasDerivAt v (v' x) x)
-    (hiu : IntervalIntegrable u' MeasureTheory.volume a b) (hiv : IntervalIntegrable v' MeasureTheory.volume a b)
+    (hiu : IntervalIntegrable u' MeasureTheory.volume a b) (hiv : IntervalIntegrable v'
+      MeasureTheory.volume a b)
     (hva : v a = 0) (hvb : v b = 0) :
-    (∫ x in a..b, u x * v' x ∂MeasureTheory.volume) = -∫ x in a..b, u' x * v x ∂MeasureTheory.volume := by
+    (∫ x in a..b, u x * v' x ∂MeasureTheory.volume) = -∫ x in a..b, u' x
+      * v x ∂MeasureTheory.volume := by
   rw [intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt hu hv hu' hv' hiu hiv,
     hva, hvb]
   ring
@@ -546,7 +523,7 @@ noncomputable def aqualFirstVariationIntegral (a0 G : ℝ) (F' : ℝ → ℝ)
 /-- On an interval, with the test function vanishing at both endpoints, the
 first variation is the integral of the AQUAL Euler-Lagrange residual against the
 test function. -/
-theorem aqual_first_variation_eq_integral_residual
+lemma aqual_first_variation_eq_integral_residual
     (a0 G : ℝ) (F' ρ φ' v : ℝ → ℝ) (a b : ℝ)
     (hu : ContinuousOn (aqualMomentumDensity a0 G F' φ') (Set.uIcc a b))
     (hv : ContinuousOn v (Set.uIcc a b))
@@ -579,7 +556,7 @@ orthogonal to every continuous test function vanishing at the endpoints vanishes
 in the interior.  The test function used is `r * ((x - a) * (b - x))`, which
 vanishes at the endpoints and is positive inside, so no bump functions are
 needed. -/
-theorem aqual_fundamental_lemma {r : ℝ → ℝ} {a b : ℝ} (hab : a < b)
+lemma aqual_fundamental_lemma {r : ℝ → ℝ} {a b : ℝ} (hab : a < b)
     (hr : ContinuousOn r (Set.Icc a b))
     (h : ∀ v : ℝ → ℝ, ContinuousOn v (Set.Icc a b) → v a = 0 → v b = 0 →
       (∫ x in a..b, r x * v x ∂MeasureTheory.volume) = 0)
@@ -688,7 +665,7 @@ lemma pathN_momentum {n : ℕ} (G h C : ℝ) (e : Fin n) :
 
 /-- The quadratic profile with `C = 2 pi G h^2 rho` satisfies the discrete
 Euler-Lagrange equation at every interior site of the general path. -/
-theorem quadraticProfileN_residual {n : ℕ} (G h ρ : ℝ) (hG : G ≠ 0)
+lemma quadraticProfileN_residual {n : ℕ} (G h ρ : ℝ) (hG : G ≠ 0)
     (i : Fin (n + 1)) (h0 : i ≠ 0) (hi : i.val < n) :
     discreteResidual (pathNA n) (pathNB n) G h (fun _ => ρ)
       (quadraticProfileN n (2 * Real.pi * G * h ^ 2 * ρ)) i = 0 := by
@@ -705,7 +682,7 @@ theorem quadraticProfileN_residual {n : ℕ} (G h ρ : ℝ) (hG : G ≠ 0)
 
 /-- Along any grid refinement with `i h -> x`, the quadratic grid values tend to
 the continuum Poisson solution `2 pi G rho x^2`. -/
-theorem quadraticProfileN_tendsto (G ρ x : ℝ) {ι : Type*} {l : Filter ι}
+lemma quadraticProfileN_tendsto (G ρ x : ℝ) {ι : Type*} {l : Filter ι}
     (h : ι → ℝ) (i : ι → ℕ)
     (hx : Filter.Tendsto (fun k => (i k : ℝ) * h k) l (nhds x)) :
     Filter.Tendsto
@@ -716,7 +693,7 @@ theorem quadraticProfileN_tendsto (G ρ x : ℝ) {ι : Type*} {l : Filter ι}
 /-! ## H. Differentiation under the interval integral -/
 
 /-- Differentiation under an interval integral for a quadratic integrand. -/
-theorem hasDerivAt_integral_quadratic {f0 f1 f2 : ℝ → ℝ} {l u : ℝ}
+lemma hasDerivAt_integral_quadratic {f0 f1 f2 : ℝ → ℝ} {l u : ℝ}
     (h0 : IntervalIntegrable f0 MeasureTheory.volume l u)
     (h1 : IntervalIntegrable f1 MeasureTheory.volume l u)
     (h2 : IntervalIntegrable f2 MeasureTheory.volume l u) :
@@ -764,7 +741,7 @@ noncomputable def aqualPoissonActionVariation (G : ℝ) (ρ _φ φ' v v' : ℝ �
   ∫ x in a..b, -(φ' x * v' x) / (4 * Real.pi * G) - ρ x * v x ∂MeasureTheory.volume
 
 /-- Differentiation under the integral for the Poisson-limit AQUAL action. -/
-theorem hasDerivAt_aqualPoissonAction
+lemma hasDerivAt_aqualPoissonAction
     (G : ℝ) (ρ φ φ' v v' : ℝ → ℝ) (a b : ℝ)
     (h0 : IntervalIntegrable
       (fun x => -(φ' x) ^ 2 / (8 * Real.pi * G) - ρ x * φ x) MeasureTheory.volume a b)
@@ -908,7 +885,7 @@ action.  The hypotheses are the standard parametric-integral regularity: the
 uncurried density is `C^1` on a neighbourhood of the parameter times the
 interval, its parameter derivative is continuous, and the pointwise chain rule
 holds on the interval. -/
-theorem hasDerivAt_aqualAction1D
+lemma hasDerivAt_aqualAction1D
     (a0 G : ℝ) (F F' ρ φ φ' v : ℝ → ℝ) (a b : ℝ)
     (hcont : ContDiffOn ℝ 1
       (Function.uncurry (fun (ε : ℝ) (t : ℝ) =>
@@ -951,7 +928,7 @@ theorem hasDerivAt_aqualAction1D
 
 /-- The nonlinear interval variation with the free function's derivative data
 discharged, away from zeros of the field derivative. -/
-theorem hasDerivAt_aqualAction1D_freeFunction
+lemma hasDerivAt_aqualAction1D_freeFunction
     (A : AqualFreeFunction) (a0 G : ℝ) (ρ φ φ' v : ℝ → ℝ) (a b : ℝ)
     (hG : G ≠ 0) (ha0 : a0 ≠ 0)
     (hne : ∀ t ∈ Set.uIcc a b, φ' t ≠ 0)
@@ -978,7 +955,7 @@ theorem hasDerivAt_aqualAction1D_freeFunction
 
 /-- The nonlinear interval variation with a global derivative for the free
 function, so the field derivative need not be nonzero. -/
-theorem hasDerivAt_aqualAction1D_of_hasDerivAt
+lemma hasDerivAt_aqualAction1D_of_hasDerivAt
     (a0 G : ℝ) (F F' ρ φ φ' v : ℝ → ℝ) (a b : ℝ)
     (hG : G ≠ 0) (ha0 : a0 ≠ 0)
     (hF : ∀ y : ℝ, HasDerivAt F (F' y) y)
@@ -1002,7 +979,7 @@ theorem hasDerivAt_aqualAction1D_of_hasDerivAt
 /-- The whole-line action variation under compact support: if the density
 vanishes outside `[a, b]`, the integral over the line is the interval integral,
 so the nonlinear interval theorem applies. -/
-theorem hasDerivAt_aqualActionLine_of_support
+lemma hasDerivAt_aqualActionLine_of_support
     (a0 G : ℝ) (F F' ρ φ φ' v : ℝ → ℝ) (a b : ℝ)
     (hab : a ≤ b)
     (hsupp : ∀ ε x, x ∉ Set.Icc a b →
@@ -1053,7 +1030,7 @@ noncomputable def aqualVariationDerivative (a0 G : ℝ) (F' ρ v v' : ℝ → �
 discharged from concrete smoothness of the data.  The density is `C^1` on
 `univ × uIcc a b` because `F`, `ρ`, `φ`, `φ'`, `v` and `deriv v` are, and the
 parameter derivative is continuous because `F'` is. -/
-theorem hasDerivAt_aqualAction1D_of_contDiff
+lemma hasDerivAt_aqualAction1D_of_contDiff
     (a0 G : ℝ) (F F' ρ φ φ' v : ℝ → ℝ) (a b : ℝ)
     (hG : G ≠ 0) (ha0 : a0 ≠ 0)
     (hF : ContDiff ℝ 2 F)
@@ -1148,7 +1125,7 @@ support condition is replaced by the standard dominated-differentiation data for
 an integral over the line: integrability at the base parameter, measurability,
 and an integrable bound for the parameter derivative on a neighbourhood of zero.
 No restriction on the support of the field or the variation is imposed. -/
-theorem hasDerivAt_aqualActionLine_of_dominated
+lemma hasDerivAt_aqualActionLine_of_dominated
     (a0 G : ℝ) (F F' ρ φ φ' v v' bound : ℝ → ℝ)
     (hG : G ≠ 0) (ha0 : a0 ≠ 0)
     (hF : ∀ y : ℝ, HasDerivAt F (F' y) y)
@@ -1182,185 +1159,6 @@ theorem hasDerivAt_aqualActionLine_of_dominated
 noncomputable def sampledPath (φ : ℝ → ℝ) (h : ℝ) (n : ℕ) : Fin (n + 1) → ℝ :=
   fun i => φ ((i : ℝ) * h)
 
-/-- The symmetric second difference of a profile. -/
-noncomputable def secondDifference (φ : ℝ → ℝ) (x h : ℝ) : ℝ :=
-  (φ (x + h) - 2 * φ x + φ (x - h)) / h ^ 2
-
-private lemma taylorWithinEval_two (f : ℝ → ℝ) (x y : ℝ) :
-    taylorWithinEval f 2 Set.univ x y =
-      f x + (y - x) * deriv f x + (1 / 2) * (y - x) ^ 2 * deriv (deriv f) x := by
-  rw [taylor_within_apply]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
-  simp [iteratedDerivWithin_succ]
-
-private lemma taylorWithinEval_one_eq (φ : ℝ → ℝ) (x₀ y : ℝ)
-    (hφ : DifferentiableAt ℝ φ x₀) (hxy : x₀ ≠ y) :
-    taylorWithinEval φ 1 (Set.uIcc x₀ y) x₀ y = φ x₀ + (y - x₀) * deriv φ x₀ := by
-  rw [taylor_within_apply]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
-  simp only [Nat.factorial_zero, Nat.factorial_one, Nat.cast_one, inv_one, pow_zero, pow_one,
-    iteratedDerivWithin_zero, iteratedDerivWithin_one]
-  rw [hφ.derivWithin]
-  · ring
-  · exact (uniqueDiffOn_uIcc hxy).uniqueDiffWithinAt Set.left_mem_uIcc
-
-private lemma secondDifference_eq_lagrange (φ : ℝ → ℝ) (hφ : ContDiff ℝ 2 φ)
-    (x h : ℝ) (hh : h ≠ 0) :
-    ∃ ξ η : ℝ, ξ ∈ Set.uIoo x (x + h) ∧ η ∈ Set.uIoo x (x - h) ∧
-      secondDifference φ x h =
-        (deriv (deriv φ) ξ + deriv (deriv φ) η) / 2 := by
-  have hxp : x ≠ x + h := by intro hc; exact hh (by linarith)
-  have hxm : x ≠ x - h := by intro hc; exact hh (by linarith)
-  have hφ2 : ContDiffOn ℝ ((1 : ℕ) + 1) φ (Set.uIcc x (x + h)) := hφ.contDiffOn
-  have hφ2' : ContDiffOn ℝ ((1 : ℕ) + 1) φ (Set.uIcc x (x - h)) := hφ.contDiffOn
-  obtain ⟨ξ, hξ, hξeq⟩ := taylor_mean_remainder_lagrange_iteratedDeriv
-    (f := φ) (x := x + h) (x₀ := x) (n := 1) hxp hφ2
-  obtain ⟨η, hη, hηeq⟩ := taylor_mean_remainder_lagrange_iteratedDeriv
-    (f := φ) (x := x - h) (x₀ := x) (n := 1) hxm hφ2'
-  refine ⟨ξ, η, hξ, hη, ?_⟩
-  have hφd : DifferentiableAt ℝ φ x := hφ.differentiable (by norm_num) x
-  have htp := taylorWithinEval_one_eq φ x (x + h) hφd hxp
-  have htm := taylorWithinEval_one_eq φ x (x - h) hφd hxm
-  have hξ' : φ (x + h) = φ x + h * deriv φ x + deriv (deriv φ) ξ * h ^ 2 / 2 := by
-    rw [htp] at hξeq
-    have hξeq' : φ (x + h) - (φ x + h * deriv φ x) = deriv (deriv φ) ξ * h ^ 2 / 2 := by
-      simpa [iteratedDeriv_succ, iteratedDeriv_one, Nat.factorial] using hξeq
-    linarith
-  have hη' : φ (x - h) = φ x - h * deriv φ x + deriv (deriv φ) η * h ^ 2 / 2 := by
-    rw [htm] at hηeq
-    have hηeq' : φ (x - h) - (φ x + (x - h - x) * deriv φ x)
-        = deriv (deriv φ) η * h ^ 2 / 2 := by
-      simpa [iteratedDeriv_succ, iteratedDeriv_one, Nat.factorial] using hηeq
-    have hsub : x - h - x = -h := by ring
-    rw [hsub] at hηeq'
-    linarith
-  rw [secondDifference, hξ', hη']
-  field_simp [hh]
-  ring
-
-/-- The symmetric second difference of a `C^2` profile tends to the second
-derivative at the centre.  This is Taylor's theorem at order two. -/
-theorem secondDifference_tendsto (φ : ℝ → ℝ) (hφ : ContDiff ℝ 2 φ) (x : ℝ) :
-    Filter.Tendsto (fun h : ℝ => secondDifference φ x h)
-      (nhdsWithin (0 : ℝ) ({0}ᶜ)) (nhds (deriv (deriv φ) x)) := by
-  let r : ℝ → ℝ := fun y => φ y - taylorWithinEval φ 2 Set.univ x y
-  have ht : Filter.Tendsto (fun y : ℝ => ((y - x) ^ 2)⁻¹ • r y) (nhds x) (nhds 0) := by
-    have h := taylor_tendsto (s := Set.univ) convex_univ (Set.mem_univ x) (n := 2)
-      hφ.contDiffOn
-    simpa [r] using h
-  have hplus0 : Filter.Tendsto (fun h : ℝ => x + h) (nhds 0) (nhds x) := by
-    have hc : Continuous fun h : ℝ => x + h := continuous_const.add continuous_id
-    simpa using hc.tendsto (0 : ℝ)
-  have hplus : Filter.Tendsto (fun h : ℝ => x + h)
-      (nhdsWithin (0 : ℝ) ({0}ᶜ)) (nhds x) :=
-    hplus0.mono_left nhdsWithin_le_nhds
-  have hminus0 : Filter.Tendsto (fun h : ℝ => x - h) (nhds 0) (nhds x) := by
-    have hc : Continuous fun h : ℝ => x - h := continuous_const.sub continuous_id
-    simpa using hc.tendsto (0 : ℝ)
-  have hminus : Filter.Tendsto (fun h : ℝ => x - h)
-      (nhdsWithin (0 : ℝ) ({0}ᶜ)) (nhds x) :=
-    hminus0.mono_left nhdsWithin_le_nhds
-  have hp : Filter.Tendsto (fun h : ℝ => r (x + h) / h ^ 2)
-      (nhdsWithin (0 : ℝ) ({0}ᶜ)) (nhds 0) := by
-    have h := ht.comp hplus
-    convert h using 1
-    ext h
-    simp only [Function.comp_apply]
-    ring_nf
-  have hm : Filter.Tendsto (fun h : ℝ => r (x - h) / h ^ 2)
-      (nhdsWithin (0 : ℝ) ({0}ᶜ)) (nhds 0) := by
-    have h := ht.comp hminus
-    convert h using 1
-    ext h
-    simp only [Function.comp_apply]
-    ring_nf
-  have hsum : Filter.Tendsto (fun h : ℝ => (r (x + h) + r (x - h)) / h ^ 2)
-      (nhdsWithin (0 : ℝ) ({0}ᶜ)) (nhds 0) := by
-    have h := hp.add hm
-    convert h using 1
-    · ext h
-      ring_nf
-    · simp
-  have htarget : Filter.Tendsto
-      (fun h : ℝ => deriv (deriv φ) x + (r (x + h) + r (x - h)) / h ^ 2)
-      (nhdsWithin (0 : ℝ) ({0}ᶜ)) (nhds (deriv (deriv φ) x)) := by
-    simpa [Pi.add_apply] using (tendsto_const_nhds (x := deriv (deriv φ) x)).add hsum
-  have hsd : ∀ᶠ h in nhdsWithin (0 : ℝ) ({0}ᶜ),
-      secondDifference φ x h = deriv (deriv φ) x + (r (x + h) + r (x - h)) / h ^ 2 := by
-    filter_upwards [self_mem_nhdsWithin] with h hh
-    simp only [r]
-    rw [secondDifference, taylorWithinEval_two φ x (x + h), taylorWithinEval_two φ x (x - h)]
-    have hh0 : h ≠ 0 := by simpa using hh
-    field_simp [hh0]
-    ring
-  exact htarget.congr' (hsd.mono fun h hh => hh.symm)
-
-/-- The symmetric second difference of a `C^2` profile tends to the second
-derivative at the centre, along any refinement whose sampled sites tend to the
-centre.  The proof uses Taylor's theorem with the Lagrange remainder at each
-moving centre, so no relation between the rate of the site and the spacing is
-needed. -/
-theorem secondDifference_tendsto_of_tendsto_site (φ : ℝ → ℝ) (hφ : ContDiff ℝ 2 φ)
-    {ι : Type*} {l : Filter ι} {x : ℝ} (h : ι → ℝ) (i : ι → ℕ)
-    (hh : ∀ k, h k ≠ 0)
-    (hh0 : Filter.Tendsto h l (nhdsWithin (0 : ℝ) ({0}ᶜ)))
-    (hx : Filter.Tendsto (fun k => (i k : ℝ) * h k) l (nhds x)) :
-    Filter.Tendsto (fun k => secondDifference φ ((i k : ℝ) * h k) (h k))
-      l (nhds (deriv (deriv φ) x)) := by
-  let xk : ι → ℝ := fun k => (i k : ℝ) * h k
-  have hx' : Filter.Tendsto xk l (nhds x) := hx
-  classical
-  choose ξ η hξ hη heq using fun k =>
-    secondDifference_eq_lagrange φ hφ (xk k) (h k) (hh k)
-  have hξclose : ∀ k, |ξ k - xk k| ≤ |h k| := by
-    intro k
-    have hmem : ξ k ∈ Set.uIcc (xk k) (xk k + h k) := Set.Ioo_subset_Icc_self (hξ k)
-    simpa using Set.abs_sub_left_of_mem_uIcc hmem
-  have hηclose : ∀ k, |η k - xk k| ≤ |h k| := by
-    intro k
-    have hmem : η k ∈ Set.uIcc (xk k) (xk k - h k) := Set.Ioo_subset_Icc_self (hη k)
-    simpa using Set.abs_sub_left_of_mem_uIcc hmem
-  have hhab : Filter.Tendsto (fun k => |h k|) l (nhds 0) := by
-    simpa [Function.comp_def, abs_zero] using
-      (continuous_abs.tendsto 0).comp (hh0.mono_right nhdsWithin_le_nhds)
-  have hξt : Filter.Tendsto ξ l (nhds x) := by
-    rw [tendsto_iff_norm_sub_tendsto_zero]
-    refine squeeze_zero (f := fun k => ‖ξ k - x‖)
-      (g := fun k => |h k| + |xk k - x|) (fun k => abs_nonneg _) (fun k => ?_) ?_
-    · rw [Real.norm_eq_abs]
-      calc |ξ k - x| = |(ξ k - xk k) + (xk k - x)| := by ring_nf
-        _ ≤ |ξ k - xk k| + |xk k - x| := abs_add_le _ _
-        _ ≤ |h k| + |xk k - x| := add_le_add (hξclose k) le_rfl
-    · have h2 : Filter.Tendsto (fun k => |xk k - x|) l (nhds 0) := by
-        simpa using (hx'.sub_const x).abs
-      simpa using hhab.add h2
-  have hηt : Filter.Tendsto η l (nhds x) := by
-    rw [tendsto_iff_norm_sub_tendsto_zero]
-    refine squeeze_zero (f := fun k => ‖η k - x‖)
-      (g := fun k => |h k| + |xk k - x|) (fun k => abs_nonneg _) (fun k => ?_) ?_
-    · rw [Real.norm_eq_abs]
-      calc |η k - x| = |(η k - xk k) + (xk k - x)| := by ring_nf
-        _ ≤ |η k - xk k| + |xk k - x| := abs_add_le _ _
-        _ ≤ |h k| + |xk k - x| := add_le_add (hηclose k) le_rfl
-    · have h2 : Filter.Tendsto (fun k => |xk k - x|) l (nhds 0) := by
-        simpa using (hx'.sub_const x).abs
-      simpa using hhab.add h2
-  have hcont2 : Continuous (deriv (deriv φ)) := by
-    simpa [iteratedDeriv_succ, iteratedDeriv_one] using
-      hφ.continuous_iteratedDeriv 2 (by norm_num)
-  have hξlim : Filter.Tendsto (fun k => deriv (deriv φ) (ξ k)) l
-      (nhds (deriv (deriv φ) x)) := hcont2.tendsto x |> fun h => h.comp hξt
-  have hηlim : Filter.Tendsto (fun k => deriv (deriv φ) (η k)) l
-      (nhds (deriv (deriv φ) x)) := hcont2.tendsto x |> fun h => h.comp hηt
-  have hhalf := (hξlim.add hηlim).div_const 2
-  have hhalf' : Filter.Tendsto
-      (fun k => (deriv (deriv φ) (ξ k) + deriv (deriv φ) (η k)) / 2)
-      l (nhds (deriv (deriv φ) x)) := by
-    convert hhalf using 1
-    ring_nf
-  refine hhalf'.congr' (Filter.Eventually.of_forall fun k => ?_)
-  exact (heq k).symm
-
 /-- The discrete residual of a sampled profile is the negative second difference
 over `4 pi G`, plus the source term. -/
 lemma sampledPath_residual_eq (G h ρ : ℝ) (φ : ℝ → ℝ) {n : ℕ}
@@ -1389,7 +1187,7 @@ lemma sampledPath_residual_eq (G h ρ : ℝ) (φ : ℝ → ℝ) {n : ℕ}
 /-- Along a refinement with interior sites `i h -> x`, the normalized discrete
 residual of a sampled profile tends to the negative continuum Poisson residual,
 provided the symmetric second difference tends to the second derivative. -/
-theorem sampledPath_residual_tendsto
+lemma sampledPath_residual_tendsto
     (G ρ x : ℝ) (φ : ℝ → ℝ) (hG : G ≠ 0)
     {ι : Type*} {l : Filter ι} (h : ι → ℝ) (i : ι → ℕ)
     (hpos : ∀ k, 0 < i k) (hh : ∀ k, h k ≠ 0)
@@ -1428,7 +1226,7 @@ theorem sampledPath_residual_tendsto
 /-- The fixed-site version of the residual convergence: if the sampled sites are
 the fixed point `x` and the spacing tends to zero, the `C^2` Taylor limit
 discharges the second-difference hypothesis. -/
-theorem sampledPath_residual_tendsto_of_contDiff
+lemma sampledPath_residual_tendsto_of_contDiff
     (G ρ x : ℝ) (φ : ℝ → ℝ) (hG : G ≠ 0) (hφ : ContDiff ℝ 2 φ)
     {ι : Type*} {l : Filter ι} (h : ι → ℝ) (i : ι → ℕ)
     (hpos : ∀ k, 0 < i k) (hh : ∀ k, h k ≠ 0)
@@ -1447,7 +1245,7 @@ theorem sampledPath_residual_tendsto_of_contDiff
 hypothesis on the refinement is that the interior site tends to `x` and the
 spacing tends to zero, so the second-difference limit is unconditional for
 `C^2` profiles. -/
-theorem sampledPath_residual_tendsto_of_contDiff_site
+lemma sampledPath_residual_tendsto_of_contDiff_site
     (G ρ x : ℝ) (φ : ℝ → ℝ) (hG : G ≠ 0) (hφ : ContDiff ℝ 2 φ)
     {ι : Type*} {l : Filter ι} (h : ι → ℝ) (i : ι → ℕ)
     (hpos : ∀ k, 0 < i k) (hh : ∀ k, h k ≠ 0)
@@ -1459,11 +1257,11 @@ theorem sampledPath_residual_tendsto_of_contDiff_site
         ⟨i k, Nat.lt_succ_of_lt (Nat.lt_succ_self (i k))⟩ / h k)
       l (nhds (ρ - deriv (deriv φ) x / (4 * Real.pi * G))) := by
   apply sampledPath_residual_tendsto G ρ x φ hG h i hpos hh
-  exact secondDifference_tendsto_of_tendsto_site φ hφ h i hh hh0 hx
+  exact secondDifference_tendsto_of_tendsto_site φ hφ (fun k => (i k : ℝ) * h k) h hh0 hx
 
 /-- The same convergence, expressed as minus the continuum AQUAL residual in the
 Poisson limit `F' = 1`, `F'' = 0`. -/
-theorem sampledPath_residual_tendsto_continuum
+lemma sampledPath_residual_tendsto_continuum
     (a0 G ρ x : ℝ) (φ : ℝ → ℝ) (hG : G ≠ 0)
     {ι : Type*} {l : Filter ι} (h : ι → ℝ) (i : ι → ℕ)
     (hpos : ∀ k, 0 < i k) (hh : ∀ k, h k ≠ 0)
@@ -1487,7 +1285,7 @@ hypotheses are discharged from the smoothness of `F` and the fields.  This is
 the free-function form of `hasDerivAt_aqualAction1D_of_contDiff` with the
 interpolating function's differentiability stated as `ContDiff ℝ 2 F` rather
 than as a separate derivative. -/
-theorem hasDerivAt_aqualAction1D_of_contDiff_deriv
+lemma hasDerivAt_aqualAction1D_of_contDiff_deriv
     (a0 G : ℝ) (F ρ φ φ' v : ℝ → ℝ) (a b : ℝ)
     (hG : G ≠ 0) (ha0 : a0 ≠ 0)
     (hF : ContDiff ℝ 2 F)
@@ -1505,7 +1303,7 @@ theorem hasDerivAt_aqualAction1D_of_contDiff_deriv
 /-- The smooth whole-line variation: the free function is `C^2`, so its
 parametric derivative is `deriv F`, and the measurability hypotheses are
 retained as data while the pointwise derivative hypothesis is discharged. -/
-theorem hasDerivAt_aqualActionLine_of_contDiff
+lemma hasDerivAt_aqualActionLine_of_contDiff
     (a0 G : ℝ) (F ρ φ φ' v v' : ℝ → ℝ) (bound : ℝ → ℝ)
     (hG : G ≠ 0) (ha0 : a0 ≠ 0)
     (hF : ContDiff ℝ 2 F)
@@ -1531,7 +1329,7 @@ the field `ρ` and `φ'` are integrable, `v` and `v'` are bounded and
 measurable, and `v'` is integrable, then the domination bound
 `|ρ v| + (K/(4π|G|)) (|φ'|+|v'|) |v'|` is integrable and the whole-line
 action is differentiable. -/
-theorem hasDerivAt_aqualActionLine_of_decay
+lemma hasDerivAt_aqualActionLine_of_decay
     (a0 G K : ℝ) (F F' ρ φ φ' v v' : ℝ → ℝ)
     (hG : G ≠ 0) (ha0 : a0 ≠ 0) (hK : 0 ≤ K)
     (hF : ∀ y : ℝ, HasDerivAt F (F' y) y)
@@ -1590,7 +1388,8 @@ theorem hasDerivAt_aqualActionLine_of_decay
       calc |-ρ x * v x + aqualMomentumDensity a0 G F' (fun t => φ' t + ε * v' t) x * v' x|
           ≤ |-ρ x * v x| + |aqualMomentumDensity a0 G F' (fun t => φ' t + ε * v' t) x * v' x| :=
             abs_add_le _ _
-        _ = |ρ x| * |v x| + |aqualMomentumDensity a0 G F' (fun t => φ' t + ε * v' t) x| * |v' x| := by
+        _ = |ρ x| * |v x| + |aqualMomentumDensity a0 G F' (fun t => φ' t + ε * v' t) x|
+          * |v' x| := by
             rw [abs_mul, abs_neg, abs_mul]
         _ ≤ |ρ x| * |v x| + (C * (|φ' x| + |v' x|)) * |v' x| := by
             gcongr
@@ -1617,10 +1416,13 @@ theorem hasDerivAt_aqualActionLine_of_decay
       have hprod : MeasureTheory.Integrable (fun x => v' x * v' x) MeasureTheory.volume :=
         hv'_int.mul_bdd hv'_meas hvCv'
       simpa only [abs_mul] using hprod.abs
-    have hterm2 : MeasureTheory.Integrable (fun x => C * (|φ' x| + |v' x|) * |v' x|) MeasureTheory.volume := by
-      have hsum : MeasureTheory.Integrable (fun x => |φ' x| * |v' x| + |v' x| * |v' x|) MeasureTheory.volume :=
+    have hterm2 : MeasureTheory.Integrable (fun x => C * (|φ' x| + |v' x|)
+      * |v' x|) MeasureTheory.volume := by
+      have hsum : MeasureTheory.Integrable (fun x => |φ' x| * |v' x| + |v' x|
+        * |v' x|) MeasureTheory.volume :=
         hterm2a.add hterm2b
-      have hmul : MeasureTheory.Integrable (fun x => C * (|φ' x| * |v' x| + |v' x| * |v' x|)) MeasureTheory.volume :=
+      have hmul : MeasureTheory.Integrable (fun x => C * (|φ' x| * |v' x| + |v' x|
+        * |v' x|)) MeasureTheory.volume :=
         hsum.const_mul C
       refine hmul.congr (Filter.Eventually.of_forall (fun x => ?_))
       ring
@@ -1628,4 +1430,4 @@ theorem hasDerivAt_aqualActionLine_of_decay
   exact hasDerivAt_aqualActionLine_of_dominated a0 G F F' ρ φ φ' v v' bound
     hG ha0 hF hL0_int hmeas hmeas' hbound hbound_int
 
-end GeneralRelativity
+end GeneralRelativity.Modified

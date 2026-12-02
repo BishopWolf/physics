@@ -1,6 +1,23 @@
 /-
-Copyright (c) 2026 The Gravitation formalisation contributors.
+Copyright (c) 2026 Alex Vergara Gil.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alex Vergara Gil
+-/
+
+module
+
+public import Gravitation.ManifoldInterface
+public import Gravitation.Relativity.Metrics.Basic
+public import Gravitation.Relativity.Metrics.CoordinateMetric
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.ContDiff.Basic
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+public import Mathlib.Tactic
+
+/-!
 
 # Kruskal–Szekeres chart
 
@@ -11,18 +28,16 @@ Kruskal coordinates `(T, X, θ, φ)` the line element is
 
 `ds² = F(r)(-dT² + dX²) + r² dΩ²`,
 
-with
+with `r` determined implicitly by `X² - T² = (r/(2M) - 1) exp(r/(2M))`.  The
+conformal factor `F` is finite and nonzero at the horizon `r = 2M`, so the metric
+and its inverse stay regular there.
 
-`F(r) = (32 M³ / r) exp(-r / (2M))`
-
-and `r` determined implicitly by
-
-`X² - T² = (r/(2M) - 1) exp(r/(2M))`.
-
-The conformal factor is finite and nonzero at the horizon `r = 2M`, so the
-metric and its inverse remain regular across `r = 2M`.  The singularity
-`r = 0` corresponds to `T² - X² = 1` and is excluded by the domain condition
-`X² - T² > -1`.
+Conventions: the signature is `(-, +, +, +)` and the mass enters only as
+`r/(2M)`, i.e. in units with `G = c = 1`, the same conventions as for the
+Eddington–Finkelstein chart of `EddingtonFinkelstein.lean`; the Kruskal
+`(T, X)` are the maximal extension that chart is extended to.  The conformal
+factor is written `F`, which is not the `f = 1 - 2M/r` of the Schwarzschild and
+Eddington–Finkelstein charts.
 
 ## ii. Key results
 
@@ -45,30 +60,22 @@ metric and its inverse remain regular across `r = 2M`.  The singularity
 
 - A. Implicit radial function
 - B. Metric and inverse
-- C. Horizon regularity
+- C. The partial chart
+- D. Horizon regularity
 
 ## iv. References
 
 * S. M. Carroll, *Lecture Notes on General Relativity*, arXiv:gr-qc/9712019,
   Ch. 7, pp. 175–176. [ref: Carroll1997, pp. 175–176]
+* R. M. Wald, *General Relativity*, University of Chicago Press, 1984, Ch. 6.
+  [ref: wald_1984_general_relativity, Ch. 6]
+
 -/
-
-module
-
-public import Gravitation.ManifoldInterface
-public import Gravitation.Relativity.Metrics.Basic
-public import Gravitation.Relativity.Metrics.CoordinateMetric
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.Analysis.Calculus.Deriv.Mul
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
-public import Mathlib.Analysis.Calculus.ContDiff.Basic
-public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
-public import Mathlib.Tactic
-
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Metrics
+
+namespace GeneralRelativity.Schwarzschild
 
 namespace KruskalSzekeres
 
@@ -98,6 +105,8 @@ private lemma strictMono_g_pos : StrictMonoOn g (Set.Ioi 0) := by
       exact hy
     rw [deriv_g y]
     exact mul_pos hy0 (Real.exp_pos y)
+
+/-! ## A. Implicit radial function -/
 
 /-- The implicit Kruskal radial function `F_M(r) = (r/(2M) - 1) exp(r/(2M))`. -/
 noncomputable def kruskalF (M r : ℝ) : ℝ :=
@@ -146,7 +155,8 @@ lemma kruskalRadius_zero (M : ℝ) (hM : 0 < M) :
     simp [kruskalF]
     field_simp [hM.ne']
     ring
-  have hval : kruskalF M (Function.invFun (fun r : {r : ℝ // 0 < r} => kruskalF M r.val) 0).val = 0 := by
+  have hval : kruskalF M (Function.invFun (fun r : {r : ℝ // 0 < r} => kruskalF M r.val) 0).val
+    = 0 := by
     exact Function.invFun_eq hex
   have hrpos : 0 < (Function.invFun (fun r : {r : ℝ // 0 < r} => kruskalF M r.val) 0).val := by
     exact (Function.invFun (fun r : {r : ℝ // 0 < r} => kruskalF M r.val) 0).property
@@ -198,7 +208,8 @@ lemma deriv_kruskalF (M r : ℝ) (hM : 0 < M) :
         Real.exp (r / (2 * M)) * deriv (fun s : ℝ => s / (2 * M)) r := by
       have hexp : deriv Real.exp (r / (2 * M)) = Real.exp (r / (2 * M)) := by
         rw [Real.deriv_exp]
-      have hcomp := deriv_comp r (Real.differentiable_exp.differentiableAt) (by fun_prop : DifferentiableAt ℝ (fun s => s / (2 * M)) r)
+      have hcomp := deriv_comp r (Real.differentiable_exp.differentiableAt) (by fun_prop :
+        DifferentiableAt ℝ (fun s => s / (2 * M)) r)
       rw [hexp] at hcomp
       exact hcomp
     rw [hchain]
@@ -209,7 +220,8 @@ lemma deriv_kruskalF (M r : ℝ) (hM : 0 < M) :
       rw [heq, deriv_const_mul_id ((2 * M)⁻¹), one_div]
     rw [this]
     exact mul_one_div _ _
-  have hkr : (fun s : ℝ => kruskalF M s) = (fun s : ℝ => (s / (2 * M) - 1) * Real.exp (s / (2 * M))) := by
+  have hkr : (fun s : ℝ => kruskalF M s) = (fun s : ℝ => (s / (2 * M) - 1) * Real.exp (s / (2
+    * M))) := by
     funext s
     simp [kruskalF]
   rw [hkr, hmul, hd1, hd2]
@@ -220,7 +232,6 @@ lemma deriv_kruskalF (M r : ℝ) (hM : 0 < M) :
 /-- The Kruskal radial map sends `(0, ∞)` onto `(-1, ∞)`. -/
 lemma kruskalF_exists_pos (M : ℝ) (hM : 0 < M) (w : ℝ) (hw : -1 < w) :
     ∃ r : ℝ, 0 < r ∧ kruskalF M r = w := by
-  -- choose r1 with f(r1) < w
   let y1 : ℝ := if w < 0 then (w + 1) / 2 else (1 : ℝ) / 2
   let r1 : ℝ := 2 * M * y1
   have hy1pos : 0 < y1 := by
@@ -259,7 +270,6 @@ lemma kruskalF_exists_pos (M : ℝ) (hM : 0 < M) (w : ℝ) (hw : -1 < w) :
         rw [hval]
         linarith [le_of_not_gt hw0]
     exact lt_of_le_of_lt hle hy1ltw
-  -- choose r2 with f(r2) > w
   let y2 : ℝ := w + 2
   let r2 : ℝ := 2 * M * y2
   have hy2gt1 : 1 < y2 := by
@@ -359,6 +369,7 @@ lemma contDiffOn_kruskalRadius (M : ℝ) (hM : 0 < M) :
   intro w hw
   exact contDiffAt_kruskalRadius M hM w hw
 
+/-! ## B. Metric and inverse -/
 
 /-- Kruskal–Szekeres metric in coordinates `(T, X, θ, φ)`.  The radial
 coordinate is `r = kruskalRadius M (X² - T²)`. -/
@@ -400,7 +411,8 @@ lemma metric_mul_inv (M : ℝ) (x : Fin 4 → ℝ) (hM : 0 < M)
   have hr : 0 < r := kruskalRadius_pos M hM _
   have hrne : kruskalRadius M (x 1 ^ 2 - x 0 ^ 2) ≠ 0 := hr.ne'
   have hF : 32 * M ^ 3 / r * Real.exp (-r / (2 * M)) ≠ 0 := by
-    exact mul_ne_zero (div_ne_zero (mul_ne_zero (by norm_num : (32 : ℝ) ≠ 0) (pow_ne_zero 3 (by linarith : M ≠ 0))) hr.ne') (Real.exp_ne_zero _)
+    exact mul_ne_zero (div_ne_zero (mul_ne_zero (by norm_num : (32 : ℝ) ≠ 0) (pow_ne_zero 3 (by
+      linarith : M ≠ 0))) hr.ne') (Real.exp_ne_zero _)
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [metric, metricInv, Matrix.mul_apply, Fin.sum_univ_four] <;>
@@ -413,7 +425,8 @@ lemma metricInv_mul (M : ℝ) (x : Fin 4 → ℝ) (hM : 0 < M)
   have hr : 0 < r := kruskalRadius_pos M hM _
   have hrne : kruskalRadius M (x 1 ^ 2 - x 0 ^ 2) ≠ 0 := hr.ne'
   have hF : 32 * M ^ 3 / r * Real.exp (-r / (2 * M)) ≠ 0 := by
-    exact mul_ne_zero (div_ne_zero (mul_ne_zero (by norm_num : (32 : ℝ) ≠ 0) (pow_ne_zero 3 (by linarith : M ≠ 0))) hr.ne') (Real.exp_ne_zero _)
+    exact mul_ne_zero (div_ne_zero (mul_ne_zero (by norm_num : (32 : ℝ) ≠ 0) (pow_ne_zero 3 (by
+      linarith : M ≠ 0))) hr.ne') (Real.exp_ne_zero _)
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [metric, metricInv, Matrix.mul_apply, Fin.sum_univ_four] <;>
@@ -427,6 +440,8 @@ noncomputable def metricTensor (M : ℝ) (x : Fin 4 → ℝ) (hM : 0 < M)
   symm := metric_symm M x
   inv_left := metric_mul_inv M x hM hsin
   inv_right := metricInv_mul M x hM hsin
+
+/-! ## C. The partial chart -/
 
 /-- The open Kruskal–Szekeres chart domain: outside the singularity, i.e.
 `X² - T² > -1`, and off the polar axis `sin θ ≠ 0`. -/
@@ -527,6 +542,8 @@ lemma partialChart_isSmooth (M : ℝ) (hM : 0 < M) : (partialChart M hM).IsSmoot
   intro x hx
   rfl
 
+/-! ## D. Horizon regularity -/
+
 /-- A horizon point has `X = T`, hence `X² - T² = 0` and `r = 2M`. -/
 def horizonPoint (_M T θ φ : ℝ) : Fin 4 → ℝ :=
   ![T, T, θ, φ]
@@ -610,4 +627,4 @@ lemma horizonTensor_regular (M T θ φ : ℝ) (hM : 0 < M)
 
 end KruskalSzekeres
 
-end GeneralRelativity
+end GeneralRelativity.Schwarzschild

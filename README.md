@@ -9,7 +9,7 @@ The development itself lives in Physlib on its `gravity` branch, which is not
 yet merged upstream. Until it is, the branch's unmerged modules are **vendored**
 here (`gravitation/vendor/Gravitation/Relativity/{General,Metrics,Tensors}/`
 and `gravitation/vendor/Gravitation/Cosmology/FLRW/Metric.lean`, from commit
-`626ada7`, as the module paths `Gravitation.Relativity.*` and
+`2aad9037`, as the module paths `Gravitation.Relativity.*` and
 `Gravitation.Cosmology.*`) and the base
 library is a pinned Physlib **master**. The namespace is still
 `GeneralRelativity` and the proofs are unchanged, so removing the vendored copy
@@ -32,12 +32,8 @@ gravitation/
 ├── lake-manifest.json                   resolved dependency revisions
 ├── Gravitation/WaveCauchy.lean          d'Alembert 1D wave Cauchy theorem
 ├── Gravitation/WaveEnergy.lean          energy conservation and zero-data uniqueness
-├── Gravitation/WaveUniqueness.lean      general-data uniqueness by the difference argument
 ├── Gravitation/Divergence3D.lean       box divergence theorem with vanishing boundary flux
 ├── Gravitation/WaveEnergy3D.lean       3D wave energy and differentiation under the box integral
-├── Gravitation/WaveEnergy3DConservation.lean  3D energy conservation from a divergence identity
-├── Gravitation/WaveEnergy3DWave.lean   3D wave energy conservation from u_tt = Δu
-├── Gravitation/WaveUniqueness3D.lean   3D closed-box zero-data and general-data uniqueness
 ├── Gravitation/LinearizedWaveGauge.lean  linearized Einstein wave-gauge interface
 ├── Gravitation/ManifoldInterface.lean   global-chart spacetime, Levi-Civita and causality
 ├── Gravitation/EddingtonFinkelstein.lean  horizon-regular ingoing EF metric, inverse and direct Ricci flatness
@@ -55,7 +51,7 @@ gravitation/
 │   ├── Gravitation/Relativity/General/  43 modules
 │   ├── Gravitation/Relativity/Metrics/   8 modules
 │   ├── Gravitation/Relativity/Tensors/   5 selected modules
-│   └── Gravitation/Cosmology/FLRW/            4 modules, commit 626ada7
+│   └── Gravitation/Cosmology/FLRW/            4 modules, commit 2aad9037
 └── vulkan/
     ├── shaders/tensor.comp              GLSL compute: Γ, Ric, R, G, K on a lattice
     ├── src/gr_vulkan.c                  host: nine metric cases, tolerance checks
@@ -76,23 +72,26 @@ scripts/
 
 ## The Physlib dependency and the vendored branch
 
-The general-relativity development (`PhyslibAlpha/Relativity/General/` plus the
-branch-only `Metrics/`, `Tensors/` and `Cosmology/` trees, 67 Lean modules on the
-branch, namespace `GeneralRelativity`) is on Physlib's `gravity` branch, which is
-not yet merged upstream. This repository vendors 69 of those modules. The build
-therefore has two parts:
+The general-relativity development (`Relativity/{General,Metrics,Modified,Tensors}`,
+`Cosmology/FLRW` and the shared `Mathematics`/`ClassicalMechanics` helpers,
+namespace `GeneralRelativity`) is on Physlib's `gravity` branch, which is not yet
+merged upstream. This repository vendors 94 of its modules. The build therefore
+has two parts:
 
 | Source | What | Revision |
 | --- | --- | --- |
-| `physlib` git requirement | base library: units, cosmology, Mathlib | upstream master `7910f51f` |
-| `gravitation/vendor/` | the 69 unmerged GR modules, proofs unchanged | branch `gravity` `626ada7` |
+| `physlib` git requirement | base library: units, cosmology, Mathlib | upstream master `0674d615` |
+| `gravitation/vendor/` | the 94 unmerged GR modules, proofs unchanged | branch `gravity` `2aad9037` |
 
-`Schwarzschild/IncompressibleSphere.lean` is already on master, so it is not
-vendored and comes from the dependency. The vendored files keep their proofs and their `GeneralRelativity` namespace
-but take `Gravitation.Relativity.*` or `Gravitation.Cosmology.*` module paths,
-so they cannot collide with Physlib's own `PhyslibAlpha.*` library globs. The `physlib` requirement is a merged upstream commit — the merge base the
-branch was written against — so nothing in the build depends on a personal fork
-or a moving branch.
+`Schwarzschild/IncompressibleSphere.lean` is vendored as well: the branch moved
+it into the `GeneralRelativity.Schwarzschild` namespace, which the pinned master
+copy does not have. The vendored files keep their proofs and their
+`GeneralRelativity` namespace but take `Gravitation.Relativity.*`,
+`Gravitation.Cosmology.*`, `Gravitation.Mathematics.*` or
+`Gravitation.ClassicalMechanics.*` module paths, so they cannot collide with
+Physlib's own `PhyslibAlpha.*` library globs. The `physlib` requirement is a
+merged upstream commit — the merge base the branch was written against — so
+nothing in the build depends on a personal fork or a moving branch.
 
 **Removal once the branch is merged:** delete `gravitation/vendor/`, remove the
 `GravitationVendor` library from `gravitation/lakefile.toml`, switch the
@@ -117,8 +116,8 @@ incremental.
 All results are checked by the Lean kernel against Mathlib `v4.36.0`, with no
 `sorry` and no added axioms. The solution theory lives in the vendored `gravity`
 tree or the pinned upstream dependency; the local Cauchy-problem development
-covers the wave, chart, Sobolev and M3–M6 modules. The audit covers 1399
-declarations, 844 of them theorem-like.
+covers the wave, chart, Sobolev and M3–M6 modules. The audit covers 1580
+declarations, 957 of them theorem-like.
 
 ### Curvature calculus and the field equations
 
@@ -132,7 +131,7 @@ declarations, 844 of them theorem-like.
 | `GeneralRelativity.sum_ginv_mul_g` | `∑ g^{ij} g_{ij} = n` |
 | `GeneralRelativity.metricTrace_einstein` | `g^{ij}G_{ij} = (1 − n/2) S`; in 4D the trace of `G` is `−S` |
 | `GeneralRelativity.vacuum_iff_ricci_flat` | in 4D, `G = 0 ↔ Ric = 0` |
-| `GeneralRelativity.SchwarzschildDeSitter.sds_frame_bianchi` | the contracted Bianchi identity is proved, not assumed, for the frame Einstein space (`Ric = Λη`, `S = 4Λ`), and `sds_frame_einstein_conserved` gives `∇·G = 0` |
+| `GeneralRelativity.SchwarzschildDeSitterSpacetime.frame_bianchi` | the contracted Bianchi identity is proved, not assumed, for the frame Einstein space (`Ric = Λη`, `S = 4Λ`), and `sds_frame_einstein_conserved` gives `∇·G = 0` |
 | `GeneralRelativity.Schwarzschild.kretschmann_scalar_total`, `GeneralRelativity.SchwarzschildDeSitter.kretschmann_sds_total` | the frame Kretschmann scalars with no hypotheses: the `r ≠ 0` of `kretschmann_scalar` / `kretschmann_sds` is removed |
 | `GeneralRelativity.Pipeline.christoffel`, `riemann`, `ricciTensorOf`, `ricciScalarOf`, `einsteinTensorOf` | the chain `g ↦ ∂g ↦ Γ ↦ ∂Γ ↦ R ↦ Ric ↦ S ↦ G` from metric components |
 
@@ -184,7 +183,7 @@ Weyl tensor removes.
 | `GeneralRelativity.eq_zero_of_waveEnergy3D_eq_zero` | vanishing 3D box energy forces `u_t = 0` and `∇u = 0` |
 | `GeneralRelativity.wave_zero_of_zero_data3D` | zero-data uniqueness on the closed 3D box |
 | `GeneralRelativity.wave_unique3D_of_same_data` | general-data uniqueness on the closed 3D box |
-| `GeneralRelativity.Linearized.linEinstein_eq_zero_of_waveGauge` | wave-gauge perturbation with `□h̄ = 0` is a linearized vacuum solution |
+| `GeneralRelativity.Linearized.linearizedEinstein_eq_zero_of_waveGauge` | wave-gauge perturbation with `□h̄ = 0` is a linearized vacuum solution |
 | `GeneralRelativity.Linearized.ttWave_waveGauge` | the TT plane wave is a concrete wave-gauge perturbation |
 | `GeneralRelativity.EddingtonFinkelstein.metricTensor` | ingoing Eddington–Finkelstein `MetricTensor 4` for `r ≠ 0`, `sin θ ≠ 0`, with no horizon hypothesis |
 | `GeneralRelativity.EddingtonFinkelstein.horizonTensor`, `horizonTensor_g_rr`, `horizonTensor_ginv_rr`, `horizonTensor_g_vr` | at `r = 2M`, `g_rr = 0`, `g^rr = 0` and `g_vr = 1`, so the horizon metric is nondegenerate |
@@ -383,7 +382,7 @@ scripts/audit_axioms.sh
 ```
 
 It fails on any forbidden declaration, generates `#print axioms` for every
-declaration (1399 at this revision, 844 theorem-like) and rejects any axiom outside
+declaration (1580 at this revision, 957 theorem-like) and rejects any axiom outside
 `{propext, Classical.choice, Quot.sound}`. The audit runs in CI on every push and
 pull request (`.github/workflows/axioms.yml`).
 

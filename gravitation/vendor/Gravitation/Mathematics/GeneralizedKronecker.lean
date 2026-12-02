@@ -9,6 +9,7 @@ public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.GroupTheory.Perm.Fin
 public import Mathlib.GroupTheory.Perm.Sign
+public import Physlib.Mathematics.KroneckerDelta.Basic
 import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -18,24 +19,32 @@ import Mathlib.Tactic.Ring
 
 # Generalized Kronecker deltas and symmetric-group coset decompositions
 
-Antisymmetric `k`-index generalized Kronecker delta `δ^{a_0 … a_{k-1}}_{b_0 … b_{k-1}}`,
-pigeonhole vanishing for `n < k`, and coset decompositions of `S_4` and `S_5`.
+Pigeonhole vanishing of the generalized Kronecker delta for `n < k`, and coset decompositions of
+the permutation groups `S_4` and `S_5`.
 
 ## i. Overview
 
-In `n` dimensions, any `k`-index generalized Kronecker delta vanishes identically whenever
-`n < k` by the pigeonhole principle. Pairing this with the coset split `perm_fin5_fiber_split`
-underlies the proof of the four-dimensional Bach–Lanczos identity in `Lovelock.Basic`.
+The generalized Kronecker delta `δ^{a_0 … a_{k-1}}_{b_0 … b_{k-1}}` of `k` spacetime indices is the
+determinant of the Kronecker matrix of the labelings `a, b : Fin k → Fin n`; it is
+`KroneckerDelta.generalizedKroneckerDelta` of `Physlib.Mathematics.KroneckerDelta`, used here as
+is. In `n` dimensions it vanishes identically whenever `n < k`, by the pigeonhole principle: two
+of the `k` indices must coincide, and the determinant has two equal rows. This module proves that
+vanishing and the symmetric-group coset splits that organise a permutation sum into explicit index
+pairings. Only the latter are specific to this file; the delta itself is reused, not restated.
 
 ## ii. Key results
 
-- `generalizedKroneckerDelta`, `generalizedKroneckerDelta_eq_zero_of_lt` : `k`-index generalized
-  Kronecker delta and dimensional pigeonhole vanishing.
-- `perm_fin5_fiber_split` : antisymmetric permutation-sum coset split on `S_5`.
+- `generalizedKroneckerDelta_eq_zero_of_lt` : the delta of `k` indices vanishes in dimension
+  `n < k`.
+- `generalizedKroneckerDelta_five_eq_sum_perm` : the five-index delta rewritten as a signed sum
+  over `S_5`.
+- `perm_fin4_split` : the six pairing terms of a doubly antisymmetric `S_4` permutation sum.
+- `perm_fin5_fiber_split` : the coset split of an antisymmetric permutation sum on `S_5` into
+  signed index pairings on the four remaining coordinates.
 
 ## iii. Table of contents
 
-- A. Generalized Kronecker delta and dimensional vanishing
+- A. Dimensional vanishing of the generalized Kronecker delta
 - B. Antisymmetric coset decompositions of `S_4` and `S_5`
 
 ## iv. References
@@ -58,93 +67,71 @@ open Equiv
 
 /-!
 
-## A. Generalized Kronecker delta and dimensional vanishing
+## A. Dimensional vanishing of the generalized Kronecker delta
 
-The antisymmetrized `k`-index generalized Kronecker delta encodes total antisymmetrization across
-`k` spacetime indices and vanishes identically whenever the spacetime dimension `n` is smaller than
-`k`.
+The `k`-index generalized Kronecker delta antisymmetrizes `k` spacetime indices, so it vanishes
+identically whenever the spacetime dimension `n` is smaller than `k`.
 
 -/
 
-/-- Generalized `k`-index Kronecker delta `δ^{a_0 … a_{k-1}}_{b_0 … b_{k-1}}` in `n` dimensions,
-defined as the signed sum over all permutations `σ ∈ S_k`. -/
-noncomputable def generalizedKroneckerDelta {n : ℕ} (k : ℕ) (a b : Fin k → Fin n) : ℝ :=
-  ∑ σ : Perm (Fin k), ((Perm.sign σ : ℤ) : ℝ) * ∏ t : Fin k, if a t = b (σ t) then 1 else 0
+/-- The generalized Kronecker delta as the signed sum over all permutations `σ ∈ S_k` of the
+index equalities `a t = b (σ t)`. -/
+private lemma generalizedKroneckerDelta_eq_signed_sum {n k : ℕ} (a b : Fin k → Fin n) :
+    KroneckerDelta.generalizedKroneckerDelta a b =
+      ∑ σ : Perm (Fin k), (Perm.sign σ : ℤ) *
+        ∏ t : Fin k, (if a t = b (σ t) then 1 else 0) := by
+  let M : Matrix (Fin k) (Fin k) ℤ :=
+    Matrix.of fun i j => ((KroneckerDelta.kroneckerDelta (a i) (b j) : ℕ) : ℤ)
+  have hM : KroneckerDelta.generalizedKroneckerDelta a b = M.det := rfl
+  rw [hM, ← Matrix.det_transpose M, Matrix.det_apply']
+  simp [M, Matrix.transpose_apply, KroneckerDelta.kroneckerDelta, apply_ite]
 
 /-- Pigeonhole vanishing of the generalized Kronecker delta: in dimension `n < k`, any `k`-index
 generalized Kronecker delta vanishes identically. -/
 lemma generalizedKroneckerDelta_eq_zero_of_lt {n k : ℕ} (h : n < k) (a b : Fin k → Fin n) :
-    generalizedKroneckerDelta k a b = 0 := by
-  have hcard : Fintype.card (Fin n) < Fintype.card (Fin k) := by
-    simpa [Fintype.card_fin] using h
-  obtain ⟨s₁, s₂, hne, heq⟩ := Fintype.exists_ne_map_eq_of_card_lt a hcard
-  let τ : Perm (Fin k) := Equiv.swap s₁ s₂
-  have hτ_sign : ((Perm.sign τ : ℤ) : ℝ) = -1 := by
-    simp [τ, Perm.sign_swap hne]
-  have hτ_a : ∀ t : Fin k, a (τ t) = a t := by
-    intro t
-    by_cases ht1 : t = s₁
-    · subst ht1; simp [τ, heq]
-    · by_cases ht2 : t = s₂
-      · subst ht2; simp [τ, heq]
-      · simp [τ, Equiv.swap_apply_of_ne_of_ne ht1 ht2]
-  have hprod : ∀ σ : Perm (Fin k),
-      (∏ t : Fin k, if a t = b ((σ * τ) t) then (1 : ℝ) else 0)
-        = ∏ t : Fin k, if a t = b (σ t) then (1 : ℝ) else 0 := by
-    intro σ
-    rw [← Equiv.prod_comp τ (fun t => if a t = b (σ t) then (1 : ℝ) else 0)]
-    refine Finset.prod_congr rfl fun t _ => ?_
-    rw [Perm.mul_apply, hτ_a t]
-  have hsum : generalizedKroneckerDelta k a b = -generalizedKroneckerDelta k a b := by
-    simp only [generalizedKroneckerDelta]
-    conv_lhs => rw [← Equiv.sum_comp (Equiv.mulRight τ)]
-    rw [← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun σ _ => ?_
-    have hmr : Equiv.mulRight τ σ = σ * τ := rfl
-    rw [hmr, hprod σ, map_mul, Units.val_mul, Int.cast_mul, hτ_sign]
-    ring
-  linarith
+    KroneckerDelta.generalizedKroneckerDelta a b = 0 := by
+  obtain ⟨s₁, s₂, hne, heq⟩ :=
+    Fintype.exists_ne_map_eq_of_card_lt a (by simpa [Fintype.card_fin] using h)
+  exact Matrix.det_zero_of_row_eq hne (by simp [heq])
 
 /-- Reindexing a 5-index generalized Kronecker delta `δ^{i a b c d}_{j e f g h}` by permutation
 inversion isolates the fiber condition `p 0 ↦ j` from the four tensor contraction indices. -/
 lemma generalizedKroneckerDelta_five_eq_sum_perm {n : ℕ} (i j a b c d e f g h : Fin n) :
-    generalizedKroneckerDelta 5 ![i, a, b, c, d] ![j, e, f, g, h] =
-      ∑ p : Perm (Fin 5), ((Perm.sign p : ℤ) : ℝ) *
-        (if ![i, a, b, c, d] (p 0) = j then (1 : ℝ) else 0) *
-        ((if ![i, a, b, c, d] (p 1) = e then (1 : ℝ) else 0) *
-         (if ![i, a, b, c, d] (p 2) = f then (1 : ℝ) else 0) *
-         (if ![i, a, b, c, d] (p 3) = g then (1 : ℝ) else 0) *
-         (if ![i, a, b, c, d] (p 4) = h then (1 : ℝ) else 0)) := by
-  simp only [generalizedKroneckerDelta]
+    KroneckerDelta.generalizedKroneckerDelta ![i, a, b, c, d] ![j, e, f, g, h] =
+      ∑ p : Perm (Fin 5), (Perm.sign p : ℤ) *
+        (if ![i, a, b, c, d] (p 0) = j then 1 else 0) *
+        ((if ![i, a, b, c, d] (p 1) = e then 1 else 0) *
+         (if ![i, a, b, c, d] (p 2) = f then 1 else 0) *
+         (if ![i, a, b, c, d] (p 3) = g then 1 else 0) *
+         (if ![i, a, b, c, d] (p 4) = h then 1 else 0)) := by
+  rw [generalizedKroneckerDelta_eq_signed_sum]
   rw [← Equiv.sum_comp (Equiv.inv (Perm (Fin 5)))]
   refine Finset.sum_congr rfl fun p _ => ?_
   have hinv : Equiv.inv (Perm (Fin 5)) p = p⁻¹ := rfl
   rw [hinv, Perm.sign_inv, ← Equiv.prod_comp p]
   have hp : ∀ t : Fin 5,
-      (if ![i, a, b, c, d] (p t) = ![j, e, f, g, h] (p⁻¹ (p t)) then (1 : ℝ) else 0) =
-        (if ![i, a, b, c, d] (p t) = ![j, e, f, g, h] t then (1 : ℝ) else 0) := fun t => by
+      (if ![i, a, b, c, d] (p t) = ![j, e, f, g, h] (p⁻¹ (p t)) then (1 : ℤ) else 0) =
+        (if ![i, a, b, c, d] (p t) = ![j, e, f, g, h] t then (1 : ℤ) else 0) := fun t => by
     rw [Perm.inv_def, Equiv.symm_apply_apply]
-  simp_rw [hp]
-  have h0 : (if ![i, a, b, c, d] (p 0) = ![j, e, f, g, h] 0 then (1 : ℝ) else 0) =
-      (if ![i, a, b, c, d] (p 0) = j then (1 : ℝ) else 0) := rfl
-  have h1 : (if ![i, a, b, c, d] (p 1) = ![j, e, f, g, h] 1 then (1 : ℝ) else 0) =
-      (if ![i, a, b, c, d] (p 1) = e then (1 : ℝ) else 0) := rfl
-  have h2 : (if ![i, a, b, c, d] (p 2) = ![j, e, f, g, h] 2 then (1 : ℝ) else 0) =
-      (if ![i, a, b, c, d] (p 2) = f then (1 : ℝ) else 0) := rfl
-  have h3 : (if ![i, a, b, c, d] (p 3) = ![j, e, f, g, h] 3 then (1 : ℝ) else 0) =
-      (if ![i, a, b, c, d] (p 3) = g then (1 : ℝ) else 0) := rfl
-  have h4 : (if ![i, a, b, c, d] (p 4) = ![j, e, f, g, h] 4 then (1 : ℝ) else 0) =
-      (if ![i, a, b, c, d] (p 4) = h then (1 : ℝ) else 0) := rfl
-  rw [Fin.prod_univ_five, h0, h1, h2, h3, h4]
+  -- rewrite the vector `![j, e, f, g, h]` as an explicit case split, so that the four remaining
+  -- index equalities reduce definitionally
+  have hbv : ![j, e, f, g, h] = fun t : Fin 5 =>
+      if t = 0 then j else if t = 1 then e else
+        if t = 2 then f else if t = 3 then g else h := by
+    funext t
+    fin_cases t <;> rfl
+  simp_rw [hp, Fin.prod_univ_five, hbv]
+  simp only [Fin.isValue, Fin.reduceEq, ↓reduceIte]
   ring
 
 /-!
 
 ## B. Antisymmetric coset decompositions of `S_4` and `S_5`
 
-Splitting `S_5` by cosets of `S_4` (and `perm_fin4_split` factoring each pair-antisymmetric `S_4`
-contraction into six signed index pairings) turns the 120-term five-index Lovelock contraction into
-the five explicit curvature invariants forming the Lanczos tensor `H^i_j`.
+Splitting `S_5` by cosets of `S_4` turns the 120-term five-index Lovelock contraction into the
+five explicit curvature invariants forming the Lanczos tensor `H^i_j`. The helper
+`perm_fin4_split` factors each pair-antisymmetric `S_4` contraction into six signed index
+pairings.
 
 -/
 

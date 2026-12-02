@@ -14,8 +14,12 @@ import Mathlib.Tactic.Linarith
 
 ## i. Overview
 
-This module starts the linear-perturbation layer of the alternatives programme
-(T9.4).  It fixes the scalar sector of a metric perturbation on a comoving FLRW
+The linear perturbations of an FLRW background split, by their behaviour under
+the spatial rotation group, into scalar, vector and tensor sectors.  This module
+formalises the **scalar sector only**; vector and tensor perturbations, and the
+mode equations that couple them, are out of scope.
+
+It fixes the scalar sector of a metric perturbation on a comoving FLRW
 background `S`, in the "supplied gradient" idiom used elsewhere in the
 development: the two scalar potentials `phi`, `psi` and the supplied first and
 second spatial-gradient data `B`, `E` are given as fields, so no spatial
@@ -54,8 +58,6 @@ transformation.
 - `bardeenEvolution` : the Bardeen evolution (master) equation, obtained from
   the energy and pressure equations in a perfect fluid with no anisotropic
   stress.
-- `bardeenEvolution_dust` : the dust (`c_s = 0`) reduction of the master
-  equation.
 
 ## iii. Table of contents
 
@@ -67,13 +69,15 @@ transformation.
 
 ## iv. References
 
-* V. F. Mukhanov, *Physical Foundations of Cosmology*, Cambridge, 2005, Ch. 6.
-* S. Weinberg, *Cosmology*, Oxford, 2008, Ch. 5.
+* V. F. Mukhanov, *Physical Foundations of Cosmology*, Cambridge, 2005, Ch. 6
+  (scalar perturbations and the Bardeen potentials). [ref: Mukhanov2005, Ch. 6]
+* S. Weinberg, *Cosmology*, Oxford, 2008, Ch. 5 (gauge transformations).
+  [ref: Weinberg2008, Ch. 5]
 -/
 
 @[expose] public section
 
-open GeneralRelativity
+open GeneralRelativity GeneralRelativity.Tensors
 
 namespace Cosmology
 
@@ -296,18 +300,31 @@ conformal-time derivative `a1`, the metric potentials `phi`, `psi`, `B`, `E1`,
 `B1`, `E2`, and the supplied conformal-time derivatives and Laplacians of the
 Bardeen potentials. -/
 structure ScalarKinematics where
+  /-- The background scale factor. -/
   a : ℝ
+  /-- The conformal-time derivative of the scale factor. -/
   a1 : ℝ
+  /-- The first scalar potential `phi`. -/
   phi : ℝ
+  /-- The second scalar potential `psi`. -/
   psi : ℝ
+  /-- The supplied first spatial gradient `B`. -/
   B : ℝ
+  /-- The supplied first spatial gradient `E'`. -/
   E1 : ℝ
+  /-- The supplied conformal-time derivative `B'`. -/
   B1 : ℝ
+  /-- The supplied second spatial gradient `E''`. -/
   E2 : ℝ
+  /-- The conformal-time derivative of `phi`. -/
   phi1 : ℝ
+  /-- The conformal-time derivative of `psi`. -/
   psi1 : ℝ
+  /-- The second conformal-time derivative of `psi`. -/
   psi2 : ℝ
+  /-- The supplied Laplacian of `phi`. -/
   lapPhi : ℝ
+  /-- The supplied Laplacian of `psi`. -/
   lapPsi : ℝ
 
 /-- The Bardeen data of a kinematics point. -/
@@ -323,7 +340,8 @@ noncomputable def bardeenData (K : ScalarKinematics) : BardeenData where
 /-- The gauge transform of a kinematics point: the metric potentials transform
 as in Section C, while the background and the supplied Bardeen derivative data
 are inert. -/
-noncomputable def gaugeKinematics (K : ScalarKinematics) (xi0 xi0' xi' xi'' : ℝ) : ScalarKinematics where
+noncomputable def gaugeKinematics (K : ScalarKinematics) (xi0 xi0' xi' xi'' : ℝ) : ScalarKinematics
+  where
   a := K.a
   a1 := K.a1
   phi := gaugePhi K.a K.a1 K.phi xi0 xi0'

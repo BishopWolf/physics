@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import PhyslibAlpha.Relativity.General.Schwarzschild.IncompressibleSphere
+public import Gravitation.Relativity.General.Schwarzschild.IncompressibleSphere
 public import Gravitation.Relativity.Metrics.StaticSphericalMetric.Christoffel
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -29,7 +29,8 @@ matching to the exterior of `IncompressibleSphere`.
 
 Starting from the line element `g = diag(-f, f⁻¹, r², r² sin²θ)` with radial metric function
 `f = 1 - 2M/r`, where `M` is the mass of `S : SchwarzschildSpacetime`, this module views the metric
-as a `StaticSpherical.StaticSphericalMetric`, computes radial derivatives of the metric and its static Newtonian
+as a `StaticSpherical.StaticSphericalMetric`,
+  computes radial derivatives of the metric and its static Newtonian
 potential `Φ = -M/r`, and evaluates the radial Christoffel symbols `Γ^t_{tr}` and `Γ^r_{rr}`
 from the metric components.
 
@@ -52,7 +53,7 @@ Note that this module uses the `(-, +, +, +)` signature (`g_tt = -f`), whereas
   the metric.
 
 The coordinate Riemann, Ricci, scalar, and Einstein tensors are proved in
-`Schwarzschild/CoordinateCurvature.lean` from `SchwarzschildSpacetime.toCoordinateMetric`.
+`Schwarzschild/SchwarzschildCurvature.lean` from `SchwarzschildSpacetime.toCoordinateMetric`.
 
 ## iii. Table of contents
 
@@ -70,10 +71,14 @@ The coordinate Riemann, Ricci, scalar, and Einstein tensors are proved in
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors GeneralRelativity.Metrics
+    GeneralRelativity.Metrics.StaticSphericalMetric
 
-namespace Schwarzschild
+open GeneralRelativity
 
+open GeneralRelativity.Schwarzschild
+
+namespace GeneralRelativity.Schwarzschild
 /-!
 
 ## A. Metric function and radial Christoffel symbols
@@ -94,7 +99,8 @@ namespace SchwarzschildSpacetime
 /-- The Schwarzschild radial metric function `f(r) = 1 - 2M / r`. -/
 noncomputable def metricFn (S : SchwarzschildSpacetime) (r : ℝ) : ℝ := 1 - 2 * S.M / r
 
-/-- View a Schwarzschild spacetime as a `StaticSpherical.StaticSphericalMetric` with profile `S.metricFn`. -/
+/-- View a Schwarzschild spacetime as a `StaticSpherical.StaticSphericalMetric` with profile
+  `S.metricFn`. -/
 noncomputable def toStaticSpherical (S : SchwarzschildSpacetime) :
     StaticSpherical.StaticSphericalMetric :=
   ⟨S.metricFn⟩
@@ -126,11 +132,11 @@ lemma r_mul_metricFn (S : SchwarzschildSpacetime) (r : ℝ) (hr : r ≠ 0) :
   rw [metricFn_eq]
   field_simp
 
-/-- The covariant field of `S.toCoordinateMetric` is `S.metric`. -/
+/-- The metric field of the chart is the metric of the spacetime. -/
 @[simp] lemma toCoordinateMetric_g (S : SchwarzschildSpacetime) :
     S.toCoordinateMetric.g = S.metric := rfl
 
-/-- The inverse field of `S.toCoordinateMetric` is `S.metricInv`. -/
+/-- The inverse-metric field of the chart is the inverse metric of the spacetime. -/
 @[simp] lemma toCoordinateMetric_ginv (S : SchwarzschildSpacetime) :
     S.toCoordinateMetric.ginv = S.metricInv := rfl
 
@@ -269,7 +275,8 @@ lemma deriv_christoffelTtr (S : SchwarzschildSpacetime) (r : ℝ) (hr : r ≠ 0)
 
 Matching the exterior mass `M = r_s / 2` to the constant-density sphere connects the point-mass
 Schwarzschild geometry to the uniform-density stellar interior. The Riemann, Ricci, scalar, and
-Einstein tensors are computed from the coordinate metric in `Schwarzschild/CoordinateCurvature.lean`.
+Einstein tensors are computed from the coordinate metric in
+`Schwarzschild/SchwarzschildCurvature.lean`.
 
 -/
 
@@ -300,6 +307,4 @@ lemma metric_rr_ofIncompressibleSphere (I : IncompressibleSphere) (x : Fin 4 →
 
 end SchwarzschildSpacetime
 
-end Schwarzschild
-
-end GeneralRelativity
+end GeneralRelativity.Schwarzschild

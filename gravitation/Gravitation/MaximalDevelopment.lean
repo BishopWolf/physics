@@ -1,16 +1,25 @@
 /-
-Copyright (c) 2026 The Gravitation formalisation contributors.
+Copyright (c) 2026 Alex Vergara Gil.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alex Vergara Gil
+-/
 
-# M5: Maximal development via Choquet–Bruhat–Geroch Zorn argument
+module
+
+public import Gravitation.CauchyInterfaces
+public import Mathlib.Order.Zorn
+
+/-!
+
+# The Zorn form of maximal development, at the interface level
 
 ## i. Overview
 
-This module formalises the Choquet–Bruhat–Geroch (1969) maximal-development
-construction at the extension/amalgamation interface level and inhabits
-`MaximalDevelopmentCertificate` in two settings:
+This module formalises the extension/amalgamation argument that underlies the
+Choquet–Bruhat–Geroch (1969) maximal-development theorem, at the interface level,
+and inhabits `MaximalDevelopmentCertificate` in two settings:
 
-1. **Abstract Choquet–Bruhat–Geroch Zorn theorem (`OrderedDevelopmentSystem`)**:
+1. **Abstract Zorn theorem (`OrderedDevelopmentSystem`)**:
    given a development relation `IsDevelopment` determining unique Cauchy data,
    a transitive extension preorder `Extends` in which every nonempty chain has
    an upper bound and any two developments of the same data admit a common
@@ -24,50 +33,53 @@ construction at the extension/amalgamation interface level and inhabits
    by `⊆` (`⋃₀ c` for chain upper bounds, `U ∪ V` for amalgamation), inhabiting
    `MaximalDevelopmentCertificate`.
 
-Scope boundary: proving the geometric extension, isometric-amalgamation, and
-Zorn/Sbierski patching axioms for general globally hyperbolic 4D Lorentzian
-Einstein developments of arbitrary smooth 3-manifold data remains outside this
-abstract/1D domain layer.
+Scope boundary: the Choquet–Bruhat–Geroch theorem itself is not proved here, and no
+Einstein development is constructed.  The module proves a maximality theorem for
+any `OrderedDevelopmentSystem` — an abstract preorder with unique-data, chain-bound
+and amalgamation hypotheses — and exhibits one such system on open subsets of `ℝ`.
+Discharging the geometric extension, isometric-amalgamation and Zorn/Sbierski
+patching axioms for general globally hyperbolic 4D Lorentzian Einstein developments
+of arbitrary smooth 3-manifold data remains outside this abstract/1D domain layer.
 
 ## ii. Key results
 
 - `OrderedDevelopmentSystem`, `OrderedDevelopmentSystem.exists_maximal`,
-  `unique_up_to_isometry` : the abstract Choquet–Bruhat–Geroch Zorn argument.
-- `OrderedDevelopmentSystem.maximalDevelopmentCertificate` : the abstract M5
+  `unique_up_to_isometry` : the abstract Zorn argument — any development system
+  with the stated hypotheses has a maximal element, unique up to its isometry.
+- `OrderedDevelopmentSystem.maximalDevelopmentCertificate` : the abstract
   certificate.
 - `chartDevelopmentInterface`, `ChartMaximalDevelopmentCertificate` : the
-  chart-level M5 interface, with `ChartSpacetime.IsIsometric` as its uniqueness
+  chart-level development interface, with `ChartSpacetime.IsIsometric` as its uniqueness
   relation.
 - `intervalDevelopmentSystem`, `intervalMaximalDevelopmentCertificate` : the
-  concrete zero-hypothesis open-domain instance.
+  concrete instance on open subsets of `ℝ` ordered by inclusion, so the abstract
+  hypotheses are shown to be satisfiable.
 
 ## iii. Table of contents
 
-- A. Abstract Choquet–Bruhat–Geroch Zorn maximal development theorem
+- A. Abstract Zorn maximal development theorem
 - B. Chart-level isometry interface
 - C. Concrete zero-hypothesis open-domain maximal development
 
 ## iv. References
 
+* Y. Choquet-Bruhat, R. Geroch, *Global aspects of the Cauchy problem in
+  general relativity*, Comm. Math. Phys. 14, pp. 329–335 (1969).
+  [ref: ChoquetBruhatGeroch1969]
 * J. Sbierski, *On the existence of a maximal Cauchy development for the
   Einstein equations — a dezornification*, arXiv:1309.7591, §2, p. 2.
   [ref: sbierski_2013, p. 2]
 -/
 
-module
-
-public import Gravitation.CauchyInterfaces
-public import Mathlib.Order.Zorn
-
 @[expose] public section
 
 open Set
 
-namespace GeneralRelativity
+namespace GeneralRelativity.InitialData
 
 universe u v
 
-/-! ## A. Abstract Choquet–Bruhat–Geroch Zorn maximal development theorem -/
+/-! ## A. Abstract Zorn maximal development theorem -/
 
 /-- Abstract Choquet–Bruhat–Geroch development system: a relation `IsDevelopment`
 (determining unique Cauchy data on the slice) equipped with a transitive
@@ -113,7 +125,7 @@ def OrderedDevelopmentSystem.IsMaximal (S : OrderedDevelopmentSystem)
   ∀ (d : S.Data) (N : S.Spacetime),
     S.IsDevelopment M d → S.IsDevelopment N d → S.Extends M N → S.Extends N M
 
-/-- Package an `OrderedDevelopmentSystem` as an M5 `DevelopmentInterface`. -/
+/-- Package an `OrderedDevelopmentSystem` as a `DevelopmentInterface`. -/
 def OrderedDevelopmentSystem.toDevelopmentInterface
     (S : OrderedDevelopmentSystem.{u, v}) : DevelopmentInterface.{u, v} where
   Data := S.Data
@@ -125,7 +137,7 @@ def OrderedDevelopmentSystem.toDevelopmentInterface
 /-- **Zorn existence of a maximal development** (abstract 1969
 Choquet–Bruhat–Geroch argument): every initial-data set admits a maximal
 development via `exists_maximal_of_nonempty_chains_bounded`. -/
-theorem OrderedDevelopmentSystem.exists_maximal
+lemma OrderedDevelopmentSystem.exists_maximal
     (S : OrderedDevelopmentSystem) (d : S.Data) :
     ∃ M : S.Spacetime, S.IsDevelopment M d ∧ S.IsMaximal M := by
   let Dev := {M : S.Spacetime // S.IsDevelopment M d}
@@ -158,7 +170,7 @@ theorem OrderedDevelopmentSystem.exists_maximal
 /-- **Uniqueness up to isometry** of maximal developments: any two maximal
 developments `M, N` of `d` amalgamate into a common extension `W`, forcing
 mutual extensions `M ↔ N` and hence `IsIsometric M N`. -/
-theorem OrderedDevelopmentSystem.unique_up_to_isometry
+lemma OrderedDevelopmentSystem.unique_up_to_isometry
     (S : OrderedDevelopmentSystem) (M N : S.Spacetime) (d : S.Data)
     (hM : S.IsDevelopment M d) (hN : S.IsDevelopment N d)
     (hmaxM : S.IsMaximal M) (hmaxN : S.IsMaximal N) :
@@ -168,9 +180,9 @@ theorem OrderedDevelopmentSystem.unique_up_to_isometry
   have hWN : S.Extends W N := hmaxN d W hN hW hNW
   exact S.isometric_of_antisymm (S.extends_trans hMW hWN) (S.extends_trans hNW hWM)
 
-/-- **M5 Certificate (Abstract Choquet–Bruhat–Geroch)**: every
+/-- **Abstract Choquet–Bruhat–Geroch certificate**: every
 `OrderedDevelopmentSystem` inhabits `MaximalDevelopmentCertificate`. -/
-theorem OrderedDevelopmentSystem.maximalDevelopmentCertificate
+lemma OrderedDevelopmentSystem.maximalDevelopmentCertificate
     (S : OrderedDevelopmentSystem) :
     MaximalDevelopmentCertificate S.toDevelopmentInterface where
   maximal_existence := fun d => S.exists_maximal d
@@ -179,7 +191,7 @@ theorem OrderedDevelopmentSystem.maximalDevelopmentCertificate
 
 /-! ## B. Chart-level isometry interface -/
 
-/-- The chart-level M5 development interface: chart developments are chart
+/-- The chart-level development interface: chart developments are chart
 initial data whose induced spatial metric is the chart metric, and its isometry
 relation is the chart-level `ChartSpacetime.IsIsometric` API.
 See arXiv:1309.7591, p. 2. [ref: sbierski_2013, p. 2] -/
@@ -200,7 +212,7 @@ abbrev ChartMaximalDevelopmentCertificate
 /-- **Chart-level uniqueness up to isometry**: a maximal-development certificate
 for the chart interface yields an actual `ChartSpacetime.IsIsometric` witness.
 See arXiv:1309.7591, p. 2. [ref: sbierski_2013, p. 2] -/
-theorem ChartMaximalDevelopmentCertificate.unique_up_to_isometry
+lemma ChartMaximalDevelopmentCertificate.unique_up_to_isometry
     {IsMaximal : ChartSpacetime → Prop}
     (h : ChartMaximalDevelopmentCertificate IsMaximal)
     {M N : ChartSpacetime}
@@ -234,11 +246,11 @@ def intervalDevelopmentSystem : OrderedDevelopmentSystem where
   amalgamate := fun _ U V hU hV =>
     ⟨U ∪ V, ⟨hU.1.union hV.1, Or.inl hU.2⟩, subset_union_left, subset_union_right⟩
 
-/-- **M5 Concrete Certificate**: zero-hypothesis `MaximalDevelopmentCertificate`
+/-- **Concrete certificate**: zero-hypothesis `MaximalDevelopmentCertificate`
 for open time-evolution domains containing `t = 0` (witnessed uniquely by
 `Set.univ`). -/
-theorem intervalMaximalDevelopmentCertificate :
+lemma intervalMaximalDevelopmentCertificate :
     MaximalDevelopmentCertificate intervalDevelopmentSystem.toDevelopmentInterface :=
   intervalDevelopmentSystem.maximalDevelopmentCertificate
 
-end GeneralRelativity
+end GeneralRelativity.InitialData

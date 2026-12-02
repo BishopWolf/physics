@@ -48,7 +48,10 @@ are nontrivial even on spatially flat slices.
 
 @[expose] public section
 
-namespace GeneralRelativity
+open GeneralRelativity.Tensors.Riemann GeneralRelativity.Tensors.Ricci GeneralRelativity.Tensors
+    GeneralRelativity.Metrics
+
+namespace GeneralRelativity.InitialData
 
 /-!
 
@@ -84,7 +87,7 @@ def anisotropicSliceData : InitialData where
 lemma anisotropicSliceData_hamiltonianConstraint :
     anisotropicSliceData.hamiltonianConstraint = 2 := by
   simp [InitialData.hamiltonianConstraint, anisotropicSliceData, euclideanMetric3,
-    anisotropicExtrinsicCurvature, ricciScalar, metricTrace, Fin.sum_univ_three]
+    anisotropicExtrinsicCurvature, metricTrace, Fin.sum_univ_three]
   norm_num
 
 /-- Non-vanishing Hamiltonian constraint (`H = 2 ≠ 0`), showing that the ADM vacuum constraints
@@ -94,4 +97,4 @@ lemma anisotropicSliceData_hamiltonianConstraint_ne_zero :
   rw [anisotropicSliceData_hamiltonianConstraint]
   norm_num
 
-end GeneralRelativity
+end GeneralRelativity.InitialData

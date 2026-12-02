@@ -80,29 +80,31 @@ listed at the end of this document.
 The general-relativity development lives in Physlib on the `gravity` branch
 (`PhyslibAlpha/Relativity/General` plus the branch-only `Metrics`, `Tensors` and
 `Cosmology` trees, 67 Lean modules on the branch, namespace `GeneralRelativity`),
-which is not yet merged upstream. Since 26 November 2026 the 69 vendored modules
+which is not yet merged upstream. Since 26 November 2026 the 94 vendored modules
 are **vendored** here under `gravitation/vendor/Gravitation/Relativity/{General,
-Metrics,Tensors}/` and `gravitation/vendor/Gravitation/Cosmology/FLRW/Metric.lean`
-(module paths `Gravitation.Relativity.*` and `Gravitation.Cosmology.*`, namespace
-`GeneralRelativity` unchanged) at branch commit `626ada74`, while the `physlib`
-requirement points at merged master `7910f51f`
-— the merge base the branch was written against, which also supplies the
-already-merged `Schwarzschild.IncompressibleSphere` and the base library. The 1399 audited declarations are those sources plus the local
-`Gravitation.WaveCauchy`, `Gravitation.WaveEnergy`, `Gravitation.WaveUniqueness`,
-`Gravitation.Divergence3D`, `Gravitation.WaveEnergy3D`,
-`Gravitation.WaveEnergy3DConservation`, `Gravitation.WaveEnergy3DWave`,
-`Gravitation.WaveUniqueness3D`, `Gravitation.LinearizedWaveGauge`,
-`Gravitation.ManifoldInterface`, `Gravitation.EddingtonFinkelstein`, `Gravitation.Bianchi`, `Gravitation.KretschmannTotal`,
-`Gravitation.InitialDataInterface`, `Gravitation.SobolevInitialData`,
-`Gravitation.ConformalDecomposition`,
-`Gravitation.MondFieldTheory`, `Gravitation.MogFieldTheory`,
-`Gravitation.TeVeSFieldTheory`, `Gravitation.AqualVariation`,
-`Gravitation.DiracCounting`,
-`Gravitation.ManifoldSobolev`,
-`Gravitation.CauchyInterfaces`, `Gravitation.ReducedWave3D`,
-`Gravitation.ReducedCauchy`, `Gravitation.GaugeRecovery`,
-`Gravitation.MaximalDevelopment` and `Gravitation.ExplicitDevelopments` modules,
-imported through
+Metrics,Modified,Tensors}`, `gravitation/vendor/Gravitation/Cosmology/FLRW/` and
+`gravitation/vendor/Gravitation/{Mathematics,ClassicalMechanics}/` (module paths
+`Gravitation.Relativity.*`, `Gravitation.Cosmology.*`, `Gravitation.Mathematics.*`
+and `Gravitation.ClassicalMechanics.*`, namespace `GeneralRelativity` unchanged)
+at branch commit `2aad9037`, while the `physlib` requirement points at merged
+master `0674d615`, the merge base the branch was written against, which supplies
+the base library. `Schwarzschild/IncompressibleSphere` is vendored too, because
+the branch moved it into the `GeneralRelativity.Schwarzschild` namespace. The
+1580 audited declarations are those sources plus the local
+`Gravitation.Bianchi`, `Gravitation.CauchyInterfaces`, `Gravitation.ConformalDecomposition`,
+`Gravitation.Divergence3D`, `Gravitation.EddingtonFinkelstein`,
+`Gravitation.ExplicitDevelopments`, `Gravitation.GaugeRecovery`,
+`Gravitation.InitialDataInterface`, `Gravitation.KretschmannTotal`,
+`Gravitation.KruskalSzekeres`, `Gravitation.LinearizedWaveGauge`,
+`Gravitation.ManifoldInterface`, `Gravitation.ManifoldSobolev`,
+`Gravitation.MaximalDevelopment`, `Gravitation.MogFieldTheory`,
+`Gravitation.MondFieldTheory`, `Gravitation.Perturbation`,
+`Gravitation.PPNParameters`, `Gravitation.ReducedCauchy`,
+`Gravitation.ReducedWave3D`, `Gravitation.SchwarzschildManifold`,
+`Gravitation.SobolevInitialData`, `Gravitation.TeVeSFieldTheory`,
+`Gravitation.AqualVariation`, `Gravitation.DiracCounting`,
+`Gravitation.WaveCauchy`, `Gravitation.WaveEnergy` and
+`Gravitation.WaveEnergy3D` modules, imported through
 `gravitation/Gravitation.lean`; deleting `vendor/` is the migration once the
 branch lands.
 
@@ -111,9 +113,9 @@ branch lands.
   `g ↦ ∂g ↦ Γ ↦ ∂Γ ↦ R ↦ Ric ↦ S ↦ G`, the Einstein-tensor trace identity and
   `G = 0 ↔ Ric = 0` in four dimensions, conservation of the Einstein tensor
   (the contracted Bianchi identity is proved for the frame Einstein space,
-  `sds_frame_bianchi`, rather than assumed), the ADM constraints, the geodesic Cauchy problem, the d'Alembert one-dimensional wave Cauchy theorem
+  `frame_bianchi`, rather than assumed), the ADM constraints, the geodesic Cauchy problem, the d'Alembert one-dimensional wave Cauchy theorem
   (`dAlembert_wave_equation`), the wave energy conservation theorem
-  (`waveEnergy_eq_initial`), zero-data uniqueness (`wave_zero_of_zero_data`, `wave_zero_of_zero_data_Icc`), closed-interval general-data uniqueness (`wave_unique_of_same_data`), the 3D box divergence theorem (`integral_divergence_box_eq_zero`), the 3D energy derivative (`hasDerivAt_waveEnergy3D`), conditional 3D energy conservation (`waveEnergy3D_eq_initial_of_divergence`), 3D wave energy conservation (`waveEnergy3D_eq_initial_of_wave`), 3D zero-energy data (`eq_zero_of_waveEnergy3D_eq_zero`), 3D wave uniqueness on the closed box (`wave_zero_of_zero_data3D`, `wave_unique3D_of_same_data`) and the linearized wave-gauge interface (`WaveGaugePerturbation`, `linEinstein_eq_zero_of_waveGauge`, with the TT-wave instantiation `ttWave_waveGauge`) and the M1 global-chart interface (`SmoothChartSpacetime`, general `ChartSpacetime.isLeviCivita`, `ChartSpacetime.IsCauchySurface`, `minkowskiChart_globallyHyperbolic`, the coordinate first Bianchi identity and pair symmetry (`Bianchi.riemann_lower_bianchi`, `Bianchi.riemann_lower_pair_symm`), the derived chart curvature and momentum data (`spatialRiemannTensorOf`, `spatialRiemannTensorOfConstMetric`, `spatialRiemannTensorOf_warped_nonconstant`, `extrinsicDerivativeOf`, `ChartInitialData.ofFields`, `ChartInitialData.ofChartData`, `ManifoldInitialData`, `minkowskiManifoldInitialData`, `minkowskiChartInitialDataDerived`), and the general `Bianchi.second_bianchi` / `contracted_bianchi` / `covDiv_einstein_eq_zero`), the M2 Sobolev and curved-slice initial-data layer (`ChartInitialData`, `sobolev_embedding_1D`, `trace_estimate_1D`, `sobolevH1NormSq3D`, `hamiltonianConstraintOf`, `momentumConstraintOf`, `flrw_initial_constraints`), the M3–M6 certificates and their inhabited scopes (`CauchyInterfaces`, `ReducedCauchy`, `GaugeRecovery`, `MaximalDevelopment`, `ExplicitDevelopments`: linearized 3D box, nonlinear flat FLRW, abstract Zorn/open-domain maximality, and explicit Schwarzschild–de Sitter/Kerr/FLRW recovery), the scoped 3D linear wave model (`ReducedWave3D`), linearized gravity, and Newton's gravitational constant with its natural-unit systems.
+  (`waveEnergy_eq_initial`), zero-data uniqueness (`wave_zero_of_zero_data`, `wave_zero_of_zero_data_Icc`), closed-interval general-data uniqueness (`wave_unique_of_same_data`), the 3D box divergence theorem (`integral_divergence_box_eq_zero`), the 3D energy derivative (`hasDerivAt_waveEnergy3D`), conditional 3D energy conservation (`waveEnergy3D_eq_initial_of_divergence`), 3D wave energy conservation (`waveEnergy3D_eq_initial_of_wave`), 3D zero-energy data (`eq_zero_of_waveEnergy3D_eq_zero`), 3D wave uniqueness on the closed box (`wave_zero_of_zero_data3D`, `wave_unique3D_of_same_data`) and the linearized wave-gauge interface (`WaveGaugePerturbation`, `linearizedEinstein_eq_zero_of_waveGauge`, with the TT-wave instantiation `ttWave_waveGauge`) and the M1 global-chart interface (`SmoothChartSpacetime`, general `ChartSpacetime.isLeviCivita`, `ChartSpacetime.IsCauchySurface`, `minkowskiChart_globallyHyperbolic`, the coordinate first Bianchi identity and pair symmetry (`Bianchi.riemann_lower_bianchi`, `Bianchi.riemann_lower_pair_symm`), the derived chart curvature and momentum data (`spatialRiemannTensorOf`, `spatialRiemannTensorOfConstMetric`, `spatialRiemannTensorOf_warped_nonconstant`, `extrinsicDerivativeOf`, `ChartInitialData.ofFields`, `ChartInitialData.ofChartData`, `ManifoldInitialData`, `minkowskiManifoldInitialData`, `minkowskiChartInitialDataDerived`), and the general `Bianchi.second_bianchi` / `contracted_bianchi` / `covDiv_einstein_eq_zero`), the M2 Sobolev and curved-slice initial-data layer (`ChartInitialData`, `sobolev_embedding_1D`, `trace_estimate_1D`, `sobolevH1NormSq3D`, `hamiltonianConstraintOf`, `momentumConstraintOf`, `flrw_initial_constraints`), the M3–M6 certificates and their inhabited scopes (`CauchyInterfaces`, `ReducedCauchy`, `GaugeRecovery`, `MaximalDevelopment`, `ExplicitDevelopments`: linearized 3D box, nonlinear flat FLRW, abstract Zorn/open-domain maximality, and explicit Schwarzschild–de Sitter/Kerr/FLRW recovery), the scoped 3D linear wave model (`ReducedWave3D`), linearized gravity, and Newton's gravitational constant with its natural-unit systems.
 * Multi-chart transition layer — isometric transitions between global-chart
   spacetimes preserve the full coordinate metric and inverse metric, the induced
   spatial metric, and induced manifold initial data, with reflexivity, symmetry
@@ -147,7 +149,7 @@ branch lands.
 * Axiom policy — no `axiom`, `constant`, `opaque`, `sorry`, `admit` or
   `native_decide` in the audited surface; `scripts/audit_axioms.sh` now covers
   both the local module and the Physlib GR subtree, prints `#print axioms` for
-  all 1399 declarations (844 theorem-like) and rejects anything outside
+  all 1580 declarations (957 theorem-like) and rejects anything outside
   `{propext, Classical.choice, Quot.sound}`. `Proof-Status.md` is regenerated
   from that audit and CI fails if it is stale.
 * Silent build — `lake build` emits no messages; `scripts/check_messages.sh`
