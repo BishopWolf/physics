@@ -22,7 +22,6 @@ export LC_ALL=C
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PROJ="$ROOT/gravitation"
-DEP="$PROJ/.lake/packages/physlib/PhyslibAlpha/Relativity/General"
 VENDOR="$PROJ/vendor/Gravitation"
 DECLS="$PROJ/.lake/decls.tsv"
 AXIOMS="$PROJ/.lake/axioms.tsv"
@@ -43,7 +42,7 @@ mode="${1:-write}"
 stale=0
 if [ ! -s "$DECLS" ] || [ ! -s "$AXIOMS" ]; then
   stale=1
-elif [ -n "$(find "$PROJ/Gravitation" "$VENDOR" "$DEP" -name '*.lean' -newer "$DECLS" -print -quit)" ]; then
+elif [ -n "$(find "$PROJ/Gravitation" "$VENDOR" -name '*.lean' -newer "$DECLS" -print -quit)" ]; then
   stale=1
 fi
 

@@ -24,7 +24,7 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.Modified.aqual_euler_lagrange_iff` | `Gravitation/AqualVariation.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.Modified.aqualFreeFunction_stationary_iff` | `Gravitation/AqualVariation.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.Modified.aqualLagrangianDensity1D_deriv_phi` | `Gravitation/AqualVariation.lean` | propext, Classical.choice, Quot.sound | proved |
-| `GeneralRelativity.Modified.aqualLagrangianDensity1D_deriv_phi'` | `Gravitation/AqualVariation.lean` | - | unverified |
+| `GeneralRelativity.Modified.aqualLagrangianDensity1D_deriv_phi'` | `Gravitation/AqualVariation.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.Modified.aqualMomentumDensity_deriv` | `Gravitation/AqualVariation.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.Modified.discreteAction` | `Gravitation/AqualVariation.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.Modified.discreteDivergence` | `Gravitation/AqualVariation.lean` | propext, Classical.choice, Quot.sound | proved |
@@ -555,7 +555,7 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.procaEulerLagrange1D_eq` | `Gravitation/MogFieldTheory.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.procaStationarity_iff` | `Gravitation/MogFieldTheory.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.procaLagrangian1D_deriv_phi` | `Gravitation/MogFieldTheory.lean` | propext, Classical.choice, Quot.sound | proved |
-| `GeneralRelativity.procaLagrangian1D_deriv_phi'` | `Gravitation/MogFieldTheory.lean` | - | unverified |
+| `GeneralRelativity.procaLagrangian1D_deriv_phi'` | `Gravitation/MogFieldTheory.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.procaLagrangian1D_first_variation` | `Gravitation/MogFieldTheory.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.procaFirstVariationIntegral` | `Gravitation/MogFieldTheory.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.proca_first_variation_eq_neg_integral_residual` | `Gravitation/MogFieldTheory.lean` | propext, Classical.choice, Quot.sound | proved |

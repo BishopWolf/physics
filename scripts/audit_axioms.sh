@@ -191,7 +191,7 @@ while IFS= read -r line; do
     \'*) ;;
     *) continue ;;
   esac
-  nm=$(printf '%s' "$line" | cut -d"'" -f2)
+  nm=$(printf '%s' "$line" | sed -E "s/^'(.*)' (depends on axioms|does not depend on any axioms).*/\1/")
   if printf '%s' "$line" | grep -q "does not depend on any axioms"; then
     printf '%s\t(none)\n' "$nm"
   else
