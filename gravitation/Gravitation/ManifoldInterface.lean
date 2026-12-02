@@ -675,6 +675,80 @@ def symm {X Y : ChartSpacetime} (e : ChartSpacetime.Isometry X Y) :
     have h := e.inverse_pullback (e.toEquiv.symm p)
     simpa using h.symm
 
+/-- An isometry preserves the covariant coordinate metric. -/
+lemma coordinateMetric_eq {X Y : ChartSpacetime} (e : ChartSpacetime.Isometry X Y)
+    (x : SpacetimeChart) : Y.coordinateMetric x = X.coordinateMetric x := by
+  let p : X.carrier := X.chart.symm x
+  have hp : e.toEquiv p = Y.chart.symm x := by
+    apply Y.chart.injective
+    simp [p, e.chart_comm]
+  simp only [ChartSpacetime.coordinateMetric]
+  rw [← hp]
+  exact e.metric_pullback p
+
+/-- An isometry preserves the inverse coordinate metric. -/
+lemma coordinateInverseMetric_eq {X Y : ChartSpacetime}
+    (e : ChartSpacetime.Isometry X Y) (x : SpacetimeChart) :
+    Y.coordinateInverseMetric x = X.coordinateInverseMetric x := by
+  let p : X.carrier := X.chart.symm x
+  have hp : e.toEquiv p = Y.chart.symm x := by
+    apply Y.chart.injective
+    simp [p, e.chart_comm]
+  simp only [ChartSpacetime.coordinateInverseMetric]
+  rw [← hp]
+  exact e.inverse_pullback p
+
+/-- An isometry preserves the squared Lorentzian norm of every vector. -/
+lemma normSq_eq {X Y : ChartSpacetime} (e : ChartSpacetime.Isometry X Y)
+    (x : SpacetimeChart) (v : Fin 4 → ℝ) : Y.normSq x v = X.normSq x v := by
+  simp only [ChartSpacetime.normSq, e.coordinateMetric_eq x]
+
+/-- An isometry preserves timelikeness. -/
+lemma isTimelike_iff {X Y : ChartSpacetime} (e : ChartSpacetime.Isometry X Y)
+    (x : SpacetimeChart) (v : Fin 4 → ℝ) :
+    Y.IsTimelike x v ↔ X.IsTimelike x v := by
+  simp only [ChartSpacetime.IsTimelike, e.normSq_eq x v]
+
+/-- An isometry preserves nullness. -/
+lemma isNull_iff {X Y : ChartSpacetime} (e : ChartSpacetime.Isometry X Y)
+    (x : SpacetimeChart) (v : Fin 4 → ℝ) :
+    Y.IsNull x v ↔ X.IsNull x v := by
+  simp only [ChartSpacetime.IsNull, e.normSq_eq x v]
+
+/-- An isometry preserves spacelikeness. -/
+lemma isSpacelike_iff {X Y : ChartSpacetime} (e : ChartSpacetime.Isometry X Y)
+    (x : SpacetimeChart) (v : Fin 4 → ℝ) :
+    Y.IsSpacelike x v ↔ X.IsSpacelike x v := by
+  simp only [ChartSpacetime.IsSpacelike, e.normSq_eq x v]
+
+/-- An isometry preserves future-directed timelike curves. -/
+lemma isFutureTimelikeCurve_iff {X Y : ChartSpacetime}
+    (e : ChartSpacetime.Isometry X Y) (γ : ℝ → SpacetimeChart) :
+    Y.IsFutureTimelikeCurve γ ↔ X.IsFutureTimelikeCurve γ := by
+  simp only [ChartSpacetime.IsFutureTimelikeCurve, e.isTimelike_iff]
+
+/-- An isometry preserves future-directed causal curves. -/
+lemma isFutureCausalCurve_iff {X Y : ChartSpacetime}
+    (e : ChartSpacetime.Isometry X Y) (γ : ℝ → SpacetimeChart) :
+    Y.IsFutureCausalCurve γ ↔ X.IsFutureCausalCurve γ := by
+  simp only [ChartSpacetime.IsFutureCausalCurve, e.isTimelike_iff, e.isNull_iff]
+
+/-- An isometry preserves causal precedence. -/
+lemma causalPrecedes_iff {X Y : ChartSpacetime} (e : ChartSpacetime.Isometry X Y)
+    (p q : SpacetimeChart) : Y.CausalPrecedes p q ↔ X.CausalPrecedes p q := by
+  simp only [ChartSpacetime.CausalPrecedes, e.isFutureCausalCurve_iff]
+
+/-- An isometry preserves Cauchy surfaces. -/
+lemma isCauchySurface_iff {X Y : ChartSpacetime} (e : ChartSpacetime.Isometry X Y)
+    (S : Set SpacetimeChart) : Y.IsCauchySurface S ↔ X.IsCauchySurface S := by
+  simp only [ChartSpacetime.IsCauchySurface, e.isFutureTimelikeCurve_iff]
+
+/-- Global hyperbolicity is an isometry invariant of chart spacetimes. -/
+lemma isGloballyHyperbolic_iff {X Y : ChartSpacetime}
+    (e : ChartSpacetime.Isometry X Y) :
+    Y.IsGloballyHyperbolic ↔ X.IsGloballyHyperbolic := by
+  simp only [ChartSpacetime.IsGloballyHyperbolic, e.isCauchySurface_iff]
+
 /-- Composition of chart isometries. -/
 def trans {X Y Z : ChartSpacetime} (e : ChartSpacetime.Isometry X Y)
     (f : ChartSpacetime.Isometry Y Z) : ChartSpacetime.Isometry X Z where

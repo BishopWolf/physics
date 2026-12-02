@@ -657,8 +657,8 @@ in the proofs are the `GeneralRelativity` ones either way.
 
 | Module | Declarations |
 | --- | --- |
-| `Gravitation.InitialDataInterface` | 77 |
-| `Gravitation.ManifoldInterface` | 72 |
+| `Gravitation.ManifoldInterface` | 83 |
+| `Gravitation.InitialDataInterface` | 80 |
 | `Gravitation.AqualVariation` | 63 |
 | `Gravitation.Relativity.General.Schwarzschild.IncompressibleSphere` | 61 |
 | `Gravitation.DiracCounting` | 53 |
@@ -779,9 +779,9 @@ in the proofs are the `GeneralRelativity` ones either way.
 | `Gravitation.Relativity.General.Linearized.LinearizedEinstein` | 1 |
 | `Gravitation.Relativity.Tensors.PerfectFluidStressEnergy` | 1 |
 | `Gravitation.Relativity.Tensors.Ricci.RicciCurvature` | 1 |
-| **Total** | **1580** |
+| **Total** | **1594** |
 
-All 1580 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
+All 1594 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
 
 ## References
 

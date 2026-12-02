@@ -116,8 +116,8 @@ incremental.
 All results are checked by the Lean kernel against Mathlib `v4.36.0`, with no
 `sorry` and no added axioms. The solution theory lives in the vendored `gravity`
 tree or the pinned upstream dependency; the local Cauchy-problem development
-covers the wave, chart, Sobolev and M3–M6 modules. The audit covers 1580
-declarations, 957 of them theorem-like.
+covers the wave, chart, Sobolev and M3–M6 modules. The audit covers 1594
+declarations, 970 of them theorem-like.
 
 ### Curvature calculus and the field equations
 
@@ -235,6 +235,7 @@ Weyl tensor removes.
 | `GeneralRelativity.Schwarzschild.manifold`, `Schwarzschild.manifoldInitialData`, `Schwarzschild.manifoldInitialData_isInduced` | exterior Schwarzschild global-chart manifold with curved time-symmetric manifold initial data |
 | `GeneralRelativity.SmoothChartSpacetime`, `GeneralRelativity.SmoothChartSpacetime.chartedSpace`, `GeneralRelativity.minkowskiSmoothChart` | Mathlib `ChartedSpace` bridge on chart homeomorphisms |
 | `GeneralRelativity.ChartSpacetime.IsCauchySurface`, `GeneralRelativity.ChartSpacetime.IsGloballyHyperbolic`, `GeneralRelativity.minkowskiChart_globallyHyperbolic` | chart-level Cauchy surface and Minkowski global hyperbolicity |
+| `GeneralRelativity.ChartSpacetime.Isometry.isGloballyHyperbolic_iff`, `GeneralRelativity.InitialData.minkowskiManifold_globallyHyperbolic` | global hyperbolicity is preserved by chart isometries and holds for Minkowski at manifold-interface scope |
 | `GeneralRelativity.Bianchi.second_bianchi`, `contracted_bianchi`, `covDiv_einstein_eq_zero` | general second and contracted Bianchi identities, `∇·G = 0` |
 | `GeneralRelativity.Bianchi.riemann_bianchi`, `riemann_lower_bianchi`, `riemann_lower_pair_symm` | coordinate first Bianchi identity, lowered Bianchi identity and pair symmetry |
 | `GeneralRelativity.sobolev_embedding_1D`, `trace_estimate_1D` | 1D `H¹` Sobolev embedding and boundary trace inequality |
@@ -382,7 +383,7 @@ scripts/audit_axioms.sh
 ```
 
 It fails on any forbidden declaration, generates `#print axioms` for every
-declaration (1580 at this revision, 957 theorem-like) and rejects any axiom outside
+declaration (1594 at this revision, 970 theorem-like) and rejects any axiom outside
 `{propext, Classical.choice, Quot.sound}`. The audit runs in CI on every push and
 pull request (`.github/workflows/axioms.yml`).
 

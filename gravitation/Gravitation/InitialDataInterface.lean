@@ -784,6 +784,13 @@ lemma chartSpacetime_def (X : ManifoldSpacetime) :
 
 end ManifoldSpacetime
 
+/-- Global hyperbolicity of the single global chart carried by a manifold
+spacetime.  This is the chart-level predicate read at manifold-interface scope,
+not a geometric manifold-level notion. -/
+def ManifoldSpacetime.IsGloballyHyperbolic (X : ManifoldSpacetime) : Prop :=
+  X.chartSpacetime.IsGloballyHyperbolic
+
+
 /-- An isometric transition between the global charts of two manifold
 spacetimes.  It preserves the chart coordinate, the metric and the inverse
 metric; it is the chart-overlap compatibility certificate for the wrapper. -/
@@ -805,6 +812,12 @@ def symm {X Y : ManifoldSpacetime} (e : ManifoldTransition X Y) :
 def trans {X Y Z : ManifoldSpacetime} (e : ManifoldTransition X Y)
     (f : ManifoldTransition Y Z) : ManifoldTransition X Z :=
   ChartSpacetime.Isometry.trans e f
+
+/-- An isometric transition preserves global hyperbolicity of the global chart. -/
+lemma isGloballyHyperbolic_iff {X Y : ManifoldSpacetime}
+    (e : ManifoldTransition X Y) :
+    Y.IsGloballyHyperbolic ↔ X.IsGloballyHyperbolic :=
+  ChartSpacetime.Isometry.isGloballyHyperbolic_iff e
 
 /-- A chart transition preserves the spatial metric induced at the coordinate
 origin. -/
@@ -989,6 +1002,12 @@ end ManifoldInitialData
 def minkowskiManifold : ManifoldSpacetime where
   smoothChart := minkowskiSmoothChart
   metric_smooth := minkowskiChart_isSmooth
+
+/-- Minkowski is globally hyperbolic as a manifold interface. -/
+lemma minkowskiManifold_globallyHyperbolic :
+    ManifoldSpacetime.IsGloballyHyperbolic minkowskiManifold := by
+  change minkowskiChart.IsGloballyHyperbolic
+  exact minkowskiChart_globallyHyperbolic
 
 /-- The Minkowski manifold-level initial data, using the derived chart data. -/
 noncomputable def minkowskiManifoldInitialData : ManifoldInitialData minkowskiManifold :=
