@@ -6,7 +6,7 @@ surface is this repository's `Gravitation` module together with the vendored
 copy of the unmerged `gravity` branch (`gravitation/vendor/Gravitation/`, module
 paths `Gravitation.{Relativity,Cosmology,Mathematics,ClassicalMechanics}.*`,
 commit `2aad9037`), including the branch's
-`Schwarzschild.IncompressibleSphere`: 1594 declarations, 970 of them
+`Schwarzschild.IncompressibleSphere`: 1597 declarations, 973 of them
 theorem-like. The table below is the
 status of each one: "proved" means the audit has a `#print axioms` report for it
 and that report stays inside `{propext, Classical.choice, Quot.sound}`.
@@ -322,6 +322,9 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.ChartSpacetime.spatialMetricField` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.ChartSpacetime.spatialMetricField_zero` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.ChartSpacetime.spatialMetricField_contDiff` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.ChartSpacetime.Isometry.spatialMetric_eq` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.ChartSpacetime.Isometry.spatialMetricField_eq` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.ChartSpacetime.Isometry.isSmooth_iff` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.riemannTensor_ext` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.spatialRiemannTensorOf` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.spatialRiemannTensorOf_const` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |

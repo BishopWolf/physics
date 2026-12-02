@@ -156,6 +156,33 @@ lemma _root_.GeneralRelativity.ChartSpacetime.spatialMetricField_contDiff (X : C
       spacetimeSlice)
   exact (hX (Fin.succ i) (Fin.succ j)).comp contDiff_spacetimeSlice
 
+namespace ChartSpacetime.Isometry
+
+/-- An isometry preserves the spatial metric induced on the `t = 0` slice. -/
+lemma spatialMetric_eq {X Y : ChartSpacetime} (e : ChartSpacetime.Isometry X Y) :
+    Y.spatialMetric = X.spatialMetric := by
+  funext i j
+  simp only [ChartSpacetime.spatialMetric, e.coordinateMetric_eq]
+
+/-- An isometry preserves the spatial metric field on the slice. -/
+lemma spatialMetricField_eq {X Y : ChartSpacetime} (e : ChartSpacetime.Isometry X Y)
+    (y : Fin 3 → ℝ) : Y.spatialMetricField y = X.spatialMetricField y := by
+  funext i j
+  simp only [ChartSpacetime.spatialMetricField, e.coordinateMetric_eq]
+
+/-- Chart smoothness is an isometry invariant. -/
+lemma isSmooth_iff {X Y : ChartSpacetime} (e : ChartSpacetime.Isometry X Y) :
+    Y.IsSmooth ↔ X.IsSmooth := by
+  have hfun : ∀ i j : Fin 4,
+      (fun x : SpacetimeChart => Y.coordinateMetric x i j) =
+        fun x => X.coordinateMetric x i j := by
+    intro i j
+    funext x
+    exact congrFun (congrFun (e.coordinateMetric_eq x) i) j
+  simp only [ChartSpacetime.IsSmooth, hfun]
+
+end ChartSpacetime.Isometry
+
 /-- Extensionality for covariant Riemann tensors: equality of all components
 implies equality of the bundled tensor. -/
 lemma riemannTensor_ext {n : ℕ} {R S : RiemannTensor n}
