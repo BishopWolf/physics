@@ -371,6 +371,8 @@ int main(int argc, char **argv)
          {0.0f, 0.5f, 0.5f, 0.3f}, {0.1f, 0.12f, 0.2f, 0.2f}},
         {5, "FLRW (a = 1 + Ht + t^2, k = 0)", 1.0f, 0.0f, 1e-5,
          {0.0f, 0.5f, 0.5f, 0.3f}, {0.1f, 0.12f, 0.2f, 0.2f}},
+        {8, "Vacuum FLRW (Milne, a = 1 + t, k = -1)", 1.0f, 0.0f, 1e-5,
+         {0.0f, 0.5f, 0.5f, 0.3f}, {0.1f, 0.12f, 0.2f, 0.2f}},
         {7, "FLRW flat Cartesian ADM (h = a^2 delta)", 1.0f, 0.0f, 1e-5,
          {0.0f, 0.5f, 0.5f, 0.3f}, {0.1f, 0.12f, 0.2f, 0.2f}},
         {6, "Interior Schwarzschild (Rc = 5, Ra = 4)", 5.0f, 4.0f, 1e-5,
@@ -440,7 +442,7 @@ int main(int argc, char **argv)
         double maxRtt = 0.0, maxRrr = 0.0, maxRtp = 0.0;
         double maxKsds = 0.0, maxRicFrame = 0.0, maxMaxwell = 0.0;
         double maxFlrw = 0.0, maxInterior = 0.0, maxAdm = 0.0;
-        double maxAdmCurved = 0.0;
+        double maxAdmCurved = 0.0, maxMilne = 0.0;
         double maxKerrK = 0.0, maxRnK = 0.0, maxDivG = 0.0;
         const double PI = 3.14159265358979323846;
         const double kTol = 1e-6;
@@ -745,6 +747,48 @@ int main(int argc, char **argv)
                 }
             }
 
+            // Vacuum Milne slicing a(t) = 1 + t with k = -1: an exact curved
+            // solution, so the Einstein tensor vanishes, and the ADM data
+            // K_ij = -(a'/a) h_ij satisfy (trK)^2 - K.K = 3R + 6(a'/a)^2 with
+            // 3R = 6k/a^2 = -6/a^2, i.e. the Hamiltonian value vanishes.
+            if (cases[c].id == 8) {
+                int i0 = (int)(p % (uint32_t)G[0]);
+                int i1 = (int)((p / (uint32_t)G[0]) % (uint32_t)G[1]);
+                double t  = (double)P.lo[0] + (double)i0 * (double)P.stepv[0];
+                double rr = (double)P.lo[1] + (double)i1 * (double)P.stepv[1];
+                double a  = 1.0 + t;
+                double ap = 1.0;
+                double s2 = g[15] / g[10];
+                for (int i = 0; i < 16; ++i) {
+                    double d1 = fabs(ric[i]);
+                    if (d1 > maxMilne) maxMilne = d1;
+                    double d2 = fabs(Gm[i]);
+                    if (d2 > maxMilne) maxMilne = d2;
+                }
+                double kk = -1.0;
+                double hd[3] = { a * a / (1.0 + rr * rr), a * a * rr * rr,
+                                 a * a * rr * rr * s2 };
+                double hi[3] = { 1.0 / hd[0], 1.0 / hd[1], 1.0 / hd[2] };
+                double trK = 0.0, ksq = 0.0;
+                for (int i = 0; i < 3; ++i) {
+                    trK += hi[i] * o[70 + 3 * i + i];
+                    for (int j = 0; j < 3; ++j) {
+                        double kij = o[70 + 3 * i + j];
+                        ksq += hi[i] * hi[j] * kij * kij;
+                        double e = (i == j) ? -(ap / a) * hd[i] : 0.0;
+                        double dev = fabs(kij - e);
+                        if (dev > maxMilne) maxMilne = dev;
+                    }
+                }
+                double dtr = fabs(trK + 3.0 * ap / a);
+                if (dtr > maxMilne) maxMilne = dtr;
+                double ham = trK * trK - ksq;
+                double dkin = fabs(ham - 6.0 * (ap / a) * (ap / a));
+                if (dkin > maxMilne) maxMilne = dkin;
+                double hcons = fabs(2.0 * Gm[0] - (ham + 6.0 * kk / (a * a)));
+                if (hcons > maxMilne) maxMilne = hcons;
+            }
+
             // Flat FLRW in Cartesian coordinates: h_ij = a^2 delta_ij and the
             // extrinsic curvature read off from the metric is
             // K_ij = -1/2 d_t g_ij = -a a' delta_ij.  Check the tensor, its
@@ -828,6 +872,7 @@ int main(int argc, char **argv)
         if (cases[c].id == 5 && maxFlrw > cases[c].tol) bad = 1;
         if (cases[c].id == 5 && maxAdmCurved > cases[c].tol) bad = 1;
         if (cases[c].id == 7 && maxAdm > cases[c].tol) bad = 1;
+        if (cases[c].id == 8 && maxMilne > cases[c].tol) bad = 1;
         if (cases[c].id == 6 && maxInterior > cases[c].tol) bad = 1;
         if (cases[c].id <= 2 && maxRicFrame > eTol) bad = 1;
         if (bad) failures++;
@@ -852,6 +897,9 @@ int main(int argc, char **argv)
                    maxAdmCurved, cases[c].tol,
                    maxAdmCurved <= cases[c].tol ? "ok" : "FAIL");
         }
+        else if (cases[c].id == 8)
+            printf("        vacuum |Ric|, |G|, and ADM |K + a'/a h|, |trK + 3a'/a|, |2G_tt - 3R - (trK)^2 + K.K| = %.3e  (tol %.0e)  [%s]\n",
+                   maxMilne, cases[c].tol, maxMilne <= cases[c].tol ? "ok" : "FAIL");
         else if (cases[c].id == 7)
             printf("        ADM |K + a a' delta|, |trK + 3H|, |(trK)^2 - K.K - 6H^2| = %.3e  (tol %.0e)  [%s]\n",
                    maxAdm, cases[c].tol, maxAdm <= cases[c].tol ? "ok" : "FAIL");

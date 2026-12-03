@@ -124,6 +124,16 @@ void metricAt(int id, double mm, double lc, dvec4 x, out double g[16])
         g[5]  = a2;
         g[10] = a2;
         g[15] = a2;
+    } else if (id == 8) {
+        // Vacuum Milne slicing: a(t) = 1 + t with k = -1, an exact FLRW
+        // solution of the vacuum equations (3 H^2 = 3/a^2 = -3k/a^2).
+        double t  = x.x;
+        double a  = 1.0 + t;
+        double a2 = a * a;
+        g[0]  = -1.0;
+        g[5]  = a2 / (1.0 + r * r);
+        g[10] = a2 * r * r;
+        g[15] = a2 * r * r * s2;
     } else if (id == 6) {
         // Interior Schwarzschild (incompressible sphere): curvature radius
         // Rc = mm, areal radius Ra = lc, with g_tt = -A^2 where

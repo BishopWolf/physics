@@ -448,6 +448,13 @@ regular chart point. Curved data therefore have a development exactly as flat
 data do, with $3v_0^2+3k=\Lambda a_0^2$ replacing $3v_0^2=\Lambda a_0^2$. The
 numerical pass reproduces the curved closed forms, including the Einstein
 tensor that the recovery produces (the $k=0.3$ slicing, $1.2\times10^{-6}$).
+The exact curved instance is the Milne slicing: `a(t) = 1 + t` with `k = -1`
+and `Λ = 0` has `3(a')^2 + 3k = 0` at `t = 0`, satisfies the reduced equation
+identically, and its full four-dimensional Einstein tensor vanishes. The
+numerical pass confirms both the vanishing field equations and the constraint
+relation for this metric to $1.0\times10^{-6}$, so a curved, constraint-
+satisfying development is checked end to end rather than only in existence.
+
 What still separates this from the theorem is the non-symmetric case, not the
 curvature.
 

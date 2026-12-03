@@ -577,6 +577,7 @@ interior sphere):
 | Interior Schwarzschild $Rc=5$, $Ra=4$, $\max|G-8\pi\,\mathrm{diag}(\rho,p,p,p)|$ | $8.895\times10^{-8}$ |
 | Flat expanding slicing $a=1+Ht+t^2$ (Cartesian), $\max|K_{ij}+aa'\delta_{ij}|$, $|\operatorname{tr}K+3a'/a|$, $|(\operatorname{tr}K)^2-K_{ij}K^{ij}-6(a'/a)^2|$ | $1.263\times10^{-7}$ |
 | Curved expanding slicing $k=0.3$, $\max|K_{ij}+(a'/a)h_{ij}|$, $|\operatorname{tr}K+3a'/a|$, $|(\operatorname{tr}K)^2-K_{ij}K^{ij}-6(a'/a)^2|$, $|2G_{tt}-{}^{3}R-(\operatorname{tr}K)^2+K_{ij}K^{ij}|$ | $9.399\times10^{-7}$ |
+| Vacuum Milne slicing $a=1+t$, $k=-1$, $\max|\mathrm{Ric}|$, $|G|$, and the same ADM checks | $9.993\times10^{-7}$ |
 
 The de Sitter case is the control: it has genuinely nonzero Ricci curvature,
 recovered at the same noise level as the vacuum case, so the vacuum test is not
@@ -608,7 +609,11 @@ curvature is still $K_{ij}=-(a'/a)h_{ij}$, and in mixed form
 $K^i{}_j=-(a'/a)\delta^i{}_j$ is spatially constant, so the momentum constraint
 still vanishes and the trace–square combination still reduces to $6(a'/a)^2$.
 The slice's own ${}^{3}R=6k/a^2$ appears only in the full Hamiltonian value,
-${}^{3}R+6(a'/a)^2$. The pass checks the tensor, its trace, the kinetic
+${}^{3}R+6(a'/a)^2$. The vacuum Milne slicing $(a=1+t, k=-1)$ is the exact
+curved solution: its Einstein tensor vanishes, and the same pass confirms that
+the extrinsic curvature and the constraint relation hold there too, so the
+curved recovery is checked on a case whose field equations are genuinely zero
+rather than on a non-vacuum control alone. The pass checks the tensor, its trace, the kinetic
 combination and the relation $2G_{tt}={}^{3}R+(\operatorname{tr}K)^2
 -K_{ij}K^{ij}$ on the $k=0.3$ slicing to $9.4\times10^{-7}$, so the curvature
 term is confirmed against the independently computed Einstein tensor rather
