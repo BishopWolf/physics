@@ -430,6 +430,10 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.InitialData.minkowskiManifoldInitialData` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.minkowskiManifoldInitialData_isInduced` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.minkowskiManifoldInitialData_isCompatible` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.interiorSphereMetric` | `Gravitation/InteriorSphereMetric.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.interiorSphereMetricInv` | `Gravitation/InteriorSphereMetric.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.interiorSphereMetric_mul_inv` | `Gravitation/InteriorSphereMetric.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.interiorSphereMetric_inv_mul` | `Gravitation/InteriorSphereMetric.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.interiorSphereSpatial` | `Gravitation/InteriorSphereSpatial.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.interiorSphereSpatialInv` | `Gravitation/InteriorSphereSpatial.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.interiorSphereSpatialInv_mul` | `Gravitation/InteriorSphereSpatial.lean` | propext, Classical.choice, Quot.sound | proved |
