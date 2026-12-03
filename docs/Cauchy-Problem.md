@@ -66,9 +66,8 @@ about exact solutions.
 
 The division is also honest about dependencies. The constraint layer is
 pointwise: it checks the constraint *expressions* once the metric, its spatial
-curvature and the derivative of the extrinsic curvature are supplied. It does
-not construct a manifold, derive the spatial curvature from the metric, or
-solve the constraints. The geodesic layer proves local existence on a
+curvature and the derivative of the extrinsic curvature are supplied. It does not construct an intrinsic manifold, derive the spatial curvature
+intrinsically from the metric, or solve the constraints. The geodesic layer proves local existence on a
 coordinate domain. Neither is a substitute for the PDE layer, and this paper
 does not present them as one.
 
@@ -307,9 +306,9 @@ The layers above suggest an order in which the work can be made checkable.
 | M0.5 | Linearized Einstein equations in wave gauge | **Interface** for wave-gauge perturbations with $\Box\bar h=0$, including a transverse–traceless plane-wave instance; not a manifold derivation |
 | M1 | Smooth manifolds, Lorentzian metrics, Levi-Civita connection, curvature, causality, Bianchi | **Done at coordinate and global-coordinate scope**, including a horizon-regular Eddington–Finkelstein metric and inverse with direct Ricci flatness at the horizon, a Kruskal–Szekeres chart with a certified nondegenerate metric across the horizon, and isometric coordinate transitions preserving the induced metric and initial data, including a proved Eddington–Finkelstein–Schwarzschild exterior overlap; arbitrary multi-chart gluing and geometric patching remain outside |
 | M2 | Manifold Sobolev spaces $H^s$, trace and embedding estimates, constraint data | **Done at 1D/3D-box Sobolev and curved-slice scope**: coordinate regularity, derived spatial curvature and momentum derivative, Minkowski and exterior Schwarzschild manifold-level instances, Brill–Lindquist conformal factor, Schwarzschild–de Sitter slice, flat FLRW data; general elliptic solving remains outside |
-| M3 | Harmonic/wave gauge and the reduced quasilinear hyperbolic system | **Done at linearized 3D box and nonlinear flat-FLRW scope**: directional plane waves, superposition, harmonic gauge condition, linearized-box existence, arbitrary smooth profiles along a direction, and the FLRW reduced Einstein evolution equation; full $H^s(\mathbb{R}^3)$ quasilinear existence remains outside |
+| M3 | Harmonic/wave gauge and the reduced quasilinear hyperbolic system | **Done at linearized 3D box and nonlinear flat-FLRW scope**: directional plane waves, superposition of co-propagating profiles, harmonic gauge condition, linearized-box existence, arbitrary smooth profiles along a direction, and the FLRW reduced Einstein evolution equation; full $H^s(\mathbb{R}^3)$ quasilinear existence remains outside |
 | M4 | Gauge recovery and constraint propagation | **Done at linearized 3D box and nonlinear flat-FLRW scope**: Bianchi constraint-propagation split, linearized gauge recovery, and FLRW propagation recovering the full Einstein equation; non-symmetric nonlinear 4D $H^s$ propagation remains outside |
-| M5 | Maximal development | **Done at abstract and 1D open-domain scope**: maximal existence and amalgamation uniqueness for an ordered development system, with isometry invariance of the development relation; geometric 4D Lorentzian patching remains outside |
+| M5 | Maximal development | **Done at abstract and 1D open-domain scope**: maximal existence and amalgamation uniqueness for an ordered development system, isometry invariance of causal structure and of the induced slice metric, agreement of developments along isometric overlaps, and isometry invariance of the development relation; geometric 4D Lorentzian patching remains outside |
 | M6 | Cross-checks against explicit solutions | **Done at explicit coordinate and $t=0$ slice scope**: Schwarzschild, Schwarzschild–de Sitter, Kerr and FLRW satisfy the 4D field equations and agree with their initial slices |
 
 M0 is complete for the linear constant-coefficient wave model; it is a model
@@ -360,9 +359,9 @@ rather than a vague target.
 | --- | --- | --- | --- |
 | C1. Manifold Lorentzian geometry | Smooth atlas, Lorentzian metric, time and causal orientation, Cauchy surface and global hyperbolicity, isometry of spacetimes, restriction of a development to a coordinate chart | M1 at coordinate and global-coordinate scope: coordinate spacetimes, coordinate curvature, coordinate Cauchy surface, Minkowski global hyperbolicity, isometric coordinate transitions, isometry invariance of causal structure and of the induced slice metric | A globally hyperbolic predicate on manifold spacetimes, isometry laws, and a theorem that every coordinate chart of a globally hyperbolic spacetime induces a coordinate spacetime with a Cauchy surface |
 | C2. Analysis on the slice | $H^s(\Sigma)$ as a Banach space with chart-invariant norm, trace and embedding theorems, constraint operator and its solvability as an input hypothesis | M2 at 1D/3D-box and curved-slice scope: one-dimensional embedding and trace estimates, a three-dimensional box norm, derived ADM constraints, explicit slices | $H^s$ spaces with the trace/embedding bounds for $s>5/2$, and an interface packaging a solution of the constraints; general elliptic solving stays a cited input |
-| C3. Reduced local existence | Wave-gauge reduction of the Einstein equations and local existence/uniqueness for the quasilinear reduced system at $H^s$, $s>5/2$ | M3 at linearized 3D box and nonlinear flat-FLRW scope: linearized box reduced existence, arbitrary smooth profiles along a direction, flat-FLRW reduced existence for arbitrary constraint-satisfying initial scale factor and expansion rate, and same-gauge uniqueness for flat FLRW | A theorem producing, for arbitrary smooth constraint data on a ball, a reduced solution on a neighbourhood of the slice, unique among reduced solutions with the same data |
+| C3. Reduced local existence | Wave-gauge reduction of the Einstein equations and local existence/uniqueness for the quasilinear reduced system at $H^s$, $s>5/2$ | M3 at linearized 3D box and nonlinear flat-FLRW scope: linearized box reduced existence, arbitrary smooth profiles along a direction, superposition of co-propagating profiles, flat-FLRW reduced existence for arbitrary constraint-satisfying initial scale factor and expansion rate, and same-gauge uniqueness for flat FLRW | A theorem producing, for arbitrary smooth constraint data on a ball, a reduced solution on a neighbourhood of the slice, unique among reduced solutions with the same data |
 | C4. Gauge recovery and propagation | A reduced solution satisfies the wave gauge and the full Einstein equations, and the constraints propagate, at the regularity of C3 | M4 at linearized-box and FLRW scope: linearized gauge recovery, full Einstein recovery for flat FLRW from the reduced evolution equation, the Bianchi constraint split, and the composition producing a flat-FLRW development of arbitrary constraint-satisfying data | A theorem turning the C3 solution into a development of the given data, with no symmetry assumption |
-| C5. Patching and maximality | Geometric amalgamation of developments along isometric boundaries, and the Zorn argument producing a maximal one, unique up to isometry | M5 at abstract and 1D open-domain scope: maximal existence and amalgamation uniqueness for an ordered development system, isometry invariance of the development relation, and an interval instance | An amalgamation theorem for developments of the same data and a maximal development theorem whose uniqueness is isometry of spacetimes |
+| C5. Patching and maximality | Geometric amalgamation of developments along isometric boundaries, and the Zorn argument producing a maximal one, unique up to isometry | M5 at abstract and 1D open-domain scope: maximal existence and amalgamation uniqueness for an ordered development system, isometry invariance of the development relation, agreement of developments along isometric overlaps and along chains of them, and an interval instance | An amalgamation theorem for developments of the same data and a maximal development theorem whose uniqueness is isometry of spacetimes |
 | C6. Statement and composition | The Choquet–Bruhat–Geroch theorem itself, with exactly the C1–C5 results as hypotheses and no additional assumptions | interfaces only | A theorem whose statement is §7.1 and whose proof is the composition of C1–C5 |
 
 ### 7.3 Ordering
@@ -428,13 +427,14 @@ take for granted when they exhibit a solution.
 
 ## 9. Reproducibility and trust
 
-The development is machine-checked: every statement is proved from its
-hypotheses, no step is assumed, no result is quoted without proof, and the
-logical basis is that of the standard foundations of mathematics. An
-independent numerical pass evaluates the same tensors in double precision and
-reproduces the closed forms to the stated accuracy. The per-statement status and
-the engineering details of the check are maintained with the source and are not
-part of this account.
+The development is machine-checked: every statement that is asserted as
+established is proved from its hypotheses, and the logical basis is that of the
+standard foundations of mathematics. Where an analytic input is not proved —
+the general elliptic solution of the constraints — it is named as an input
+rather than assumed silently. An independent numerical pass evaluates the same
+tensors in double precision and reproduces the closed forms to the stated
+accuracy. The per-statement status and the engineering details of the check are
+maintained with the source and are not part of this account.
 
 The mathematical content is the content of this paper; the numerical pass is a
 cross-check, not a substitute for proof.
@@ -469,9 +469,9 @@ cross-check, not a substitute for proof.
   Arbitrary multi-chart 3-manifold gluing, general elliptic constraint solving,
   full non-symmetric $H^s(\mathbb{R}^3)$ quasilinear hyperbolic local
   existence, and geometric 4D Lorentzian patching remain open.
-- No unproved assumption and no cited theorem is smuggled in as a hypothesis.
-  The statement of §5 is prose with references; it is not proved in the
-  development.
+- No result is assumed silently: where an input is not proved, it appears as an
+  explicit hypothesis. The statement of §5 is prose with references; it is not
+  proved in the development.
 
 ## References
 

@@ -39,8 +39,9 @@ static chart, not a curvature singularity.
 The development includes the ADM constraints, local existence of geodesics, and
 a one-dimensional wave Cauchy theorem with an energy uniqueness argument. It
 also contains the field equations or exact reductions of sixteen alternative
-theories. Every statement is machine-checked, with no unproved step and no
-assumption beyond the standard foundations of mathematics. An independent
+theories. Every statement is machine-checked: each one follows from its
+hypotheses on the standard foundations of mathematics, with no assumption
+specific to this work. An independent
 numerical pass evaluates the same tensors in double precision and reproduces
 the closed forms at the $10^{-6}$ level.
 
@@ -171,8 +172,8 @@ or the first Bianchi identity cannot be passed off as curvature.
 
 ### 3.1 Verification
 
-The derivation is machine-checked. No statement is assumed, no result is
-quoted without proof, and every step reduces to the standard foundations of
+The derivation is machine-checked. No statement is assumed: each claim follows
+from its hypotheses, and every step rests on the standard foundations of
 mathematics. The mathematical statements are the ones in the text; the
 bookkeeping of the check is maintained with the source and is not part of this
 account.
@@ -610,11 +611,11 @@ companion paper.
 
 ## 7. Reproducibility
 
-Every derivation in this paper is machine-checked: no statement is assumed, no
-result is quoted without proof, and the logical basis is that of the standard
-foundations of mathematics. The implementation, its audit and the status of
-each statement are maintained with the source, so a reader who wants to repeat
-the checks can do so; the engineering details are not part of the exposition.
+Every derivation in this paper is machine-checked: each claim follows from its
+hypotheses, and the logical basis is that of the standard foundations of
+mathematics. The implementation, its audit and the status of each statement are
+maintained with the source, so a reader who wants to repeat the checks can do
+so; the engineering details are not part of the exposition.
 
 The numerical pass evaluates the same tensor components in double precision and
 reproduces the closed forms at the stated accuracy. It checks quantities that
