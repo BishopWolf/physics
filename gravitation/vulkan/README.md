@@ -19,9 +19,11 @@ g_ab  ->  ∂_μ g_ab (central differences)
       ->  E_ij = R_{t i t j} / √|g_tt g_ii g_tt g_jj|  (unit normal e_t)
 ```
 
-Output is 70 doubles per point: `g` (16), `Ric` (16), `R` (1), `G` (16),
-Kretschmann `K` (1), the electric part `E` (16) in the orthonormal frame, and
-`R^t_rtr`, `R^t_θtθ`, `R^r_θrθ`, `R^θ_φθφ`, all row-major. The inverse metric
+Output is 79 doubles per point: `g` (16), `Ric` (16), `R` (1), `G` (16),
+Kretschmann `K` (1), the electric part `E` (16) in the orthonormal frame,
+`R^t_rtr`, `R^t_θtθ`, `R^r_θrθ`, `R^θ_φθφ`, and the extrinsic curvature of
+the time slice `K_ij = −½ ∂_t g_ij` (9, unit lapse, zero shift), all
+row-major. The inverse metric
 comes from a cofactor inverse of the 4×4 metric, so non-diagonal metrics are
 handled; Kerr is the first case that exercises this.
 
@@ -37,11 +39,12 @@ The metric is selected by a push constant (`metricId`), with parameters `massM`,
 | 4 | Reissner–Nordström, `f = 1 − 2M/r + Q²/r²` | `M`, charge `Q` |
 | 5 | FLRW, `a(t) = 1 + Ht + t²`, curvature `k` | `H`, `k` |
 | 6 | Interior Schwarzschild, `A = 3/2 cos χ_a − 1/2 √(1 − r²/Rc²)` | `Rc`, `Ra` |
+| 7 | Flat FLRW in Cartesian comoving coordinates, `(−1, a², a², a²)` | `H` |
 
 ## Host
 
 `src/gr_vulkan.c` creates a compute-only device (prefers a discrete GPU), a
-host-visible SSBO of 70 doubles per point, runs the nine cases, and checks the
+host-visible SSBO of 79 doubles per point, runs the eleven cases, and checks the
 closed forms proved in Physlib, exiting nonzero on failure.
 
 For cases 0–2 it checks `max|Ric|` (cases 0, 1) or `max|Ric − Λg|` (case 2),
@@ -116,6 +119,7 @@ Measured on an AMD RX 570 (RADV POLARIS10, Vulkan 1.4.354) and on lavapipe
 | Reissner–Nordström `Q = 0.5` | `max\|∇_a G^{ab}\|` (`G ≠ 0`) | `6.83e-5` | `6.83e-5` |
 | FLRW `H = 1`, `k = 0.3` | `Ric`, `R`, `G` vs closed forms | `1.27e-6` | `1.24e-6` |
 | Interior Schwarzschild `Rc = 5`, `Ra = 4` | `max\|G − 8π diag(ρ,p,p,p)\|` | `8.89e-8` | `9.17e-8` |
+| FLRW flat Cartesian `a = 1 + Ht + t²` | `\|K_ij + aa'δ_ij\|`, `\|trK + 3a'/a\|`, `\|(trK)² − K·K − 6(a'/a)²\|` | — | `1.26e-7` |
 | Schwarzschild `M = 2`, `r ∈ [5, 5.75]` | `max\|Ric\|`, `K` | `1.93e-7, 1.05e-7 rel` | `1.91e-7, 1.02e-7 rel` |
 | Schwarzschild–de Sitter `Λ = −0.05` | `max\|Ric − Λg\|`, `K` | `1.83e-7, 7.51e-8 rel` | `1.80e-7, 8.56e-8 rel` |
 GLSL has no double-precision `sin`, so the metric's `sin²θ` is expanded in

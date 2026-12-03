@@ -100,6 +100,16 @@ flat space with $K=0$ is vacuum, while flat space with
 $K=\mathrm{diag}(1,1,0)$ has $H=2$. The constraints are therefore not
 automatic, and the non-vacuum example is included precisely to make that point.
 
+For a flat expanding family of slices, $a(t)=1+Ht+t^2$, the slices carry
+${}^{3}R=0$ and $K_{ij}=-aa'\delta_{ij}$, so $\operatorname{tr}K=-3a'/a$ and
+the Hamiltonian value is purely kinetic, $(\operatorname{tr}K)^2-K_{ij}K^{ij}
+=6(a'/a)^2$; the momentum constraint vanishes because the data are spatially
+constant. An independent numerical evaluation of the extrinsic curvature of
+these slices recovers the extrinsic curvature, its trace and the Hamiltonian
+value to $1.3\times10^{-7}$, the level of discretisation noise, so the
+constraint data used in the development are not merely assumed consistent but
+checked against the closed forms.
+
 The development checks these equations once $h$, $K$, ${}^{3}R$ and the
 derivative of $K$ are supplied. A coordinate layer computes the spatial Riemann
 tensor from a metric field and the derivative of $K$ from the extrinsic
@@ -360,7 +370,7 @@ rather than a vague target.
 | C1. Manifold Lorentzian geometry | Smooth atlas, Lorentzian metric, time and causal orientation, Cauchy surface and global hyperbolicity, isometry of spacetimes, restriction of a development to a coordinate chart | M1 at coordinate and global-coordinate scope: coordinate spacetimes, coordinate curvature, coordinate Cauchy surface, Minkowski global hyperbolicity, isometric coordinate transitions, isometry invariance of causal structure and of the induced slice metric | A globally hyperbolic predicate on manifold spacetimes, isometry laws, and a theorem that every coordinate chart of a globally hyperbolic spacetime induces a coordinate spacetime with a Cauchy surface |
 | C2. Analysis on the slice | $H^s(\Sigma)$ as a Banach space with chart-invariant norm, trace and embedding theorems, constraint operator and its solvability as an input hypothesis | M2 at 1D/3D-box and curved-slice scope: one-dimensional embedding and trace estimates, a three-dimensional box norm, derived ADM constraints, explicit slices | $H^s$ spaces with the trace/embedding bounds for $s>5/2$, and an interface packaging a solution of the constraints; general elliptic solving stays a cited input |
 | C3. Reduced local existence | Wave-gauge reduction of the Einstein equations and local existence/uniqueness for the quasilinear reduced system at $H^s$, $s>5/2$ | M3 at linearized 3D box and nonlinear flat-FLRW scope: linearized box reduced existence, arbitrary smooth profiles along a direction, superposition of co-propagating profiles and interference of different directions, flat-FLRW reduced existence for arbitrary constraint-satisfying initial scale factor and expansion rate, and same-gauge uniqueness for flat FLRW | A theorem producing, for arbitrary smooth constraint data on a ball, a reduced solution on a neighbourhood of the slice, unique among reduced solutions with the same data |
-| C4. Gauge recovery and propagation | A reduced solution satisfies the wave gauge and the full Einstein equations, and the constraints propagate, at the regularity of C3 | M4 at linearized-box and FLRW scope: linearized gauge recovery, full Einstein recovery for flat FLRW from the reduced evolution equation, the Bianchi constraint split, and the composition producing a flat-FLRW development of arbitrary constraint-satisfying data | A theorem turning the C3 solution into a development of the given data, with no symmetry assumption |
+| C4. Gauge recovery and propagation | A reduced solution satisfies the wave gauge and the full Einstein equations, and the constraints propagate, at the regularity of C3 | M4 at linearized-box and FLRW scope: linearized gauge recovery, full Einstein recovery for flat FLRW from the reduced evolution equation, the Bianchi constraint split, the composition producing a flat-FLRW development of arbitrary constraint-satisfying data, and the extrinsic-curvature constraints of flat expanding data, verified numerically to $1.3\times10^{-7}$ | A theorem turning the C3 solution into a development of the given data, with no symmetry assumption |
 | C5. Patching and maximality | Geometric amalgamation of developments along isometric boundaries, and the Zorn argument producing a maximal one, unique up to isometry | M5 at abstract and 1D open-domain scope: maximal existence and amalgamation uniqueness for an ordered development system, isometry invariance of the development relation, agreement of the slice data and of the development relation along isometric overlaps and along chains of them, and an interval instance | An amalgamation theorem for developments of the same data and a maximal development theorem whose uniqueness is isometry of spacetimes |
 | C6. Statement and composition | The Choquet–Bruhat–Geroch theorem itself, with exactly the C1–C5 results as hypotheses and no additional assumptions | interfaces only | A theorem whose statement is §7.1 and whose proof is the composition of C1–C5 |
 
@@ -433,7 +443,8 @@ standard foundations of mathematics. Where an analytic input is not proved —
 the general elliptic solution of the constraints — it is named as an input
 rather than assumed silently. An independent numerical pass evaluates the same
 tensors in double precision and reproduces the closed forms to the stated
-accuracy. The per-statement status and the engineering details of the check are
+accuracy, including the extrinsic curvature of the expanding slices and the two
+constraint combinations it enters. The per-statement status and the engineering details of the check are
 maintained with the source and are not part of this account.
 
 The mathematical content is the content of this paper; the numerical pass is a

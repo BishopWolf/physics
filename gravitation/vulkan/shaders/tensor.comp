@@ -45,7 +45,7 @@ layout(std430, binding = 0) writeonly buffer Out {
     double data[];
 };
 
-const int STRIDE = 70;
+const int STRIDE = 79;
 
 // GLSL has no double-precision `sin`.  Each lattice line fixes theta to
 // theta0 + delta with tiny |delta|, so expand around float sin/cos at theta0:
@@ -113,6 +113,17 @@ void metricAt(int id, double mm, double lc, dvec4 x, out double g[16])
         g[5]  = a2 / (1.0 - k * r * r);
         g[10] = a2 * r * r;
         g[15] = a2 * r * r * s2;
+    } else if (id == 7) {
+        // Flat FLRW in Cartesian comoving coordinates, matching the ADM data
+        // h_ij = a^2 delta_ij of the Lean statement: a(t) = 1 + H t + t^2.
+        double t  = x.x;
+        double H  = mm;
+        double a  = 1.0 + H * t + t * t;
+        double a2 = a * a;
+        g[0]  = -1.0;
+        g[5]  = a2;
+        g[10] = a2;
+        g[15] = a2;
     } else if (id == 6) {
         // Interior Schwarzschild (incompressible sphere): curvature radius
         // Rc = mm, areal radius Ra = lc, with g_tt = -A^2 where
@@ -384,4 +395,10 @@ void main()
     data[base + 67u] = Rup[64 * 0 + 16 * 2 + 4 * 0 + 2];
     data[base + 68u] = Rup[64 * 1 + 16 * 2 + 4 * 1 + 2];
     data[base + 69u] = Rup[64 * 2 + 16 * 3 + 4 * 2 + 3];
+    // Extrinsic curvature of the time slice for unit lapse and zero shift:
+    // K_ij = -1/2 d_t g_ij.  Used by the ADM constraint check.
+    for (int i = 0; i < 3; ++i)
+        for (int j = 0; j < 3; ++j)
+            data[base + 70u + uint(3 * i + j)] =
+                -0.5 * dg[4 * (i + 1) + (j + 1)];
 }

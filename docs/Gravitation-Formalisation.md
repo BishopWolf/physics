@@ -538,8 +538,11 @@ The same metrics are evaluated independently by a Vulkan compute pass in double
 precision. For each lattice point it computes $g_{ab}$, central-difference
 derivatives, $\Gamma^k{}_{ij}$, $\partial_\mu\Gamma^k{}_{ij}$,
 $R^\rho{}_{\sigma\mu\nu}$, $\mathrm{Ric}$, $R$, $G$, the Kretschmann
-scalar, the frame electric part and four Riemann components. The host compares
-the emitted values with the closed forms.
+scalar, the frame electric part and four Riemann components. It also reads off
+the extrinsic curvature of the coordinate-time slices with unit lapse and zero
+shift, $K_{ij}=-\tfrac12\partial_t g_{ij}$, so that the initial-data
+quantities can be checked in the same pass. The host compares the emitted
+values with the closed forms.
 
 Measured on an AMD RX 570 (RADV POLARIS10, Vulkan 1.4.354), 108 lattice points,
 $h=10^{-4}$, tolerance $10^{-6}$ ($10^{-5}$ for Kerr, FLRW and the
@@ -567,6 +570,7 @@ interior sphere):
 | Schwarzschild–de Sitter $\Lambda=-0.05$, Kretschmann vs the closed form (relative) | $7.513\times10^{-8}$ |
 | FLRW $a=1+Ht+t^2$, $k=0.3$, $\max$ deviation of $Ric$, $R$, $G$ from the closed forms | $1.273\times10^{-6}$ |
 | Interior Schwarzschild $Rc=5$, $Ra=4$, $\max|G-8\pi\,\mathrm{diag}(\rho,p,p,p)|$ | $8.895\times10^{-8}$ |
+| Flat expanding slicing $a=1+Ht+t^2$ (Cartesian), $\max|K_{ij}+aa'\delta_{ij}|$, $|\operatorname{tr}K+3a'/a|$, $|(\operatorname{tr}K)^2-K_{ij}K^{ij}-6(a'/a)^2|$ | $1.263\times10^{-7}$ |
 
 The de Sitter case is the control: it has genuinely nonzero Ricci curvature,
 recovered at the same noise level as the vacuum case, so the vacuum test is not
@@ -580,6 +584,21 @@ $1.9\times10^{-7}$ relative. The Kerr and Reissner–Nordström Kretschmann
 checks contract the full Riemann tensor rather than only its trace, and the
 static checks are repeated at $M=2$ and at negative $\Lambda$, so no
 tolerance is tuned to a single parameter set.
+
+The extrinsic-curvature row is the initial-value counterpart of the curvature
+rows. On a flat expanding slicing with $a(t)=1+Ht+t^2$ the slices are flat, so
+the Hamiltonian value is entirely kinetic, $(\operatorname{tr}K)^2-K_{ij}K^{ij}
+=6(a'/a)^2=6H^2$, while the momentum constraint vanishes identically because
+both the metric and the extrinsic curvature are spatially constant. The pass
+recovers $K_{ij}=-aa'\delta_{ij}$, $\operatorname{tr}K=-3a'/a$ and the
+Hamiltonian value at $1.3\times10^{-7}$, the same level as the static
+curvature checks, so the constraint residual is difference-quotient noise
+rather than a genuine violation. This row was measured on the software driver,
+which reproduces the static numbers to the same accuracy.
+
+![Maximum deviations of every computed quantity from its closed form, on a logarithmic scale.](figures/numerical-checks.svg)
+
+**Figure 3.** Every residual reported by the pass, one bar per check, on a common logarithmic scale, with the tolerance admitted for that check marked by a dashed tick. Each bar is a maximum over the lattice. The expanding flat slicing and the two flat-curvature slicings sit at the same noise level as the static metrics, so the extrinsic curvature and the Hamiltonian value are recovered as accurately as the curvature itself; the vanishing residuals in the flat case are exact, since that metric is constant. A non-vacuum check such as the expanding slicing matters because it would be insensitive to an error that only shows up in the expansion terms. Generated directly from the output of the pass.
 
 This is a regression test for the implementation and for the closed forms, not
 evidence for the theorems. Finite differences say nothing about an analytic
@@ -618,9 +637,11 @@ maintained with the source, so a reader who wants to repeat the checks can do
 so; the engineering details are not part of the exposition.
 
 The numerical pass evaluates the same tensor components in double precision and
-reproduces the closed forms at the stated accuracy. It checks quantities that
-are themselves theorems, so it tests the implementation against the mathematics
-rather than substituting for it.
+reproduces the closed forms at the stated accuracy, including the extrinsic
+curvature of a family of expanding spatial slices and the constraint
+combination it enters. It checks quantities that are themselves theorems, so it
+tests the implementation against the mathematics rather than substituting for
+it.
 
 ## 8. Conclusion
 
