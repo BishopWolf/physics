@@ -25,8 +25,9 @@ inverse, and proves the componentwise inverse relation away from the centre, the
 axis and the horizon.
 
 The four-dimensional metric is what the curvature computation of the interior
-needs; the spatial metric of the slice is the separate object recorded in
-`Gravitation.InteriorSphereSpatial`.
+needs; the connection built from it and the inverse is the separate object
+recorded in `Gravitation.InteriorSphereConnection`, and the spatial metric of
+the slice the one in `Gravitation.InteriorSphereSpatial`.
 
 
 ## ii. Key results
