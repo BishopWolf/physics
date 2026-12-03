@@ -47,8 +47,9 @@ and the charts in which the geometry is regular.
 Schwarzschild–de Sitter for general Λ, Kerr, Reissner–Nordström, FLRW, the
 ingoing Eddington–Finkelstein chart, the Kruskal–Szekeres chart, the Weyl
 decomposition for every Λ, and the linearised Einstein tensor. The interior
-sphere is the exception: neither its metric nor its junction to the exterior is
-formalised, and only its closed form is checked numerically.
+sphere is the exception: its metric and its junction to the exterior are
+formalised, but its Einstein tensor is not, so the field equations are only
+checked numerically.
 
 ### 2. The Initial-Value Problem for the Einstein Equations
 

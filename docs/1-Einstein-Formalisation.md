@@ -323,13 +323,19 @@ The metric-level statements hold where $r\neq0$, $f\neq0$ and
 $\sin\theta\neq0$. For $\Lambda>0$, the middle condition excludes the roots
 of $3r-6M-\Lambda r^3$.
 
-**Interior sphere.** For a sphere of constant density neither the interior
-metric nor its junction to the exterior is formalised: no field equation is
-derived and no matching at the surface is proved. The numerical pass evaluates
-the interior Einstein tensor and reproduces the constant-density closed form to
+**Interior sphere.** For a sphere of constant density the interior metric
+coefficients and their junction to the exterior are formalised. The surface is
+placed where the pressure vanishes; the central pressure is positive exactly
+when $\cos\chi_a>\tfrac13$, equivalently $R_a>\tfrac98\alpha$; and the glued
+metric is continuous with matching first derivative in $g_{tt}$, while the kink
+in $g_{rr}$ at the surface is proved rather than smoothed over. What is not
+formalised is the field equation itself: that these components satisfy
+$G^\mu{}_{\nu}=8\pi\,\mathrm{diag}(\rho,p,p,p)$, and therefore the derivation of
+the metric and of the pressure from it. The pass evaluates the interior Einstein
+tensor and reproduces the constant-density closed form to
 $8.9\times10^{-8}$, which is a check of a classical formula and not of a
-derivation. It is the one solution in the pass whose physics is not proved, and
-the task list records it as such.
+derivation. It is the one solution in the pass whose field equations are not
+proved, and the task list records it as such.
 
 ## 6. Kerr, Reissner–Nordström, FLRW, and linearized gravity
 
