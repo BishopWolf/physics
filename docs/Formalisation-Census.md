@@ -159,12 +159,12 @@ in the proofs are the `GeneralRelativity` ones either way.
 | `Gravitation.Relativity.General.Linearized.LinearizedEinstein` | 1 |
 | `Gravitation.Relativity.Tensors.PerfectFluidStressEnergy` | 1 |
 | `Gravitation.Relativity.Tensors.Ricci.RicciCurvature` | 1 |
-| `Gravitation.InteriorSphereConnection` | 71 |
-| `Gravitation.InteriorSphereCurvature` | 10 |
+| `Gravitation.InteriorSphereConnection` | 74 |
+| `Gravitation.InteriorSphereCurvature` | 38 |
 | `Gravitation.InteriorSphereMetric` | 5 |
-| **Total** | **1788** |
+| **Total** | **1819** |
 
-All 1788 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
+All 1819 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
 
 ## B. Source format
 

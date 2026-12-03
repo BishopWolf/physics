@@ -269,6 +269,28 @@ lemma interiorSphereChristoffel_symm (Rc Ra t r θ φ : ℝ) (i j k : Fin 4) :
   rw [interiorSphereMetricDeriv_symm Rc Ra t r θ φ m k j]
   ring
 
+/-- `Γ^θ_{θr} = 1/r`, the mirror image of `Γ^θ_{rθ}`, off the centre. -/
+lemma interiorSphereChristoffel_th_thr (Rc Ra t r θ φ : ℝ) (hr : r ≠ 0) :
+    interiorSphereChristoffel Rc Ra t r θ φ 2 2 1 = 1 / r := by
+  rw [interiorSphereChristoffel_symm Rc Ra t r θ φ 2 2 1]
+  exact interiorSphereChristoffel_th_rth Rc Ra t r θ φ hr
+
+/-- `Γ^φ_{φr} = 1/r`, the mirror image of `Γ^φ_{rφ}`, off the centre and the
+axis. -/
+lemma interiorSphereChristoffel_ph_phr (Rc Ra t r θ φ : ℝ) (hr : r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) :
+    interiorSphereChristoffel Rc Ra t r θ φ 3 3 1 = 1 / r := by
+  rw [interiorSphereChristoffel_symm Rc Ra t r θ φ 3 3 1]
+  exact interiorSphereChristoffel_ph_rph Rc Ra t r θ φ hr hsin
+
+/-- `Γ^φ_{φθ} = cot θ`, the mirror image of `Γ^φ_{θφ}`, off the axis. -/
+lemma interiorSphereChristoffel_ph_phth (Rc Ra t r θ φ : ℝ) (hr : r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) :
+    interiorSphereChristoffel Rc Ra t r θ φ 3 3 2 = Real.cos θ / Real.sin θ := by
+  rw [interiorSphereChristoffel_symm Rc Ra t r θ φ 3 3 2]
+  exact interiorSphereChristoffel_ph_thph Rc Ra t r θ φ hr hsin
+
+
 /-- The symbol with indices `2 2 3` vanishes: of the two angular symbols with
 two `θ`s and one `φ` only `Γφθφ` is a cotangent. -/
 lemma interiorSphereChristoffel_th_thph (Rc Ra t r θ φ : ℝ) :
@@ -395,12 +417,6 @@ lemma interiorSphereChristoffel_ph_phph (Rc Ra t r θ φ : ℝ) :
     interiorSphereChristoffel Rc Ra t r θ φ 3 3 3 = 0 := by
   simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
     interiorSphereMetric, interiorSphereMetricInv]
-
-/-! ### B.4. The Ricci tensor
-
-With the connection in hand the Ricci tensor is the usual contraction, built
-from the coordinate derivatives of the Christoffel symbols. -/
-
 /-- The symbol with indices `2 0 0` vanishes. -/
 lemma interiorSphereChristoffel_2_00 (Rc Ra t r θ φ : ℝ) :
     interiorSphereChristoffel Rc Ra t r θ φ 2 0 0 = 0 := by
@@ -466,12 +482,6 @@ lemma interiorSphereChristoffel_3_03 (Rc Ra t r θ φ : ℝ) :
     interiorSphereChristoffel Rc Ra t r θ φ 3 0 3 = 0 := by
   simp [interiorSphereChristoffel, interiorSphereMetricDeriv,
     interiorSphereMetric, interiorSphereMetricInv]
-
-/-! ### B.5. The angular component of the Ricci tensor
-
-The four sums of the Ricci contraction at `(θ, θ)`, one lemma each, and then
-their combination. -/
-
 /-- The symbol with indices `0 1 1` vanishes. -/
 lemma interiorSphereChristoffel_0_11 (Rc Ra t r θ φ : ℝ) :
     interiorSphereChristoffel Rc Ra t r θ φ 0 1 1 = 0 := by
@@ -525,17 +535,6 @@ lemma interiorSphereChristoffel_2_13 (Rc Ra t r θ φ : ℝ) :
     interiorSphereChristoffel Rc Ra t r θ φ 2 1 3 = 0 := by
   simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
     interiorSphereMetric, interiorSphereMetricInv]
-
-/-! ### B.8. The radial component of the Ricci tensor
-
-`R_rr` consumes four radial derivatives and the squares of two symbols. The
-pieces are named rather than expanded: `A'` and `A''` become their own
-definitions, so that the squares `(A'/A)²` that appear in two of the sums
-cancel before anything is put over a common denominator, and the radical is
-never squared.
-
-### B.8.1. The first two derivatives of the lapse coefficient -/
-
 /-- The symbol with indices `0 3 3` vanishes. -/
 lemma interiorSphereChristoffel_0_33 (Rc Ra t r θ φ : ℝ) :
     interiorSphereChristoffel Rc Ra t r θ φ 0 3 3 = 0 := by
@@ -595,12 +594,4 @@ lemma interiorSphereChristoffel_2_32 (Rc Ra t r θ φ : ℝ) :
     interiorSphereChristoffel Rc Ra t r θ φ 2 3 2 = 0 := by
   simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
     interiorSphereMetric, interiorSphereMetricInv]
-
-/-! ### B.9. The other angular component of the Ricci tensor
-
-The `φφ` sums repeat the angular ones with an extra `sin²θ` on the `φφ`
-components, and the sphere's symmetry says the result is `sin²θ R_θθ`. Both
-`θ`-derivatives involved are already in hand. -/
-
-
 end GeneralRelativity.InitialData
