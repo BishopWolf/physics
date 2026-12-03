@@ -38,6 +38,7 @@ SHORT = [
     ("R^theta_phi", "R^theta_phitheta"),
     ("vacuum", "vacuum"),
     ("G - 8 pi T_Maxwell", "Einstein-Maxwell"),
+    ("ADM flow", "Kasner flow"),
     ("ADM", "K, trK, H_ADM"),
     ("FLRW closed form", "FLRW closed form"),
     ("G - 8 pi diag", "interior G-8piT"),

@@ -444,7 +444,7 @@ int main(int argc, char **argv)
         double maxRtt = 0.0, maxRrr = 0.0, maxRtp = 0.0;
         double maxKsds = 0.0, maxRicFrame = 0.0, maxMaxwell = 0.0;
         double maxFlrw = 0.0, maxInterior = 0.0, maxAdm = 0.0;
-        double maxAdmCurved = 0.0, maxMilne = 0.0, maxKasner = 0.0;
+        double maxAdmCurved = 0.0, maxMilne = 0.0, maxKasner = 0.0, maxKasnerFlow = 0.0;
         double maxKerrK = 0.0, maxRnK = 0.0, maxDivG = 0.0;
         const double PI = 3.14159265358979323846;
         const double kTol = 1e-6;
@@ -778,6 +778,22 @@ int main(int argc, char **argv)
                 double ham = trK * trK - ksq;
                 if (fabs(ham) > maxKasner) maxKasner = fabs(ham);
                 if (fabs(2.0 * Gm[0]) > maxKasner) maxKasner = fabs(2.0 * Gm[0]);
+                // Flow of the development: a central difference of the closed-form
+                // metric must shear against twice the computed extrinsic curvature,
+                // d_t h_ij = -2K_ij, and the mixed components must be parallel
+                // transported, d_t K^i_j = (trK) K^i_j.
+                const double dts = 1e-4;
+                for (int i = 0; i < 3; ++i) {
+                    double hp = pow(1.0 + t + dts, 2.0 * pv[i]);
+                    double hm = pow(1.0 + t - dts, 2.0 * pv[i]);
+                    double dh = (hp - hm) / (2.0 * dts);
+                    double kij = o[70 + 3 * i + i];
+                    double fdev = fabs(dh + 2.0 * kij);
+                    if (fdev > maxKasnerFlow) maxKasnerFlow = fdev;
+                    double dki = pv[i] / (sf * sf);
+                    double fflow = fabs(dki - trK * hi[i] * kij);
+                    if (fflow > maxKasnerFlow) maxKasnerFlow = fflow;
+                }
             }
 
             // Vacuum Milne slicing a(t) = 1 + t with k = -1: an exact curved
@@ -907,6 +923,7 @@ int main(int argc, char **argv)
         if (cases[c].id == 7 && maxAdm > cases[c].tol) bad = 1;
         if (cases[c].id == 8 && maxMilne > cases[c].tol) bad = 1;
         if (cases[c].id == 9 && maxKasner > cases[c].tol) bad = 1;
+        if (cases[c].id == 9 && maxKasnerFlow > cases[c].tol) bad = 1;
         if (cases[c].id == 6 && maxInterior > cases[c].tol) bad = 1;
         if (cases[c].id <= 2 && maxRicFrame > eTol) bad = 1;
         if (bad) failures++;
@@ -931,9 +948,13 @@ int main(int argc, char **argv)
                    maxAdmCurved, cases[c].tol,
                    maxAdmCurved <= cases[c].tol ? "ok" : "FAIL");
         }
-        else if (cases[c].id == 9)
+        else if (cases[c].id == 9) {
             printf("        vacuum |Ric|, |G|, and ADM |K + p/(1+t) h|, |trK + 1/(1+t)|, |K.K - 1/(1+t)^2|, |2G_tt| = %.3e  (tol %.0e)  [%s]\n",
                    maxKasner, cases[c].tol, maxKasner <= cases[c].tol ? "ok" : "FAIL");
+            printf("        ADM flow |d_t h + 2K|, |d_t K^i_j - (trK) K^i_j| = %.3e  (tol %.0e)  [%s]\n",
+                   maxKasnerFlow, cases[c].tol,
+                   maxKasnerFlow <= cases[c].tol ? "ok" : "FAIL");
+        }
         else if (cases[c].id == 8)
             printf("        vacuum |Ric|, |G|, and ADM |K + a'/a h|, |trK + 3a'/a|, |2G_tt - 3R - (trK)^2 + K.K| = %.3e  (tol %.0e)  [%s]\n",
                    maxMilne, cases[c].tol, maxMilne <= cases[c].tol ? "ok" : "FAIL");

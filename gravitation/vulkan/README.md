@@ -131,6 +131,7 @@ Measured on an AMD RX 570 (RADV POLARIS10, Vulkan 1.4.354) and on lavapipe
 | FLRW flat Cartesian `a = 1 + Ht + t²` | `\|K_ij + aa'δ_ij\|`, `\|trK + 3a'/a\|`, `\|(trK)² − K·K − 6(a'/a)²\|` | — | `1.26e-7` |
 | Milne `a = 1 + t`, `k = −1` | `max\|Ric\|`, `max\|G\|` (vacuum) and the ADM checks above | — | `9.99e-7` |
 | Kasner, `p = (−1/3, 2/3, 2/3)` | `max\|Ric\|`, `max\|G\|` (vacuum), `\|K_ij + (p_i/(1+t))h_ij\|`, `\|trK + 1/(1+t)\|`, `\|K·K − 1/(1+t)²\|` | — | `1.66e-8` |
+| Kasner flow | `\|∂_t h_ij + 2K_ij\|`, `\|∂_t K^i_j − (trK)K^i_j\|`, from a central difference of the closed-form scale factors against the computed extrinsic curvature | — | `2.22e-9` |
 | FLRW `k = 0.3` | `\|K_ij + (a'/a)h_ij\|`, `\|trK + 3a'/a\|`, `\|(trK)² − K·K − 6(a'/a)²\|`, `\|2G_tt − ³R − (trK)² + K·K\|` | — | `9.40e-7` |
 | Schwarzschild `M = 2`, `r ∈ [5, 5.75]` | `max\|Ric\|`, `K` | `1.93e-7, 1.05e-7 rel` | `1.91e-7, 1.02e-7 rel` |
 | Schwarzschild–de Sitter `Λ = −0.05` | `max\|Ric − Λg\|`, `K` | `1.83e-7, 7.51e-8 rel` | `1.80e-7, 8.56e-8 rel` |

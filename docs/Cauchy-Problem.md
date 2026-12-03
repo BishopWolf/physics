@@ -469,7 +469,12 @@ coordinates. The diagonal Bianchi I metric
 $a_i(t)=(1+t)^{p_i}$ with $K_{ij}=-(p_i/(1+t))h_{ij}$ is the exact vacuum
 development of those data: its Einstein tensor vanishes identically, and the
 numerical pass reproduces the extrinsic curvature, its trace, the kinetic
-combination and the vanishing Hamiltonian value to $1.7\times10^{-8}$. The data
+combination and the vanishing Hamiltonian value to $1.7\times10^{-8}$. It also
+checks the development as a flow rather than as a sequence of slices: the closed
+form is differentiated in time and matched against the computed extrinsic
+curvature, confirming that the metric shears against twice the extrinsic
+curvature and that the mixed extrinsic curvature is carried along its own trace,
+to $2.2\times10^{-9}$. The data
 are not symmetric under any spatial rotation unless the exponents coincide, so
 the symmetric ansatz is no longer what makes the development work.
 
