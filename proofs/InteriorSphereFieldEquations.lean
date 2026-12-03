@@ -260,6 +260,15 @@ lemma christoffel_r_tt (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (h : 0 < lapseSq
   field_simp
   ring
 
+/-- `Γʳᵣᵣ = r/(Rc² a)`, with `a = 1 - r²/Rc²`. -/
+lemma christoffel_r_rr (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (h : 0 < lapseSq Rc r) :
+    christoffel Rc Ra t r θ φ 1 1 1 = r / (Rc ^ 2 * lapseSq Rc r) := by
+  have hne : lapseSq Rc r ≠ 0 := ne_of_gt h
+  simp only [christoffel, Fin.sum_univ_four, metricDeriv]
+  rw [deriv_metric_rr Rc Ra t r θ φ hRc hne]
+  simp [interiorMetric, interiorMetricInv, lapseSq]
+  field_simp [hRc, hne]
+
 /-- `Γʳθθ = -r a`. -/
 lemma christoffel_r_thth (Rc Ra t r θ φ : ℝ) :
     christoffel Rc Ra t r θ φ 1 2 2 = -r * lapseSq Rc r := by
