@@ -454,6 +454,15 @@ interior sphere):
 | FLRW $a=1+Ht+t^2$, $k=0.3$, $\max$ deviation of $Ric$, $R$, $G$ from the closed forms | $1.273\times10^{-6}$ |
 | Interior Schwarzschild $Rc=5$, $Ra=4$, $\max|G-8\pi\,\mathrm{diag}(\rho,p,p,p)|$ | $8.895\times10^{-8}$ |
 
+These values come from the hardware run. The same pass on a software driver
+reproduces every residual to within about a fifth — the widest gap is in the
+Kerr vacuum row, the narrowest in the rows that vanish — and both columns are
+recorded side by side with the pass itself. On either column no residual comes
+within a factor of five of its tolerance. Repeated runs on one device are
+bit-identical, so what separates the columns is the implementation of the
+arithmetic and not the experiment: the order of the noise is stable, the last
+digits are not.
+
 The de Sitter case is the control: it has genuinely nonzero Ricci curvature,
 recovered at the same noise level as the vacuum case, so the vacuum test is not
 vacuous. FLRW and the interior sphere are further non-vacuum controls: FLRW
