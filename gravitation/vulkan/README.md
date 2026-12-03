@@ -58,7 +58,7 @@ vanishes identically for these data (`K^i_j` is a spatially constant multiple
 of the identity), so it is noted rather than measured.
 
 For cases 0–2 it checks `max|Ric|` (cases 0, 1) or `max|Ric − Λg|` (case 2),
-the frame Ricci tensor against `Λ diag(−1,1,1,1)` (`sdsRic_eq`), the
+the frame Ricci tensor against `Λ diag(−1,1,1,1)` (`SchwarzschildDeSitterSpacetime.frameRicciTensor_eq`), the
 Kretschmann scalar against `48M²/r⁶` (`kretschmann_scalar`) — and, for case 2,
 the lifted invariant `48M²/r⁶ + 8Λ²/3` (`kretschmann_sds`) — the Weyl electric
 part against `diag(0, −2k, k, k)` with `k = M/r³` after adding back the trace
@@ -117,26 +117,26 @@ Measured on an AMD RX 570 (RADV POLARIS10, Vulkan 1.4.354) and on lavapipe
 
 | Case | check | RX 570 | lavapipe |
 | --- | --- | --- | --- |
-| Schwarzschild | `max\|Ric\|` | `1.83e-7` | `1.80e-7` |
+| Schwarzschild | `max\\|Ric\\|` | `1.83e-7` | `1.80e-7` |
 | Schwarzschild | Kretschmann vs `48M²/r⁶` | `1.11e-7 rel` | `1.06e-7 rel` |
-| Schwarzschild–de Sitter | `max\|Ric − Λg\|` | `6.94e-7` | `6.62e-7` |
+| Schwarzschild–de Sitter | `max\\|Ric − Λg\\|` | `6.94e-7` | `6.62e-7` |
 | Schwarzschild–de Sitter | `K` vs `48M²/r⁶ + 8Λ²/3` | `1.91e-7 rel` | `1.79e-7 rel` |
-| Kerr `a = 0.5` | `max\|Ric\|`, `max\|G\|` | `2.10e-7, 1.42e-7` | `1.78e-7, 1.28e-7` |
+| Kerr `a = 0.5` | `max\\|Ric\\|`, `max\\|G\\|` | `2.10e-7, 1.42e-7` | `1.78e-7, 1.28e-7` |
 | Kerr `a = 0.5` | `K` vs the closed form | `1.71e-7 rel` | `1.85e-7 rel` |
-| Kerr `a = 0.5` | `max\|∇_a G^{ab}\|` (contracted Bianchi) | `5.04e-9` | `4.84e-9` |
-| Reissner–Nordström `Q = 0.5` | `max\|G − 8πT\|`, `max\|R\|` | `1.08e-7, 2.41e-8` | `1.16e-7, 2.23e-8` |
+| Kerr `a = 0.5` | `max\\|∇_a G^{ab}\\|` (contracted Bianchi) | `5.04e-9` | `4.84e-9` |
+| Reissner–Nordström `Q = 0.5` | `max\\|G − 8πT\\|`, `max\\|R\\|` | `1.08e-7, 2.41e-8` | `1.16e-7, 2.23e-8` |
 | Reissner–Nordström `Q = 0.5` | `K` vs the closed form | `1.17e-7 rel` | `1.12e-7 rel` |
-| Reissner–Nordström `Q = 0.5` | `max\|∇_a G^{ab}\|` (`G ≠ 0`) | `6.83e-5` | `6.83e-5` |
+| Reissner–Nordström `Q = 0.5` | `max\\|∇_a G^{ab}\\|` (`G ≠ 0`) | `6.83e-5` | `6.83e-5` |
 | FLRW `H = 1`, `k = 0.3` | `Ric`, `R`, `G` vs closed forms | `1.27e-6` | `1.24e-6` |
-| Interior Schwarzschild `Rc = 5`, `Ra = 4` | `max\|G − 8π diag(ρ,p,p,p)\|` | `8.89e-8` | `9.17e-8` |
-| FLRW flat Cartesian `a = 1 + Ht + t²` | `\|K_ij + aa'δ_ij\|`, `\|trK + 3a'/a\|`, `\|(trK)² − K·K − 6(a'/a)²\|` | — | `1.26e-7` |
-| Milne `a = 1 + t`, `k = −1` | `max\|Ric\|`, `max\|G\|` (vacuum) and the ADM checks above | — | `9.99e-7` |
-| Kasner, `p = (−1/3, 2/3, 2/3)` | `max\|Ric\|`, `max\|G\|` (vacuum), `\|K_ij + (p_i/(1+t))h_ij\|`, `\|trK + 1/(1+t)\|`, `\|K·K − 1/(1+t)²\|` | — | `1.66e-8` |
-| Kasner flow | `\|∂_t h_ij + 2K_ij\|`, `\|∂_t K^i_j − (trK)K^i_j\|`, from a central difference of the closed-form scale factors against the computed extrinsic curvature | — | `2.22e-9` |
-| Planar slice, `s = 1 + r` | `\|G_ij − diag(0, 4, −2, −2)/s²\|`, `\|2G_tt − ³R\|` | — | `8.00e-8` |
-| FLRW `k = 0.3` | `\|K_ij + (a'/a)h_ij\|`, `\|trK + 3a'/a\|`, `\|(trK)² − K·K − 6(a'/a)²\|`, `\|2G_tt − ³R − (trK)² + K·K\|` | — | `9.40e-7` |
-| Schwarzschild `M = 2`, `r ∈ [5, 5.75]` | `max\|Ric\|`, `K` | `1.93e-7, 1.05e-7 rel` | `1.91e-7, 1.02e-7 rel` |
-| Schwarzschild–de Sitter `Λ = −0.05` | `max\|Ric − Λg\|`, `K` | `1.83e-7, 7.51e-8 rel` | `1.80e-7, 8.56e-8 rel` |
+| Interior Schwarzschild `Rc = 5`, `Ra = 4` | `max\\|G − 8π diag(ρ,p,p,p)\\|` | `8.89e-8` | `9.17e-8` |
+| FLRW flat Cartesian `a = 1 + Ht + t²` | `\\|K_ij + aa'δ_ij\\|`, `\\|trK + 3a'/a\\|`, `\\|(trK)² − K·K − 6(a'/a)²\\|` | — | `1.26e-7` |
+| Milne `a = 1 + t`, `k = −1` | `max\\|Ric\\|`, `max\\|G\\|` (vacuum) and the ADM checks above | — | `9.99e-7` |
+| Kasner, `p = (−1/3, 2/3, 2/3)` | `max\\|Ric\\|`, `max\\|G\\|` (vacuum), `\\|K_ij + (p_i/(1+t))h_ij\\|`, `\\|trK + 1/(1+t)\\|`, `\\|K·K − 1/(1+t)²\\|` | — | `1.66e-8` |
+| Kasner flow | `\\|∂_t h_ij + 2K_ij\\|`, `\\|∂_t K^i_j − (trK)K^i_j\\|`, from a central difference of the closed-form scale factors against the computed extrinsic curvature | — | `2.22e-9` |
+| Planar slice, `s = 1 + r` | `\\|G_ij − diag(0, 4, −2, −2)/s²\\|`, `\\|2G_tt − ³R\\|` | — | `8.00e-8` |
+| FLRW `k = 0.3` | `\\|K_ij + (a'/a)h_ij\\|`, `\\|trK + 3a'/a\\|`, `\\|(trK)² − K·K − 6(a'/a)²\\|`, `\\|2G_tt − ³R − (trK)² + K·K\\|` | — | `9.40e-7` |
+| Schwarzschild `M = 2`, `r ∈ [5, 5.75]` | `max\\|Ric\\|`, `K` | `1.93e-7, 1.05e-7 rel` | `1.91e-7, 1.02e-7 rel` |
+| Schwarzschild–de Sitter `Λ = −0.05` | `max\\|Ric − Λg\\|`, `K` | `1.83e-7, 7.51e-8 rel` | `1.80e-7, 8.56e-8 rel` |
 GLSL has no double-precision `sin`, so the metric's `sin²θ` is expanded in
 double around the float `sin`/`cos` of each lattice line's base angle.
 Evaluating `sin` in float directly would put a `1e-7` kink in `θ`, which the
@@ -180,5 +180,5 @@ of falling back to its default scan.
 For the diagonal cases 0–2 the host forms the orthonormal-frame components
 `Ric_ab / sqrt(|g_aa g_bb|)` and checks them against `Λ diag(−1,1,1,1)`, the
 frame statement proved as `sdsRic_eq`; at `Λ = 0` this is the vanishing of the
-Schwarzschild frame Ricci tensor (`schwarzschild_ricci_zero`). Reported as
+Schwarzschild frame Ricci tensor (`SchwarzschildSpacetime.ricciTensor_eq_zero`). Reported as
 `frame Ricci |Ric - Lambda eta|`.

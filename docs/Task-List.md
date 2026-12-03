@@ -36,7 +36,7 @@ acceptance criterion of the corresponding row of that table.
 | T2 | Analysis on the slice (C2) | $H^s(\Sigma)$ on a manifold with a chart-invariant norm, trace and embedding theorems for $s>5/2$, and a constraint operator whose solvability is an explicit hypothesis | One-dimensional and box Sobolev theory, derived spatial curvature and momentum derivative, Brill–Lindquist and Schwarzschild–de Sitter slices, flat FLRW data (M2) |
 | T3 | Reduced local existence (C3) | The wave-gauge reduction of the full Einstein equations, and local existence with same-gauge uniqueness for the resulting quasilinear symmetric hyperbolic system at $H^s$, $s>5/2$, from arbitrary smooth constraint data on a ball | Linearized box existence with arbitrary smooth profiles and superpositions; the nonlinear isotropic family at every spatial curvature, with same-gauge uniqueness (M3) |
 | T4 | Gauge recovery and constraint propagation (C4) | A reduced solution satisfies the wave gauge and the full field equations, and the constraints propagate, at the regularity of T3 and with no symmetry assumption | Linearized gauge recovery; full recovery for isotropic data at every curvature from the reduced evolution equation; the Bianchi constraint split (M4) |
-| T5 | Patching and maximality (C5) | Amalgamation of developments along isometric boundaries in four-dimensional Lorentzian signature, and a maximal development unique up to isometry | An abstract ordered-development model with maximal existence and amalgamation uniqueness, its interval instance, and the Eddington–Finkelstein–Schwarzschild exterior overlap (M5) |
+| T5 | Patching and maximality (C5) | Amalgamation of developments along isometric boundaries in four-dimensional Lorentzian signature, and a maximal development unique up to isometry | An abstract ordered-development model with maximal existence and uniqueness of the maximal one up to isometry, its interval instance, and the Eddington–Finkelstein–Schwarzschild exterior overlap (M5) |
 | T6 | The composition (C6) | The Choquet–Bruhat–Geroch theorem with exactly the results of T1–T5 as hypotheses | Nothing: only the statement of the theorem and the interfaces between layers |
 
 T6 cannot be attempted before T1–T5 have closed, and the third account says so:
@@ -79,7 +79,16 @@ promotion would require.
 
 T15–T19 use none of T1–T14 and can proceed in parallel with them.
 
-## 5. Order
+## 5. The engineering front matter
+
+The written accounts contain no identifiers, but the repository's own front
+matter does, and a name that no longer exists is a claim that no longer holds.
+
+| Id | Missing | Closing statement |
+| --- | --- | --- |
+| T20 | The declaration inventory | The tables in `README.md` and `STATUS.md` name only declarations the built library contains, checked mechanically against the audit name list rather than by eye |
+
+## 6. Order
 
 1. **T3 at smooth data in a fixed gauge** (the third account's nearest target):
    the first layer whose statement is meaningful without any of the later ones.

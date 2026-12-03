@@ -316,21 +316,21 @@ precision with `h = 1e-4`:
 
 | Case | check | measured |
 | --- | --- | --- |
-| Minkowski | `max|Ric|`, `max|R|`, `max|G|` | exact zeros |
-| Schwarzschild `M = 1` | `max|Ric|` | `1.83e-7` |
+| Minkowski | `max\|Ric\|`, `max\|R\|`, `max\|G\|` | exact zeros |
+| Schwarzschild `M = 1` | `max\|Ric\|` | `1.83e-7` |
 | Schwarzschild | Kretschmann vs `48M²/r⁶` | `1.11e-7` relative |
-| Schwarzschild–de Sitter `Λ = 0.1` | `max|Ric − Λg|` | `6.94e-7` |
+| Schwarzschild–de Sitter `Λ = 0.1` | `max\|Ric − Λg\|` | `6.94e-7` |
 | Schwarzschild–de Sitter | `K` vs `48M²/r⁶ + 8Λ²/3` | `1.91e-7` relative |
-| Kerr `a = 0.5` | vacuum `max|Ric|`, `max|G|` | `2.10e-7`, `1.42e-7` |
+| Kerr `a = 0.5` | vacuum `max\|Ric\|`, `max\|G\|` | `2.10e-7`, `1.42e-7` |
 | Kerr `a = 0.5` | Kretschmann vs the closed form | `1.71e-7` relative |
-| Kerr `a = 0.5` | `max|∇_a G^{ab}|` (contracted Bianchi) | `5.04e-9` |
-| Reissner–Nordström `Q = 0.5` | `max|G − 8πT|`, `max|R|` | `1.09e-7`, `2.41e-8` |
+| Kerr `a = 0.5` | `max\|∇_a G^{ab}\|` (contracted Bianchi) | `5.04e-9` |
+| Reissner–Nordström `Q = 0.5` | `max\|G − 8πT\|`, `max\|R\|` | `1.09e-7`, `2.41e-8` |
 | Reissner–Nordström `Q = 0.5` | Kretschmann vs the closed form | `1.17e-7` relative |
-| Reissner–Nordström `Q = 0.5` | `max|∇_a G^{ab}|` (contracted Bianchi) | `6.83e-5` |
+| Reissner–Nordström `Q = 0.5` | `max\|∇_a G^{ab}\|` (contracted Bianchi) | `6.83e-5` |
 | FLRW `a = 1 + Ht + t²`, `k = 0.3` | `Ric`, `R`, `G` vs the closed forms | `1.27e-6` |
 | Interior Schwarzschild `Rc = 5`, `Ra = 4` | `G` vs `8π diag(ρ,p,p,p)` | `8.90e-8` |
-| Schwarzschild `M = 2`, `r ∈ [5, 5.75]` | `max|Ric|`, Kretschmann | `1.93e-7`, `1.05e-7` |
-| Schwarzschild–de Sitter `Λ = −0.05` | `max|Ric − Λg|`, Kretschmann | `1.83e-7`, `7.51e-8` |
+| Schwarzschild `M = 2`, `r ∈ [5, 5.75]` | `max\|Ric\|`, Kretschmann | `1.93e-7`, `1.05e-7` |
+| Schwarzschild–de Sitter `Λ = −0.05` | `max\|Ric − Λg\|`, Kretschmann | `1.83e-7`, `7.51e-8` |
 
 The Minkowski zeros are exact (a constant metric differentiates to zero). The
 Schwarzschild residual is central-difference noise, not curvature: `|Ric|` is
