@@ -926,4 +926,137 @@ lemma flrw_extrinsicCurvature_constraints (a a' : ℝ) (ha : a ≠ 0) (x : Space
   rw [h.1]
   ring
 
+/-! ## D. Curved FLRW-type slicings -/
+
+/-- Slice metric of an isotropic FLRW-type slicing, `h_{ij} = (a ψ)² δ_{ij}`.
+`ψ = 1` is flat FLRW; `ψ² = (1 + k r²/4)⁻²` is a slicing of spatial curvature
+`k` in isotropic coordinates. -/
+noncomputable def flrwIsotropicSliceMetric (a : ℝ) (ψ : SpaceChart → ℝ) :
+    SpaceChart → Tensor2 3 :=
+  fun x => (a * ψ x) ^ 2 • (1 : Tensor2 3)
+
+/-- Inverse of `flrwIsotropicSliceMetric`, written out so that the constraint
+operators can use it directly. -/
+noncomputable def flrwIsotropicSliceMetricInv (a : ℝ) (ψ : SpaceChart → ℝ) :
+    SpaceChart → Tensor2 3 :=
+  fun x => ((a * ψ x) ^ 2)⁻¹ • (1 : Tensor2 3)
+
+/-- Extrinsic curvature of an isotropic FLRW-type slicing read off from the
+metric with unit lapse and zero shift, `K_{ij} = -½ ∂ₜ h_{ij} = -(a'/a) h_{ij}`.
+The conformal factor is inherited from the slice metric, so this covers curved
+slicings as well as flat ones. -/
+noncomputable def flrwIsotropicExtrinsicCurvature (a a' : ℝ) (ψ : SpaceChart → ℝ) :
+    SpaceChart → Tensor2 3 :=
+  fun x => (-(a' / a) * (a * ψ x) ^ 2) • (1 : Tensor2 3)
+
+/-- **The kinetic part of the ADM data is curvature-blind.**  For the
+isotropic data `h_{ij} = (a ψ)² δ_{ij}` and `K_{ij} = -(a'/a) h_{ij}`, the
+momentum constraint vanishes identically and the Hamiltonian constraint value
+is `³R + 6 (a'/a)²`.  The derivative terms drop out because `K^i_j` is the
+spatially constant `-(a'/a) δ^i_j`; the only place the choice of conformal
+factor, and hence the spatial curvature, enters is `³R`.  With `ψ = 1` this
+recovers `flrw_extrinsicCurvature_constraints`. -/
+lemma flrwIsotropic_constraints (a a' : ℝ) (ψ : SpaceChart → ℝ) (ha : a ≠ 0)
+    (hψ : ∀ x, ψ x ≠ 0) (x : SpaceChart) :
+    hamiltonianConstraintOf (flrwIsotropicSliceMetric a ψ)
+        (flrwIsotropicSliceMetricInv a ψ)
+        (flrwIsotropicExtrinsicCurvature a a' ψ) x
+        = spatialScalarCurvOf (flrwIsotropicSliceMetric a ψ)
+            (flrwIsotropicSliceMetricInv a ψ) x + 6 * (a' / a) ^ 2 ∧
+      ∀ i : Fin 3, momentumConstraintOf (flrwIsotropicSliceMetricInv a ψ)
+        (flrwIsotropicExtrinsicCurvature a a' ψ) x i = 0 := by
+  have hs : ∀ y, (a * ψ y) ^ 2 ≠ 0 := fun y =>
+    pow_ne_zero 2 (mul_ne_zero ha (hψ y))
+  have hterm : ∀ y : SpaceChart,
+      ((a * ψ y) ^ 2)⁻¹ * (a' / a * (a * ψ y) ^ 2) = a' / a := by
+    intro y
+    rw [mul_comm (((a * ψ y) ^ 2)⁻¹) (a' / a * (a * ψ y) ^ 2), mul_assoc,
+      mul_inv_cancel₀ (hs y), mul_one]
+  have htr : (∑ i : Fin 3, ∑ j : Fin 3,
+      flrwIsotropicSliceMetricInv a ψ x i j
+        * flrwIsotropicExtrinsicCurvature a a' ψ x i j) = 3 * (-(a' / a)) := by
+    simp only [flrwIsotropicSliceMetricInv, flrwIsotropicExtrinsicCurvature,
+      Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
+    rw [Finset.sum_congr rfl (fun i _ => Finset.sum_eq_single i ?_ ?_)]
+    · simp [hterm]
+    · intro j _ hji
+      simp [Ne.symm hji]
+    · intro hi
+      exact absurd (Finset.mem_univ i) hi
+  have hsq : (∑ i : Fin 3, ∑ j : Fin 3, ∑ p : Fin 3, ∑ q : Fin 3,
+      flrwIsotropicSliceMetricInv a ψ x i p
+        * flrwIsotropicSliceMetricInv a ψ x j q
+        * flrwIsotropicExtrinsicCurvature a a' ψ x i j
+        * flrwIsotropicExtrinsicCurvature a a' ψ x p q)
+        = 3 * (-(a' / a)) ^ 2 := by
+    simp only [flrwIsotropicSliceMetricInv, flrwIsotropicExtrinsicCurvature,
+      Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
+    simp
+    field_simp [ha, hψ x]
+  constructor
+  · simp only [hamiltonianConstraintOf, htr, hsq]
+    ring_nf
+  · intro i
+    have hmix : ∀ j k : Fin 3,
+        (fun y : SpaceChart => flrwIsotropicSliceMetricInv a ψ y j k
+          * flrwIsotropicExtrinsicCurvature a a' ψ y i k)
+          = fun _ => (-(a' / a)) * (if j = k then 1 else 0)
+              * (if i = k then 1 else 0) := by
+      intro j k
+      funext y
+      simp only [flrwIsotropicSliceMetricInv, flrwIsotropicExtrinsicCurvature,
+        Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
+      by_cases hjk : j = k <;> by_cases hik : i = k <;>
+        simp [hjk, hik, hterm]
+    have htr2 : (fun y : SpaceChart => ∑ j : Fin 3, ∑ k : Fin 3,
+        flrwIsotropicSliceMetricInv a ψ y j k
+          * flrwIsotropicExtrinsicCurvature a a' ψ y j k)
+        = fun _ => 3 * (-(a' / a)) := by
+      funext y
+      simp only [flrwIsotropicSliceMetricInv, flrwIsotropicExtrinsicCurvature,
+        Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
+      rw [Finset.sum_congr rfl (fun j _ => Finset.sum_eq_single j ?_ ?_)]
+      · simp [hterm]
+      · intro k _ hkj
+        simp [Ne.symm hkj]
+      · intro hj
+        exact absurd (Finset.mem_univ j) hj
+    have hzero : ∀ j k : Fin 3, CoordinateCurvature.coordDeriv j
+        (fun y => flrwIsotropicSliceMetricInv a ψ y j k
+          * flrwIsotropicExtrinsicCurvature a a' ψ y i k) x = 0 := by
+      intro j k
+      rw [hmix j k]
+      exact CoordinateCurvature.coordDeriv_const j _ x
+    simp only [momentumConstraintOf]
+    rw [Finset.sum_congr rfl (fun j _ =>
+      Finset.sum_congr rfl (fun k _ => hzero j k)), htr2]
+    simp [CoordinateCurvature.coordDeriv_const]
+
+/-- Isotropic conformal factor of a spatially curved FLRW slicing,
+`ψ(x) = (1 + k |x|²/4)⁻¹` with `|x|² = x₀² + x₁² + x₂²`.  The slice metric
+`(a ψ)² δ` is the spatial metric of curvature `k` in isotropic coordinates. -/
+noncomputable def flrwIsotropicConformalFactor (k : ℝ) (x : SpaceChart) : ℝ :=
+  (1 + k * (x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2) / 4)⁻¹
+
+/-- The extrinsic-curvature data of a spatially curved FLRW slicing: the
+momentum constraint vanishes and the Hamiltonian value is `³R + 6 (a'/a)²`.
+The curvature `k` enters only through `³R`; the kinetic term is the same as in
+the flat case. -/
+lemma flrwCurved_extrinsicCurvature_constraints (a a' k : ℝ) (ha : a ≠ 0)
+    (hk : ∀ y : SpaceChart, 1 + k * (y 0 ^ 2 + y 1 ^ 2 + y 2 ^ 2) / 4 ≠ 0)
+    (x : SpaceChart) :
+    hamiltonianConstraintOf
+        (flrwIsotropicSliceMetric a (flrwIsotropicConformalFactor k))
+        (flrwIsotropicSliceMetricInv a (flrwIsotropicConformalFactor k))
+        (flrwIsotropicExtrinsicCurvature a a' (flrwIsotropicConformalFactor k)) x
+        = spatialScalarCurvOf
+            (flrwIsotropicSliceMetric a (flrwIsotropicConformalFactor k))
+            (flrwIsotropicSliceMetricInv a (flrwIsotropicConformalFactor k)) x
+          + 6 * (a' / a) ^ 2 ∧
+      ∀ i : Fin 3, momentumConstraintOf
+        (flrwIsotropicSliceMetricInv a (flrwIsotropicConformalFactor k))
+        (flrwIsotropicExtrinsicCurvature a a' (flrwIsotropicConformalFactor k)) x i = 0 :=
+  flrwIsotropic_constraints a a' (flrwIsotropicConformalFactor k) ha
+    (fun y => inv_ne_zero (hk y)) x
+
 end GeneralRelativity.InitialData

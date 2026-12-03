@@ -6,7 +6,7 @@ surface is this repository's `Gravitation` module together with the vendored
 copy of the unmerged `gravity` branch (`gravitation/vendor/Gravitation/`, module
 paths `Gravitation.{Relativity,Cosmology,Mathematics,ClassicalMechanics}.*`,
 commit `2aad9037`), including the branch's
-`Schwarzschild.IncompressibleSphere`: 1612 declarations, 986 of them
+`Schwarzschild.IncompressibleSphere`: 1618 declarations, 988 of them
 theorem-like. The table below is the
 status of each one: "proved" means the audit has a `#print axioms` report for it
 and that report stays inside `{propext, Classical.choice, Quot.sound}`.
@@ -1571,6 +1571,12 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.InitialData.flrw_initial_constraints` | `Gravitation/SobolevInitialData.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.flrwSpatialExtrinsicCurvature` | `Gravitation/SobolevInitialData.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.flrw_extrinsicCurvature_constraints` | `Gravitation/SobolevInitialData.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.flrwIsotropicSliceMetric` | `Gravitation/SobolevInitialData.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.flrwIsotropicSliceMetricInv` | `Gravitation/SobolevInitialData.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.flrwIsotropicExtrinsicCurvature` | `Gravitation/SobolevInitialData.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.flrwIsotropic_constraints` | `Gravitation/SobolevInitialData.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.flrwIsotropicConformalFactor` | `Gravitation/SobolevInitialData.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.flrwCurved_extrinsicCurvature_constraints` | `Gravitation/SobolevInitialData.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.tevesActionDensity` | `Gravitation/TeVeSFieldTheory.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.tevesScalarResidual` | `Gravitation/TeVeSFieldTheory.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.tevesScalarResidual_eq_zero_iff` | `Gravitation/TeVeSFieldTheory.lean` | propext, Classical.choice, Quot.sound | proved |
