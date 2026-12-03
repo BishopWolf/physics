@@ -371,6 +371,8 @@ int main(int argc, char **argv)
          {0.0f, 0.5f, 0.5f, 0.3f}, {0.1f, 0.12f, 0.2f, 0.2f}},
         {5, "FLRW (a = 1 + Ht + t^2, k = 0)", 1.0f, 0.0f, 1e-5,
          {0.0f, 0.5f, 0.5f, 0.3f}, {0.1f, 0.12f, 0.2f, 0.2f}},
+        {9, "Kasner (Bianchi I, p = (-1/3, 2/3, 2/3))", 1.0f, 0.0f, 1e-5,
+         {0.0f, 0.5f, 0.5f, 0.3f}, {0.1f, 0.12f, 0.2f, 0.2f}},
         {8, "Vacuum FLRW (Milne, a = 1 + t, k = -1)", 1.0f, 0.0f, 1e-5,
          {0.0f, 0.5f, 0.5f, 0.3f}, {0.1f, 0.12f, 0.2f, 0.2f}},
         {7, "FLRW flat Cartesian ADM (h = a^2 delta)", 1.0f, 0.0f, 1e-5,
@@ -442,7 +444,7 @@ int main(int argc, char **argv)
         double maxRtt = 0.0, maxRrr = 0.0, maxRtp = 0.0;
         double maxKsds = 0.0, maxRicFrame = 0.0, maxMaxwell = 0.0;
         double maxFlrw = 0.0, maxInterior = 0.0, maxAdm = 0.0;
-        double maxAdmCurved = 0.0, maxMilne = 0.0;
+        double maxAdmCurved = 0.0, maxMilne = 0.0, maxKasner = 0.0;
         double maxKerrK = 0.0, maxRnK = 0.0, maxDivG = 0.0;
         const double PI = 3.14159265358979323846;
         const double kTol = 1e-6;
@@ -747,6 +749,37 @@ int main(int argc, char **argv)
                 }
             }
 
+            // Anisotropic Bianchi I (Kasner) slicing: the exact vacuum solution has
+            // K_ij = -(p_i/(1+t)) h_ij, trK = -1/(1+t), K.K = 1/(1+t)^2 and 3R = 0,
+            // so the Hamiltonian value and 2G_tt vanish.
+            if (cases[c].id == 9) {
+                int i0 = (int)(p % (uint32_t)G[0]);
+                double t  = (double)P.lo[0] + (double)i0 * (double)P.stepv[0];
+                double sf = 1.0 + t;
+                double pv[3] = { -1.0 / 3.0, 2.0 / 3.0, 2.0 / 3.0 };
+                for (int i = 0; i < 16; ++i) {
+                    double d1 = fabs(ric[i]);
+                    if (d1 > maxKasner) maxKasner = d1;
+                    double d2 = fabs(Gm[i]);
+                    if (d2 > maxKasner) maxKasner = d2;
+                }
+                double hd[3] = { g[5], g[10], g[15] };
+                double hi[3] = { 1.0 / hd[0], 1.0 / hd[1], 1.0 / hd[2] };
+                double trK = 0.0, ksq = 0.0;
+                for (int i = 0; i < 3; ++i) {
+                    double kij = o[70 + 3 * i + i];
+                    double e = -(pv[i] / sf) * hd[i];
+                    if (fabs(kij - e) > maxKasner) maxKasner = fabs(kij - e);
+                    trK += hi[i] * kij;
+                    ksq += hi[i] * hi[i] * kij * kij;
+                }
+                if (fabs(trK + 1.0 / sf) > maxKasner) maxKasner = fabs(trK + 1.0 / sf);
+                if (fabs(ksq - 1.0 / (sf * sf)) > maxKasner) maxKasner = fabs(ksq - 1.0 / (sf * sf));
+                double ham = trK * trK - ksq;
+                if (fabs(ham) > maxKasner) maxKasner = fabs(ham);
+                if (fabs(2.0 * Gm[0]) > maxKasner) maxKasner = fabs(2.0 * Gm[0]);
+            }
+
             // Vacuum Milne slicing a(t) = 1 + t with k = -1: an exact curved
             // solution, so the Einstein tensor vanishes, and the ADM data
             // K_ij = -(a'/a) h_ij satisfy (trK)^2 - K.K = 3R + 6(a'/a)^2 with
@@ -873,6 +906,7 @@ int main(int argc, char **argv)
         if (cases[c].id == 5 && maxAdmCurved > cases[c].tol) bad = 1;
         if (cases[c].id == 7 && maxAdm > cases[c].tol) bad = 1;
         if (cases[c].id == 8 && maxMilne > cases[c].tol) bad = 1;
+        if (cases[c].id == 9 && maxKasner > cases[c].tol) bad = 1;
         if (cases[c].id == 6 && maxInterior > cases[c].tol) bad = 1;
         if (cases[c].id <= 2 && maxRicFrame > eTol) bad = 1;
         if (bad) failures++;
@@ -897,6 +931,9 @@ int main(int argc, char **argv)
                    maxAdmCurved, cases[c].tol,
                    maxAdmCurved <= cases[c].tol ? "ok" : "FAIL");
         }
+        else if (cases[c].id == 9)
+            printf("        vacuum |Ric|, |G|, and ADM |K + p/(1+t) h|, |trK + 1/(1+t)|, |K.K - 1/(1+t)^2|, |2G_tt| = %.3e  (tol %.0e)  [%s]\n",
+                   maxKasner, cases[c].tol, maxKasner <= cases[c].tol ? "ok" : "FAIL");
         else if (cases[c].id == 8)
             printf("        vacuum |Ric|, |G|, and ADM |K + a'/a h|, |trK + 3a'/a|, |2G_tt - 3R - (trK)^2 + K.K| = %.3e  (tol %.0e)  [%s]\n",
                    maxMilne, cases[c].tol, maxMilne <= cases[c].tol ? "ok" : "FAIL");

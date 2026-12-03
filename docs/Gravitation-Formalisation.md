@@ -578,6 +578,7 @@ interior sphere):
 | Flat expanding slicing $a=1+Ht+t^2$ (Cartesian), $\max|K_{ij}+aa'\delta_{ij}|$, $|\operatorname{tr}K+3a'/a|$, $|(\operatorname{tr}K)^2-K_{ij}K^{ij}-6(a'/a)^2|$ | $1.263\times10^{-7}$ |
 | Curved expanding slicing $k=0.3$, $\max|K_{ij}+(a'/a)h_{ij}|$, $|\operatorname{tr}K+3a'/a|$, $|(\operatorname{tr}K)^2-K_{ij}K^{ij}-6(a'/a)^2|$, $|2G_{tt}-{}^{3}R-(\operatorname{tr}K)^2+K_{ij}K^{ij}|$ | $9.399\times10^{-7}$ |
 | Vacuum Milne slicing $a=1+t$, $k=-1$, $\max|\mathrm{Ric}|$, $|G|$, and the same ADM checks | $9.993\times10^{-7}$ |
+| Anisotropic Kasner slicing $a_i=(1+t)^{p_i}$, $p=(-1/3,2/3,2/3)$, $\max|\mathrm{Ric}|$, $|G|$, and the anisotropic ADM checks | $1.658\times10^{-8}$ |
 
 The de Sitter case is the control: it has genuinely nonzero Ricci curvature,
 recovered at the same noise level as the vacuum case, so the vacuum test is not
@@ -617,7 +618,18 @@ value is $2\Lambda$. The vacuum Milne slicing $(a=1+t, k=-1)$ is the exact
 curved solution: its Einstein tensor vanishes, and the same pass confirms that
 the extrinsic curvature and the constraint relation hold there too, so the
 curved recovery is checked on a case whose field equations are genuinely zero
-rather than on a non-vacuum control alone. The pass checks the tensor, its trace, the kinetic
+rather than on a non-vacuum control alone.
+
+Anisotropic data are the next step away from symmetry. On the flat slice the
+diagonal extrinsic curvature $K_{ij}=-p_i\delta_{ij}$ solves both constraints
+exactly when $\sum p_i=\sum p_i^2=1$, and the diagonal Bianchi I metric
+$a_i(t)=(1+t)^{p_i}$ is the exact vacuum Kasner development. The pass evaluates
+the fractional powers by a double-precision Newton iteration, because the
+single-precision power of the shader language is amplified by the second
+differences, and then confirms the extrinsic curvature, its trace, the kinetic
+combination and the vanishing Hamiltonian value to $1.7\times10^{-8}$. These
+data are homogeneous but not isotropic, so rotational symmetry is no longer
+what carries the development. The pass checks the tensor, its trace, the kinetic
 combination and the relation $2G_{tt}={}^{3}R+(\operatorname{tr}K)^2
 -K_{ij}K^{ij}$ on the $k=0.3$ slicing to $9.4\times10^{-7}$, so the curvature
 term is confirmed against the independently computed Einstein tensor rather

@@ -1,26 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="901" viewBox="0 0 860 901" font-family="serif">
-<rect width="860" height="901" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="918" viewBox="0 0 860 918" font-family="serif">
+<rect width="860" height="918" fill="white"/>
 <text x="300" y="22" font-size="15">Numerical residuals of the Vulkan tensor pass</text>
 <text x="300" y="38" font-size="12" fill="#444">bar length is the reported maximum deviation;</text>
 <text x="300" y="52" font-size="12" fill="#444">the dashed tick marks the tolerance used for that check</text>
-<line x1="300.00" y1="52" x2="300.00" y2="857" stroke="#e6e6e6"/>
-<text x="300.00" y="873" font-size="11" text-anchor="middle">1e-11</text>
-<line x1="359.25" y1="52" x2="359.25" y2="857" stroke="#e6e6e6"/>
-<text x="359.25" y="873" font-size="11" text-anchor="middle">1e-10</text>
-<line x1="418.50" y1="52" x2="418.50" y2="857" stroke="#e6e6e6"/>
-<text x="418.50" y="873" font-size="11" text-anchor="middle">1e-9</text>
-<line x1="477.75" y1="52" x2="477.75" y2="857" stroke="#e6e6e6"/>
-<text x="477.75" y="873" font-size="11" text-anchor="middle">1e-8</text>
-<line x1="537.00" y1="52" x2="537.00" y2="857" stroke="#e6e6e6"/>
-<text x="537.00" y="873" font-size="11" text-anchor="middle">1e-7</text>
-<line x1="596.25" y1="52" x2="596.25" y2="857" stroke="#e6e6e6"/>
-<text x="596.25" y="873" font-size="11" text-anchor="middle">1e-6</text>
-<line x1="655.50" y1="52" x2="655.50" y2="857" stroke="#e6e6e6"/>
-<text x="655.50" y="873" font-size="11" text-anchor="middle">1e-5</text>
-<line x1="714.75" y1="52" x2="714.75" y2="857" stroke="#e6e6e6"/>
-<text x="714.75" y="873" font-size="11" text-anchor="middle">1e-4</text>
-<line x1="774.00" y1="52" x2="774.00" y2="857" stroke="#e6e6e6"/>
-<text x="774.00" y="873" font-size="11" text-anchor="middle">1e-3</text>
+<line x1="300.00" y1="52" x2="300.00" y2="874" stroke="#e6e6e6"/>
+<text x="300.00" y="890" font-size="11" text-anchor="middle">1e-11</text>
+<line x1="359.25" y1="52" x2="359.25" y2="874" stroke="#e6e6e6"/>
+<text x="359.25" y="890" font-size="11" text-anchor="middle">1e-10</text>
+<line x1="418.50" y1="52" x2="418.50" y2="874" stroke="#e6e6e6"/>
+<text x="418.50" y="890" font-size="11" text-anchor="middle">1e-9</text>
+<line x1="477.75" y1="52" x2="477.75" y2="874" stroke="#e6e6e6"/>
+<text x="477.75" y="890" font-size="11" text-anchor="middle">1e-8</text>
+<line x1="537.00" y1="52" x2="537.00" y2="874" stroke="#e6e6e6"/>
+<text x="537.00" y="890" font-size="11" text-anchor="middle">1e-7</text>
+<line x1="596.25" y1="52" x2="596.25" y2="874" stroke="#e6e6e6"/>
+<text x="596.25" y="890" font-size="11" text-anchor="middle">1e-6</text>
+<line x1="655.50" y1="52" x2="655.50" y2="874" stroke="#e6e6e6"/>
+<text x="655.50" y="890" font-size="11" text-anchor="middle">1e-5</text>
+<line x1="714.75" y1="52" x2="714.75" y2="874" stroke="#e6e6e6"/>
+<text x="714.75" y="890" font-size="11" text-anchor="middle">1e-4</text>
+<line x1="774.00" y1="52" x2="774.00" y2="874" stroke="#e6e6e6"/>
+<text x="774.00" y="890" font-size="11" text-anchor="middle">1e-3</text>
 <text x="292" y="69" font-size="11" text-anchor="end">0: Minkowski (flat) · Ric</text>
 <rect x="300.00" y="60" width="0.60" height="10" fill="#2e7d32" opacity="0.75"/>
 <line x1="596.25" y1="58" x2="596.25" y2="72" stroke="#111" stroke-width="1.2" stroke-dasharray="2,2"/>
@@ -133,80 +133,84 @@
 <rect x="300.00" y="519" width="294.65" height="10" fill="#2e7d32" opacity="0.75"/>
 <line x1="655.50" y1="517" x2="655.50" y2="531" stroke="#111" stroke-width="1.2" stroke-dasharray="2,2"/>
 <text x="784" y="528" font-size="10" fill="#333">9.4e-07</text>
-<text x="292" y="545" font-size="11" text-anchor="end">8: Vacuum FLRW (Milne, a = 1 + t, · vacuum</text>
-<rect x="300.00" y="536" width="296.23" height="10" fill="#2e7d32" opacity="0.75"/>
+<text x="292" y="545" font-size="11" text-anchor="end">9: Kasner (Bianchi I, p = (-1/3,  · vacuum</text>
+<rect x="300.00" y="536" width="190.76" height="10" fill="#2e7d32" opacity="0.75"/>
 <line x1="655.50" y1="534" x2="655.50" y2="548" stroke="#111" stroke-width="1.2" stroke-dasharray="2,2"/>
-<text x="784" y="545" font-size="10" fill="#333">1.0e-06</text>
-<text x="292" y="562" font-size="11" text-anchor="end">7: FLRW flat Cartesian ADM (h = a · K, trK, H_ADM</text>
-<rect x="300.00" y="553" width="243.01" height="10" fill="#2e7d32" opacity="0.75"/>
+<text x="784" y="545" font-size="10" fill="#333">1.7e-08</text>
+<text x="292" y="562" font-size="11" text-anchor="end">8: Vacuum FLRW (Milne, a = 1 + t, · vacuum</text>
+<rect x="300.00" y="553" width="296.23" height="10" fill="#2e7d32" opacity="0.75"/>
 <line x1="655.50" y1="551" x2="655.50" y2="565" stroke="#111" stroke-width="1.2" stroke-dasharray="2,2"/>
-<text x="784" y="562" font-size="10" fill="#333">1.3e-07</text>
-<text x="292" y="579" font-size="11" text-anchor="end">6: Interior Schwarzschild (Rc = 5 · interior G-8piT</text>
-<rect x="300.00" y="570" width="234.77" height="10" fill="#2e7d32" opacity="0.75"/>
+<text x="784" y="562" font-size="10" fill="#333">1.0e-06</text>
+<text x="292" y="579" font-size="11" text-anchor="end">7: FLRW flat Cartesian ADM (h = a · K, trK, H_ADM</text>
+<rect x="300.00" y="570" width="243.01" height="10" fill="#2e7d32" opacity="0.75"/>
 <line x1="655.50" y1="568" x2="655.50" y2="582" stroke="#111" stroke-width="1.2" stroke-dasharray="2,2"/>
-<text x="784" y="579" font-size="10" fill="#333">9.2e-08</text>
-<text x="292" y="596" font-size="11" text-anchor="end">1: Schwarzschild (M = 2, vacuum) · Ric</text>
-<rect x="300.00" y="587" width="253.71" height="10" fill="#2e7d32" opacity="0.75"/>
-<line x1="596.25" y1="585" x2="596.25" y2="599" stroke="#111" stroke-width="1.2" stroke-dasharray="2,2"/>
-<text x="784" y="596" font-size="10" fill="#333">1.9e-07</text>
-<text x="292" y="613" font-size="11" text-anchor="end">1: Schwarzschild (M = 2, vacuum) · frame Ric</text>
-<rect x="300.00" y="604" width="170.68" height="10" fill="#2e7d32" opacity="0.75"/>
+<text x="784" y="579" font-size="10" fill="#333">1.3e-07</text>
+<text x="292" y="596" font-size="11" text-anchor="end">6: Interior Schwarzschild (Rc = 5 · interior G-8piT</text>
+<rect x="300.00" y="587" width="234.77" height="10" fill="#2e7d32" opacity="0.75"/>
+<line x1="655.50" y1="585" x2="655.50" y2="599" stroke="#111" stroke-width="1.2" stroke-dasharray="2,2"/>
+<text x="784" y="596" font-size="10" fill="#333">9.2e-08</text>
+<text x="292" y="613" font-size="11" text-anchor="end">1: Schwarzschild (M = 2, vacuum) · Ric</text>
+<rect x="300.00" y="604" width="253.71" height="10" fill="#2e7d32" opacity="0.75"/>
 <line x1="596.25" y1="602" x2="596.25" y2="616" stroke="#111" stroke-width="1.2" stroke-dasharray="2,2"/>
-<text x="784" y="613" font-size="10" fill="#333">7.6e-09</text>
-<text x="292" y="630" font-size="11" text-anchor="end">1: Schwarzschild (M = 2, vacuum) · Kretschmann</text>
-<rect x="300.00" y="621" width="237.38" height="10" fill="#2e7d32" opacity="0.75"/>
+<text x="784" y="613" font-size="10" fill="#333">1.9e-07</text>
+<text x="292" y="630" font-size="11" text-anchor="end">1: Schwarzschild (M = 2, vacuum) · frame Ric</text>
+<rect x="300.00" y="621" width="170.68" height="10" fill="#2e7d32" opacity="0.75"/>
 <line x1="596.25" y1="619" x2="596.25" y2="633" stroke="#111" stroke-width="1.2" stroke-dasharray="2,2"/>
-<text x="784" y="630" font-size="10" fill="#333">1.0e-07</text>
-<text x="292" y="647" font-size="11" text-anchor="end">1: Schwarzschild (M = 2, vacuum) · Weyl E</text>
-<rect x="300.00" y="638" width="134.80" height="10" fill="#2e7d32" opacity="0.75"/>
+<text x="784" y="630" font-size="10" fill="#333">7.6e-09</text>
+<text x="292" y="647" font-size="11" text-anchor="end">1: Schwarzschild (M = 2, vacuum) · Kretschmann</text>
+<rect x="300.00" y="638" width="237.38" height="10" fill="#2e7d32" opacity="0.75"/>
 <line x1="596.25" y1="636" x2="596.25" y2="650" stroke="#111" stroke-width="1.2" stroke-dasharray="2,2"/>
-<text x="784" y="647" font-size="10" fill="#333">1.9e-09</text>
-<text x="292" y="664" font-size="11" text-anchor="end">1: Schwarzschild (M = 2, vacuum) · R^t_rtr</text>
-<rect x="300.00" y="655" width="171.73" height="10" fill="#2e7d32" opacity="0.75"/>
+<text x="784" y="647" font-size="10" fill="#333">1.0e-07</text>
+<text x="292" y="664" font-size="11" text-anchor="end">1: Schwarzschild (M = 2, vacuum) · Weyl E</text>
+<rect x="300.00" y="655" width="134.80" height="10" fill="#2e7d32" opacity="0.75"/>
 <line x1="596.25" y1="653" x2="596.25" y2="667" stroke="#111" stroke-width="1.2" stroke-dasharray="2,2"/>
-<text x="784" y="664" font-size="10" fill="#333">7.9e-09</text>
-<text x="292" y="681" font-size="11" text-anchor="end">1: Schwarzschild (M = 2, vacuum) · R^t_thetatheta</text>
-<rect x="300.00" y="672" width="71.41" height="10" fill="#2e7d32" opacity="0.75"/>
+<text x="784" y="664" font-size="10" fill="#333">1.9e-09</text>
+<text x="292" y="681" font-size="11" text-anchor="end">1: Schwarzschild (M = 2, vacuum) · R^t_rtr</text>
+<rect x="300.00" y="672" width="171.73" height="10" fill="#2e7d32" opacity="0.75"/>
 <line x1="596.25" y1="670" x2="596.25" y2="684" stroke="#111" stroke-width="1.2" stroke-dasharray="2,2"/>
-<text x="784" y="681" font-size="10" fill="#333">1.6e-10</text>
-<text x="292" y="698" font-size="11" text-anchor="end">1: Schwarzschild (M = 2, vacuum) · R^r_thetar</text>
-<rect x="300.00" y="689" width="187.56" height="10" fill="#2e7d32" opacity="0.75"/>
+<text x="784" y="681" font-size="10" fill="#333">7.9e-09</text>
+<text x="292" y="698" font-size="11" text-anchor="end">1: Schwarzschild (M = 2, vacuum) · R^t_thetatheta</text>
+<rect x="300.00" y="689" width="71.41" height="10" fill="#2e7d32" opacity="0.75"/>
 <line x1="596.25" y1="687" x2="596.25" y2="701" stroke="#111" stroke-width="1.2" stroke-dasharray="2,2"/>
-<text x="784" y="698" font-size="10" fill="#333">1.5e-08</text>
-<text x="292" y="715" font-size="11" text-anchor="end">1: Schwarzschild (M = 2, vacuum) · R^theta_phitheta</text>
-<rect x="300.00" y="706" width="169.14" height="10" fill="#2e7d32" opacity="0.75"/>
+<text x="784" y="698" font-size="10" fill="#333">1.6e-10</text>
+<text x="292" y="715" font-size="11" text-anchor="end">1: Schwarzschild (M = 2, vacuum) · R^r_thetar</text>
+<rect x="300.00" y="706" width="187.56" height="10" fill="#2e7d32" opacity="0.75"/>
 <line x1="596.25" y1="704" x2="596.25" y2="718" stroke="#111" stroke-width="1.2" stroke-dasharray="2,2"/>
-<text x="784" y="715" font-size="10" fill="#333">7.2e-09</text>
-<text x="292" y="732" font-size="11" text-anchor="end">2: Schwarzschild-de Sitter (Lambd · Ric-Lambda g</text>
-<rect x="300.00" y="723" width="252.08" height="10" fill="#2e7d32" opacity="0.75"/>
+<text x="784" y="715" font-size="10" fill="#333">1.5e-08</text>
+<text x="292" y="732" font-size="11" text-anchor="end">1: Schwarzschild (M = 2, vacuum) · R^theta_phitheta</text>
+<rect x="300.00" y="723" width="169.14" height="10" fill="#2e7d32" opacity="0.75"/>
 <line x1="596.25" y1="721" x2="596.25" y2="735" stroke="#111" stroke-width="1.2" stroke-dasharray="2,2"/>
-<text x="784" y="732" font-size="10" fill="#333">1.8e-07</text>
-<text x="292" y="749" font-size="11" text-anchor="end">2: Schwarzschild-de Sitter (Lambd · frame Ric</text>
-<rect x="300.00" y="740" width="195.53" height="10" fill="#2e7d32" opacity="0.75"/>
+<text x="784" y="732" font-size="10" fill="#333">7.2e-09</text>
+<text x="292" y="749" font-size="11" text-anchor="end">2: Schwarzschild-de Sitter (Lambd · Ric-Lambda g</text>
+<rect x="300.00" y="740" width="252.08" height="10" fill="#2e7d32" opacity="0.75"/>
 <line x1="596.25" y1="738" x2="596.25" y2="752" stroke="#111" stroke-width="1.2" stroke-dasharray="2,2"/>
-<text x="784" y="749" font-size="10" fill="#333">2.0e-08</text>
-<text x="292" y="766" font-size="11" text-anchor="end">2: Schwarzschild-de Sitter (Lambd · Kretschmann</text>
-<rect x="300.00" y="757" width="233.01" height="10" fill="#2e7d32" opacity="0.75"/>
+<text x="784" y="749" font-size="10" fill="#333">1.8e-07</text>
+<text x="292" y="766" font-size="11" text-anchor="end">2: Schwarzschild-de Sitter (Lambd · frame Ric</text>
+<rect x="300.00" y="757" width="195.53" height="10" fill="#2e7d32" opacity="0.75"/>
 <line x1="596.25" y1="755" x2="596.25" y2="769" stroke="#111" stroke-width="1.2" stroke-dasharray="2,2"/>
-<text x="784" y="766" font-size="10" fill="#333">8.6e-08</text>
-<text x="292" y="783" font-size="11" text-anchor="end">2: Schwarzschild-de Sitter (Lambd · Weyl E</text>
-<rect x="300.00" y="774" width="142.99" height="10" fill="#2e7d32" opacity="0.75"/>
+<text x="784" y="766" font-size="10" fill="#333">2.0e-08</text>
+<text x="292" y="783" font-size="11" text-anchor="end">2: Schwarzschild-de Sitter (Lambd · Kretschmann</text>
+<rect x="300.00" y="774" width="233.01" height="10" fill="#2e7d32" opacity="0.75"/>
 <line x1="596.25" y1="772" x2="596.25" y2="786" stroke="#111" stroke-width="1.2" stroke-dasharray="2,2"/>
-<text x="784" y="783" font-size="10" fill="#333">2.6e-09</text>
-<text x="292" y="800" font-size="11" text-anchor="end">2: Schwarzschild-de Sitter (Lambd · R^t_rtr</text>
-<rect x="300.00" y="791" width="161.70" height="10" fill="#2e7d32" opacity="0.75"/>
+<text x="784" y="783" font-size="10" fill="#333">8.6e-08</text>
+<text x="292" y="800" font-size="11" text-anchor="end">2: Schwarzschild-de Sitter (Lambd · Weyl E</text>
+<rect x="300.00" y="791" width="142.99" height="10" fill="#2e7d32" opacity="0.75"/>
 <line x1="596.25" y1="789" x2="596.25" y2="803" stroke="#111" stroke-width="1.2" stroke-dasharray="2,2"/>
-<text x="784" y="800" font-size="10" fill="#333">5.4e-09</text>
-<text x="292" y="817" font-size="11" text-anchor="end">2: Schwarzschild-de Sitter (Lambd · R^t_thetatheta</text>
-<rect x="300.00" y="808" width="92.94" height="10" fill="#2e7d32" opacity="0.75"/>
+<text x="784" y="800" font-size="10" fill="#333">2.6e-09</text>
+<text x="292" y="817" font-size="11" text-anchor="end">2: Schwarzschild-de Sitter (Lambd · R^t_rtr</text>
+<rect x="300.00" y="808" width="161.70" height="10" fill="#2e7d32" opacity="0.75"/>
 <line x1="596.25" y1="806" x2="596.25" y2="820" stroke="#111" stroke-width="1.2" stroke-dasharray="2,2"/>
-<text x="784" y="817" font-size="10" fill="#333">3.7e-10</text>
-<text x="292" y="834" font-size="11" text-anchor="end">2: Schwarzschild-de Sitter (Lambd · R^r_thetar</text>
-<rect x="300.00" y="825" width="182.78" height="10" fill="#2e7d32" opacity="0.75"/>
+<text x="784" y="817" font-size="10" fill="#333">5.4e-09</text>
+<text x="292" y="834" font-size="11" text-anchor="end">2: Schwarzschild-de Sitter (Lambd · R^t_thetatheta</text>
+<rect x="300.00" y="825" width="92.94" height="10" fill="#2e7d32" opacity="0.75"/>
 <line x1="596.25" y1="823" x2="596.25" y2="837" stroke="#111" stroke-width="1.2" stroke-dasharray="2,2"/>
-<text x="784" y="834" font-size="10" fill="#333">1.2e-08</text>
-<text x="292" y="851" font-size="11" text-anchor="end">2: Schwarzschild-de Sitter (Lambd · R^theta_phitheta</text>
-<rect x="300.00" y="842" width="170.03" height="10" fill="#2e7d32" opacity="0.75"/>
+<text x="784" y="834" font-size="10" fill="#333">3.7e-10</text>
+<text x="292" y="851" font-size="11" text-anchor="end">2: Schwarzschild-de Sitter (Lambd · R^r_thetar</text>
+<rect x="300.00" y="842" width="182.78" height="10" fill="#2e7d32" opacity="0.75"/>
 <line x1="596.25" y1="840" x2="596.25" y2="854" stroke="#111" stroke-width="1.2" stroke-dasharray="2,2"/>
-<text x="784" y="851" font-size="10" fill="#333">7.4e-09</text>
+<text x="784" y="851" font-size="10" fill="#333">1.2e-08</text>
+<text x="292" y="868" font-size="11" text-anchor="end">2: Schwarzschild-de Sitter (Lambd · R^theta_phitheta</text>
+<rect x="300.00" y="859" width="170.03" height="10" fill="#2e7d32" opacity="0.75"/>
+<line x1="596.25" y1="857" x2="596.25" y2="871" stroke="#111" stroke-width="1.2" stroke-dasharray="2,2"/>
+<text x="784" y="868" font-size="10" fill="#333">7.4e-09</text>
 </svg>

@@ -460,8 +460,22 @@ numerical pass confirms both the vanishing field equations and the constraint
 relation for this metric to $1.0\times10^{-6}$, so a curved, constraint-
 satisfying development is checked end to end rather than only in existence.
 
-What still separates this from the theorem is the non-symmetric case, not the
-curvature.
+The first genuinely anisotropic data are also solved. On the flat 3-metric, a
+diagonal extrinsic curvature $K_{ij}=-p_i\delta_{ij}$ has trace
+$-(p_1+p_2+p_3)$ and square $p_1^2+p_2^2+p_3^2$, so the Hamiltonian constraint
+vanishes exactly when the Kasner conditions $\sum p_i=\sum p_i^2=1$ hold, and
+the momentum constraint vanishes because the data do not depend on the spatial
+coordinates. The diagonal Bianchi I metric
+$a_i(t)=(1+t)^{p_i}$ with $K_{ij}=-(p_i/(1+t))h_{ij}$ is the exact vacuum
+development of those data: its Einstein tensor vanishes identically, and the
+numerical pass reproduces the extrinsic curvature, its trace, the kinetic
+combination and the vanishing Hamiltonian value to $1.7\times10^{-8}$. The data
+are not symmetric under any spatial rotation unless the exponents coincide, so
+the symmetric ansatz is no longer what makes the development work.
+
+What still separates this from the theorem is the non-symmetric case in full
+generality: these data are anisotropic but still spatially homogeneous, and the
+reduced equations they satisfy are ordinary differential equations in time.
 
 The $H^s$ version, the general gauge-recovery step and maximality then follow in the
 order above.

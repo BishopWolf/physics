@@ -40,12 +40,13 @@ The metric is selected by a push constant (`metricId`), with parameters `massM`,
 | 5 | FLRW, `a(t) = 1 + Ht + t²`, curvature `k` | `H`, `k` |
 | 6 | Interior Schwarzschild, `A = 3/2 cos χ_a − 1/2 √(1 − r²/Rc²)` | `Rc`, `Ra` |
 | 7 | Flat FLRW in Cartesian comoving coordinates, `(−1, a², a², a²)` | `H` |
+| 9 | Anisotropic Bianchi I (Kasner), `diag(−1, a₁², a₂², a₃²)` with `a_i = (1+t)^{p_i}` | — |
 | 8 | Vacuum Milne slicing, `(−1, a²/(1+r²), a²r², a²r²sin²θ)`, `a = 1 + t`, `k = −1` | — |
 
 ## Host
 
 `src/gr_vulkan.c` creates a compute-only device (prefers a discrete GPU), a
-host-visible SSBO of 79 doubles per point, runs the twelve cases, and checks the
+host-visible SSBO of 79 doubles per point, runs the thirteen cases, and checks the
 closed forms proved in Physlib, exiting nonzero on failure.
 
 For the FLRW cases it also reads off `K_ij = -½ ∂_t g_ij` from the emitted
@@ -129,6 +130,7 @@ Measured on an AMD RX 570 (RADV POLARIS10, Vulkan 1.4.354) and on lavapipe
 | Interior Schwarzschild `Rc = 5`, `Ra = 4` | `max\|G − 8π diag(ρ,p,p,p)\|` | `8.89e-8` | `9.17e-8` |
 | FLRW flat Cartesian `a = 1 + Ht + t²` | `\|K_ij + aa'δ_ij\|`, `\|trK + 3a'/a\|`, `\|(trK)² − K·K − 6(a'/a)²\|` | — | `1.26e-7` |
 | Milne `a = 1 + t`, `k = −1` | `max\|Ric\|`, `max\|G\|` (vacuum) and the ADM checks above | — | `9.99e-7` |
+| Kasner, `p = (−1/3, 2/3, 2/3)` | `max\|Ric\|`, `max\|G\|` (vacuum), `\|K_ij + (p_i/(1+t))h_ij\|`, `\|trK + 1/(1+t)\|`, `\|K·K − 1/(1+t)²\|` | — | `1.66e-8` |
 | FLRW `k = 0.3` | `\|K_ij + (a'/a)h_ij\|`, `\|trK + 3a'/a\|`, `\|(trK)² − K·K − 6(a'/a)²\|`, `\|2G_tt − ³R − (trK)² + K·K\|` | — | `9.40e-7` |
 | Schwarzschild `M = 2`, `r ∈ [5, 5.75]` | `max\|Ric\|`, `K` | `1.93e-7, 1.05e-7 rel` | `1.91e-7, 1.02e-7 rel` |
 | Schwarzschild–de Sitter `Λ = −0.05` | `max\|Ric − Λg\|`, `K` | `1.83e-7, 7.51e-8 rel` | `1.80e-7, 8.56e-8 rel` |
