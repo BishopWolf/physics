@@ -58,9 +58,9 @@ Two structures are decisive:
   connecting TeVeS to bimetric and massive-gravity constructions.
 
 The Lean module proves the property that makes this reading consistent:
-`TeVeS.metric_lorentzian` — the physical metric stays Lorentzian for every `φ`,
+`TeVeSMetric.lorentzian` — the physical metric stays Lorentzian for every `φ`,
 so the aether/disformal map does not destroy causal structure. It also proves
-`TeVeS.metric_spatial`, the conformal rescaling `e^{−2φ}δ` through which TeVeS
+`TeVeSMetric.spatial`, the conformal rescaling `e^{−2φ}δ` through which TeVeS
 produces lensing without dark matter.
 
 Caveat: the original TeVeS is strongly constrained (gravitational-wave speed,
@@ -85,8 +85,9 @@ finite-range enhancement is the same ingredient that appears in:
   level of the field content only.
 
 The Lean module proves the structural ceiling that any such single-range
-Yukawa has: `MOG.factor_bounds` — the enhancement lies in `[1, 1 + α]` — and
-`MOG.factor_zero`, that it is exactly `1` at `r = 0`. This is why MOG needs
+Yukawa has: `MOGTheory.yukawaEnhancementFactor_bounds` — the enhancement lies
+in `[1, 1 + α]` — and `MOGTheory.yukawaEnhancementFactor_zero`, that it is
+exactly `1` at `r = 0`. This is why MOG needs
 `α` retuned between galaxies and clusters: a single `α` cannot cover a larger
 mass discrepancy.
 
@@ -116,8 +117,9 @@ positive `ω` deviates from GR), `BransDicke.cassini_deviation` (the
 
 `f(R) = R + αR²` is Starobinsky's model. It predicts
 `n_s ≈ 1 − 2/N`, `r ≈ 12/N²`, which is among the best fits to the Planck data,
-and its scalar is precisely the extra degree of freedom counted by
-`fR.not_gr` with mass `fR.mass_sq`.
+and its scalar is the extra degree of freedom of the trace identity,
+`trace_algebraicFieldEqn`; the mass squared `1/(3f''(R))` is read off that
+identity in the module's documentation rather than proved.
 
 * In **string theory**, `R²` and higher curvature terms are `α'` corrections;
   they are the leading terms of the same expansion that produces Galileons.
@@ -139,11 +141,11 @@ members; they arise in the DGP braneworld decoupling limit and in the `α'`/DBI
 expansions of string theory.
 
 The Lean module proves the one-dimensional core of the mechanism:
-`Galileon.cubic_total_derivative` (the cubic density is a total derivative),
-`Galileon.shift_total_derivative` (shift symmetry holds up to a total
-derivative) and `Galileon.shift_forbids_potential` (so the scalar cannot have a
-mass term). Those are exactly the properties that keep the equations second
-order and remove the Ostrogradsky ghost.
+`Galileon.cubic_total_derivative` (the cubic density is a total derivative) and
+`Galileon.shift_total_derivative` (a shift of the field changes the density by a
+total derivative). Those are the one-dimensional core of the properties that
+keep the equations second order and remove the Ostrogradsky ghost; the absence
+of a potential is not formalised.
 
 The empirical weakness is now observational rather than theoretical: GW170817
 requires `|c_gw − c|/c < 10^{-15}`, which for Horndeski forces `G₄` to be
@@ -203,7 +205,7 @@ need a controlled limit in which the QG candidate produces:
 4. cluster-scale and cosmological behaviour without retuning `α`, `μ` or `a₀`.
 
 None of the four is currently satisfied by any of the three theories from a QG
-starting point. The Lean theorems in `Gravitation.Alternatives` formalise the
+starting point. The Lean theorems in the modified-theory modules formalise the
 structure that such a derivation would have to reproduce — the flat-rotation
 law, the enhancement bound, the preserved signature — not the derivation itself.
 

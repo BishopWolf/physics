@@ -46,7 +46,8 @@ until then the honest form is the conditional statement over hypotheses.
 
 | Id | Missing | Closing statement | Where the partial work is |
 | --- | --- | --- | --- |
-| T7 | An inhomogeneous development | A development of the conformally flat planar data, whose spatial geometry is neither flat nor homogeneous; the simplest case of T3 that is not homogeneous | The slice itself: its curvature, vanishing scalar curvature and constraint data are established, and the numerical pass checks them (account 2, Section 5). A development needs the ADM evolution equations, which are not formalised anywhere; that is the first missing piece of this item |
+| T20 | The evolution equations of a slicing | For a metric in adapted coordinates with unit lapse and vanishing shift, the Gauss–Codazzi decomposition: the four-dimensional Ricci tensor written through the spatial Ricci tensor, the extrinsic curvature and its time derivative, and the evolution equations for $h_{ij}$ and $K^i{}_j$ that follow | Nothing: four-dimensional curvature is computed for specified metrics only, never decomposed |
+| T7 | An inhomogeneous development | A development of the conformally flat planar data, whose spatial geometry is neither flat nor homogeneous; the simplest case of T3 that is not homogeneous | The slice itself: its curvature, vanishing scalar curvature and constraint data are established, and the numerical pass checks them (account 2, Section 5). A development needs T20; until that exists this item cannot start |
 | T8 | Field equations of the interior sphere | The Einstein tensor of the constant-density interior proved from the metric, with the pressure profile derived rather than matched, and the junction to the exterior proved | Nothing is proved: even the junction is unformalised. The tensor is reproduced numerically to $8.9\times10^{-8}$ against the closed form (account 1, Section 5) |
 | T9 | General constraint solving | A solution of the Hamiltonian and momentum constraints on an arbitrary compact three-manifold, or an interface that packages one | The conformal split and the Sobolev interface are set out in *The Einstein Constraint Equations on Compact Three-Manifolds*; the constraints themselves are checked on explicit data only |
 | T10 | The linearized reduction | A derivation of the linearized Einstein equations from a gauge choice at manifold level | The wave-gauge form and a transverse–traceless plane-wave instance are recorded as an interface (account 2, Section 4) |
@@ -57,11 +58,9 @@ until then the honest form is the conditional statement over hypotheses.
 
 T7 is the item most likely to be confused with T3. It is a special case, and it
 is the honest next target: it removes homogeneity without requiring the general
-constraint problem of T9. It is also blocked earlier than T3 is: the evolution
-of the extrinsic curvature along a slicing — the Gauss–Codazzi decomposition of
-the four-dimensional curvature, specialised to zero shift and unit lapse — is
-not formalised, and T7 cannot start without it. That prerequisite is the first
-concrete step of the item, not a separate entry in this list.
+constraint problem of T9. It is also blocked earlier than T3 is: T20, the
+decomposition of the four-dimensional curvature along a slicing, is not
+formalised, and T7 cannot start without it.
 
 ## 4. The modified theories
 
@@ -77,22 +76,15 @@ promotion would require.
 | T18 | Cosmology | V4 for the theories that survive T16 and T17: background equations and linear perturbations |
 | T19 | The filter | V5 applied to the survivors, and the verdicts of account 4 rewritten to match |
 
-T15–T19 use none of T1–T14 and can proceed in parallel with them.
+T15–T19 use none of T1–T14, nor T20, and can proceed in parallel with them.
 
-## 5. The engineering front matter
-
-The written accounts contain no identifiers, but the repository's own front
-matter does, and a name that no longer exists is a claim that no longer holds.
-
-| Id | Missing | Closing statement |
-| --- | --- | --- |
-| T20 | The declaration inventory | The declaration tables that remain in `STATUS.md` and the pass README name only declarations the built library contains, checked mechanically against the audit name list rather than by eye |
-
-## 6. Order
+## 5. Order
 
 1. **T3 at smooth data in a fixed gauge** (the third account's nearest target):
    the first layer whose statement is meaningful without any of the later ones.
-2. **T7** immediately after, as the first inhomogeneous instance of T3.
+2. **T20** next, since it is the only item that blocks T7 and it is a
+   statement about the curvature the other four accounts already compute; then
+   **T7**, as the first inhomogeneous instance of T3.
 3. **T1 and T2** in parallel with the above; T4 and T5 need them, and T2 is
    where T9 lives.
 4. **T8, T10, T11, T12, T13, T14** as they become relevant to the layer being
