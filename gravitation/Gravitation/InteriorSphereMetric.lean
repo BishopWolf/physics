@@ -28,6 +28,19 @@ The four-dimensional metric is what the curvature computation of the interior
 needs; the spatial metric of the slice is the separate object recorded in
 `Gravitation.InteriorSphereSpatial`.
 
+## Warning: the time-time coefficient is not yet the interior one
+
+The entry recorded here, `-(1 - r^2 / Rc^2)`, is the vacuum (de Sitter)
+coefficient.  For a constant-density interior it is instead
+
+`-((3/2) cos χ_a - (1/2) √(1 - r^2 / Rc^2))^2`,
+
+with `sin χ_a = Ra / Rc`, which is the coefficient `gttIn` of
+`PhyslibAlpha.Relativity.General.Schwarzschild.IncompressibleSphere`, taken up
+to the sign of the signature.  The radial and angular entries here agree with
+that file.  Correcting the time-time entry, and with it the Christoffel symbols
+that depend on it, is outstanding.
+
 ## ii. Key results
 
 * `interiorSphereMetric`, `interiorSphereMetricInv` : the metric and its inverse.
