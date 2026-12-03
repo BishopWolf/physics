@@ -423,7 +423,7 @@ Eddington–Finkelstein chart removes the second obstruction at the level of the
 metric, its inverse and its coordinate Ricci tensor, including at $r=2M$, and a
 Kruskal–Szekeres chart is available at metric level. The Riemann component
 theorems themselves remain in Schwarzschild coordinates, and gluing beyond the
-exterior overlap is not attempted; those two are items T26 and T12 of the task
+exterior overlap is not attempted; those two are items T25 and T12 of the task
 list.
 
 ## 8. Numerical cross-check

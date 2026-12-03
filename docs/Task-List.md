@@ -58,7 +58,7 @@ until then the honest form is the conditional statement over hypotheses.
 | T11 | Global geodesics | Existence beyond a neighbourhood, and a maximal interval of definition | Local existence and uniqueness on a coordinate domain (account 2, Section 3) |
 | T12 | Multi-chart gluing | An arbitrary atlas with compatible transitions, instead of the single exterior overlap | The Eddington–Finkelstein and Schwarzschild charts and their overlap, with a metric pullback identity (accounts 1 and 3) |
 | T13 | Covariant differentiation in general | A covariant derivative constructed for an arbitrary metric, so that the contracted Bianchi identity is no longer a hypothesis | The identity is proved for the frame Einstein space used in the Schwarzschild–de Sitter analysis (account 1, Section 7) |
-| T26 | Curvature in the horizon-regular charts | The Riemann, Ricci and scalar curvature of the Eddington–Finkelstein and Kruskal–Szekeres charts, proved from their own components rather than from Schwarzschild coordinates | The metric, its inverse and the coordinate Ricci tensor in the ingoing Eddington–Finkelstein chart, and the metric of the Kruskal–Szekeres chart (account 1, Section 7) |
+| T25 | Curvature in the horizon-regular charts | The Riemann, Ricci and scalar curvature of the Eddington–Finkelstein and Kruskal–Szekeres charts, proved from their own components rather than from Schwarzschild coordinates | The metric, its inverse and the coordinate Ricci tensor in the ingoing Eddington–Finkelstein chart, and the metric of the Kruskal–Szekeres chart (account 1, Section 7) |
 | T14 | Time evolution in the numerical pass | A check of a development as a function of time, not only of its data at one slice | The Kasner flow is the only development checked in time; the planar slice is checked at $t=0$ alone (account 2, Section 6) |
 
 T7 is the item most likely to be confused with T3. It is a special case, and it
@@ -80,7 +80,7 @@ promotion would require.
 | T17 | Stability | V3 with a continuum bracket: degrees of freedom counted and ghosts or gradient instabilities excluded or exhibited, beyond the finite models | — |
 | T18 | Cosmology | V4 for the theories that survive T16 and T17: background equations and linear perturbations | — |
 | T19 | The filter | V5 applied to the survivors, and the verdicts of account 4 rewritten to match | — |
-| T27 | Screening in $f(R)$ | The chameleon mechanism instantiated for $f(R)$ gravity, so that the $\gamma=1/2$ prediction is shown to be hidden in dense regions rather than merely asserted | The mechanism itself: the density–mass–range chain, Yukawa suppression and the thin-shell parameter are formalised (account 4, Section 4.6); its $f(R)$ realisation is not |
+| T26 | Screening in $f(R)$ | The chameleon mechanism instantiated for $f(R)$ gravity, so that the $\gamma=1/2$ prediction is shown to be hidden in dense regions rather than merely asserted | The mechanism itself: the density–mass–range chain, Yukawa suppression and the thin-shell parameter are formalised (account 4, Section 4.6); its $f(R)$ realisation is not |
 
 T15–T19 use none of T1–T14, nor T20, and can proceed in parallel with them.
 
@@ -91,14 +91,13 @@ limitations are themselves closable, and are items here rather than sentences.
 
 | Id | Missing | Closing statement |
 | --- | --- | --- |
-| T21 | The quantum-gravity note | Every claim in *Which modified-gravity theory matches which quantum-gravity approach?* supported by a declaration or a citation, or removed. Its Lean claims have been checked and its three false ones corrected; the literature claims — $a_0\approx cH_0/2\pi$, the Starobinsky $n_s$ and $r$, the GW170817 bound — are stated without individual citations |
-| T22 | Device coverage of the numerical rows | The pass records both devices for every case; today the initial-data rows were measured only on the software driver, and the two accounts quote different columns |
-| T23 | The magnetic Weyl part and the rotating frame curvature | The pass computes the magnetic part of the Weyl tensor, and the frame curvature of Kerr and Reissner–Nordström, not only their coordinate components; today the electric part is checked for the static cases and the frame Ricci only for the diagonal ones |
-| T24 | Removal of the vendored copy | The `gravity` branch merged upstream, `gravitation/vendor/` deleted, the imports restored to `PhyslibAlpha.*`, and the whole check set passing on the merged revision |
-| T25 | The survey | The counts and claims that `STATUS.md` attributes to other developments rechecked against those repositories, or marked as reported rather than verified |
+| T21 | Device coverage of the numerical rows | The pass records both devices for every case; today the initial-data rows were measured only on the software driver, and only that column can be reproduced here |
+| T22 | The magnetic Weyl part and the rotating frame curvature | The pass computes the magnetic part of the Weyl tensor, and the frame curvature of Kerr and Reissner–Nordström, not only their coordinate components; today the electric part is checked for the static cases and the frame Ricci only for the diagonal ones |
+| T23 | Removal of the vendored copy | The `gravity` branch merged upstream, `gravitation/vendor/` deleted, the imports restored to `PhyslibAlpha.*`, and the whole check set passing on the merged revision |
+| T24 | The survey | The counts and claims that `STATUS.md` attributes to other developments rechecked against those repositories, or marked as reported rather than verified |
 
-T24 waits on a merge outside this repository. T21, T22, T23 and T25 can be
-worked on at any time.
+T23 waits on a merge outside this repository. T21, T22 and T24 can be worked on
+at any time.
 
 ## 6. Order
 
@@ -109,10 +108,10 @@ worked on at any time.
    **T7**, as the first inhomogeneous instance of T3.
 3. **T1 and T2** in parallel with the above; T4 and T5 need them, and T2 is
    where T9 lives.
-4. **T8, T10, T11, T12, T13, T14, T26** as they become relevant to the layer being
+4. **T8, T10, T11, T12, T13, T14, T25** as they become relevant to the layer being
    built; none of them blocks T3.
-5. **T15–T19 and T27** independently of all of the above, and **T21, T22,
-   T23 and T25** whenever the accounts they concern are being read; **T24**
+5. **T15–T19 and T26** independently of all of the above, and **T21,
+   T22 and T24** whenever the accounts they concern are being read; **T23**
    only after the branch merges.
 
 No ordering makes the theorem nearer than it is. The list exists so that the

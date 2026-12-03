@@ -478,7 +478,7 @@ with its dust reduction. The
 per-theory derivations remain open: the field equations are not derived from
 their actions (T15), no preferred-frame parameter or continuum bracket is
 computed (T16, T17), and the quantum-gravity correspondences are a
-classification rather than a derivation (T21).
+classification by structural resemblance, as that note states, not a derivation.
 
 ## 6. The order of work
 

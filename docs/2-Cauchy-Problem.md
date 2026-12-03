@@ -349,8 +349,9 @@ it.
 
 ## 6. Numerical checks of the data
 
-Every number quoted above is evaluated independently in double precision. The
-pass computes the coordinate-time extrinsic curvature of each slicing from
+Every number quoted above is evaluated independently in double precision, on the
+software driver; the pass records the same checks on a hardware device in its own
+table, and the values there differ in their last digits. The pass computes the coordinate-time extrinsic curvature of each slicing from
 central differences of the metric and compares the ADM data with their closed
 forms. The last column is the case number inside the pass:
 

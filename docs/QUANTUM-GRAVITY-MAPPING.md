@@ -24,7 +24,7 @@ QG candidate in question predicts the modified dynamics.
 ## Why MOND points at emergent gravity
 
 MOND's single constant has the dimensions of an acceleration and numerically
-satisfies `a₀ ≈ cH₀/(2π)` (up to order-one factors). That coincidence is the
+satisfies `a₀ ≈ cH₀/(2π)` (up to order-one factors; Milgrom 1983, Verlinde 2016). That coincidence is the
 reason MOND is naturally read as a *thermodynamic* or *emergent* effect rather
 than a new force:
 
@@ -116,8 +116,9 @@ positive `ω` deviates from GR), `BransDicke.cassini_deviation` (the
 ### f(R) → Starobinsky inflation, with both string and LQG contacts
 
 `f(R) = R + αR²` is Starobinsky's model. It predicts
-`n_s ≈ 1 − 2/N`, `r ≈ 12/N²`, which is among the best fits to the Planck data,
-and its scalar is the extra degree of freedom of the trace identity,
+`n_s ≈ 1 − 2/N`, `r ≈ 12/N²` (Starobinsky 1980), which is among the best fits to
+the Planck data (Planck 2018). Its scalar is the extra degree of freedom of the
+trace identity,
 `trace_algebraicFieldEqn`; the mass squared `1/(3f''(R))` is read off that
 identity in the module's documentation rather than proved.
 
@@ -148,7 +149,7 @@ keep the equations second order and remove the Ostrogradsky ghost; the absence
 of a potential is not formalised.
 
 The empirical weakness is now observational rather than theoretical: GW170817
-requires `|c_gw − c|/c < 10^{-15}`, which for Horndeski forces `G₄` to be
+(Abbott et al. 2017) requires `|c_gw − c|/c < 10^{-15}`, which for Horndeski forces `G₄` to be
 nearly independent of `X` (and `G₅` constant). That eliminates most
 dark-energy Galileon models, though not the screening mechanism or the
 Early-Dark-Energy variants. Nothing in the Lean development can express that
@@ -209,6 +210,9 @@ starting point. The Lean theorems in the modified-theory modules formalise the
 structure that such a derivation would have to reproduce — the flat-rotation
 law, the enhancement bound, the preserved signature — not the derivation itself.
 
+Every numerical value quoted here is taken from the paper cited beside it and
+none is re-derived.
+
 ## References
 
 * M. Milgrom, ApJ 270 (1983) 365.
@@ -225,3 +229,5 @@ law, the enhancement bound, the preserved signature — not the derivation itsel
 * T. Clifton, P. Ferreira, A. Padilla, C. Skordis, Phys. Rept. 513 (2012) 1.
 * A. Ashtekar & J. Lewandowski, CQG 21 (2004) R53 (LQG review).
 * B. P. Abbott et al., ApJL 848 (2017) L13 (GW170817).
+* A. A. Starobinsky, PLB 91 (1980) 99 (Starobinsky inflation).
+* Planck Collaboration, A&A 641 (2020) A6 (cosmological parameters).
