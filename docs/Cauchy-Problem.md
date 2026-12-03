@@ -125,8 +125,13 @@ constraint vanishes identically for every conformal factor, and the kinetic
 combination $(\operatorname{tr}K)^2-K_{ij}K^{ij}$ is still $6(a'/a)^2$. The
 spatial curvature enters only through ${}^{3}R$: the Hamiltonian constraint
 value of such data is ${}^{3}R+6(a'/a)^2$, and for curvature $k$ the closed form
-is $6(a'/a)^2+6k/a^2$. The numerical pass confirms the extrinsic curvature, its
-trace, the kinetic combination and the curvature term on the curved slicing
+is $6(a'/a)^2+6k/a^2$. The curvature term itself is not assumed: differentiating
+the Christoffel symbols of $(a\psi)^2\delta_{ij}$ gives a Ricci tensor equal to
+$(2k/s^2)\delta_{ij}$ with $s=1+k|x|^2/4$, hence ${}^{3}R=6k/a^2$ on the slice.
+With the data condition $3((a')^2+k)=\Lambda a^2$ the Hamiltonian constraint
+therefore takes the value $2\Lambda$, which is exactly the condition used to
+set up the development. The numerical pass confirms the extrinsic curvature,
+its trace, the kinetic combination and the curvature term on the curved slicing
 $k=0.3$ to $9.4\times10^{-7}$, tying the curvature term to the computed
 Einstein tensor through $2G_{tt}={}^{3}R+(\operatorname{tr}K)^2-K_{ij}K^{ij}$.
 So both constraints are controlled for curved expanding data as well, not only

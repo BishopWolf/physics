@@ -608,8 +608,12 @@ reads $h_{ij}=(a\psi)^2\delta_{ij}$ in isotropic coordinates, the extrinsic
 curvature is still $K_{ij}=-(a'/a)h_{ij}$, and in mixed form
 $K^i{}_j=-(a'/a)\delta^i{}_j$ is spatially constant, so the momentum constraint
 still vanishes and the trace–square combination still reduces to $6(a'/a)^2$.
-The slice's own ${}^{3}R=6k/a^2$ appears only in the full Hamiltonian value,
-${}^{3}R+6(a'/a)^2$. The vacuum Milne slicing $(a=1+t, k=-1)$ is the exact
+The slice's own ${}^{3}R=6k/a^2$ enters the full Hamiltonian value,
+${}^{3}R+6(a'/a)^2$, and is derived rather than assumed: differentiating the
+Christoffel symbols of $(a\psi)^2\delta_{ij}$ gives
+$\mathrm{Ric}_{ij}=(2k/s^2)\delta_{ij}$ with $s=1+k|x|^2/4$, hence
+${}^{3}R=6k/a^2$ on the slice. With $3((a')^2+k)=\Lambda a^2$ the constraint
+value is $2\Lambda$. The vacuum Milne slicing $(a=1+t, k=-1)$ is the exact
 curved solution: its Einstein tensor vanishes, and the same pass confirms that
 the extrinsic curvature and the constraint relation hold there too, so the
 curved recovery is checked on a case whose field equations are genuinely zero
