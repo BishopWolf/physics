@@ -373,6 +373,8 @@ int main(int argc, char **argv)
          {0.0f, 0.5f, 0.5f, 0.3f}, {0.1f, 0.12f, 0.2f, 0.2f}},
         {9, "Kasner (Bianchi I, p = (-1/3, 2/3, 2/3))", 1.0f, 0.0f, 1e-5,
          {0.0f, 0.5f, 0.5f, 0.3f}, {0.1f, 0.12f, 0.2f, 0.2f}},
+        {10, "Conformally flat planar slice (h = (1+r)^4 delta)", 1.0f, 0.0f, 1e-5,
+         {0.0f, 0.0f, 0.3f, 0.2f}, {0.1f, 0.1f, 0.2f, 0.2f}},
         {8, "Vacuum FLRW (Milne, a = 1 + t, k = -1)", 1.0f, 0.0f, 1e-5,
          {0.0f, 0.5f, 0.5f, 0.3f}, {0.1f, 0.12f, 0.2f, 0.2f}},
         {7, "FLRW flat Cartesian ADM (h = a^2 delta)", 1.0f, 0.0f, 1e-5,
@@ -445,6 +447,7 @@ int main(int argc, char **argv)
         double maxKsds = 0.0, maxRicFrame = 0.0, maxMaxwell = 0.0;
         double maxFlrw = 0.0, maxInterior = 0.0, maxAdm = 0.0;
         double maxAdmCurved = 0.0, maxMilne = 0.0, maxKasner = 0.0, maxKasnerFlow = 0.0;
+        double maxPlanar = 0.0;
         double maxKerrK = 0.0, maxRnK = 0.0, maxDivG = 0.0;
         const double PI = 3.14159265358979323846;
         const double kTol = 1e-6;
@@ -796,6 +799,25 @@ int main(int argc, char **argv)
                 }
             }
 
+            // Conformally flat planar slice h_ij = (1 + r)^4 delta in static
+            // coordinates.  The slice is at a moment of time symmetry, so the
+            // Hamiltonian constraint is 3R = 2G_tt = 0, while the spatial
+            // curvature is not flat: G must reproduce diag(0, 4, -2, -2)/(1+r)^2.
+            if (cases[c].id == 10) {
+                int i1 = (int)((p / (uint32_t)G[0]) % (uint32_t)G[1]);
+                double rr = (double)P.lo[1] + (double)i1 * (double)P.stepv[1];
+                double sw = 1.0 + rr;
+                double s2 = sw * sw;
+                double expect[16] = {0};
+                expect[5]  = 4.0 / s2;
+                expect[10] = -2.0 / s2;
+                expect[15] = -2.0 / s2;
+                for (int i = 0; i < 16; ++i) {
+                    double dev = fabs(Gm[i] - expect[i]);
+                    if (dev > maxPlanar) maxPlanar = dev;
+                }
+            }
+
             // Vacuum Milne slicing a(t) = 1 + t with k = -1: an exact curved
             // solution, so the Einstein tensor vanishes, and the ADM data
             // K_ij = -(a'/a) h_ij satisfy (trK)^2 - K.K = 3R + 6(a'/a)^2 with
@@ -924,6 +946,7 @@ int main(int argc, char **argv)
         if (cases[c].id == 8 && maxMilne > cases[c].tol) bad = 1;
         if (cases[c].id == 9 && maxKasner > cases[c].tol) bad = 1;
         if (cases[c].id == 9 && maxKasnerFlow > cases[c].tol) bad = 1;
+        if (cases[c].id == 10 && maxPlanar > cases[c].tol) bad = 1;
         if (cases[c].id == 6 && maxInterior > cases[c].tol) bad = 1;
         if (cases[c].id <= 2 && maxRicFrame > eTol) bad = 1;
         if (bad) failures++;
@@ -955,6 +978,9 @@ int main(int argc, char **argv)
                    maxKasnerFlow, cases[c].tol,
                    maxKasnerFlow <= cases[c].tol ? "ok" : "FAIL");
         }
+        else if (cases[c].id == 10)
+            printf("        time symmetric |2G_tt - 3R| and |G - diag(0,4,-2,-2)/(1+r)^2| = %.3e  (tol %.0e)  [%s]\n",
+                   maxPlanar, cases[c].tol, maxPlanar <= cases[c].tol ? "ok" : "FAIL");
         else if (cases[c].id == 8)
             printf("        vacuum |Ric|, |G|, and ADM |K + a'/a h|, |trK + 3a'/a|, |2G_tt - 3R - (trK)^2 + K.K| = %.3e  (tol %.0e)  [%s]\n",
                    maxMilne, cases[c].tol, maxMilne <= cases[c].tol ? "ok" : "FAIL");

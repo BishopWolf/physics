@@ -153,6 +153,16 @@ void metricAt(int id, double mm, double lc, dvec4 x, out double g[16])
         g[5]  = a2 / (1.0 + r * r);
         g[10] = a2 * r * r;
         g[15] = a2 * r * r * s2;
+    } else if (id == 10) {
+        // Conformally flat planar slice in static coordinates: the spatial
+        // metric is (1 + r)^4 delta, a moment of time symmetry whose spatial
+        // scalar curvature vanishes although its Ricci tensor does not.
+        double sw = 1.0 + r;
+        double s4 = sw * sw * sw * sw;
+        g[0]  = -1.0;
+        g[5]  = s4;
+        g[10] = s4;
+        g[15] = s4;
     } else if (id == 6) {
         // Interior Schwarzschild (incompressible sphere): curvature radius
         // Rc = mm, areal radius Ra = lc, with g_tt = -A^2 where

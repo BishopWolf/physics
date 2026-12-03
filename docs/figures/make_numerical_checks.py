@@ -39,6 +39,7 @@ SHORT = [
     ("vacuum", "vacuum"),
     ("G - 8 pi T_Maxwell", "Einstein-Maxwell"),
     ("ADM flow", "Kasner flow"),
+    ("time symmetric", "planar 3R=0"),
     ("ADM", "K, trK, H_ADM"),
     ("FLRW closed form", "FLRW closed form"),
     ("G - 8 pi diag", "interior G-8piT"),

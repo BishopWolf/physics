@@ -478,9 +478,22 @@ to $2.2\times10^{-9}$. The data
 are not symmetric under any spatial rotation unless the exponents coincide, so
 the symmetric ansatz is no longer what makes the development work.
 
+The first data whose spatial dependence is not radial are recorded as well. On
+the chart the conformal factor `s = 1 + x` gives the metric `h = s^4 δ`; its
+Ricci tensor is `diag(4, -2, -2)/s^2`, so the slice is curved, while its scalar
+curvature vanishes identically. With vanishing extrinsic curvature the momentum
+constraint is trivial and the Hamiltonian value is exactly zero, so these are
+vacuum constraint data at a moment of time symmetry whose spatial geometry is
+neither flat nor homogeneous. The numerical pass recovers the Einstein tensor
+`diag(0, 4, -2, -2)/s^2` to $8.0\times10^{-8}$ and confirms the vanishing
+scalar curvature to $1.5\times10^{-7}$, so the constraint is checked on data
+whose curvature does not vanish, rather than on a flat control.
+
 What still separates this from the theorem is the non-symmetric case in full
-generality: these data are anisotropic but still spatially homogeneous, and the
-reduced equations they satisfy are ordinary differential equations in time.
+generality. The anisotropic data are spatially homogeneous, so the reduced
+equations they satisfy are ordinary differential equations in time; the planar
+data drop homogeneity but sit at a moment of time symmetry, so the development
+they need is precisely what the local existence theorem has to supply.
 
 The $H^s$ version, the general gauge-recovery step and maximality then follow in the
 order above.

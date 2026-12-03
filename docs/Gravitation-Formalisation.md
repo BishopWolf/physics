@@ -580,6 +580,7 @@ interior sphere):
 | Vacuum Milne slicing $a=1+t$, $k=-1$, $\max|\mathrm{Ric}|$, $|G|$, and the same ADM checks | $9.993\times10^{-7}$ |
 | Anisotropic Kasner slicing $a_i=(1+t)^{p_i}$, $p=(-1/3,2/3,2/3)$, $\max|\mathrm{Ric}|$, $|G|$, and the anisotropic ADM checks | $1.658\times10^{-8}$ |
 | Kasner flow, $\max|\partial_t h_{ij}+2K_{ij}|$, $|\partial_t K^i{}_j-(\operatorname{tr}K)K^i{}_j|$ | $2.223\times10^{-9}$ |
+| Conformally flat planar slice $h_{ij}=(1+x)^4\delta_{ij}$, $\max|G_{ij}-\mathrm{diag}(0,4,-2,-2)/(1+x)^2|$ and $|2G_{tt}-{}^{3}R|$ | $8.000\times10^{-8}$ |
 
 The de Sitter case is the control: it has genuinely nonzero Ricci curvature,
 recovered at the same noise level as the vacuum case, so the vacuum test is not
@@ -641,6 +642,17 @@ combination and the relation $2G_{tt}={}^{3}R+(\operatorname{tr}K)^2
 -K_{ij}K^{ij}$ on the $k=0.3$ slicing to $9.4\times10^{-7}$, so the curvature
 term is confirmed against the independently computed Einstein tensor rather
 than entered by hand.
+
+Homogeneity of the constraint layer is dropped by the conformally flat planar
+slice, whose spatial metric is $h_{ij}=(1+x)^4\delta_{ij}$. Its Christoffel
+symbols, its Ricci tensor $\mathrm{diag}(4,-2,-2)/s^2$ and its vanishing scalar
+curvature are derived rather than assumed; with vanishing extrinsic curvature
+the momentum constraint is trivial and the Hamiltonian value is exactly
+${}^{3}R=0$, so these are vacuum constraint data at a moment of time symmetry
+whose spatial geometry is neither flat nor homogeneous. The pass confirms the
+Einstein tensor $\mathrm{diag}(0,4,-2,-2)/s^2$ to $8.0\times10^{-8}$ and the
+vanishing scalar curvature to $1.5\times10^{-7}$; the curvature is of order
+one, so this check cannot be passed by a flat slice.
 
 ![Maximum deviations of every computed quantity from its closed form, on a logarithmic scale.](figures/numerical-checks.svg)
 
