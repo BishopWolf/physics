@@ -547,4 +547,27 @@ lemma flrwCurved_development_of_constraint_data (Λ k a₀ v₀ : ℝ) (ha₀ : 
     (by simpa [hz0] using hham0) hx0 hr hkr hsin i j
 
 
+/-- **An exact curved vacuum development: the Milne slicing.**  With
+`a(t) = 1 + t`, `k = -1` and `Λ = 0`, the initial data `a(0) = 1`, `a'(0) = 1`
+satisfy the Hamiltonian constraint `3 (a')² + 3k = 0`, the reduced evolution
+equation `2 a a'' + (a')² + k = 0` holds identically, and the full Einstein
+equations of the curved metric vanish at every regular chart point.  This is a
+concrete, constraint-satisfying curved development, not only an existence
+statement. -/
+lemma milne_reduced_development (δ : ℝ) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
+    {x : Fin 4 → ℝ} (hx0 : x 0 ∈ Ioo (-δ) δ) (hr : x 1 ≠ 0)
+    (hkr : 1 - (-1) * (x 1) ^ 2 ≠ 0) (hsin : Real.sin (x 2) ≠ 0) (i j : Fin 4) :
+    einsteinTensor ((flrwSpacetime (fun t => 1 + t) (-1)).metric)
+      ((flrwSpacetime (fun t => 1 + t) (-1)).metricInv) x i j = 0 := by
+  have h := flrw_full_einstein_of_reduced_curved (fun t => 1 + t) (fun _ => 1)
+    (fun _ => 0) 0 (-1) δ hδ
+    (fun t ht => by
+      have h1 : -(1 : ℝ) < t := lt_of_le_of_lt (by linarith) ht.1
+      linarith)
+    (fun t _ => by simpa using (hasDerivAt_id t).const_add (1 : ℝ))
+    (fun t _ => hasDerivAt_const t 1)
+    (fun t _ => by norm_num)
+    (by norm_num) hx0 hr hkr hsin i j
+  simpa using h
+
 end GeneralRelativity.InitialData
