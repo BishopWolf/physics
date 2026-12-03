@@ -257,6 +257,19 @@ lemma ManifoldTransition.development_iff {X Y : ManifoldSpacetime}
     simpa [_root_.GeneralRelativity.ChartSpacetime.IsChartDevelopment] using
       h.left_induced.symm
 
+/-- **Developments agree on the slice data along an isometric overlap.**  If two
+global charts are related by an isometric transition and their initial data are
+compatible, then the induced first and second fundamental forms coincide, as do
+the derived spatial curvature and the momentum derivative.  This packages the
+geometric content of the overlap relation: the whole slice data set, not only
+the metric, is carried across. -/
+lemma ManifoldTransition.sliceData_eq {X Y : ManifoldSpacetime}
+    (e : ManifoldTransition X Y) {D : ManifoldInitialData X} {E : ManifoldInitialData Y}
+    (h : ManifoldInitialData.IsCompatible e D E) :
+    D.data.data.h.g = E.data.data.h.g ∧ D.data.data.K = E.data.data.K ∧
+      D.data.data.R3 = E.data.data.R3 ∧ D.data.dK = E.data.dK :=
+  ⟨h.metric_eq, h.extrinsic_eq, h.curvature_eq, h.derivative_eq⟩
+
 /-- Developments agree along a chain of isometric overlaps. -/
 lemma development_chain_iff {X Y Z : ManifoldSpacetime}
     (e : ManifoldTransition X Y) (f : ManifoldTransition Y Z)

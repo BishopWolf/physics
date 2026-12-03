@@ -242,6 +242,80 @@ lemma directionalWave3D_local_existence
     fun x => (directionalWave3D_cauchy_data k F G F' hF hGc x).1,
     fun x => (directionalWave3D_cauchy_data k F G F' hF hGc x).2⟩
 
+private lemma differentiableAt_directionalWave3D
+    (k : SpaceChart) (F G F' : ℝ → ℝ) (hF : ∀ y, HasDerivAt F (F' y) y)
+    (hGc : Continuous G) (x : SpaceChart) (t : ℝ) :
+    DifferentiableAt ℝ (fun s : ℝ => directionalWave3D k F G s x) t :=
+  (hasDerivAt_dAlembert_t F G F' hF hGc t (dot3 k x)).differentiableAt
+
+private lemma differentiableAt_deriv_directionalWave3D
+    (k : SpaceChart) (F G F' F'' G' : ℝ → ℝ)
+    (hF : ∀ y, HasDerivAt F (F' y) y) (hF' : ∀ y, HasDerivAt F' (F'' y) y)
+    (hG : ∀ y, HasDerivAt G (G' y) y) (hGc : Continuous G)
+    (x : SpaceChart) (t : ℝ) :
+    DifferentiableAt ℝ (fun s : ℝ => deriv (fun s : ℝ => directionalWave3D k F G s x) s) t := by
+  have hfun : (fun s : ℝ => deriv (fun s : ℝ => directionalWave3D k F G s x) s) =
+      fun s : ℝ => (F' (dot3 k x + s) - F' (dot3 k x - s)) / 2 +
+        (G (dot3 k x + s) + G (dot3 k x - s)) / 2 := by
+    funext s
+    exact (hasDerivAt_dAlembert_t F G F' hF hGc s (dot3 k x)).deriv
+  rw [hfun]
+  exact (hasDerivAt_waveT F' G F'' G' hF' hG t (dot3 k x)).differentiableAt
+
+private lemma differentiableAt_coordDeriv_directionalWave3D
+    (k : SpaceChart) (F G F' F'' G' : ℝ → ℝ)
+    (hF : ∀ y, HasDerivAt F (F' y) y) (hF' : ∀ y, HasDerivAt F' (F'' y) y)
+    (hG : ∀ y, HasDerivAt G (G' y) y) (hGc : Continuous G)
+    (t : ℝ) (x : SpaceChart) (i : Fin 3) :
+    DifferentiableAt ℝ (fun s : ℝ =>
+      coordDeriv (directionalWave3D k F G t) i (Function.update x i s)) (x i) := by
+  have hfun : (fun s : ℝ => coordDeriv (directionalWave3D k F G t) i
+      (Function.update x i s)) = fun s : ℝ =>
+      k i * ((F' (dot3 k (Function.update x i s) + t) +
+          F' (dot3 k (Function.update x i s) - t)) / 2 +
+        (G (dot3 k (Function.update x i s) + t) -
+          G (dot3 k (Function.update x i s) - t)) / 2) := by
+    funext s
+    exact coordDeriv_directionalWave3D k F G F' hF hGc t (Function.update x i s) i
+  rw [hfun]
+  have hlin : DifferentiableAt ℝ (fun s : ℝ => dot3 k (Function.update x i s)) (x i) :=
+    (hasDerivAt_dot3_update k x i (x i)).differentiableAt
+  have hc : dot3 k (Function.update x i (x i)) = dot3 k x := by
+    simp [Function.update_eq_self]
+  have h1 : DifferentiableAt ℝ
+      (fun s : ℝ => F' (dot3 k (Function.update x i s) + t)) (x i) :=
+    DifferentiableAt.comp (x i) ((hF' _).differentiableAt)
+      (by simpa using hlin.add_const t)
+  have h2 : DifferentiableAt ℝ
+      (fun s : ℝ => F' (dot3 k (Function.update x i s) - t)) (x i) :=
+    DifferentiableAt.comp (x i) ((hF' _).differentiableAt)
+      (by simpa using hlin.sub_const t)
+  have h3 : DifferentiableAt ℝ
+      (fun s : ℝ => G (dot3 k (Function.update x i s) + t)) (x i) :=
+    DifferentiableAt.comp (x i) ((hG _).differentiableAt)
+      (by simpa using hlin.add_const t)
+  have h4 : DifferentiableAt ℝ
+      (fun s : ℝ => G (dot3 k (Function.update x i s) - t)) (x i) :=
+    DifferentiableAt.comp (x i) ((hG _).differentiableAt)
+      (by simpa using hlin.sub_const t)
+  exact (((h1.add h2).div_const 2).add ((h3.sub h4).div_const 2)).const_mul (k i)
+
+private lemma differentiableAt_directionalWave3D_coord
+    (k : SpaceChart) (F G F' : ℝ → ℝ) (hF : ∀ y, HasDerivAt F (F' y) y)
+    (hGc : Continuous G) (t : ℝ) (x : SpaceChart) (i : Fin 3) :
+    DifferentiableAt ℝ (fun s : ℝ => directionalWave3D k F G t (Function.update x i s)) (x i) := by
+  have hlin : HasDerivAt (fun s : ℝ => dot3 k (Function.update x i s)) (k i) (x i) :=
+    hasDerivAt_dot3_update k x i (x i)
+  have hd : HasDerivAt (fun u : ℝ => dAlembert F G t u)
+      ((F' (dot3 k (Function.update x i (x i)) + t) +
+          F' (dot3 k (Function.update x i (x i)) - t)) / 2 +
+        (G (dot3 k (Function.update x i (x i)) + t) -
+          G (dot3 k (Function.update x i (x i)) - t)) / 2) (dot3 k (Function.update x i (x i))) := by
+    simpa [Function.update_eq_self] using
+      hasDerivAt_dAlembert_x F G F' hF hGc t (dot3 k x)
+  have hcomp := hd.comp (x i) hlin
+  exact hcomp.differentiableAt
+
 /-- Co-propagating profiles superpose: the directional wave with summed data
 is the sum of the two directional waves. -/
 lemma directionalWave3D_add (k : SpaceChart) (F₁ G₁ F₂ G₂ : ℝ → ℝ)
@@ -324,6 +398,56 @@ lemma spatialLaplacian3D_add (u v : SpaceChart → ℝ) (x : SpaceChart)
     exact coordDeriv_add u v i (Function.update x i s) hsu hsv
   rw [coordDeriv, hev.deriv_eq, ((hu i).hasDerivAt.fun_add (hv i).hasDerivAt).deriv]
   rfl
+
+/-- **Superposition of waves propagating in different directions.**  The sum of
+two directional wave solutions, with possibly different unit directions, solves
+the 3D wave equation.  This is the interference statement; the co-propagating
+case is `directionalWave3D_superposition`. -/
+lemma directionalWave3D_add_directions_wave_equation
+    (k₁ k₂ : SpaceChart) (hk₁ : (∑ i : Fin 3, k₁ i ^ 2) = 1)
+    (hk₂ : (∑ i : Fin 3, k₂ i ^ 2) = 1)
+    (F₁ G₁ F₂ G₂ F₁' F₁'' G₁' F₂' F₂'' G₂' : ℝ → ℝ)
+    (hF₁ : ∀ y, HasDerivAt F₁ (F₁' y) y) (hF₁' : ∀ y, HasDerivAt F₁' (F₁'' y) y)
+    (hG₁ : ∀ y, HasDerivAt G₁ (G₁' y) y)
+    (hF₂ : ∀ y, HasDerivAt F₂ (F₂' y) y) (hF₂' : ∀ y, HasDerivAt F₂' (F₂'' y) y)
+    (hG₂ : ∀ y, HasDerivAt G₂ (G₂' y) y) (t : ℝ) (x : SpaceChart) :
+    deriv (fun s : ℝ => deriv (fun s : ℝ =>
+        (directionalWave3D k₁ F₁ G₁ s x + directionalWave3D k₂ F₂ G₂ s x)) s) t =
+      spatialLaplacian3D (fun y =>
+        directionalWave3D k₁ F₁ G₁ t y + directionalWave3D k₂ F₂ G₂ t y) x := by
+  have hG₁c : Continuous G₁ := continuous_iff_continuousAt.mpr fun y => (hG₁ y).continuousAt
+  have hG₂c : Continuous G₂ := continuous_iff_continuousAt.mpr fun y => (hG₂ y).continuousAt
+  have hinner : (fun s : ℝ => deriv (fun s : ℝ =>
+      (directionalWave3D k₁ F₁ G₁ s x + directionalWave3D k₂ F₂ G₂ s x)) s) =
+      fun s : ℝ => deriv (fun s : ℝ => directionalWave3D k₁ F₁ G₁ s x) s +
+        deriv (fun s : ℝ => directionalWave3D k₂ F₂ G₂ s x) s := by
+    funext s
+    exact deriv_add (differentiableAt_directionalWave3D k₁ F₁ G₁ F₁' hF₁ hG₁c x s)
+      (differentiableAt_directionalWave3D k₂ F₂ G₂ F₂' hF₂ hG₂c x s)
+  have hderiv₁ : DifferentiableAt ℝ (fun s : ℝ =>
+      deriv (fun s : ℝ => directionalWave3D k₁ F₁ G₁ s x) s) t :=
+    differentiableAt_deriv_directionalWave3D k₁ F₁ G₁ F₁' F₁'' G₁' hF₁ hF₁' hG₁ hG₁c x t
+  have hderiv₂ : DifferentiableAt ℝ (fun s : ℝ =>
+      deriv (fun s : ℝ => directionalWave3D k₂ F₂ G₂ s x) s) t :=
+    differentiableAt_deriv_directionalWave3D k₂ F₂ G₂ F₂' F₂'' G₂' hF₂ hF₂' hG₂ hG₂c x t
+  rw [hinner]
+  change deriv ((fun s : ℝ => deriv (fun s : ℝ => directionalWave3D k₁ F₁ G₁ s x) s) +
+      (fun s : ℝ => deriv (fun s : ℝ => directionalWave3D k₂ F₂ G₂ s x) s)) t =
+    spatialLaplacian3D (fun y => directionalWave3D k₁ F₁ G₁ t y +
+      directionalWave3D k₂ F₂ G₂ t y) x
+  rw [deriv_add hderiv₁ hderiv₂,
+    directionalWave3D_wave_equation k₁ hk₁ F₁ G₁ F₁' F₁'' G₁' hF₁ hF₁' hG₁ hG₁c t x,
+    directionalWave3D_wave_equation k₂ hk₂ F₂ G₂ F₂' F₂'' G₂' hF₂ hF₂' hG₂ hG₂c t x]
+  exact (spatialLaplacian3D_add (directionalWave3D k₁ F₁ G₁ t)
+    (directionalWave3D k₂ F₂ G₂ t) x
+    (fun i => differentiableAt_coordDeriv_directionalWave3D k₁ F₁ G₁ F₁' F₁'' G₁'
+      hF₁ hF₁' hG₁ hG₁c t x i)
+    (fun i => differentiableAt_coordDeriv_directionalWave3D k₂ F₂ G₂ F₂' F₂'' G₂'
+      hF₂ hF₂' hG₂ hG₂c t x i)
+    (fun i => Filter.Eventually.of_forall fun y =>
+      differentiableAt_directionalWave3D_coord k₁ F₁ G₁ F₁' hF₁ hG₁c t y i)
+    (fun i => Filter.Eventually.of_forall fun y =>
+      differentiableAt_directionalWave3D_coord k₂ F₂ G₂ F₂' hF₂ hG₂c t y i)).symm
 
 /-! ## B. Nonlinear harmonic (wave) gauge condition -/
 
