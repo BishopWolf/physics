@@ -38,7 +38,7 @@ elliptic PDE · formal verification
 
 ## 1. Why a third paper
 
-The Cauchy paper lists four layers between the present development and the
+The Cauchy paper lists six layers between the present development and the
 Choquet–Bruhat–Geroch theorem. The second — Sobolev spaces and the constraint
 problem — is not a corollary of any curvature computation. It is a quasilinear
 elliptic system on a three-manifold, and it is the input the hyperbolic layer
@@ -79,7 +79,7 @@ shift-free form.
 | --- | --- |
 | Spatial Riemann, Ricci and scalar curvature derived from a 3-metric field | pointwise, chart coordinates |
 | Hamiltonian and momentum constraint functionals, with the flat case shown to vanish | pointwise |
-| Sobolev $H^1$ norm on a 3D box, with coercivity | constant-coefficient box |
+| Sobolev $H^1$ norm on a 3D box, with each of its two terms bounded by the norm | constant-coefficient box |
 | 1D $H^1$ embedding and boundary trace inequality | interval |
 | Brill–Lindquist conformal factor, with $\bar\Delta\phi=0$ proved | $\mathbb{R}^3\setminus\{0\}$ |
 | Schwarzschild–de Sitter spatial slice, with $^3R=2\Lambda$ | curved slice |

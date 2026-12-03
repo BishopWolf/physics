@@ -57,12 +57,13 @@ relation `2G_tt = ³R + (trK)² - K·K` with `³R = 6k/a²`. The momentum constr
 vanishes identically for these data (`K^i_j` is a spatially constant multiple
 of the identity), so it is noted rather than measured.
 
-For cases 0–2 it checks `max|Ric|` (cases 0, 1) or `max|Ric − Λg|` (case 2),
-the frame Ricci tensor against `Λ diag(−1,1,1,1)` (`SchwarzschildDeSitterSpacetime.frameRicciTensor_eq`), the
-Kretschmann scalar against `48M²/r⁶` (`kretschmann_scalar`) — and, for case 2,
-the lifted invariant `48M²/r⁶ + 8Λ²/3` (`kretschmann_sds`) — the Weyl electric
-part against `diag(0, −2k, k, k)` with `k = M/r³` after adding back the trace
-`Λ/3`, and the four Riemann components
+For cases 0–2 it checks `max|Ric|` (cases 0, 1) or `max|Ric − Λg|` (case 2) and
+the frame Ricci tensor against `Λ diag(−1,1,1,1)`
+(`SchwarzschildDeSitterSpacetime.frameRicciTensor_eq`). For cases 1 and 2 it also
+checks the Kretschmann scalar against `48M²/r⁶` (`kretschmann_scalar`) — and,
+for case 2, the lifted invariant `48M²/r⁶ + 8Λ²/3` (`kretschmann_sds`) — the Weyl
+electric part against `diag(0, −2k, k, k)` with `k = M/r³` after adding back the
+trace `Λ/3`, and the four Riemann components
 `R^t_rtr = (2M/r³ + Λ/3)/f`, `R^t_θtθ = R^r_θrθ = Λr²/3 − M/r`,
 `R^θ_φφ = (2M/r + Λr²/3) sin²θ`.
 
