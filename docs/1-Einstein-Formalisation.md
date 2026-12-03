@@ -435,26 +435,26 @@ second device.
 
 | Case / quantity | measured | pass case |
 | --- | --- | --- |
-| Minkowski, $\max|Ric|$ | $0$ | 0 |
-| Schwarzschild, $\max|Ric|$ | $1.831\times10^{-7}$ | 1 |
+| Minkowski, $\max\lvert Ric\rvert$ | $0$ | 0 |
+| Schwarzschild, $\max\lvert Ric\rvert$ | $1.831\times10^{-7}$ | 1 |
 | Schwarzschild, Kretschmann vs $48M^2/r^6$ (relative) | $1.105\times10^{-7}$ | 1 |
-| Schwarzschild–de Sitter $\Lambda=0.1$, $\max|Ric-\Lambda g|$ | $6.944\times10^{-7}$ | 2 |
+| Schwarzschild–de Sitter $\Lambda=0.1$, $\max\lvert Ric-\Lambda g\rvert$ | $6.944\times10^{-7}$ | 2 |
 | Schwarzschild–de Sitter, $K$ vs $48M^2/r^6+\tfrac83\Lambda^2$ (relative) | $1.910\times10^{-7}$ | 2 |
 | Schwarzschild–de Sitter, $R^t{}_{rtr}$ | $5.923\times10^{-7}$ | 2 |
 | Schwarzschild–de Sitter, Weyl electric part | $1.394\times10^{-8}$ | 2 |
-| Kerr $a=0.5$, $\max|Ric|$ | $2.100\times10^{-7}$ | 3 |
+| Kerr $a=0.5$, $\max\lvert Ric\rvert$ | $2.100\times10^{-7}$ | 3 |
 | Kerr $a=0.5$, Kretschmann vs the closed form (relative) | $1.707\times10^{-7}$ | 3 |
-| Kerr $a=0.5$, $\max|\nabla_a G^{ab}|$ (contracted Bianchi) | $5.044\times10^{-9}$ | 3 |
-| Kerr $a=0.5$, $\max|G|$ | $1.416\times10^{-7}$ | 3 |
-| Reissner–Nordström $Q=0.5$, $\max|G-8\pi T|$ | $1.085\times10^{-7}$ | 4 |
-| Reissner–Nordström $Q=0.5$, $\max|R|$ | $2.405\times10^{-8}$ | 4 |
+| Kerr $a=0.5$, $\max\lvert \nabla_a G^{ab}\rvert$ (contracted Bianchi) | $5.044\times10^{-9}$ | 3 |
+| Kerr $a=0.5$, $\max\lvert G\rvert$ | $1.416\times10^{-7}$ | 3 |
+| Reissner–Nordström $Q=0.5$, $\max\lvert G-8\pi T\rvert$ | $1.085\times10^{-7}$ | 4 |
+| Reissner–Nordström $Q=0.5$, $\max\lvert R\rvert$ | $2.405\times10^{-8}$ | 4 |
 | Reissner–Nordström $Q=0.5$, Kretschmann vs the closed form (relative) | $1.173\times10^{-7}$ | 4 |
-| Reissner–Nordström $Q=0.5$, $\max|\nabla_a G^{ab}|$ with $G\neq0$ | $6.827\times10^{-5}$ | 4 |
-| Schwarzschild $M=2$ ($r\in[5,5.75]$), $\max|Ric|$ | $1.932\times10^{-7}$ | 1 |
-| Schwarzschild–de Sitter $\Lambda=-0.05$, $\max|Ric-\Lambda g|$ | $1.833\times10^{-7}$ | 2 |
+| Reissner–Nordström $Q=0.5$, $\max\lvert \nabla_a G^{ab}\rvert$ with $G\neq0$ | $6.827\times10^{-5}$ | 4 |
+| Schwarzschild $M=2$ ($r\in[5,5.75]$), $\max\lvert Ric\rvert$ | $1.932\times10^{-7}$ | 1 |
+| Schwarzschild–de Sitter $\Lambda=-0.05$, $\max\lvert Ric-\Lambda g\rvert$ | $1.833\times10^{-7}$ | 2 |
 | Schwarzschild–de Sitter $\Lambda=-0.05$, Kretschmann vs the closed form (relative) | $7.513\times10^{-8}$ | 2 |
 | FLRW $a=1+Ht+t^2$, $k=0.3$, $\max$ deviation of $Ric$, $R$, $G$ from the closed forms | $1.273\times10^{-6}$ | 5 |
-| Interior Schwarzschild $Rc=5$, $Ra=4$, $\max|G-8\pi\,\mathrm{diag}(\rho,p,p,p)|$ | $8.895\times10^{-8}$ | 6 |
+| Interior Schwarzschild $Rc=5$, $Ra=4$, $\max\lvert G-8\pi\,\mathrm{diag}(\rho,p,p,p)\rvert$ | $8.895\times10^{-8}$ | 6 |
 
 These values come from the hardware run. The same pass on a software driver
 reproduces every residual to within about a fifth — the widest gap is in the
