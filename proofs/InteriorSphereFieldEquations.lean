@@ -178,4 +178,50 @@ lemma christoffel_th_rth (Rc t r θ φ : ℝ) (hr : r ≠ 0) :
   simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
   field_simp
 
+
+/-- The derivative of the reciprocal lapse written as a division, which is the
+form the matrix entries take after unfolding. -/
+lemma deriv_one_div_lapseSq (Rc r : ℝ) (hRc : Rc ≠ 0) (h : lapseSq Rc r ≠ 0) :
+    deriv (fun s : ℝ => 1 / (1 - s ^ 2 / Rc ^ 2)) r
+      = 2 * r / (Rc ^ 2 * (1 - r ^ 2 / Rc ^ 2) ^ 2) := by
+  simpa [one_div, lapseSq] using (hasDerivAt_inv_lapseSq Rc r hRc h).deriv
+
+/-- `Γʳₜₜ = -r a/Rc²`. -/
+lemma christoffel_r_tt (Rc t r θ φ : ℝ) :
+    christoffel Rc t r θ φ 1 0 0 = -r * lapseSq Rc r / Rc ^ 2 := by
+  simp only [christoffel, Fin.sum_univ_four]
+  simp [metricDeriv, interiorMetric, interiorMetricInv, lapseSq]
+  ring
+
+
+/-- `Γʳφφ = -r a sin²θ`. -/
+lemma christoffel_r_phph (Rc t r θ φ : ℝ) :
+    christoffel Rc t r θ φ 1 3 3 = -r * lapseSq Rc r * Real.sin θ ^ 2 := by
+  simp only [christoffel, Fin.sum_univ_four]
+  simp [metricDeriv, interiorMetric, interiorMetricInv, lapseSq]
+  ring
+
+/-- `Γθφφ = -sinθ cosθ`. -/
+lemma christoffel_th_phph (Rc t r θ φ : ℝ) (hr : r ≠ 0) :
+    christoffel Rc t r θ φ 2 3 3 = -Real.sin θ * Real.cos θ := by
+  simp only [christoffel, Fin.sum_univ_four]
+  simp [metricDeriv, interiorMetric, interiorMetricInv]
+  field_simp [hr]
+
+/-- `Γφᵣφ = 1/r`. -/
+lemma christoffel_ph_rph (Rc t r θ φ : ℝ) (hr : r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) :
+    christoffel Rc t r θ φ 3 1 3 = 1 / r := by
+  simp only [christoffel, Fin.sum_univ_four]
+  simp [metricDeriv, interiorMetric, interiorMetricInv]
+  field_simp [hr, hsin]
+
+/-- `Γφθφ = cot θ`. -/
+lemma christoffel_ph_thph (Rc t r θ φ : ℝ) (hr : r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) :
+    christoffel Rc t r θ φ 3 2 3 = Real.cos θ / Real.sin θ := by
+  simp only [christoffel, Fin.sum_univ_four]
+  simp [metricDeriv, interiorMetric, interiorMetricInv]
+  field_simp [hr, hsin]
+
 end
