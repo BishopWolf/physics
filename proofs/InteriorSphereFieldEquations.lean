@@ -139,4 +139,43 @@ lemma deriv_metric_phph (Rc t r θ φ : ℝ) :
     deriv (fun s : ℝ => interiorMetric Rc t s θ φ 3 3) r = 2 * r * Real.sin θ ^ 2 := by
   simp [interiorMetric]
 
+/-! ### B.3. Christoffel symbols
+
+The metric depends on the coordinates only through `r` and `θ`, so the
+derivative of a component in a coordinate direction is that in `r`, that in
+`θ`, or zero. -/
+
+/-- The derivative of a metric component in the direction of the coordinate
+numbered `n`, at the point `(t, r, θ, φ)`. -/
+def metricDeriv (Rc t r θ φ : ℝ) (n i j : Fin 4) : ℝ :=
+  if n = 1 then deriv (fun s : ℝ => interiorMetric Rc t s θ φ i j) r
+  else if n = 2 then deriv (fun s : ℝ => interiorMetric Rc t r s φ i j) θ
+  else 0
+
+/-- The Christoffel symbol `Γⁱⱼₖ` of the interior metric at a point, built from
+the inverse metric and the coordinate derivatives of the metric. -/
+def christoffel (Rc t r θ φ : ℝ) (i j k : Fin 4) : ℝ :=
+  1 / 2 * ∑ m : Fin 4, interiorMetricInv Rc t r θ φ i m *
+    (metricDeriv Rc t r θ φ j m k + metricDeriv Rc t r θ φ k m j -
+      metricDeriv Rc t r θ φ m j k)
+
+/-- `Γᵗₜᵣ = -r/(Rc² a)`. -/
+lemma christoffel_t_tr (Rc t r θ φ : ℝ) :
+    christoffel Rc t r θ φ 0 0 1 = -r / (Rc ^ 2 * lapseSq Rc r) := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv,
+    lapseSq]
+  field_simp
+
+/-- `Γʳθθ = -r a`. -/
+lemma christoffel_r_thth (Rc t r θ φ : ℝ) :
+    christoffel Rc t r θ φ 1 2 2 = -r * lapseSq Rc r := by
+  simp [christoffel, metricDeriv, interiorMetric, interiorMetricInv, lapseSq]
+  ring
+
+/-- `Γθᵣθ = 1/r`. -/
+lemma christoffel_th_rth (Rc t r θ φ : ℝ) (hr : r ≠ 0) :
+    christoffel Rc t r θ φ 2 1 2 = 1 / r := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
+  field_simp
+
 end
