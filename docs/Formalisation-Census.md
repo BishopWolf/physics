@@ -161,10 +161,11 @@ in the proofs are the `GeneralRelativity` ones either way.
 | `Gravitation.Relativity.Tensors.Ricci.RicciCurvature` | 1 |
 | `Gravitation.InteriorSphereConnection` | 74 |
 | `Gravitation.InteriorSphereCurvature` | 38 |
+| `Gravitation.InteriorSphereEinstein` | 7 |
 | `Gravitation.InteriorSphereMetric` | 5 |
-| **Total** | **1819** |
+| **Total** | **1826** |
 
-All 1819 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
+All 1826 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
 
 ## B. Source format
 
