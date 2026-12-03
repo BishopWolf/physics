@@ -17,8 +17,9 @@ the metric in areal coordinates `(t, r, θ, φ)`
 equal to `3/(8πρ)`. This file establishes the metric and its inverse, proves
 they are mutually inverse, computes the connection of the interior — the nine
 nonvanishing symbols, the vanishing ones, the interchange of the lower indices
-and the derivatives the contraction needs — and contracts it at the angular,
-time-time and radial index pairs, giving `R_θθ`, `R_tt` and `R_rr`.
+and the derivatives the contraction needs — and contracts it at the time-time,
+radial and both angular index pairs, giving `R_tt`, `R_rr`, `R_θθ` and
+`R_φφ = sin²θ R_θθ`.
 
 ## A. The metric
 
@@ -1002,5 +1003,99 @@ lemma ricci_rr (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
   rw [hA'']
   field_simp
   ring
+
+/-- The symbol with indices `0 3 3` vanishes. -/
+lemma christoffel_0_33 (Rc Ra t r θ φ : ℝ) :
+    christoffel Rc Ra t r θ φ 0 3 3 = 0 := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
+
+/-- The symbol with indices `0 3 0` vanishes. -/
+lemma christoffel_0_30 (Rc Ra t r θ φ : ℝ) :
+    christoffel Rc Ra t r θ φ 0 3 0 = 0 := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
+
+/-- The symbol with indices `0 3 1` vanishes. -/
+lemma christoffel_0_31 (Rc Ra t r θ φ : ℝ) :
+    christoffel Rc Ra t r θ φ 0 3 1 = 0 := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
+
+/-- The symbol with indices `0 3 2` vanishes. -/
+lemma christoffel_0_32 (Rc Ra t r θ φ : ℝ) :
+    christoffel Rc Ra t r θ φ 0 3 2 = 0 := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
+
+/-- The symbol with indices `1 3 0` vanishes. -/
+lemma christoffel_1_30 (Rc Ra t r θ φ : ℝ) :
+    christoffel Rc Ra t r θ φ 1 3 0 = 0 := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
+
+/-- The symbol with indices `1 3 1` vanishes. -/
+lemma christoffel_1_31 (Rc Ra t r θ φ : ℝ) :
+    christoffel Rc Ra t r θ φ 1 3 1 = 0 := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
+
+/-- The symbol with indices `1 3 2` vanishes. -/
+lemma christoffel_1_32 (Rc Ra t r θ φ : ℝ) :
+    christoffel Rc Ra t r θ φ 1 3 2 = 0 := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
+
+/-- The symbol with indices `2 3 0` vanishes. -/
+lemma christoffel_2_30 (Rc Ra t r θ φ : ℝ) :
+    christoffel Rc Ra t r θ φ 2 3 0 = 0 := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
+
+/-- The symbol with indices `2 3 1` vanishes. -/
+lemma christoffel_2_31 (Rc Ra t r θ φ : ℝ) :
+    christoffel Rc Ra t r θ φ 2 3 1 = 0 := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
+
+/-- The symbol with indices `2 3 2` vanishes. -/
+lemma christoffel_2_32 (Rc Ra t r θ φ : ℝ) :
+    christoffel Rc Ra t r θ φ 2 3 2 = 0 := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
+
+/-! ### B.9. The other angular component of the Ricci tensor
+
+The `φφ` sums repeat the angular ones with an extra `sin²θ` on the `φφ`
+components, and the sphere's symmetry says the result is `sin²θ R_θθ`. Both
+`θ`-derivatives involved are already in hand. -/
+
+/-- The derivative of `r a`, in the shape the angular sums produce. -/
+lemma deriv_mul_lapseSq (Rc r : ℝ) :
+    deriv (fun s : ℝ => s * lapseSq Rc s) r = 1 - 3 * r ^ 2 / Rc ^ 2 := by
+  have hp : HasDerivAt (fun s : ℝ => s ^ 3 / Rc ^ 2) (3 * r ^ 2 / Rc ^ 2) r := by
+    simpa using (hasDerivAt_pow 3 r).div_const (Rc ^ 2)
+  have hid : HasDerivAt (fun s : ℝ => s) (1 : ℝ) r := hasDerivAt_id r
+  have h := hid.sub hp
+  have hd : HasDerivAt (fun s : ℝ => s - s ^ 3 / Rc ^ 2) (1 - 3 * r ^ 2 / Rc ^ 2) r := by
+    convert h using 1
+  have hfun : (fun s : ℝ => s * lapseSq Rc s) = fun s => s - s ^ 3 / Rc ^ 2 := by
+    funext s
+    simp [lapseSq]
+    ring
+  rw [hfun, hd.deriv]
+
+/-- `R_φφ = sin²θ (2r²/Rc² - r a A'/A)`, which is `sin²θ R_θθ`. -/
+lemma ricci_phph (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) :
+    ricci Rc Ra t r θ φ 3 3
+      = Real.sin θ ^ 2 * (2 * r ^ 2 / Rc ^ 2
+          - r * lapseSq Rc r * (lapseCoeffPrime Rc r / lapseCoeff Rc Ra r)) := by
+  simp [ricci, Fin.sum_univ_four, christoffelDeriv, christoffel_r_phph,
+    christoffel_th_phph, christoffel_ph_phph, christoffel_t_tr', christoffel_r_rr,
+    christoffel_th_thr, christoffel_ph_phr, christoffel_ph_phth, christoffel_t_tt,
+    christoffel_t_tht, christoffel_r_thr, christoffel_t_thth, christoffel_th_thth,
+    christoffel_ph_thth, christoffel_th_thph, christoffel_0_33, christoffel_0_30,
+    christoffel_0_31, christoffel_0_32, christoffel_1_30, christoffel_1_31,
+    christoffel_1_32, christoffel_2_30, christoffel_2_31, christoffel_2_32,
+    christoffel_3_30, christoffel_0_02, christoffel_0_03, christoffel_1_10,
+    christoffel_1_12, christoffel_1_13, christoffel_2_20, christoffel_2_00,
+    christoffel_3_00, christoffel_1_20, christoffel_1_23, christoffel_2_10,
+    christoffel_2_13, christoffel_0_21, christoffel_0_23, christoffel_3_20,
+    christoffel_3_21, christoffel_0_11, christoffel_2_11, christoffel_3_11,
+    deriv_mul_lapseSq, deriv_christoffel_th_phph_th, hRc, hr, h, hA, hsin]
+  field_simp
+  ring_nf
 
 end
