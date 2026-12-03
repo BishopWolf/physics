@@ -137,6 +137,10 @@ Measured on an AMD RX 570 (RADV POLARIS10, Vulkan 1.4.354) and on lavapipe
 | FLRW `k = 0.3` | `\\|K_ij + (a'/a)h_ij\\|`, `\\|trK + 3a'/a\\|`, `\\|(trK)² − K·K − 6(a'/a)²\\|`, `\\|2G_tt − ³R − (trK)² + K·K\\|` | — | `9.40e-7` |
 | Schwarzschild `M = 2`, `r ∈ [5, 5.75]` | `max\\|Ric\\|`, `K` | `1.93e-7, 1.05e-7 rel` | `1.91e-7, 1.02e-7 rel` |
 | Schwarzschild–de Sitter `Λ = −0.05` | `max\\|Ric − Λg\\|`, `K` | `1.83e-7, 7.51e-8 rel` | `1.80e-7, 8.56e-8 rel` |
+
+A dash marks a row added after the hardware run: those checks have only been
+measured on lavapipe, and their hardware column is not available.
+
 GLSL has no double-precision `sin`, so the metric's `sin²θ` is expanded in
 double around the float `sin`/`cos` of each lattice line's base angle.
 Evaluating `sin` in float directly would put a `1e-7` kink in `θ`, which the

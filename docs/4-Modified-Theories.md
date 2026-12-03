@@ -287,7 +287,8 @@ cosmological solutions.
 
 ### 4.11 Einstein–Cartan
 
-**Now.** Torsion and the Einstein–Cartan field equations.
+**Now.** Torsion, the algebraic Einstein–Cartan field equations and their
+vacuum solution.
 
 **Needs.** The spin-fluid coupling, the avoidance-of-singularity claim and the
 perturbation theory.
@@ -318,8 +319,9 @@ excluded: V1 is met, and the failure is exactly what V2 is for.
 ### 4.14 Galileon and Ostrogradsky
 
 **Now.** The one-dimensional total-derivative and shift structure, the
-degenerate velocity Hessian and the unbounded Hamiltonian, contrasted with a
-positive-definite kinetic term.
+degenerate velocity Hessian and the unbounded Hamiltonian. The contrast with a
+second-order theory, whose kinetic Hessian is invertible, is the point of the
+comparison and is stated rather than proved.
 
 **Needs.** The covariant Galileon action, its field equations and the
 Vainshtein screening solution.
