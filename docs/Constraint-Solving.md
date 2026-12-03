@@ -41,8 +41,9 @@ elliptic PDE · formal verification
 The Cauchy paper lists six layers between the present development and the
 Choquet–Bruhat–Geroch theorem. The second — Sobolev spaces and the constraint
 problem — is not a corollary of any curvature computation. It is a quasilinear
-elliptic system on a three-manifold, and it is the input the hyperbolic layer
-needs before existence can even be stated for arbitrary data.
+elliptic system on a three-manifold [5,6], and it is the input the hyperbolic
+layer needs before existence can even be stated for arbitrary data. The standard
+treatment of the conformal method is [3,4].
 
 Treating it inside the Cauchy paper would conflate two different bodies of
 analysis. This paper owns the elliptic layer; the Cauchy paper takes its result
@@ -68,10 +69,10 @@ $$8\bar\Delta\phi-\bar R\phi+|\sigma+\bar L\beta|^2_{\bar h}\,\phi^{-7}=0,
 \bar\nabla_j(\bar L\beta)^{ij}+\bar\nabla^j\sigma_{ij}
 =\tfrac23\phi^6\bar\nabla^i\tau .$$
 
-The first is the Lichnerowicz equation; the second is the momentum constraint,
-linear in $\beta$ for fixed $\phi$ and $\tau$. For constant mean curvature with
-a transverse $\sigma$ and no shift it reduces to the divergence equation of the
-shift-free form.
+The first is the Lichnerowicz equation [1]; the second is the momentum
+constraint [2], linear in $\beta$ for fixed $\phi$ and $\tau$. For constant mean
+curvature with a transverse $\sigma$ and no shift it reduces to the divergence
+equation of the shift-free form [3].
 
 ## 3. What the development already contains
 
@@ -89,8 +90,10 @@ shift-free form.
 | Conformal decomposition interface: $\phi$, $\beta$, $\sigma$, $\tau$ and both residual equations | stated, not solved |
 | $H^s$ interface on a compact manifold: norm, completeness, point evaluation and product bounds | hypotheses, not constructed |
 
-Every row is a statement at a point, on a chart, or an interface. None solves a
-boundary-value problem, and none constructs a global solution.
+Every row is a statement at a point, on a chart, or an interface. The Sobolev
+rows are stated for the constant-coefficient box and the interval [7], not on a
+manifold. None solves a boundary-value problem, and none constructs a global
+solution.
 
 ## 4. The interface
 
@@ -136,10 +139,10 @@ statements live there, with the statement that would close each one.
 
 ## 6. Relation to the other papers
 
-The first account supplies the tensor calculus and the exact solutions; the
-second supplies the constraint functionals, the chart data packaging and the
-hyperbolic roadmap; the third states the theorem that consumes them. This plan
-adds the conformal split and the $H^s$ interface, and it is layer C2 of that
+The first account [8] supplies the tensor calculus and the exact solutions; the
+second [9] supplies the constraint functionals, the chart data packaging and the
+hyperbolic roadmap; the third [10] states the theorem that consumes them. This
+plan adds the conformal split and the $H^s$ interface, and it is layer C2 of that
 third account. A solution of the system here would enter the theorem as its
 second layer and would not by itself prove Choquet--Bruhat--Geroch: hyperbolic
 existence and geometric maximality remain separate layers.

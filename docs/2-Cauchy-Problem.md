@@ -49,7 +49,7 @@ The account closes by naming what separates it from an existence theorem for
 arbitrary data: a general solution of the constraints (T9), a quasilinear
 existence theorem for non-symmetric data (T3), and propagation where the
 reduction is not explicit (T4). The layered decomposition of that gap is the
-third account's.
+third account's [6].
 
 **Keywords:** general relativity · Cauchy problem · ADM constraints ·
 wave equation · energy method · formal verification
@@ -62,7 +62,7 @@ The first account [3] answers questions of the form: *given this metric, what is
 its curvature, and does it solve this field equation?* That is solution theory.
 It is not existence theory. The statement that *arbitrary* constraint-satisfying
 initial data have a development is a theorem of quasilinear hyperbolic PDE
-theory, not a corollary of any curvature computation.
+theory [1], not a corollary of any curvature computation.
 
 This account isolates the initial-value problem, and it has a single goal: to
 say exactly what is established about it here. That decomposes into three
