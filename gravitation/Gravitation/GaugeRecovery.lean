@@ -445,7 +445,7 @@ lemma flrw_development_of_constraint_data (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠
         ∀ i j : Fin 4,
           einsteinTensor (flrwSpacetime a 0).metric (flrwSpacetime a 0).metricInv x i j +
             Λ * (flrwSpacetime a 0).metric x i j = 0) := by
-  obtain ⟨δ, hδ, z, hz0, hz⟩ := flrw_ivp_exists_in_ball Λ a₀ v₀ ha₀
+  obtain ⟨δ, hδ, z, hz0, hz⟩ := flrw_ivp_exists_in_ball Λ 0 a₀ v₀ ha₀
   have hne : ∀ t ∈ Ioo (-δ) δ, (z t).1 ≠ 0 :=
     fun t ht => flrwBall_first_ne a₀ v₀ ha₀ (hz t ht).2
   have hd1 : ∀ t ∈ Ioo (-δ) δ, HasDerivAt (fun s => (z s).1) (z t).2 t :=
@@ -453,19 +453,19 @@ lemma flrw_development_of_constraint_data (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠
       have h1 := (hz t ht).1.hasFDerivAt.fst.hasDerivAt
       simpa only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_fst',
         ContinuousLinearMap.toSpanSingleton_apply, one_smul, flrwField] using h1
-  have hd2 : ∀ t ∈ Ioo (-δ) δ, HasDerivAt (fun s => (z s).2) (flrwField Λ (z t)).2 t :=
+  have hd2 : ∀ t ∈ Ioo (-δ) δ, HasDerivAt (fun s => (z s).2) (flrwField Λ 0 (z t)).2 t :=
     fun t ht => by
       have h1 := (hz t ht).1.hasFDerivAt.snd.hasDerivAt
       simpa only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_snd',
         ContinuousLinearMap.toSpanSingleton_apply, one_smul] using h1
   have hevol : ∀ t ∈ Ioo (-δ) δ,
-      2 * (z t).1 * (flrwField Λ (z t)).2 + (z t).2 ^ 2 = Λ * (z t).1 ^ 2 :=
+      2 * (z t).1 * (flrwField Λ 0 (z t)).2 + (z t).2 ^ 2 = Λ * (z t).1 ^ 2 :=
     fun t ht => by
       have h1 := hne t ht
       simp only [flrwField]
       field_simp [h1]
       ring
-  refine ⟨δ, hδ, fun t => (z t).1, fun t => (z t).2, fun t => (flrwField Λ (z t)).2,
+  refine ⟨δ, hδ, fun t => (z t).1, fun t => (z t).2, fun t => (flrwField Λ 0 (z t)).2,
     by simp [hz0], by simp [hz0], fun t ht => ⟨hne t ht, hd1 t ht, hd2 t ht, hevol t ht⟩,
     fun x hx0 hr hsin i j => ?_⟩
   exact flrw_full_einstein_of_reduced _ _ _ Λ δ hδ (fun t ht => hne t ht)

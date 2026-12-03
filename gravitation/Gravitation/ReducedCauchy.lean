@@ -37,12 +37,13 @@ gauge condition:
    `ReducedLocalExistenceCertificate (linearizedBoxReducedProblem I)` using
    `WaveUniqueness3D.wave_zero_of_zero_data3D` and `Linearized.ttWave_waveGauge`,
    accompanied by the nontrivial `ttWave_reduced_solution`.
-4. **Nonlinear 4D flat FLRW reduced Einstein Cauchy problem**:
+4. **Nonlinear 4D FLRW reduced Einstein Cauchy problem with spatial curvature**:
    `flrw_reducedLocalExistence` inhabits
-   `ReducedLocalExistenceCertificate (flrwReducedProblem Λ a₀ v₀ ha₀)` for the
-   second-order Einstein–Friedmann evolution equation `2 a a'' + (a')² = Λ a²`
-   via Mathlib's Picard–Lindelöf local existence (`ContDiffAt`) and
-   uniqueness (`ODE_solution_unique_of_mem_Ioo`).
+   `ReducedLocalExistenceCertificate (flrwReducedProblem Λ k a₀ v₀ ha₀)` for the
+   second-order Einstein–Friedmann evolution equation
+   `2 a a'' + (a')² + k = Λ a²` with spatial curvature `k` via Mathlib's
+   Picard–Lindelöf local existence (`ContDiffAt`) and uniqueness
+   (`ODE_solution_unique_of_mem_Ioo`).
 
 Scope boundary: this proves reduced local existence and uniqueness for the 3D
 linear wave-gauge system on a box and for the nonlinear 4D FLRW reduced
@@ -59,15 +60,15 @@ hyperbolic theorem without symmetry.
 - `linearizedBox_reducedLocalExistence`, `ttWave_reduced_solution` : the
   certificate for the linearized 3D wave-gauge system, with a nontrivial
   transverse-traceless solution.
-- `flrw_reducedLocalExistence` : the certificate for the nonlinear 4D flat
-  FLRW reduced Einstein ODE.
+- `flrw_reducedLocalExistence` : the certificate for the nonlinear 4D FLRW
+  reduced Einstein ODE, for any spatial curvature `k`.
 
 ## iii. Table of contents
 
 - A. Directional 3D plane waves and superposition
 - B. Nonlinear harmonic (wave) gauge condition
 - C. Linearized 3D wave-gauge reduced Cauchy problem on a box
-- D. Nonlinear 4D flat FLRW reduced Einstein Cauchy problem
+- D. Nonlinear 4D FLRW reduced Einstein Cauchy problem with spatial curvature
 
 ## iv. References
 
@@ -685,24 +686,26 @@ lemma ttWave_reduced_solution (hPlus hCross : ℝ) (f f' f'' : ℝ → ℝ)
     rw [hlhs, hsub]
     simp [Linearized.ttWave]
 
-/-! ## D. Nonlinear 4D flat FLRW reduced Einstein Cauchy problem -/
+/-! ## D. Nonlinear 4D FLRW reduced Einstein Cauchy problem with spatial curvature -/
 
 /-- Autonomous first-order ODE vector field on `ℝ × ℝ` equivalent to the
-reduced 4D flat FLRW Einstein evolution equation
-`2 a a'' + (a')² = Λ a²` (`G_{11} + Λ g_{11} = 0`):
-`(a, v) ↦ (v, (Λ a² - v²) / (2 a))`. -/
-noncomputable def flrwField (Λ : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
-  (p.2, (Λ * p.1 ^ 2 - p.2 ^ 2) / (2 * p.1))
+reduced FLRW Einstein evolution equation `2 a a'' + (a')² + k = Λ a²`
+(`G_{11} + Λ g_{11} = 0` for spatial curvature `k`):
+`(a, v) ↦ (v, (Λ a² - v² - k) / (2 a))`.  The flat case is `k = 0`. -/
+noncomputable def flrwField (Λ k : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
+  (p.2, (Λ * p.1 ^ 2 - p.2 ^ 2 - k) / (2 * p.1))
 
-lemma contDiffAt_flrwField (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
-    ContDiffAt ℝ 1 (flrwField Λ) (a₀, v₀) := by
+lemma contDiffAt_flrwField (Λ k a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
+    ContDiffAt ℝ 1 (flrwField Λ k) (a₀, v₀) := by
   have h1 : ContDiffAt ℝ 1 (fun p : ℝ × ℝ => p.2) (a₀, v₀) := contDiffAt_snd
-  have hnum : ContDiffAt ℝ 1 (fun p : ℝ × ℝ => Λ * p.1 ^ 2 - p.2 ^ 2) (a₀, v₀) :=
-    (contDiffAt_const.mul (contDiffAt_fst.pow 2)).sub (contDiffAt_snd.pow 2)
+  have hnum : ContDiffAt ℝ 1
+      (fun p : ℝ × ℝ => Λ * p.1 ^ 2 - p.2 ^ 2 - k) (a₀, v₀) :=
+    ((contDiffAt_const.mul (contDiffAt_fst.pow 2)).sub
+      (contDiffAt_snd.pow 2)).sub contDiffAt_const
   have hden : ContDiffAt ℝ 1 (fun p : ℝ × ℝ => 2 * p.1) (a₀, v₀) :=
     contDiffAt_const.mul contDiffAt_fst
   have hdiv : ContDiffAt ℝ 1
-      (fun p : ℝ × ℝ => (Λ * p.1 ^ 2 - p.2 ^ 2) / (2 * p.1)) (a₀, v₀) :=
+      (fun p : ℝ × ℝ => (Λ * p.1 ^ 2 - p.2 ^ 2 - k) / (2 * p.1)) (a₀, v₀) :=
     hnum.div hden (mul_ne_zero two_ne_zero ha₀)
   exact h1.prodMk hdiv
 
@@ -733,13 +736,13 @@ lemma flrwBall_first_ne (a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0)
   have ha_pos : 0 < |a₀| := abs_pos.mpr ha₀
   linarith
 
-/-- Elementary explicit Lipschitz constant for `flrwField Λ` on
+/-- Elementary explicit Lipschitz constant for `flrwField Λ k` on
 `closedBall (a₀, v₀) (|a₀| / 2)`. -/
-lemma flrwField_lipschitzOn (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
-    ∃ K : ℝ≥0, LipschitzOnWith K (flrwField Λ) (closedBall (a₀, v₀) (|a₀| / 2)) := by
+lemma flrwField_lipschitzOn (Λ k a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
+    ∃ K : ℝ≥0, LipschitzOnWith K (flrwField Λ k) (closedBall (a₀, v₀) (|a₀| / 2)) := by
   let L0 : ℝ := 1 +
     (|Λ| * (3 * |a₀| / 2) ^ 2 + (|v₀| + |a₀| / 2) ^ 2 +
-      2 * (3 * |a₀| / 2) * (|v₀| + |a₀| / 2)) / (|a₀| ^ 2 / 2)
+      2 * (3 * |a₀| / 2) * (|v₀| + |a₀| / 2) + |k|) / (|a₀| ^ 2 / 2)
   have hL0_nn : 0 ≤ L0 := by
     dsimp [L0]
     positivity
@@ -757,9 +760,10 @@ lemma flrwField_lipschitzOn (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
     nlinarith [abs_nonneg p.1, abs_nonneg q.1]
   have hden_pos : 0 < |a₀| ^ 2 / 2 := by positivity
   have hd_pos : 0 < |2 * p.1 * q.1| := lt_of_lt_of_le hden_pos hden_lb
-  have hdiff2 : (Λ * p.1 ^ 2 - p.2 ^ 2) / (2 * p.1) - (Λ * q.1 ^ 2 - q.2 ^ 2) / (2 * q.1) =
+  have hdiff2 : (Λ * p.1 ^ 2 - p.2 ^ 2 - k) / (2 * p.1) -
+      (Λ * q.1 ^ 2 - q.2 ^ 2 - k) / (2 * q.1) =
       (Λ * p.1 * q.1 * (p.1 - q.1) + p.2 ^ 2 * (p.1 - q.1) -
-        p.1 * (p.2 + q.2) * (p.2 - q.2)) / (2 * p.1 * q.1) := by
+        p.1 * (p.2 + q.2) * (p.2 - q.2) + k * (p.1 - q.1)) / (2 * p.1 * q.1) := by
     field_simp [hp1_ne, hq1_ne]
     ring
   let d : ℝ := dist p q
@@ -768,10 +772,10 @@ lemma flrwField_lipschitzOn (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
   have hd2 : |p.2 - q.2| ≤ d := by
     simp [d, dist_eq_norm, Prod.norm_def, Real.norm_eq_abs]
   have hnum_le : |Λ * p.1 * q.1 * (p.1 - q.1) + p.2 ^ 2 * (p.1 - q.1) -
-      p.1 * (p.2 + q.2) * (p.2 - q.2)| ≤
+      p.1 * (p.2 + q.2) * (p.2 - q.2) + k * (p.1 - q.1)| ≤
       (|Λ| * (3 * |a₀| / 2) ^ 2 + (|v₀| + |a₀| / 2) ^ 2 +
-        2 * (3 * |a₀| / 2) * (|v₀| + |a₀| / 2)) * d := by
-    have htri1 : |Λ * p.1 * q.1 * (p.1 - q.1) + p.2 ^ 2 * (p.1 - q.1) -
+        2 * (3 * |a₀| / 2) * (|v₀| + |a₀| / 2) + |k|) * d := by
+    have htri0 : |Λ * p.1 * q.1 * (p.1 - q.1) + p.2 ^ 2 * (p.1 - q.1) -
         p.1 * (p.2 + q.2) * (p.2 - q.2)| ≤
         |Λ * p.1 * q.1 * (p.1 - q.1)| + |p.2 ^ 2 * (p.1 - q.1)| +
           |p.1 * (p.2 + q.2) * (p.2 - q.2)| := by
@@ -780,6 +784,15 @@ lemma flrwField_lipschitzOn (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
           ≤ |Λ * p.1 * q.1 * (p.1 - q.1) + p.2 ^ 2 * (p.1 - q.1)| +
             |p.1 * (p.2 + q.2) * (p.2 - q.2)| := abs_sub _ _
         _ ≤ _ := add_le_add (abs_add_le _ _) le_rfl
+    have htri1 : |Λ * p.1 * q.1 * (p.1 - q.1) + p.2 ^ 2 * (p.1 - q.1) -
+        p.1 * (p.2 + q.2) * (p.2 - q.2) + k * (p.1 - q.1)| ≤
+        |Λ * p.1 * q.1 * (p.1 - q.1)| + |p.2 ^ 2 * (p.1 - q.1)| +
+          |p.1 * (p.2 + q.2) * (p.2 - q.2)| + |k * (p.1 - q.1)| := by
+      calc |Λ * p.1 * q.1 * (p.1 - q.1) + p.2 ^ 2 * (p.1 - q.1) -
+            p.1 * (p.2 + q.2) * (p.2 - q.2) + k * (p.1 - q.1)|
+          ≤ |Λ * p.1 * q.1 * (p.1 - q.1) + p.2 ^ 2 * (p.1 - q.1) -
+              p.1 * (p.2 + q.2) * (p.2 - q.2)| + |k * (p.1 - q.1)| := abs_add_le _ _
+        _ ≤ _ := add_le_add htri0 le_rfl
     have ht1 : |Λ * p.1 * q.1 * (p.1 - q.1)| ≤ |Λ| * (3 * |a₀| / 2) ^ 2 * d := by
       rw [abs_mul, abs_mul, abs_mul]
       have hpq : |p.1| * |q.1| ≤ (3 * |a₀| / 2) ^ 2 := by
@@ -802,27 +815,30 @@ lemma flrwField_lipschitzOn (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
         have := mul_le_mul hp1_ub hsum (abs_nonneg _) (by positivity)
         linarith
       exact mul_le_mul hprod hd2 (abs_nonneg _) (by positivity)
+    have htk : |k * (p.1 - q.1)| ≤ |k| * d := by
+      rw [abs_mul]
+      exact mul_le_mul_of_nonneg_left hd1 (abs_nonneg k)
     linarith
-  have hcomp2 : |(flrwField Λ p).2 - (flrwField Λ q).2| ≤ L0 * d := by
+  have hcomp2 : |(flrwField Λ k p).2 - (flrwField Λ k q).2| ≤ L0 * d := by
     simp only [flrwField]
     rw [hdiff2, abs_div]
     have hstep1 : |Λ * p.1 * q.1 * (p.1 - q.1) + p.2 ^ 2 * (p.1 - q.1) -
-          p.1 * (p.2 + q.2) * (p.2 - q.2)| / |2 * p.1 * q.1| ≤
+          p.1 * (p.2 + q.2) * (p.2 - q.2) + k * (p.1 - q.1)| / |2 * p.1 * q.1| ≤
         (|Λ| * (3 * |a₀| / 2) ^ 2 + (|v₀| + |a₀| / 2) ^ 2 +
-          2 * (3 * |a₀| / 2) * (|v₀| + |a₀| / 2)) * d / (|a₀| ^ 2 / 2) :=
+          2 * (3 * |a₀| / 2) * (|v₀| + |a₀| / 2) + |k|) * d / (|a₀| ^ 2 / 2) :=
       div_le_div₀ (by positivity) hnum_le hden_pos hden_lb
     have hstep2 : (|Λ| * (3 * |a₀| / 2) ^ 2 + (|v₀| + |a₀| / 2) ^ 2 +
-          2 * (3 * |a₀| / 2) * (|v₀| + |a₀| / 2)) * d / (|a₀| ^ 2 / 2) ≤ L0 * d := by
+          2 * (3 * |a₀| / 2) * (|v₀| + |a₀| / 2) + |k|) * d / (|a₀| ^ 2 / 2) ≤ L0 * d := by
       have heq : L0 * d = d + ((|Λ| * (3 * |a₀| / 2) ^ 2 + (|v₀| + |a₀| / 2) ^ 2 +
-          2 * (3 * |a₀| / 2) * (|v₀| + |a₀| / 2)) * d / (|a₀| ^ 2 / 2)) := by
+          2 * (3 * |a₀| / 2) * (|v₀| + |a₀| / 2) + |k|) * d / (|a₀| ^ 2 / 2)) := by
         dsimp [L0]; ring
       rw [heq]
       linarith [dist_nonneg (x := p) (y := q)]
     exact le_trans hstep1 hstep2
-  have hcomp1 : |(flrwField Λ p).1 - (flrwField Λ q).1| ≤ L0 * d := by
+  have hcomp1 : |(flrwField Λ k p).1 - (flrwField Λ k q).1| ≤ L0 * d := by
     simp only [flrwField]
     have hadd_nn : 0 ≤ (|Λ| * (3 * |a₀| / 2) ^ 2 + (|v₀| + |a₀| / 2) ^ 2 +
-        2 * (3 * |a₀| / 2) * (|v₀| + |a₀| / 2)) / (|a₀| ^ 2 / 2) := by
+        2 * (3 * |a₀| / 2) * (|v₀| + |a₀| / 2) + |k|) / (|a₀| ^ 2 / 2) := by
       positivity
     have h1 : 1 ≤ L0 := by
       dsimp [L0]
@@ -832,17 +848,18 @@ lemma flrwField_lipschitzOn (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
   simp only [Real.norm_eq_abs]
   exact max_le hcomp1 hcomp2
 
-/-- Local existence for the nonlinear 4D flat FLRW reduced ODE inside a safe
+/-- Local existence for the nonlinear 4D FLRW reduced ODE with spatial
+curvature `k` inside a safe
 non-degenerate ball around `(a₀, v₀)`. -/
-lemma flrw_ivp_exists_in_ball (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
+lemma flrw_ivp_exists_in_ball (Λ k a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
     ∃ δ > 0, ∃ z : ℝ → ℝ × ℝ, z 0 = (a₀, v₀) ∧
       ∀ t ∈ Ioo (-δ) δ,
-        HasDerivAt z (flrwField Λ (z t)) t ∧
+        HasDerivAt z (flrwField Λ k (z t)) t ∧
         z t ∈ closedBall (a₀, v₀) (|a₀| / 2) := by
-  have hf := contDiffAt_flrwField Λ a₀ v₀ ha₀
+  have hf := contDiffAt_flrwField Λ k a₀ v₀ ha₀
   obtain ⟨z, hz0, ε, hε, hz⟩ :=
     hf.exists_forall_mem_closedBall_exists_eq_forall_mem_Ioo_hasDerivAt₀ 0
-  have hz' : ∀ t ∈ Ioo (-ε) ε, HasDerivAt z (flrwField Λ (z t)) t := by
+  have hz' : ∀ t ∈ Ioo (-ε) ε, HasDerivAt z (flrwField Λ k (z t)) t := by
     intro t ht
     exact hz t (by simpa using ht)
   have hcont : ContinuousAt z 0 :=
@@ -864,57 +881,59 @@ lemma flrw_ivp_exists_in_ball (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
       lt_of_lt_of_le ht.2 (min_le_right _ _)⟩
   exact ⟨hz' t htε, hball htd1⟩
 
-/-- Chosen local existence radius for the flat FLRW reduced Cauchy problem. -/
-noncomputable def flrwLocalRadius (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) : ℝ :=
-  Classical.choose (flrw_ivp_exists_in_ball Λ a₀ v₀ ha₀)
+/-- Chosen local existence radius for the FLRW reduced Cauchy problem with
+spatial curvature `k`. -/
+noncomputable def flrwLocalRadius (Λ k a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) : ℝ :=
+  Classical.choose (flrw_ivp_exists_in_ball Λ k a₀ v₀ ha₀)
 
-lemma flrwLocalRadius_pos (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
-    0 < flrwLocalRadius Λ a₀ v₀ ha₀ :=
-  (Classical.choose_spec (flrw_ivp_exists_in_ball Λ a₀ v₀ ha₀)).1
+lemma flrwLocalRadius_pos (Λ k a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
+    0 < flrwLocalRadius Λ k a₀ v₀ ha₀ :=
+  (Classical.choose_spec (flrw_ivp_exists_in_ball Λ k a₀ v₀ ha₀)).1
 
-/-- A curve `(a, a')` on `Ioo (-δ) δ` solving the nonlinear flat FLRW reduced
-Einstein ODE `2 a a'' + (a')² = Λ a²`. -/
+/-- A curve `(a, a')` on `Ioo (-δ) δ` solving the nonlinear FLRW reduced
+Einstein ODE `2 a a'' + (a')² + k = Λ a²`. -/
 @[ext]
 structure FLRWReducedSol (δ : ℝ) where
   /-- The scale factor and its derivative along the interval `Ioo (-δ) δ`. -/
   val : {t : ℝ // t ∈ Ioo (-δ) δ} → ℝ × ℝ
 
-/-- The nonlinear 4D flat FLRW reduced Einstein Cauchy problem packaged as a
-`ReducedCauchyProblem`. -/
-noncomputable def flrwReducedProblem (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
+/-- The nonlinear 4D FLRW reduced Einstein Cauchy problem with spatial
+curvature `k`, packaged as a `ReducedCauchyProblem`. -/
+noncomputable def flrwReducedProblem (Λ k a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
     ReducedCauchyProblem minkowskiChart where
   data := minkowskiChartInitialData
-  Solution := FLRWReducedSol (flrwLocalRadius Λ a₀ v₀ ha₀)
+  Solution := FLRWReducedSol (flrwLocalRadius Λ k a₀ v₀ ha₀)
   IsSolution := fun u =>
     ∃ z : ℝ → ℝ × ℝ,
-      (∀ t (ht : t ∈ Ioo (-flrwLocalRadius Λ a₀ v₀ ha₀) (flrwLocalRadius Λ a₀ v₀ ha₀)),
+      (∀ t (ht : t ∈ Ioo (-flrwLocalRadius Λ k a₀ v₀ ha₀) (flrwLocalRadius Λ k a₀ v₀ ha₀)),
         u.val ⟨t, ht⟩ = z t ∧
-        HasDerivAt z (flrwField Λ (z t)) t ∧
+        HasDerivAt z (flrwField Λ k (z t)) t ∧
         z t ∈ closedBall (a₀, v₀) (|a₀| / 2))
   HasCauchyData := fun u =>
-    u.val ⟨0, ⟨neg_lt_zero.mpr (flrwLocalRadius_pos Λ a₀ v₀ ha₀),
-      flrwLocalRadius_pos Λ a₀ v₀ ha₀⟩⟩ = (a₀, v₀)
+    u.val ⟨0, ⟨neg_lt_zero.mpr (flrwLocalRadius_pos Λ k a₀ v₀ ha₀),
+      flrwLocalRadius_pos Λ k a₀ v₀ ha₀⟩⟩ = (a₀, v₀)
   IsWaveGauge := fun u =>
-    ∀ t (ht : t ∈ Ioo (-flrwLocalRadius Λ a₀ v₀ ha₀) (flrwLocalRadius Λ a₀ v₀ ha₀)),
+    ∀ t (ht : t ∈ Ioo (-flrwLocalRadius Λ k a₀ v₀ ha₀) (flrwLocalRadius Λ k a₀ v₀ ha₀)),
       (u.val ⟨t, ht⟩).1 ≠ 0
 
-/-- **Certificate for the nonlinear 4D flat FLRW reduced Einstein system**:
+/-- **Certificate for the nonlinear 4D FLRW reduced Einstein system** with
+spatial curvature `k`:
 inhabits `ReducedLocalExistenceCertificate` via Mathlib's Picard–Lindelöf
 existence (`ContDiffAt.exists_forall_mem_closedBall_exists_eq_forall_mem_Ioo_hasDerivAt₀`)
 and uniqueness (`ODE_solution_unique_of_mem_Ioo`) with an explicit Lipschitz
 bound on the FLRW phase-space vector field. -/
-lemma flrw_reducedLocalExistence (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
-    ReducedLocalExistenceCertificate (flrwReducedProblem Λ a₀ v₀ ha₀) where
+lemma flrw_reducedLocalExistence (Λ k a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
+    ReducedLocalExistenceCertificate (flrwReducedProblem Λ k a₀ v₀ ha₀) where
   local_existence := by
-    have hspec := (Classical.choose_spec (flrw_ivp_exists_in_ball Λ a₀ v₀ ha₀)).2
+    have hspec := (Classical.choose_spec (flrw_ivp_exists_in_ball Λ k a₀ v₀ ha₀)).2
     rcases hspec with ⟨z, hz0, hz⟩
-    let δ := flrwLocalRadius Λ a₀ v₀ ha₀
+    let δ := flrwLocalRadius Λ k a₀ v₀ ha₀
     refine ⟨⟨fun t => z t.1⟩, ⟨z, fun t ht => ⟨rfl, hz t ht⟩⟩, hz0, fun t ht => ?_⟩
     exact flrwBall_first_ne a₀ v₀ ha₀ (hz t ht).2
   local_uniqueness := fun u v ⟨z₁, hz₁⟩ ⟨z₂, hz₂⟩ hu₀ hv₀ => by
-    obtain ⟨K, hK⟩ := flrwField_lipschitzOn Λ a₀ v₀ ha₀
-    let δ := flrwLocalRadius Λ a₀ v₀ ha₀
-    have hδ : 0 < δ := flrwLocalRadius_pos Λ a₀ v₀ ha₀
+    obtain ⟨K, hK⟩ := flrwField_lipschitzOn Λ k a₀ v₀ ha₀
+    let δ := flrwLocalRadius Λ k a₀ v₀ ha₀
+    have hδ : 0 < δ := flrwLocalRadius_pos Λ k a₀ v₀ ha₀
     have ht0 : (0 : ℝ) ∈ Ioo (-δ) δ := ⟨neg_lt_zero.mpr hδ, hδ⟩
     have heq0 : z₁ 0 = z₂ 0 := by
       have h1 := (hz₁ 0 ht0).1
@@ -931,23 +950,24 @@ lemma flrw_reducedLocalExistence (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
     funext t
     rw [(hz₁ t.1 t.2).1, (hz₂ t.1 t.2).1, heq t.2]
 
-/-- **Uniqueness of flat FLRW reduced solutions in the same gauge**: two
-phase-space curves `(a, a')` solving the reduced Einstein evolution equation
-`2 a a'' + (a')² = Λ a²` on a common interval, staying in the safe ball around
-the shared initial point `(a₀, v₀)` and agreeing there at `t = 0`, coincide on
-the interval.  This is the uniqueness clause of the flat-FLRW instance of the
-reduced Cauchy acceptance criterion. -/
-lemma flrw_reduced_unique {δ : ℝ} (hδ : 0 < δ) (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0)
+/-- **Uniqueness of FLRW reduced solutions in the same gauge**, for any spatial
+curvature `k`: two phase-space curves `(a, a')` solving the reduced Einstein
+evolution equation `2 a a'' + (a')² + k = Λ a²` on a common interval, staying
+in the safe ball around the shared initial point `(a₀, v₀)` and agreeing there
+at `t = 0`, coincide on the interval.  This is the uniqueness clause of the
+FLRW instance of the reduced Cauchy acceptance criterion, curved slicings
+included. -/
+lemma flrw_reduced_unique {δ : ℝ} (hδ : 0 < δ) (Λ k a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0)
     {a₁ a₁' a₂ a₂' : ℝ → ℝ}
     (h₁ : ∀ t ∈ Ioo (-δ) δ,
-      HasDerivAt (fun s => (a₁ s, a₁' s)) (flrwField Λ (a₁ t, a₁' t)) t ∧
+      HasDerivAt (fun s => (a₁ s, a₁' s)) (flrwField Λ k (a₁ t, a₁' t)) t ∧
         (a₁ t, a₁' t) ∈ closedBall (a₀, v₀) (|a₀| / 2))
     (h₂ : ∀ t ∈ Ioo (-δ) δ,
-      HasDerivAt (fun s => (a₂ s, a₂' s)) (flrwField Λ (a₂ t, a₂' t)) t ∧
+      HasDerivAt (fun s => (a₂ s, a₂' s)) (flrwField Λ k (a₂ t, a₂' t)) t ∧
         (a₂ t, a₂' t) ∈ closedBall (a₀, v₀) (|a₀| / 2))
     (h0 : (a₁ 0, a₁' 0) = (a₂ 0, a₂' 0)) :
     ∀ t ∈ Ioo (-δ) δ, a₁ t = a₂ t := by
-  obtain ⟨K, hK⟩ := flrwField_lipschitzOn Λ a₀ v₀ ha₀
+  obtain ⟨K, hK⟩ := flrwField_lipschitzOn Λ k a₀ v₀ ha₀
   have ht0 : (0 : ℝ) ∈ Ioo (-δ) δ := ⟨neg_lt_zero.mpr hδ, hδ⟩
   have heq : EqOn (fun s => (a₁ s, a₁' s)) (fun s => (a₂ s, a₂' s)) (Ioo (-δ) δ) :=
     ODE_solution_unique_of_mem_Ioo (fun _ _ => hK) ht0 h₁ h₂ h0
