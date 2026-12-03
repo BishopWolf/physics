@@ -24,7 +24,11 @@ takes the trace `R = 6/Rc² - 3√a/(A Rc²)` and contracts `G = Ric - ½Rg` at
 `(t,t)` and `(r,r)`, giving `G_tt = 3A²/Rc²` and
 `G_rr = (√a/A - 1)/(Rc² a)`. Read through the Einstein equations those say
 that the density is the constant `3/(8πRc²)` and that the pressure, which is
-`(√a/A - 1)/(8πRc²)`, falls to zero at `r = Ra`.
+`(√a/A - 1)/(8πRc²)`, falls to zero at `r = Ra`. Finally the four equations are
+put in the form `G_ij = 8πT_ij` against an explicit perfect-fluid stress-energy
+tensor at rest in these coordinates, at all ten independent components: the
+angular equation gives the same pressure as the radial one, which is hydrostatic
+balance, and the six mixed equations have zero on both sides.
 
 ## A. The metric
 
@@ -1357,6 +1361,38 @@ lemma einstein_rr (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
     ricci_rr Rc Ra t r θ φ hRc hr h hA hsin]
   field_simp [hRc, hr, ne_of_gt h, hs0, hA, hsin] <;> ring_nf <;> nlinarith [ha, h]
 
+/-- The `(θ,θ)` component of the Einstein tensor is `r²(√a/A - 1)/R_c²`, which is
+`8πp r²` for the same pressure the radial component gives: the angular and
+radial field equations agree, which is hydrostatic balance. -/
+lemma einstein_thth (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0) (hsin : Real.sin θ ≠ 0) :
+    einstein Rc Ra t r θ φ 2 2
+      = (Real.sqrt (lapseSq Rc r) / lapseCoeff Rc Ra r - 1) * r ^ 2 / Rc ^ 2 := by
+  have hs0 : Real.sqrt (lapseSq Rc r) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 h)
+  have ha : Real.sqrt (lapseSq Rc r) * Real.sqrt (lapseSq Rc r) = lapseSq Rc r :=
+    Real.mul_self_sqrt (le_of_lt h)
+  have hg : interiorMetric Rc Ra t r θ φ 2 2 = r ^ 2 := by
+    simp [interiorMetric]
+  simp only [einstein, hg, ricciScalar_eq Rc Ra t r θ φ hRc hr h hA hsin,
+    ricci_thth Rc Ra t r θ φ hRc hr h hA hsin]
+  field_simp [hRc, hr, ne_of_gt h, hs0, hA, hsin] <;> ring_nf <;> nlinarith [ha, h]
+
+/-- The `(φ,φ)` component is `sin²θ` times the `(θ,θ)` one, as the symmetry of
+the metric forces. -/
+lemma einstein_phph (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0) (hsin : Real.sin θ ≠ 0) :
+    einstein Rc Ra t r θ φ 3 3
+      = Real.sin θ ^ 2 * ((Real.sqrt (lapseSq Rc r) / lapseCoeff Rc Ra r - 1)
+          * r ^ 2 / Rc ^ 2) := by
+  have hs0 : Real.sqrt (lapseSq Rc r) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 h)
+  have ha : Real.sqrt (lapseSq Rc r) * Real.sqrt (lapseSq Rc r) = lapseSq Rc r :=
+    Real.mul_self_sqrt (le_of_lt h)
+  have hg : interiorMetric Rc Ra t r θ φ 3 3 = r ^ 2 * Real.sin θ ^ 2 := by
+    simp [interiorMetric]
+  simp only [einstein, hg, ricciScalar_eq Rc Ra t r θ φ hRc hr h hA hsin,
+    ricci_phph Rc Ra t r θ φ hRc hr h hA hsin, lapseCoeffPrime]
+  field_simp [hRc, hr, ne_of_gt h, hs0, hA, hsin] <;> ring_nf <;> nlinarith [ha, h]
+
 /-- At `r = Ra` the lapse coefficient equals `√a`, so the pressure vanishes
 there: the interior joins the vacuum exterior with zero pressure, which is what
 fixes the surface radius. -/
@@ -1371,5 +1407,143 @@ lemma einstein_rr_surface (Rc Ra t φ : ℝ) (hRc : Rc ≠ 0) (hRa : Ra ≠ 0)
   have hs0 : Real.sqrt (lapseSq Rc Ra) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 h)
   field_simp
   ring
+
+/-! ### B.11. The field equations
+
+With the density and the pressure read off the components above, the four
+independent components of `G` are `8π` times those of the stress-energy tensor
+of a perfect fluid at rest in these coordinates, and the six mixed components
+vanish on both sides. That is `G = 8πT` componentwise for the interior. -/
+
+/-- The density of the incompressible interior, `ρ = 3/(8πR_c²)`. -/
+def interiorDensity (Rc : ℝ) : ℝ := 3 / (8 * Real.pi * Rc ^ 2)
+
+/-- The pressure, `p = (√a/A - 1)/(8πR_c²)`, which vanishes at `r = Ra`. -/
+def interiorPressure (Rc Ra r : ℝ) : ℝ :=
+  (Real.sqrt (lapseSq Rc r) / lapseCoeff Rc Ra r - 1) / (8 * Real.pi * Rc ^ 2)
+
+/-- The four-velocity of the fluid at rest in the areal coordinates, `u_t = -A`
+and the other components zero. -/
+def interiorFourVelocity (Rc Ra r : ℝ) (i : Fin 4) : ℝ :=
+  if i = 0 then -lapseCoeff Rc Ra r else 0
+
+/-- The stress-energy tensor `T_{ij} = (ρ + p) u_i u_j + p g_{ij}` of that fluid. -/
+def interiorStressEnergy (Rc Ra t r θ φ : ℝ) (i j : Fin 4) : ℝ :=
+  (interiorDensity Rc + interiorPressure Rc Ra r)
+      * interiorFourVelocity Rc Ra r i * interiorFourVelocity Rc Ra r j
+    + interiorPressure Rc Ra r * interiorMetric Rc Ra t r θ φ i j
+
+/-- `T_tt = ρ A²`. -/
+lemma interiorStressEnergy_tt (Rc Ra t r θ φ : ℝ) (hA : lapseCoeff Rc Ra r ≠ 0) :
+    interiorStressEnergy Rc Ra t r θ φ 0 0
+      = interiorDensity Rc * lapseCoeff Rc Ra r ^ 2 := by
+  simp [interiorStressEnergy, interiorFourVelocity, interiorMetric]
+  field_simp [Real.pi_ne_zero] <;> ring
+
+/-- `T_rr = p/a`. -/
+lemma interiorStressEnergy_rr (Rc Ra t r θ φ : ℝ) (h : lapseSq Rc r ≠ 0) :
+    interiorStressEnergy Rc Ra t r θ φ 1 1
+      = interiorPressure Rc Ra r / lapseSq Rc r := by
+  simp [interiorStressEnergy, interiorFourVelocity, interiorMetric, lapseSq]
+  field_simp [Real.pi_ne_zero] <;> ring
+
+/-- `T_θθ = p r²`. -/
+lemma interiorStressEnergy_thth (Rc Ra t r θ φ : ℝ) :
+    interiorStressEnergy Rc Ra t r θ φ 2 2
+      = interiorPressure Rc Ra r * r ^ 2 := by
+  simp [interiorStressEnergy, interiorFourVelocity, interiorMetric]
+
+/-- `T_φφ = p r² sin²θ`. -/
+lemma interiorStressEnergy_phph (Rc Ra t r θ φ : ℝ) :
+    interiorStressEnergy Rc Ra t r θ φ 3 3
+      = interiorPressure Rc Ra r * (r ^ 2 * Real.sin θ ^ 2) := by
+  simp [interiorStressEnergy, interiorFourVelocity, interiorMetric]
+
+/-- The `(t,t)` field equation `G_tt = 8πT_tt`. -/
+lemma einstein_field_tt (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0) (hsin : Real.sin θ ≠ 0) :
+    einstein Rc Ra t r θ φ 0 0
+      = 8 * Real.pi * interiorStressEnergy Rc Ra t r θ φ 0 0 := by
+  rw [einstein_tt Rc Ra t r θ φ hRc hr h hA hsin,
+    interiorStressEnergy_tt Rc Ra t r θ φ hA]
+  simp only [interiorDensity]
+  field_simp [Real.pi_ne_zero] <;> ring
+
+/-- The `(r,r)` field equation `G_rr = 8πT_rr`. -/
+lemma einstein_field_rr (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0) (hsin : Real.sin θ ≠ 0) :
+    einstein Rc Ra t r θ φ 1 1
+      = 8 * Real.pi * interiorStressEnergy Rc Ra t r θ φ 1 1 := by
+  have hne : lapseSq Rc r ≠ 0 := ne_of_gt h
+  rw [einstein_rr Rc Ra t r θ φ hRc hr h hA hsin,
+    interiorStressEnergy_rr Rc Ra t r θ φ hne]
+  simp only [interiorPressure]
+  field_simp [Real.pi_ne_zero] <;> ring
+
+/-- The `(θ,θ)` field equation `G_θθ = 8πT_θθ`; this is the separate equation
+that the pressure must satisfy, and it gives the same pressure. -/
+lemma einstein_field_thth (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0) (hsin : Real.sin θ ≠ 0) :
+    einstein Rc Ra t r θ φ 2 2
+      = 8 * Real.pi * interiorStressEnergy Rc Ra t r θ φ 2 2 := by
+  rw [einstein_thth Rc Ra t r θ φ hRc hr h hA hsin,
+    interiorStressEnergy_thth Rc Ra t r θ φ]
+  simp only [interiorPressure]
+  field_simp [Real.pi_ne_zero] <;> ring
+
+/-- The `(φ,φ)` field equation `G_φφ = 8πT_φφ`. -/
+lemma einstein_field_phph (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0) (hsin : Real.sin θ ≠ 0) :
+    einstein Rc Ra t r θ φ 3 3
+      = 8 * Real.pi * interiorStressEnergy Rc Ra t r θ φ 3 3 := by
+  rw [einstein_phph Rc Ra t r θ φ hRc hr h hA hsin,
+    interiorStressEnergy_phph Rc Ra t r θ φ]
+  simp only [interiorPressure]
+  field_simp [Real.pi_ne_zero] <;> ring
+
+/-- The mixed field equations: both sides vanish, since the fluid is at rest
+and the metric is diagonal. -/
+
+lemma einstein_field_tr (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0) (hsin : Real.sin θ ≠ 0) :
+    einstein Rc Ra t r θ φ 0 1
+      = 8 * Real.pi * interiorStressEnergy Rc Ra t r θ φ 0 1 := by
+  simp [einstein, interiorMetric, interiorStressEnergy, interiorFourVelocity,
+    ricci_tr Rc Ra t r θ φ hRc hr h hA hsin]
+
+lemma einstein_field_tth (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0) (hsin : Real.sin θ ≠ 0) :
+    einstein Rc Ra t r θ φ 0 2
+      = 8 * Real.pi * interiorStressEnergy Rc Ra t r θ φ 0 2 := by
+  simp [einstein, interiorMetric, interiorStressEnergy, interiorFourVelocity,
+    ricci_tth Rc Ra t r θ φ hRc hr h hA hsin]
+
+lemma einstein_field_tph (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0) (hsin : Real.sin θ ≠ 0) :
+    einstein Rc Ra t r θ φ 0 3
+      = 8 * Real.pi * interiorStressEnergy Rc Ra t r θ φ 0 3 := by
+  simp [einstein, interiorMetric, interiorStressEnergy, interiorFourVelocity,
+    ricci_tph Rc Ra t r θ φ hRc hr h hA hsin]
+
+lemma einstein_field_rth (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0) (hsin : Real.sin θ ≠ 0) :
+    einstein Rc Ra t r θ φ 1 2
+      = 8 * Real.pi * interiorStressEnergy Rc Ra t r θ φ 1 2 := by
+  simp [einstein, interiorMetric, interiorStressEnergy, interiorFourVelocity,
+    ricci_rth Rc Ra t r θ φ hRc hr h hA hsin]
+
+lemma einstein_field_rph (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0) (hsin : Real.sin θ ≠ 0) :
+    einstein Rc Ra t r θ φ 1 3
+      = 8 * Real.pi * interiorStressEnergy Rc Ra t r θ φ 1 3 := by
+  simp [einstein, interiorMetric, interiorStressEnergy, interiorFourVelocity,
+    ricci_rph Rc Ra t r θ φ hRc hr h hA hsin]
+
+lemma einstein_field_thph (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0) (hsin : Real.sin θ ≠ 0) :
+    einstein Rc Ra t r θ φ 2 3
+      = 8 * Real.pi * interiorStressEnergy Rc Ra t r θ φ 2 3 := by
+  simp [einstein, interiorMetric, interiorStressEnergy, interiorFourVelocity,
+    ricci_thph Rc Ra t r θ φ hRc hr h hA hsin]
 
 end
