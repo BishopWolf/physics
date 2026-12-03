@@ -36,6 +36,13 @@ solutions, general-data uniqueness under explicit regularity and boundary
 hypotheses. A three-dimensional box version, including energy conservation and
 uniqueness for the constant-coefficient wave equation, is also established.
 
+Beyond the linear model, the reduced Einstein equations are solved for flat
+expanding data: any initial scale factor and expansion rate satisfying the
+Hamiltonian constraint give a development on a neighbourhood of the slice, with
+the wave gauge and all four field equations recovered and with uniqueness in
+the same gauge. That is one symmetric family, not the general theorem, but it
+is a nonlinear instance of the full chain from data to development.
+
 The paper states the Choquet–Bruhat–Geroch theorem, which produces the unique
 maximal globally hyperbolic development of arbitrary constraint-satisfying
 data, and explains why that theorem cannot yet be stated, let alone proved, in
@@ -295,7 +302,8 @@ Four layers separate the present pointwise development from the theorem above.
 4. **Gauge and constraint propagation, then maximality.** One must show that a
    reduced solution satisfies the gauge condition and the full Einstein
    equations, that the constraints propagate, and that developments patch to a
-   maximal one. Propagation uses the contracted Bianchi identity, which is
+   maximal one. The first two are machine-checked for flat expanding data
+   (§7.4); the general case and maximality are open here. Propagation uses the contracted Bianchi identity, which is
    proved in the general coordinate framework. Maximality needs the Zorn
    argument of [1] or the construction of [2]. The coordinate-level isometry
    and embedding theory exists, but geometric four-dimensional Lorentzian
