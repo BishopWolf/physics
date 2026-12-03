@@ -6,8 +6,8 @@ surface is this repository's `Gravitation` module together with the vendored
 copy of the unmerged `gravity` branch (`gravitation/vendor/Gravitation/`, module
 paths `Gravitation.{Relativity,Cosmology,Mathematics,ClassicalMechanics}.*`,
 commit `2aad9037`), including the branch's
-`Schwarzschild.IncompressibleSphere`: 1621 declarations, 991 of them
-theorem-like. The table below is the
+`Schwarzschild.IncompressibleSphere`: 1689 declarations, each with its axiom
+footprint. The table below is the
 status of each one: "proved" means the audit has a `#print axioms` report for it
 and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 `scripts/proof_status.sh` generates it, and CI fails if it is out of date.
