@@ -308,6 +308,35 @@ lemma christoffel_ph_thph (Rc Ra t r θ φ : ℝ) (hr : r ≠ 0)
   simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
   field_simp [hr, hsin]
 
+/-- The `r`-derivative of `Γʳθθ`, which the angular Ricci components need. -/
+lemma deriv_christoffel_r_thth (Rc Ra t r θ φ : ℝ) :
+    deriv (fun s : ℝ => christoffel Rc Ra t s θ φ 1 2 2) r
+      = -(1 - 3 * r ^ 2 / Rc ^ 2) := by
+  have h : (fun s : ℝ => christoffel Rc Ra t s θ φ 1 2 2)
+      = fun s => -s * lapseSq Rc s := by
+    funext s
+    rw [christoffel_r_thth Rc Ra t s θ φ]
+  rw [h]
+  have hd : HasDerivAt (fun s : ℝ => -s * lapseSq Rc s)
+      (-(lapseSq Rc r) + r * (2 * r / Rc ^ 2)) r := by
+    have h1 : HasDerivAt (fun s : ℝ => -s) (-1) r := (hasDerivAt_id r).neg
+    have h2 := h1.mul (hasDerivAt_lapseSq Rc r)
+    convert h2 using 1
+    ring
+  rw [hd.deriv]
+  simp [lapseSq]
+  ring
+
+/-- The `r`-derivative of `Γθᵣθ`, off the centre. -/
+lemma deriv_christoffel_th_rth (Rc Ra t r θ φ : ℝ) (hr : r ≠ 0) :
+    deriv (fun s : ℝ => christoffel Rc Ra t s θ φ 2 1 2) r = -(r ^ 2)⁻¹ := by
+  have he : (fun s : ℝ => christoffel Rc Ra t s θ φ 2 1 2) =ᶠ[nhds r] fun s => s⁻¹ := by
+    filter_upwards [isOpen_ne.mem_nhds hr] with s hs
+    rw [christoffel_th_rth Rc Ra t s θ φ hs]
+    simp [one_div]
+  rw [he.deriv_eq]
+  exact (hasDerivAt_inv hr).deriv
+
 /-! ### B.4. The Ricci tensor
 
 With the connection in hand the Ricci tensor is the usual contraction, built
