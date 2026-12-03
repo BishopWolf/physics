@@ -148,6 +148,28 @@ statements are exact. Kerr, FLRW and the interior sphere use `1e-5`: the Boyer�
 metric has larger coordinate derivatives near `r = 3` than the static metrics,
 and FLRW's deviation (`1.27e-6`) is second-derivative noise from the `a''` term.
 
+## Where each check is used
+
+Every residual quoted in the accounts is produced by one of the checks
+described in this file, and the table below says where each case is quoted. The
+grouping is by case, because the accounts quote them that way.
+
+| Case | Quoted in |
+| --- | --- |
+| Minkowski | account 1, Section 8, as the flat control, whose residuals vanish exactly |
+| Schwarzschild | account 1, Section 8; the Kretschmann sum also in the Figure 2 caption of Section 5 |
+| Schwarzschild–de Sitter, `Λ = 0.1` | account 1, Section 8, and the same caption |
+| Kerr | account 1, Section 8 |
+| Reissner–Nordström | account 1, Section 8 |
+| FLRW `k = 0.3` and `k = 0` | account 1, Section 8 (field equations); account 2, Section 6 (initial data) |
+| Interior Schwarzschild | account 1, Section 5, in the paragraph that disclaims a derivation, and Section 8; task T8 |
+| FLRW flat Cartesian | account 2, Section 6 |
+| FLRW `k = 0.3`, initial data | account 2, Section 6 |
+| Milne | account 2, Section 5 in the prose, and Section 6 |
+| Kasner and the Kasner flow | account 2, Section 5 in the prose, and Section 6 |
+| Planar slice | account 2, Section 5 in the prose, and Section 6 |
+| Schwarzschild `M = 2`; Schwarzschild–de Sitter `Λ = −0.05` | account 1, Section 8: the parameter repeats that keep a tolerance from being tuned to one parameter set |
+
 CI runs the whole check on lavapipe, so it needs no GPU runner. It installs
 `vulkan-tools` and prints `vulkaninfo --summary` rather than pinning
 `VK_ICD_FILENAMES`: a wrong path makes the loader enumerate zero devices instead
