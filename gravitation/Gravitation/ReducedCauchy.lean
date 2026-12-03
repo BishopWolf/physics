@@ -221,6 +221,27 @@ lemma directionalWave3D_cauchy_data
   ⟨by simp [directionalWave3D, dAlembert_zero],
     hasDerivAt_dAlembert_zero f g f' hf hg (dot3 k x)⟩
 
+/-- **Local reduced existence for arbitrary smooth profiles.** For any unit
+wavevector `k` and any `C²` profiles `(F, G)`, the directional plane wave
+solves the 3D wave equation on every time slab and attains the initial
+position `F (k · x)` and velocity `G (k · x)` on the slice.  This removes the
+zero-data restriction of the box certificate for the linearized system:
+the data are arbitrary smooth functions of one variable, propagating along
+`k`. -/
+lemma directionalWave3D_local_existence
+    (k : SpaceChart) (hk : (∑ i : Fin 3, k i ^ 2) = 1) (F G F' F'' G' : ℝ → ℝ)
+    (hF : ∀ y, HasDerivAt F (F' y) y) (hF' : ∀ y, HasDerivAt F' (F'' y) y)
+    (hG : ∀ y, HasDerivAt G (G' y) y) (hGc : Continuous G) :
+    ∃ u : ℝ → SpaceChart → ℝ,
+      (∀ t x, deriv (fun s : ℝ => deriv (fun s : ℝ => u s x) s) t =
+        spatialLaplacian3D (u t) x) ∧
+      (∀ x, u 0 x = F (dot3 k x)) ∧
+      (∀ x, HasDerivAt (fun t : ℝ => u t x) (G (dot3 k x)) 0) :=
+  ⟨directionalWave3D k F G,
+    fun t x => directionalWave3D_wave_equation k hk F G F' F'' G' hF hF' hG hGc t x,
+    fun x => (directionalWave3D_cauchy_data k F G F' hF hGc x).1,
+    fun x => (directionalWave3D_cauchy_data k F G F' hF hGc x).2⟩
+
 /-- Superposition of coordinate derivatives along axis `i`. -/
 lemma coordDeriv_add (u v : SpaceChart → ℝ) (i : Fin 3) (x : SpaceChart)
     (hu : DifferentiableAt ℝ (fun s => u (Function.update x i s)) (x i))

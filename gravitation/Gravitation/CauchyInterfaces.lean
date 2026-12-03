@@ -218,6 +218,26 @@ lemma minkowskiChart_isChartDevelopment :
     minkowskiChart.IsChartDevelopment minkowskiChartInitialData :=
   minkowskiChartInitialData_metric
 
+/-- Chart initial data are carried across an isometry of charts unchanged:
+the ADM metric, the extrinsic curvature and the constraint fields are
+expressions in the slice coordinates, which the isometry identifies. -/
+def ChartInitialData.transport {X Y : ChartSpacetime}
+    (_e : ChartSpacetime.Isometry X Y) (D : ChartInitialData X) : ChartInitialData Y where
+  data := D.data
+  Γ := D.Γ
+  dK := D.dK
+  vacuum := D.vacuum
+
+/-- Chart developments are invariant under chart isometries: a development of
+the given data on one chart, carried across the isometry, is a development of
+the same data on the other. -/
+lemma chartDevelopment_iff_of_isometry {X Y : ChartSpacetime}
+    (e : ChartSpacetime.Isometry X Y) (D : ChartInitialData X) :
+    X.IsChartDevelopment D ↔ Y.IsChartDevelopment (D.transport e) := by
+  unfold ChartSpacetime.IsChartDevelopment
+  simp only [ChartInitialData.transport]
+  rw [GeneralRelativity.InitialData.ChartSpacetime.Isometry.spatialMetric_eq e]
+
 /-- Scoped cross-check: the Minkowski initial data have a chart development. -/
 lemma minkowskiChart_explicit_development :
     ∃ D : ChartInitialData minkowskiChart,

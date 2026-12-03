@@ -119,6 +119,8 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.InitialData.MaximalDevelopmentCertificate.unique_up_to_isometry` | `Gravitation/CauchyInterfaces.lean` | (none) | proved |
 | `GeneralRelativity.ChartSpacetime.IsChartDevelopment` | `Gravitation/CauchyInterfaces.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.minkowskiChart_isChartDevelopment` | `Gravitation/CauchyInterfaces.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.ChartInitialData.transport` | `Gravitation/CauchyInterfaces.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.chartDevelopment_iff_of_isometry` | `Gravitation/CauchyInterfaces.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.minkowskiChart_explicit_development` | `Gravitation/CauchyInterfaces.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.ExplicitDevelopmentObligations` | `Gravitation/CauchyInterfaces.lean` | (none) | proved |
 | `GeneralRelativity.InitialData.ExplicitDevelopmentCertificate` | `Gravitation/CauchyInterfaces.lean` | (none) | proved |
@@ -652,6 +654,7 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.InitialData.directionalWave3D` | `Gravitation/ReducedCauchy.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.directionalWave3D_wave_equation` | `Gravitation/ReducedCauchy.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.directionalWave3D_cauchy_data` | `Gravitation/ReducedCauchy.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.directionalWave3D_local_existence` | `Gravitation/ReducedCauchy.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.coordDeriv_add` | `Gravitation/ReducedCauchy.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.spatialLaplacian3D_add` | `Gravitation/ReducedCauchy.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.harmonicGaugeCond` | `Gravitation/ReducedCauchy.lean` | propext, Classical.choice, Quot.sound | proved |
