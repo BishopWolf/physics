@@ -30,11 +30,15 @@ reduces to; that curvature computation is not done here.
 * `interiorSphereSpatial`, `interiorSphereSpatialInv` : the metric and inverse.
 * `interiorSphereSpatialInv_mul` : the inverse relation `g^-1 g = 1`.
 * `interiorSphereSpatialInv_unique` : the inverse relation in product order.
+* `interiorSphereLapse`, `hasDerivAt_interiorSphereLapse` : the lapse factor
+  `1 - r^2 / Rc^2` and its radial derivative.
+* `hasDerivAt_inv_interiorSphereLapse` : the radial derivative of its reciprocal.
 
 ## iii. Table of contents
 
 - A. The metric and its inverse
 - B. The inverse relation
+- C. The lapse factor and its derivatives
 
 ## iv. References
 
@@ -95,5 +99,35 @@ lemma interiorSphereSpatial_mul_inv (Rc : ℝ) (x : SpaceChart)
   fin_cases i <;> fin_cases j <;>
     simp [interiorSphereSpatial, interiorSphereSpatialInv, Matrix.mul_apply]
   all_goals field_simp [hf, hr2, hsin]
+
+/-! ### C. The lapse factor and its derivatives
+
+The Christoffel symbols of the interior need only the radial derivative of the
+lapse factor `1 - r^2 / Rc^2` and of its reciprocal. -/
+
+/-- The lapse factor of the interior at areal radius `r`. -/
+noncomputable def interiorSphereLapse (Rc : ℝ) (r : ℝ) : ℝ := 1 - r ^ 2 / Rc ^ 2
+
+/-- The radial derivative of the lapse factor. -/
+lemma hasDerivAt_interiorSphereLapse (Rc r : ℝ) :
+    HasDerivAt (interiorSphereLapse Rc) (-2 * r / Rc ^ 2) r := by
+  have h : HasDerivAt (fun s : ℝ => s ^ 2 / Rc ^ 2) (2 * r / Rc ^ 2) r := by
+    simpa using (hasDerivAt_pow 2 r).div_const (Rc ^ 2)
+  have h' := (hasDerivAt_const (x := r) (c := (1 : ℝ))).sub h
+  convert h' using 1
+  · funext x
+    simp [interiorSphereLapse, Pi.sub_apply]
+  · ring
+
+/-- The radial derivative of the reciprocal of the lapse factor, wherever that
+factor does not vanish. -/
+lemma hasDerivAt_inv_interiorSphereLapse (Rc r : ℝ) (hRc : Rc ≠ 0)
+    (h : interiorSphereLapse Rc r ≠ 0) :
+    HasDerivAt (fun s : ℝ => (interiorSphereLapse Rc s)⁻¹)
+      (2 * r / (Rc ^ 2 * interiorSphereLapse Rc r ^ 2)) r := by
+  have h' := (hasDerivAt_interiorSphereLapse Rc r).inv h
+  convert h' using 1
+  have hRc2 : Rc ^ 2 ≠ 0 := pow_ne_zero 2 hRc
+  field_simp [interiorSphereLapse, hRc, hRc2, h]
 
 end GeneralRelativity.InitialData

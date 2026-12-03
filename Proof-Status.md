@@ -434,6 +434,9 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.InitialData.interiorSphereSpatialInv` | `Gravitation/InteriorSphereSpatial.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.interiorSphereSpatialInv_mul` | `Gravitation/InteriorSphereSpatial.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.interiorSphereSpatial_mul_inv` | `Gravitation/InteriorSphereSpatial.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.interiorSphereLapse` | `Gravitation/InteriorSphereSpatial.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.hasDerivAt_interiorSphereLapse` | `Gravitation/InteriorSphereSpatial.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.hasDerivAt_inv_interiorSphereLapse` | `Gravitation/InteriorSphereSpatial.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.KasnerExponents` | `Gravitation/Kasner.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.kasnerExtrinsic` | `Gravitation/Kasner.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.kasner_trace_data` | `Gravitation/Kasner.lean` | propext, Classical.choice, Quot.sound | proved |
