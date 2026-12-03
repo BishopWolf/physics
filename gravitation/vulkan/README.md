@@ -47,7 +47,7 @@ The metric is selected by a push constant (`metricId`), with parameters `massM`,
 ## Host
 
 `src/gr_vulkan.c` creates a compute-only device (prefers a discrete GPU), a
-host-visible SSBO of 79 doubles per point, runs the thirteen cases, and checks the
+host-visible SSBO of 79 doubles per point, runs the fourteen cases, and checks the
 closed forms proved in Physlib, exiting nonzero on failure.
 
 For the FLRW cases it also reads off `K_ij = -½ ∂_t g_ij` from the emitted
@@ -148,9 +148,12 @@ difference quotient amplifies by `1/h`. Kerr and Reissner–Nordström use the
 same expansion.
 
 The tolerances reflect the discretisation, not the theorems: the Lean
-statements are exact. Kerr, FLRW and the interior sphere use `1e-5`: the Boyer–Lindquist
-metric has larger coordinate derivatives near `r = 3` than the static metrics,
-and FLRW's deviation (`1.27e-6`) is second-derivative noise from the `a''` term.
+statements are exact. The four static metric cases (Minkowski, Schwarzschild,
+Schwarzschild–de Sitter, Reissner–Nordström) run at `1e-6`; the rest run at
+`1e-5`, because the Boyer–Lindquist metric has larger coordinate derivatives
+near `r = 3` than the static metrics, FLRW's deviation (`1.27e-6`) is
+second-derivative noise from the `a''` term, and the anisotropic, Milne and
+initial-data cases carry the same noise on their time dependence.
 
 ## Where each check is used
 

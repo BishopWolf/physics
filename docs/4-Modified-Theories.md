@@ -392,19 +392,20 @@ theory; any $\gamma$ or $\beta$ attributed to MOND belongs to a relativistic
 completion such as TeVeS or a newer construction, not to the AQUAL action.
 
 **Formalised here.** The PPN language itself is machine-checked: the ten
-parameters, the general-relativistic point, the leading metric components with
-their GR reductions, the Newtonian-limit slopes $dg_{00}/dU=2$ and
-$dg_{ij}/dU=2\gamma\delta_{ij}$ at $U=0$, and the Solar-System observables —
-light deflection, perihelion precession and the Nordtvedt parameter — with their
-GR values $1$, $1$ and $0$. The Brans–Dicke parameter $\gamma$ and its Cassini
-bound are stated. For TeVeS [9,10] the parameters $\gamma=\beta=1$, $\xi=\zeta_i=0$,
-with the preferred-frame parameters as data, give light deflection $1$,
-perihelion precession $1$ and Nordtvedt $-\alpha_1+\tfrac23\alpha_2$. For MOG,
-$\gamma$ is kept as data, so light deflection is $(1+\gamma)/2$: it is $1$ in
-the Moffat–Toth treatment [11] and $2/3$ in Deng–Xie–Huang [12]. What remains
-open is the derivation of each theory's parameters and their comparison with the
-Solar-System bounds; the framework in which that comparison is to be made is now
-fixed.
+parameters, the general-relativistic point, and the light-deflection,
+perihelion-precession and Nordtvedt observables with their general-relativistic
+values $1$, $1$ and $0$. The Brans–Dicke parameters and their Cassini bound are
+stated. The leading metric components and their Newtonian-limit slopes are not
+formalised, and neither is any other theory's parameter set: for TeVeS [9,10] the
+values $\gamma=\beta=1$, $\xi=\zeta_i=0$ are the literature's, which give light
+deflection $1$, perihelion precession $1$ and Nordtvedt
+$-\alpha_1+\tfrac23\alpha_2$; for MOG, $\gamma$ is theory-dependent, so light
+deflection $(1+\gamma)/2$ is $1$ in the Moffat–Toth treatment [11] and $2/3$ in
+Deng–Xie–Huang [12]. None of those derivations is reproduced here, and none of
+the theories is checked against the Solar-System bounds. What remains open is the
+derivation of each theory's parameters from its action (T15) and the
+preferred-frame computation (T16); the framework in which that comparison is to
+be made is now fixed.
 
 ### 4.16 Degrees of freedom and ghosts
 
