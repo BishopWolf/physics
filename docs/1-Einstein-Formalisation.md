@@ -438,11 +438,10 @@ shift, $K_{ij}=-\tfrac12\partial_t g_{ij}$, so that the initial-data
 quantities can be checked in the same pass. The host compares the emitted
 values with the closed forms.
 
-Measured on an AMD RX 570 (RADV POLARIS10, Vulkan 1.4.354), 108 lattice points,
-$h=10^{-4}$, tolerance $10^{-6}$ ($10^{-5}$ for Kerr, FLRW and the
-interior sphere). The last column is the case number inside the pass, which is
-how a row is looked up; the pass's own table records the same checks for a
-second device.
+Measured on an AMD RX 570 (RADV POLARIS10, Vulkan 1.4.363), 108 lattice points,
+$h=10^{-4}$, tolerance $10^{-6}$ for the four static metrics and $10^{-5}$ for
+the rest. The last column is the case number inside the pass, which is how a row
+is looked up; the pass's own table records the same checks for a second device.
 
 | Case / quantity | measured | pass case |
 | --- | --- | --- |

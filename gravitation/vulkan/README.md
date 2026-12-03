@@ -113,8 +113,8 @@ Double precision (`GL_ARB_gpu_shader_fp64`) with `h = 1e-4`. The host queries
 second-order accurate, so truncation is about `h² = 1e-8` and roundoff about
 `ε/h² ≈ 1e-8`.
 
-Measured on an AMD RX 570 (RADV POLARIS10, Vulkan 1.4.354) and on lavapipe
-(llvmpipe, Mesa 26.2.7, Vulkan 1.4.354 — the driver CI runs), 108 lattice points:
+Measured on an AMD RX 570 (RADV POLARIS10, Vulkan 1.4.363) and on lavapipe
+(llvmpipe, LLVM 23.1.5, Vulkan 1.4.363 — the driver CI runs), 108 lattice points:
 
 | Case | check | RX 570 | lavapipe |
 | --- | --- | --- | --- |

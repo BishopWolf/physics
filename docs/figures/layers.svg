@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="500" viewBox="0 0 780 500">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g font-family="Georgia, 'Times New Roman', serif" font-size="13" fill="#222">
+<text x="40" y="40" font-size="12" fill="#555">layer</text>
+<text x="330" y="40" font-size="12" fill="#555">scope reached in this development</text>
+<text x="40" y="96" font-size="15">C1</text>
+<text x="74" y="96">Manifold Lorentzian geometry</text>
+<rect x="330" y="76" width="380" height="30" rx="15" fill="#fbe6d8" stroke="#c55a11" stroke-width="1.1"/>
+<text x="346" y="96" font-size="12.5" fill="#333">coordinate and global-coordinate charts</text>
+<text x="40" y="154" font-size="15">C2</text>
+<text x="74" y="154">Analysis on the slice</text>
+<rect x="330" y="134" width="380" height="30" rx="15" fill="#fbe6d8" stroke="#c55a11" stroke-width="1.1"/>
+<text x="346" y="154" font-size="12.5" fill="#333">box and curved-slice Sobolev theory</text>
+<text x="40" y="212" font-size="15">C3</text>
+<text x="74" y="212">Reduced local existence</text>
+<rect x="330" y="192" width="380" height="30" rx="15" fill="#fbe6d8" stroke="#c55a11" stroke-width="1.1"/>
+<text x="346" y="212" font-size="12.5" fill="#333">linearised box and isotropic FLRW</text>
+<text x="40" y="270" font-size="15">C4</text>
+<text x="74" y="270">Gauge recovery and propagation</text>
+<rect x="330" y="250" width="380" height="30" rx="15" fill="#fbe6d8" stroke="#c55a11" stroke-width="1.1"/>
+<text x="346" y="270" font-size="12.5" fill="#333">linearised box and isotropic FLRW</text>
+<text x="40" y="328" font-size="15">C5</text>
+<text x="74" y="328">Patching and maximality</text>
+<rect x="330" y="308" width="380" height="30" rx="15" fill="#fbe6d8" stroke="#c55a11" stroke-width="1.1"/>
+<text x="346" y="328" font-size="12.5" fill="#333">abstract systems, one open interval</text>
+<text x="40" y="386" font-size="15">C6</text>
+<text x="74" y="386">Statement and composition</text>
+<rect x="330" y="366" width="380" height="30" rx="15" fill="#f7dede" stroke="#9c2a2a" stroke-width="1.1"/>
+<text x="346" y="386" font-size="12.5" fill="#333">interface only</text>
+<rect x="40" y="425" width="34" height="18" rx="9" fill="#fbe6d8" stroke="#c55a11" stroke-width="1.1"/>
+<text x="84" y="439" font-size="12.5">proved only on the models named</text>
+<rect x="370" y="425" width="34" height="18" rx="9" fill="#f7dede" stroke="#9c2a2a" stroke-width="1.1"/>
+<text x="414" y="439" font-size="12.5">interface only</text>
+<text x="40" y="468" font-size="12.5" fill="#555">No layer is met at manifold scope: each is one more scale of the theorem, not the theorem.</text>
+</g></svg>

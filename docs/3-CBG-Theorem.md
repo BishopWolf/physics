@@ -142,6 +142,10 @@ one.
 | C5. Patching and maximality | Geometric amalgamation of developments along isometric boundaries, and the Zorn argument producing a maximal one, unique up to isometry | M5 at abstract and 1D open-domain scope: maximal existence for an abstract ordered development system and uniqueness of the maximal one up to isometry, isometry invariance of the development relation, agreement of the slice data and of the development relation along isometric overlaps and along chains of them, and an interval instance | An amalgamation theorem for developments of the same data and a maximal development theorem whose uniqueness is isometry of spacetimes |
 | C6. Statement and composition | The Choquet–Bruhat–Geroch theorem itself, with exactly the C1–C5 results as hypotheses and no additional assumptions | interfaces only | A theorem whose statement is §1 and whose proof is the composition of C1–C5 |
 
+![The six layers of the theorem and the scope each one reaches.](figures/layers.svg)
+
+**Figure 1.** The six layers and the scope each one reaches in this development, read off the table above. Amber marks a layer proved only on the models it names — coordinate charts for C1, box Sobolev theory for C2, the linearised box and the isotropic family for C3 and C4, abstract development systems and one open interval for C5. Red marks C6, which exists here only as an interface. The panel is a status record, not a measure of distance: the layers are ordered by dependency and are not commensurable, so no width or length in it is a quantity.
+
 ## 4. The milestones
 
 The layers are large, and each is built from many smaller results. The

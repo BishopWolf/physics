@@ -213,7 +213,11 @@ Assuming $f$ has first and second derivatives and $g$ is $C^1$, the
 formula is proved to satisfy the wave equation for every $(t,x)$, with
 $u(0,x)=f(x)$ and $\partial_tu(0,x)=g(x)$. The proof uses the fundamental
 theorem of calculus and the chain rule; it is a genuine PDE theorem, not a
-citation.
+citation. Figure 1 plots it for a Gaussian displacement.
+
+![The d'Alembert solution for a Gaussian initial displacement and zero initial velocity, at four times.](figures/dalembert.svg)
+
+**Figure 1.** The d'Alembert solution for a Gaussian initial displacement $f(x)=\tfrac12e^{-x^2/0.08}$ and zero initial velocity, at $t=0$, $0.35$, $0.7$ and $1.05$. The initial pulse splits into two half-amplitude pulses travelling in opposite directions at unit speed; where they overlap the solution is the sum of the two, as the formula says, and the region they have reached at time $t$ is $\lvert x\rvert\le t$. Each curve is the closed form of this section evaluated, not a numerical integration, and no discretisation enters the figure.
 
 The energy of a solution on an interval $[0,L]$ is
 
