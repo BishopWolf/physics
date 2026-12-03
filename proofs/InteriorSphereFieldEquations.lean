@@ -19,7 +19,12 @@ they are mutually inverse, computes the connection of the interior — the nine
 nonvanishing symbols, the vanishing ones, the interchange of the lower indices
 and the derivatives the contraction needs — and contracts it at the time-time,
 radial and both angular index pairs, giving `R_tt`, `R_rr`, `R_θθ` and
-`R_φφ = sin²θ R_θθ`.
+`R_φφ = sin²θ R_θθ`, and at the six mixed ones, where it vanishes. It then
+takes the trace `R = 6/Rc² - 3√a/(A Rc²)` and contracts `G = Ric - ½Rg` at
+`(t,t)` and `(r,r)`, giving `G_tt = 3A²/Rc²` and
+`G_rr = (√a/A - 1)/(Rc² a)`. Read through the Einstein equations those say
+that the density is the constant `3/(8πRc²)` and that the pressure, which is
+`(√a/A - 1)/(8πRc²)`, falls to zero at `r = Ra`.
 
 ## A. The metric
 
@@ -36,6 +41,13 @@ set_option linter.unnecessarySeqFocus false
 -- Some of the vanishing components need only one of the two metric matrices,
 -- others both; the linter cannot tell which.
 set_option linter.unusedSimpArgs false
+-- The six vanishing mixed components carry the hypothesis set of the
+-- diagonal ones so they can be quoted uniformly, though some of them
+-- never need the lapse hypotheses.
+set_option linter.unusedVariables false
+-- The mixed components close either in `simp` or in its `ring`; the
+-- linter reads the conditional tail as dead code.
+set_option linter.unreachableTactic false
 
 noncomputable section
 
@@ -1138,7 +1150,7 @@ lemma ricci_tr (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
     deriv_christoffel_th_phph_th, deriv_cos_div_sin, deriv_christoffel_ph_thph,
     deriv_christoffel_r_tt', deriv_christoffel_r_tt, deriv_christoffel_t_rt,
     deriv_christoffel_r_rr, deriv_christoffel_ph_rph, deriv_mul_lapseSq,
-    deriv_christoffel_ph_rph_th, hRc, hr, h, hA, hsin] <;> ring
+    deriv_christoffel_ph_rph_th, hRc, hr, h, hA, hsin] <;> try ring
 
 /-- The component `(0, 2)` of the Ricci tensor vanishes: the interior is
 spherically symmetric and static, so the source is diagonal. -/
@@ -1167,7 +1179,7 @@ lemma ricci_tth (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
     deriv_christoffel_th_phph_th, deriv_cos_div_sin, deriv_christoffel_ph_thph,
     deriv_christoffel_r_tt', deriv_christoffel_r_tt, deriv_christoffel_t_rt,
     deriv_christoffel_r_rr, deriv_christoffel_ph_rph, deriv_mul_lapseSq,
-    deriv_christoffel_ph_rph_th, hRc, hr, h, hA, hsin] <;> ring
+    deriv_christoffel_ph_rph_th, hRc, hr, h, hA, hsin] <;> try ring
 
 /-- The component `(0, 3)` of the Ricci tensor vanishes: the interior is
 spherically symmetric and static, so the source is diagonal. -/
@@ -1196,7 +1208,7 @@ lemma ricci_tph (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
     deriv_christoffel_th_phph_th, deriv_cos_div_sin, deriv_christoffel_ph_thph,
     deriv_christoffel_r_tt', deriv_christoffel_r_tt, deriv_christoffel_t_rt,
     deriv_christoffel_r_rr, deriv_christoffel_ph_rph, deriv_mul_lapseSq,
-    deriv_christoffel_ph_rph_th, hRc, hr, h, hA, hsin] <;> ring
+    deriv_christoffel_ph_rph_th, hRc, hr, h, hA, hsin] <;> try ring
 
 /-- The component `(1, 2)` of the Ricci tensor vanishes: the interior is
 spherically symmetric and static, so the source is diagonal. -/
@@ -1225,7 +1237,7 @@ lemma ricci_rth (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
     deriv_christoffel_th_phph_th, deriv_cos_div_sin, deriv_christoffel_ph_thph,
     deriv_christoffel_r_tt', deriv_christoffel_r_tt, deriv_christoffel_t_rt,
     deriv_christoffel_r_rr, deriv_christoffel_ph_rph, deriv_mul_lapseSq,
-    deriv_christoffel_ph_rph_th, hRc, hr, h, hA, hsin] <;> ring
+    deriv_christoffel_ph_rph_th, hRc, hr, h, hA, hsin] <;> try ring
 
 /-- The component `(1, 3)` of the Ricci tensor vanishes: the interior is
 spherically symmetric and static, so the source is diagonal. -/
@@ -1254,7 +1266,7 @@ lemma ricci_rph (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
     deriv_christoffel_th_phph_th, deriv_cos_div_sin, deriv_christoffel_ph_thph,
     deriv_christoffel_r_tt', deriv_christoffel_r_tt, deriv_christoffel_t_rt,
     deriv_christoffel_r_rr, deriv_christoffel_ph_rph, deriv_mul_lapseSq,
-    deriv_christoffel_ph_rph_th, hRc, hr, h, hA, hsin] <;> ring
+    deriv_christoffel_ph_rph_th, hRc, hr, h, hA, hsin] <;> try ring
 
 /-- The component `(2, 3)` of the Ricci tensor vanishes: the interior is
 spherically symmetric and static, so the source is diagonal. -/
@@ -1283,6 +1295,81 @@ lemma ricci_thph (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
     deriv_christoffel_th_phph_th, deriv_cos_div_sin, deriv_christoffel_ph_thph,
     deriv_christoffel_r_tt', deriv_christoffel_r_tt, deriv_christoffel_t_rt,
     deriv_christoffel_r_rr, deriv_christoffel_ph_rph, deriv_mul_lapseSq,
-    deriv_christoffel_ph_rph_th, hRc, hr, h, hA, hsin] <;> ring
+    deriv_christoffel_ph_rph_th, hRc, hr, h, hA, hsin] <;> try ring
+
+/-! ### B.10. The Einstein tensor -/
+
+/-- The Ricci scalar, contracted with the inverse metric of A.1. -/
+def ricciScalar (Rc Ra t r θ φ : ℝ) : ℝ :=
+  -ricci Rc Ra t r θ φ 0 0 / lapseCoeff Rc Ra r ^ 2
+    + lapseSq Rc r * ricci Rc Ra t r θ φ 1 1
+    + ricci Rc Ra t r θ φ 2 2 / r ^ 2
+    + ricci Rc Ra t r θ φ 3 3 / (r ^ 2 * Real.sin θ ^ 2)
+
+/-- The Einstein tensor `G_{μν} = R_{μν} - ½ R g_{μν}`. -/
+def einstein (Rc Ra t r θ φ : ℝ) (i j : Fin 4) : ℝ :=
+  ricci Rc Ra t r θ φ i j
+    - 1 / 2 * interiorMetric Rc Ra t r θ φ i j * ricciScalar Rc Ra t r θ φ
+
+/-- `R = 6/R_c² - 3√a/(A R_c²)`: the three diagonal components contribute
+`2/R_c²` each, and the radial and angular ones bring `√a/A`. -/
+lemma ricciScalar_eq (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0) (hsin : Real.sin θ ≠ 0) :
+    ricciScalar Rc Ra t r θ φ
+      = 6 / Rc ^ 2 - 3 * Real.sqrt (lapseSq Rc r) / (lapseCoeff Rc Ra r * Rc ^ 2) := by
+  have hs0 : Real.sqrt (lapseSq Rc r) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 h)
+  have ha : Real.sqrt (lapseSq Rc r) * Real.sqrt (lapseSq Rc r) = lapseSq Rc r :=
+    Real.mul_self_sqrt (le_of_lt h)
+  simp only [ricciScalar, ricci_tt Rc Ra t r θ φ hRc hr h hA hsin,
+    ricci_rr Rc Ra t r θ φ hRc hr h hA hsin,
+    ricci_thth Rc Ra t r θ φ hRc hr h hA hsin,
+    ricci_phph Rc Ra t r θ φ hRc hr h hA hsin, lapseCoeffPrime]
+  field_simp [hRc, hr, ne_of_gt h, hs0, hA, hsin] <;> ring_nf <;> nlinarith [ha, h]
+
+/-- The `(t,t)` component of the Einstein tensor is `3A²/R_c²`, so
+`8πρ = -G^t_t = 3/R_c²` is the constant density `3/(8πR_c²)`: the density
+field equation of the incompressible interior. -/
+lemma einstein_tt (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0) (hsin : Real.sin θ ≠ 0) :
+    einstein Rc Ra t r θ φ 0 0 = 3 * lapseCoeff Rc Ra r ^ 2 / Rc ^ 2 := by
+  have hs0 : Real.sqrt (lapseSq Rc r) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 h)
+  have ha : Real.sqrt (lapseSq Rc r) * Real.sqrt (lapseSq Rc r) = lapseSq Rc r :=
+    Real.mul_self_sqrt (le_of_lt h)
+  have hg : interiorMetric Rc Ra t r θ φ 0 0 = -(lapseCoeff Rc Ra r ^ 2) := by
+    simp [interiorMetric]
+  simp only [einstein, hg, ricciScalar_eq Rc Ra t r θ φ hRc hr h hA hsin,
+    ricci_tt Rc Ra t r θ φ hRc hr h hA hsin]
+  field_simp [hRc, hr, ne_of_gt h, hs0, hA, hsin] <;> ring_nf <;> nlinarith [ha, h]
+
+/-- The `(r,r)` component of the Einstein tensor is `(√a/A - 1)/(R_c² a)`, so
+`8πp = G^r_r = (√a/A - 1)/R_c²`. Since `A = √a` at `r = Ra`, the pressure
+vanishes there, and it is positive inside. -/
+lemma einstein_rr (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0) (hsin : Real.sin θ ≠ 0) :
+    einstein Rc Ra t r θ φ 1 1
+      = (Real.sqrt (lapseSq Rc r) / lapseCoeff Rc Ra r - 1) / (Rc ^ 2 * lapseSq Rc r) := by
+  have hs0 : Real.sqrt (lapseSq Rc r) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 h)
+  have ha : Real.sqrt (lapseSq Rc r) * Real.sqrt (lapseSq Rc r) = lapseSq Rc r :=
+    Real.mul_self_sqrt (le_of_lt h)
+  have hg : interiorMetric Rc Ra t r θ φ 1 1 = (lapseSq Rc r)⁻¹ := by
+    simp [interiorMetric, lapseSq]
+  simp only [einstein, hg, ricciScalar_eq Rc Ra t r θ φ hRc hr h hA hsin,
+    ricci_rr Rc Ra t r θ φ hRc hr h hA hsin]
+  field_simp [hRc, hr, ne_of_gt h, hs0, hA, hsin] <;> ring_nf <;> nlinarith [ha, h]
+
+/-- At `r = Ra` the lapse coefficient equals `√a`, so the pressure vanishes
+there: the interior joins the vacuum exterior with zero pressure, which is what
+fixes the surface radius. -/
+lemma einstein_rr_surface (Rc Ra t φ : ℝ) (hRc : Rc ≠ 0) (hRa : Ra ≠ 0)
+    (h : 0 < lapseSq Rc Ra) (hA : lapseCoeff Rc Ra Ra ≠ 0) :
+    einstein Rc Ra t Ra (Real.pi / 2) φ 1 1 = 0 := by
+  rw [einstein_rr Rc Ra t Ra (Real.pi / 2) φ hRc hRa h hA (by simp)]
+  have hAeq : lapseCoeff Rc Ra Ra = Real.sqrt (lapseSq Rc Ra) := by
+    simp [lapseCoeff, lapseSq]
+    ring
+  rw [hAeq]
+  have hs0 : Real.sqrt (lapseSq Rc Ra) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 h)
+  field_simp
+  ring
 
 end
