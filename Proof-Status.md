@@ -6,7 +6,7 @@ surface is this repository's `Gravitation` module together with the vendored
 copy of the unmerged `gravity` branch (`gravitation/vendor/Gravitation/`, module
 paths `Gravitation.{Relativity,Cosmology,Mathematics,ClassicalMechanics}.*`,
 commit `2aad9037`), including the branch's
-`Schwarzschild.IncompressibleSphere`: 1689 declarations, each with its axiom
+`Schwarzschild.IncompressibleSphere`: 1695 declarations, each with its axiom
 footprint. The table below is the
 status of each one: "proved" means the audit has a `#print axioms` report for it
 and that report stays inside `{propext, Classical.choice, Quot.sound}`.
@@ -397,11 +397,15 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.InitialData.ManifoldSpacetime.chartSpacetime` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.ManifoldSpacetime.chartSpacetime_def` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.ManifoldSpacetime.IsGloballyHyperbolic` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.ManifoldSpacetime.cauchySurface` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.ManifoldSpacetime.isCauchySurface_cauchySurface` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.ManifoldSpacetime.exists_isCauchySurface` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.ManifoldTransition` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.ManifoldTransition.refl` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.ManifoldTransition.symm` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.ManifoldTransition.trans` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.ManifoldTransition.isGloballyHyperbolic_iff` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.ManifoldTransition.isCauchySurface_iff` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.ManifoldTransition.spatialMetric_eq` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.ManifoldTransition.coordinateMetric_eq` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.ManifoldTransition.coordinateInverseMetric_eq` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
@@ -421,6 +425,8 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.InitialData.ManifoldInitialData.constraintResidual_eq_zero` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.minkowskiManifold` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.minkowskiManifold_globallyHyperbolic` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.minkowskiManifold_t0_cauchySurface` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.minkowskiManifold_cauchySurface_isCauchy` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.minkowskiManifoldInitialData` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.minkowskiManifoldInitialData_isInduced` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.minkowskiManifoldInitialData_isCompatible` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |

@@ -65,6 +65,15 @@ constraint solving remain outside this interface.
   chart transition; it is reflexive, symmetric and transitive.
 - `ManifoldInitialData.ham_zero`, `mom_zero`, `isVacuumData` : direct wrapper
   access to the Hamiltonian, momentum and vacuum-constraint facts.
+- `ManifoldSpacetime.cauchySurface`, `isCauchySurface_cauchySurface`,
+  `exists_isCauchySurface` : the Cauchy surface carried by global hyperbolicity
+  at manifold-interface scope, and the fact that one exists rather than being
+  assumed.
+- `ManifoldTransition.isCauchySurface_iff` : a transition preserves the
+  Cauchy-surface property of a set.
+- `minkowskiManifold_t0_cauchySurface`,
+  `minkowskiManifold_cauchySurface_isCauchy` : the `t = 0` slice of Minkowski and
+  the chosen surface, both certified at manifold-interface scope.
 - `minkowskiManifoldInitialData` : the Minkowski manifold-level instance.
 - `minkowskiChartInitialDataDerived` : the Minkowski chart data reconstructed
   through the derived curvature and momentum constructors.
@@ -817,6 +826,26 @@ not a geometric manifold-level notion. -/
 def ManifoldSpacetime.IsGloballyHyperbolic (X : ManifoldSpacetime) : Prop :=
   X.chartSpacetime.IsGloballyHyperbolic
 
+/-- The Cauchy surface carried by global hyperbolicity of a manifold spacetime.
+Hyperbolicity is stated as the existence of a chart Cauchy surface, so a chosen
+witness is available at manifold-interface scope; the choice is not canonical. -/
+noncomputable def ManifoldSpacetime.cauchySurface (X : ManifoldSpacetime)
+    (h : X.IsGloballyHyperbolic) : Set SpacetimeChart :=
+  Classical.choose h
+
+/-- The chosen surface really is a Cauchy surface. -/
+lemma ManifoldSpacetime.isCauchySurface_cauchySurface (X : ManifoldSpacetime)
+    (h : X.IsGloballyHyperbolic) :
+    X.chartSpacetime.IsCauchySurface (X.cauchySurface h) :=
+  Classical.choose_spec h
+
+/-- A globally hyperbolic manifold spacetime has a Cauchy surface, and one can be
+produced from any proof of hyperbolicity rather than assumed. -/
+lemma ManifoldSpacetime.exists_isCauchySurface (X : ManifoldSpacetime)
+    (h : X.IsGloballyHyperbolic) :
+    ∃ S : Set SpacetimeChart, X.chartSpacetime.IsCauchySurface S :=
+  ⟨X.cauchySurface h, X.isCauchySurface_cauchySurface h⟩
+
 
 /-- An isometric transition between the global charts of two manifold
 spacetimes.  It preserves the chart coordinate, the metric and the inverse
@@ -845,6 +874,13 @@ lemma isGloballyHyperbolic_iff {X Y : ManifoldSpacetime}
     (e : ManifoldTransition X Y) :
     Y.IsGloballyHyperbolic ↔ X.IsGloballyHyperbolic :=
   ChartSpacetime.Isometry.isGloballyHyperbolic_iff e
+
+/-- An isometric transition preserves the Cauchy-surface property of a set, so a
+surface chosen in one chart is a Cauchy surface in the other. -/
+lemma isCauchySurface_iff {X Y : ManifoldSpacetime}
+    (e : ManifoldTransition X Y) (S : Set SpacetimeChart) :
+    Y.chartSpacetime.IsCauchySurface S ↔ X.chartSpacetime.IsCauchySurface S :=
+  ChartSpacetime.Isometry.isCauchySurface_iff e S
 
 /-- A chart transition preserves the spatial metric induced at the coordinate
 origin. -/
@@ -1035,6 +1071,20 @@ lemma minkowskiManifold_globallyHyperbolic :
     ManifoldSpacetime.IsGloballyHyperbolic minkowskiManifold := by
   change minkowskiChart.IsGloballyHyperbolic
   exact minkowskiChart_globallyHyperbolic
+
+/-- The `t = 0` slice is a Cauchy surface of Minkowski at manifold-interface
+scope, so the hyperbolicity certificate above is inhabited by a named surface. -/
+lemma minkowskiManifold_t0_cauchySurface :
+    minkowskiManifold.chartSpacetime.IsCauchySurface {x : SpacetimeChart | x 0 = 0} := by
+  change minkowskiChart.IsCauchySurface {x : SpacetimeChart | x 0 = 0}
+  exact minkowskiChart_t0_cauchySurface
+
+/-- The chosen Cauchy surface of Minkowski manifold geometry is a Cauchy
+surface, obtained through the hyperbolicity witness rather than restated. -/
+lemma minkowskiManifold_cauchySurface_isCauchy :
+    minkowskiManifold.chartSpacetime.IsCauchySurface
+      (minkowskiManifold.cauchySurface minkowskiManifold_globallyHyperbolic) :=
+  minkowskiManifold.isCauchySurface_cauchySurface minkowskiManifold_globallyHyperbolic
 
 /-- The Minkowski manifold-level initial data, using the derived chart data. -/
 noncomputable def minkowskiManifoldInitialData : ManifoldInitialData minkowskiManifold :=
