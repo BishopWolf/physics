@@ -31,6 +31,7 @@ public import Gravitation.InitialDataInterface
 public import Gravitation.InteriorSphereConnection
 public import Gravitation.InteriorSphereCurvature
 public import Gravitation.InteriorSphereEinstein
+public import Gravitation.InteriorSphereFieldEquations
 public import Gravitation.InteriorSphereMetric
 public import Gravitation.InteriorSphereSpatial
 public import Gravitation.KretschmannTotal

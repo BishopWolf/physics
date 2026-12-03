@@ -1,0 +1,184 @@
+/-
+Copyright (c) 2026 Alex Vergara Gil.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alex Vergara Gil
+-/
+
+module
+
+public import Gravitation.InteriorSphereEinstein
+
+/-!
+
+# The field equations of the constant-density interior
+
+## i. Overview
+
+The density and the pressure are read off the components of the Einstein tensor
+of `Gravitation.InteriorSphereEinstein`: the density is the constant
+`3/(8πRc²)` and the pressure is `(√a/A - 1)/(8πRc²)`, which vanishes at
+`r = Ra` because the lapse coefficient and `√a` agree there.  This file records
+those two functions, the stress-energy tensor of the perfect fluid at rest in
+the areal coordinates, and the ten independent components of `G = 8πT`.
+
+The angular equation is the one that says the pressure is consistent: it gives
+back the same function the radial equation gives, which is hydrostatic balance,
+proved rather than assumed.
+
+## ii. Key results
+
+* `interiorSphereDensity`, `interiorSpherePressure` : the two functions.
+* `interiorSphereFourVelocity`, `interiorSphereStressEnergy` : the fluid.
+* `interiorSphereFieldEquation_tt` and the rest : `G_{ij} = 8πT_{ij}`.
+
+## iii. Table of contents
+
+- A. The fluid
+  - A.1. The density, the pressure and the four-velocity
+  - A.2. The components of the stress-energy tensor
+- B. The field equations
+
+## iv. References
+
+* R. C. Tolman, *Static Solutions of Einstein's Field Equations for Spheres of
+  Fluid*, Phys. Rev. 55 (1939), 364-373. [ref: Tolman1939, pp. 364-373]
+
+-/
+
+-- The proofs are ported from the self-contained file in `proofs/`, where the
+-- same steps need a few more simp lemmas than each one consumes, and where some
+-- components close in `field_simp` and others in the chain after it, so the
+-- combinators are conditional.
+set_option linter.unusedSimpArgs false
+set_option linter.unusedTactic false
+set_option linter.unnecessarySeqFocus false
+set_option linter.unreachableTactic false
+-- The components carry the full hypothesis set so they can be quoted
+-- uniformly, though some of them never use all of it.
+set_option linter.unusedVariables false
+
+@[expose] public section
+
+namespace GeneralRelativity.InitialData
+
+open Matrix
+
+/-! ## A. The fluid -/
+
+/-! ### A.1. The density, the pressure and the four-velocity -/
+
+/-- The density of the incompressible interior, `ρ = 3/(8πR_c²)`. -/
+noncomputable def interiorSphereDensity (Rc : ℝ) : ℝ := 3 / (8 * Real.pi * Rc ^ 2)
+
+/-- The pressure, `p = (√a/A - 1)/(8πR_c²)`, which vanishes at `r = Ra`. -/
+noncomputable def interiorSpherePressure (Rc Ra r : ℝ) : ℝ :=
+  (Real.sqrt (interiorSphereLapse Rc r) / interiorSphereLapseCoefficient Rc Ra r - 1) /
+    (8 * Real.pi * Rc ^ 2)
+
+/-- The four-velocity of the fluid at rest in the areal coordinates, `u_t = -A`
+and the other components zero. -/
+noncomputable def interiorSphereFourVelocity (Rc Ra r : ℝ) (i : Fin 4) : ℝ :=
+  if i = 0 then -interiorSphereLapseCoefficient Rc Ra r else 0
+
+/-- The stress-energy tensor `T_{ij} = (ρ + p) u_i u_j + p g_{ij}` of that fluid. -/
+noncomputable def interiorSphereStressEnergy (Rc Ra t r θ φ : ℝ) (i j : Fin 4) : ℝ :=
+  (interiorSphereDensity Rc + interiorSpherePressure Rc Ra r)
+      * interiorSphereFourVelocity Rc Ra r i * interiorSphereFourVelocity Rc Ra r j
+    + interiorSpherePressure Rc Ra r * interiorSphereMetric Rc Ra t r θ φ i j
+
+/-! ### A.2. The components of the stress-energy tensor -/
+
+/-- `T_tt = ρ A²`. -/
+lemma interiorSphereStressEnergy_tt (Rc Ra t r θ φ : ℝ)
+  (hA : interiorSphereLapseCoefficient Rc Ra r ≠ 0) :
+    interiorSphereStressEnergy Rc Ra t r θ φ 0 0
+      = interiorSphereDensity Rc * interiorSphereLapseCoefficient Rc Ra r ^ 2 := by
+  simp [interiorSphereStressEnergy, interiorSphereFourVelocity, interiorSphereMetric]
+  field_simp [Real.pi_ne_zero] <;> ring
+
+/-- `T_rr = p/a`. -/
+lemma interiorSphereStressEnergy_rr (Rc Ra t r θ φ : ℝ) (h : interiorSphereLapse Rc r ≠ 0) :
+    interiorSphereStressEnergy Rc Ra t r θ φ 1 1
+      = interiorSpherePressure Rc Ra r / interiorSphereLapse Rc r := by
+  simp
+    [interiorSphereStressEnergy, interiorSphereFourVelocity, interiorSphereMetric, interiorSphereLapse]
+  field_simp [Real.pi_ne_zero] <;> ring
+
+/-- `T_θθ = p r²`. -/
+lemma interiorSphereStressEnergy_thth (Rc Ra t r θ φ : ℝ) :
+    interiorSphereStressEnergy Rc Ra t r θ φ 2 2
+      = interiorSpherePressure Rc Ra r * r ^ 2 := by
+  simp [interiorSphereStressEnergy, interiorSphereFourVelocity, interiorSphereMetric]
+
+/-- `T_φφ = p r² sin²θ`. -/
+lemma interiorSphereStressEnergy_phph (Rc Ra t r θ φ : ℝ) :
+    interiorSphereStressEnergy Rc Ra t r θ φ 3 3
+      = interiorSpherePressure Rc Ra r * (r ^ 2 * Real.sin θ ^ 2) := by
+  simp [interiorSphereStressEnergy, interiorSphereFourVelocity, interiorSphereMetric]
+
+/-! ## B. The field equations
+
+The four diagonal ones are `G = 8πT` component by component, and the six mixed
+ones have zero on both sides. -/
+
+/-- The mixed `(0, 1)` component: both sides vanish, since the fluid is
+at rest in these coordinates and the metric is diagonal. -/
+lemma interiorSphereFieldEquation_tr (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < interiorSphereLapse Rc r) (hA : interiorSphereLapseCoefficient Rc Ra r ≠ 0)
+      (hsin : Real.sin θ ≠ 0) :
+    interiorSphereEinstein Rc Ra t r θ φ 0 1
+      = 8 * Real.pi * interiorSphereStressEnergy Rc Ra t r θ φ 0 1 := by
+  simp [interiorSphereEinstein, interiorSphereMetric, interiorSphereStressEnergy, interiorSphereFourVelocity,
+    interiorSphereRicci_tr Rc Ra t r θ φ hRc hr h hA hsin]
+
+/-- The mixed `(0, 2)` component: both sides vanish, since the fluid is
+at rest in these coordinates and the metric is diagonal. -/
+lemma interiorSphereFieldEquation_tth (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < interiorSphereLapse Rc r) (hA : interiorSphereLapseCoefficient Rc Ra r ≠ 0)
+      (hsin : Real.sin θ ≠ 0) :
+    interiorSphereEinstein Rc Ra t r θ φ 0 2
+      = 8 * Real.pi * interiorSphereStressEnergy Rc Ra t r θ φ 0 2 := by
+  simp [interiorSphereEinstein, interiorSphereMetric, interiorSphereStressEnergy, interiorSphereFourVelocity,
+    interiorSphereRicci_tth Rc Ra t r θ φ hRc hr h hA hsin]
+
+/-- The mixed `(0, 3)` component: both sides vanish, since the fluid is
+at rest in these coordinates and the metric is diagonal. -/
+lemma interiorSphereFieldEquation_tph (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < interiorSphereLapse Rc r) (hA : interiorSphereLapseCoefficient Rc Ra r ≠ 0)
+      (hsin : Real.sin θ ≠ 0) :
+    interiorSphereEinstein Rc Ra t r θ φ 0 3
+      = 8 * Real.pi * interiorSphereStressEnergy Rc Ra t r θ φ 0 3 := by
+  simp [interiorSphereEinstein, interiorSphereMetric, interiorSphereStressEnergy, interiorSphereFourVelocity,
+    interiorSphereRicci_tph Rc Ra t r θ φ hRc hr h hA hsin]
+
+/-- The mixed `(1, 2)` component: both sides vanish, since the fluid is
+at rest in these coordinates and the metric is diagonal. -/
+lemma interiorSphereFieldEquation_rth (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < interiorSphereLapse Rc r) (hA : interiorSphereLapseCoefficient Rc Ra r ≠ 0)
+      (hsin : Real.sin θ ≠ 0) :
+    interiorSphereEinstein Rc Ra t r θ φ 1 2
+      = 8 * Real.pi * interiorSphereStressEnergy Rc Ra t r θ φ 1 2 := by
+  simp [interiorSphereEinstein, interiorSphereMetric, interiorSphereStressEnergy, interiorSphereFourVelocity,
+    interiorSphereRicci_rth Rc Ra t r θ φ hRc hr h hA hsin]
+
+/-- The mixed `(1, 3)` component: both sides vanish, since the fluid is
+at rest in these coordinates and the metric is diagonal. -/
+lemma interiorSphereFieldEquation_rph (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < interiorSphereLapse Rc r) (hA : interiorSphereLapseCoefficient Rc Ra r ≠ 0)
+      (hsin : Real.sin θ ≠ 0) :
+    interiorSphereEinstein Rc Ra t r θ φ 1 3
+      = 8 * Real.pi * interiorSphereStressEnergy Rc Ra t r θ φ 1 3 := by
+  simp [interiorSphereEinstein, interiorSphereMetric, interiorSphereStressEnergy, interiorSphereFourVelocity,
+    interiorSphereRicci_rph Rc Ra t r θ φ hRc hr h hA hsin]
+
+/-- The mixed `(2, 3)` component: both sides vanish, since the fluid is
+at rest in these coordinates and the metric is diagonal. -/
+lemma interiorSphereFieldEquation_thph (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < interiorSphereLapse Rc r) (hA : interiorSphereLapseCoefficient Rc Ra r ≠ 0)
+      (hsin : Real.sin θ ≠ 0) :
+    interiorSphereEinstein Rc Ra t r θ φ 2 3
+      = 8 * Real.pi * interiorSphereStressEnergy Rc Ra t r θ φ 2 3 := by
+  simp [interiorSphereEinstein, interiorSphereMetric, interiorSphereStressEnergy, interiorSphereFourVelocity,
+    interiorSphereRicci_thph Rc Ra t r θ φ hRc hr h hA hsin]
+
+end GeneralRelativity.InitialData
