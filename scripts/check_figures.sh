@@ -4,8 +4,6 @@
 # A figure that no longer matches its script is a claim about data that the code
 # cannot produce.  Each script writes its SVG into the current directory, so they
 # are run in a scratch directory and the result is compared with docs/figures/.
-# The numerical-checks figure is skipped: it reads the output of the Vulkan pass,
-# which CI produces in the job that builds the pass.
 #
 # Exits nonzero if any figure differs or a script fails.
 set -euo pipefail
@@ -17,9 +15,6 @@ trap 'rm -rf "$tmp"' EXIT
 cp docs/figures/*.py "$tmp"/
 for script in docs/figures/*.py; do
     name="$(basename "$script" .py)"
-    case "$name" in
-        make_numerical_checks) continue ;;
-    esac
     (cd "$tmp" && python3 "$(basename "$script")" >/dev/null)
 done
 

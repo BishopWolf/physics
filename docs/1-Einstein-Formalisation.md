@@ -503,10 +503,6 @@ slices and forms the ADM constraint combinations from it. Those rows test the
 initial data rather than the field equations, and they are reported in the
 second account.
 
-![Maximum deviations of every computed quantity from its closed form, on a logarithmic scale.](figures/numerical-checks.svg)
-
-**Figure 3.** Every residual reported by the pass, one bar per check, on a common logarithmic scale, with the tolerance admitted for that check marked by a dashed tick. Each bar is a maximum over the lattice. The initial-data rows sit at the same noise level as the static metrics, so the extrinsic curvature and the Hamiltonian value are recovered as accurately as the curvature itself; they are discussed in the second account. The vanishing residuals in the flat case are exact, since that metric is constant. A non-vacuum check such as the expanding slicing matters because it would be insensitive to an error that only shows up in the expansion terms. Generated directly from the output of the pass.
-
 This is a regression test for the implementation and for the closed forms, not
 evidence for the theorems. Finite differences say nothing about an analytic
 solution; the symbolic statement is exact, while the numerical agreement is

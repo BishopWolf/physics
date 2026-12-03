@@ -132,10 +132,6 @@ Killing term — the shift-free form of the equation.
 | L4 | Regularity and uniqueness of the solution; comparison with the constant, warped and Brill–Lindquist instances | open |
 | L5 | Handing the solved constraints to the hyperbolic layer | open; depends on L1–L4 |
 
-![The layers of the plan and the status each has today.](figures/plan-layers.svg)
-
-**Figure 1.** The layers of the plan and the status each has today, read off the table above: L0 exists as an interface with both residuals stated, L1 is an interface whose space is not constructed, and L2 to L5 are open. The panel records status, not distance: the layers are ordered by dependency, and no length in it is a quantity.
-
 What this plan does not claim is the content of items T2 and T9 of the task
 list: no existence theorem for the constraints, no constructed Sobolev space, no
 elliptic regularity or a priori estimate, and no boundary-value theory. Those
