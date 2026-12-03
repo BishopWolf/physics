@@ -49,7 +49,10 @@ bounded box.  This module supplies the parts of that picture formalised here:
   conformal factor (`spatialLaplacian3D_brillLindquistPhi`), the curved 3D
   Schwarzschild–de Sitter spatial slice (`spatialScalarCurvOf_sdsSpatial = 2 Λ`,
   vacuum at `Λ = 0` with nonzero spatial Ricci curvature), and flat FLRW initial
-  data (`flrw_initial_constraints`).  The Brill–Lindquist conformal factor is
+  data (`flrw_initial_constraints`); together with the full computation of the
+  spatial scalar curvature of an isotropic slicing of curvature `k`,
+  `³R = 6k/a²` (`spatialScalarCurvOf_flrwIsotropic`), which turns the curved
+  FLRW data into a solved constraint system (`flrwCurved_constraints`).  The Brill–Lindquist conformal factor is
   [ref: BrillLindquist1963] and the ADM form of the constraints is
   [ref: Gourgoulhon2012, Ch. 4].
 
@@ -69,6 +72,10 @@ bounded box.  This module supplies the parts of that picture formalised here:
   `flrw_initial_constraints` : the Brill–Lindquist conformal factor, the
   Schwarzschild–de Sitter spatial slice and flat FLRW data solve the ADM
   constraint operators of Section C.
+- `spatialScalarCurvOf_flrwIsotropic` : the scalar curvature of the isotropic
+  conformal slice is `6k/a²`, obtained from its Christoffel symbols and Ricci
+  tensor; `flrwCurved_constraints` then solves both ADM constraints for curved
+  FLRW data under `3 ((a')² + k) = Λ a²`.
 
 ## iii. Table of contents
 
@@ -1058,5 +1065,293 @@ lemma flrwCurved_extrinsicCurvature_constraints (a a' k : ℝ) (ha : a ≠ 0)
         (flrwIsotropicExtrinsicCurvature a a' (flrwIsotropicConformalFactor k)) x i = 0 :=
   flrwIsotropic_constraints a a' (flrwIsotropicConformalFactor k) ha
     (fun y => inv_ne_zero (hk y)) x
+/-- The radial conformal function `s(x) = 1 + k |x|²/4` of an isotropic slicing. -/
+noncomputable def flrwIsoS (k : ℝ) (x : SpaceChart) : ℝ :=
+  1 + k * (x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2) / 4
+
+lemma flrwIsotropicConformalFactor_eq_inv (k : ℝ) :
+    flrwIsotropicConformalFactor k = fun x : SpaceChart => (flrwIsoS k x)⁻¹ := rfl
+
+/-- Along a coordinate line the radial function is a quadratic in the step from `x`. -/
+lemma flrwIsoS_update_eq (k : ℝ) (t : Fin 3) (x : SpaceChart) (s : ℝ) :
+    flrwIsoS k (Function.update x t s) =
+      flrwIsoS k x + (k * x t / 2) * (s - x t) + (k / 4) * (s - x t) ^ 2 := by
+  fin_cases t <;> simp [flrwIsoS, Function.update] <;> ring_nf
+
+lemma hasDerivAt_flrwIsoS_slice (k : ℝ) (t : Fin 3) (x : SpaceChart) :
+    HasDerivAt (fun s : ℝ => flrwIsoS k (Function.update x t s)) (k * x t / 2) (x t) := by
+  have hfun : (fun s : ℝ => flrwIsoS k (Function.update x t s))
+      = fun s => flrwIsoS k x + (k * x t / 2) * (s - x t) + (k / 4) * (s - x t) ^ 2 := by
+    funext s
+    exact flrwIsoS_update_eq k t x s
+  rw [hfun]
+  have hb : HasDerivAt (fun s : ℝ => s - x t) 1 (x t) :=
+    (hasDerivAt_id (x t)).sub_const (x t)
+  have hq : HasDerivAt (fun s : ℝ => (s - x t) ^ 2) (2 * (x t - x t)) (x t) := by
+    convert hb.pow 2 using 1
+    norm_num
+  have h := ((hb.const_mul (k * x t / 2)).const_add (flrwIsoS k x)).add
+    (hq.const_mul (k / 4))
+  convert h using 1
+  ring_nf
+
+lemma coordDeriv_flrwIsoS (k : ℝ) (t : Fin 3) (x : SpaceChart) :
+    CoordinateCurvature.coordDeriv t (fun y => flrwIsoS k y) x = k * x t / 2 :=
+  CoordinateCurvature.coordDeriv_of_hasDerivAt t (hasDerivAt_flrwIsoS_slice k t x)
+
+lemma coordDeriv_flrwIsotropicConformalFactor (k : ℝ) (t : Fin 3) (x : SpaceChart)
+    (hs : flrwIsoS k x ≠ 0) :
+    CoordinateCurvature.coordDeriv t (fun y => flrwIsotropicConformalFactor k y) x =
+      -(k * x t) / (2 * flrwIsoS k x ^ 2) := by
+  have hslice : (fun s : ℝ => flrwIsotropicConformalFactor k (Function.update x t s))
+      = fun s => (flrwIsoS k (Function.update x t s))⁻¹ := by
+    funext s; rfl
+  refine CoordinateCurvature.coordDeriv_of_hasDerivAt t ?_
+  rw [hslice]
+  have hs' : flrwIsoS k (Function.update x t (x t)) ≠ 0 := by
+    rw [Function.update_eq_self]; exact hs
+  have h := (hasDerivAt_flrwIsoS_slice k t x).inv hs'
+  rw [Function.update_eq_self] at h
+  convert h using 1
+  ring_nf
+
+lemma coordDeriv_flrwIsoScaleSq (a k : ℝ) (m : Fin 3) (x : SpaceChart)
+    (hs : flrwIsoS k x ≠ 0) :
+    CoordinateCurvature.coordDeriv m
+        (fun y => (a * flrwIsotropicConformalFactor k y) ^ 2) x
+      = -(a ^ 2 * k * x m) / (flrwIsoS k x) ^ 3 := by
+  have hslice :
+      (fun s : ℝ => (a * flrwIsotropicConformalFactor k (Function.update x m s)) ^ 2)
+        = fun s => (a * (flrwIsoS k (Function.update x m s))⁻¹) ^ 2 := by
+    funext s; rfl
+  refine CoordinateCurvature.coordDeriv_of_hasDerivAt m ?_
+  rw [hslice]
+  have hs' : flrwIsoS k (Function.update x m (x m)) ≠ 0 := by
+    rw [Function.update_eq_self]; exact hs
+  have h1 := (hasDerivAt_flrwIsoS_slice k m x).inv hs'
+  have h2 := (h1.const_mul a).pow 2
+  convert h2 using 1
+  simp [Function.update_eq_self]
+  field_simp [hs]
+
+lemma coordDeriv_flrwIsoSliceMetric (a k : ℝ) (m i j : Fin 3) (x : SpaceChart)
+    (hs : flrwIsoS k x ≠ 0) :
+    CoordinateCurvature.coordDeriv m
+        (fun y => flrwIsotropicSliceMetric a (flrwIsotropicConformalFactor k) y i j) x =
+      (if i = j then 1 else 0) * (-(a ^ 2 * k * x m) / (flrwIsoS k x) ^ 3) := by
+  have hfun : (fun y => flrwIsotropicSliceMetric a (flrwIsotropicConformalFactor k) y i j)
+      = fun y => (if i = j then 1 else 0) * (a * flrwIsotropicConformalFactor k y) ^ 2 := by
+    funext y
+    simp only [flrwIsotropicSliceMetric, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
+    ring
+  rw [hfun, CoordinateCurvature.coordDeriv_const_mul,
+    coordDeriv_flrwIsoScaleSq a k m x hs]
+
+lemma coordDeriv_mul_const {n : ℕ} (μ : Fin n) (c : ℝ) (f : (Fin n → ℝ) → ℝ)
+    (x : Fin n → ℝ) :
+    CoordinateCurvature.coordDeriv μ (fun y => f y * c) x =
+      CoordinateCurvature.coordDeriv μ f x * c := by
+  rw [CoordinateCurvature.coordDeriv_congr μ x (fun y => by rw [mul_comm])]
+  rw [CoordinateCurvature.coordDeriv_const_mul]
+  ring
+
+/-- Derivative of one component of the isotropic slice metric, in the shape in which
+`christoffel` produces it. -/
+lemma coordDeriv_flrwIsoSliceMetric_raw (a k : ℝ) (m i j : Fin 3) (x : SpaceChart)
+    (hs : flrwIsoS k x ≠ 0) :
+    CoordinateCurvature.coordDeriv m
+        (fun y => (a * flrwIsotropicConformalFactor k y) ^ 2 *
+          (if i = j then 1 else 0)) x =
+      (if i = j then 1 else 0) * (-(a ^ 2 * k * x m) / (flrwIsoS k x) ^ 3) := by
+  rw [coordDeriv_mul_const, coordDeriv_flrwIsoScaleSq a k m x hs]
+  ring
+
+/-- The vector field `A^l_{ij}(x) = δ^l_i x_j + δ^l_j x_i - δ_{ij} x^l` entering the
+isotropic Christoffel symbols. -/
+noncomputable def flrwIsoA (x : SpaceChart) (l i j : Fin 3) : ℝ :=
+  (if l = i then x j else 0) + (if l = j then x i else 0) - (if i = j then x l else 0)
+
+/-- The constant derivative `∂_t A^l_{ij} = δ^l_i δ_{tj} + δ^l_j δ_{ti} - δ_{ij} δ_{tl}`. -/
+noncomputable def flrwIsoAd (t l i j : Fin 3) : ℝ :=
+  (if l = i then (if t = j then 1 else 0) else 0) +
+    (if l = j then (if t = i then 1 else 0) else 0) -
+      (if i = j then (if t = l then 1 else 0) else 0)
+
+/-- Closed-form Christoffel symbols of the isotropic conformal slice
+`h_{ij} = (a ψ)² δ_{ij}`, `ψ = s⁻¹`. -/
+noncomputable def flrwIsoChristoffel (k : ℝ) (x : SpaceChart) (l i j : Fin 3) : ℝ :=
+  -(k / (2 * flrwIsoS k x)) * flrwIsoA x l i j
+
+lemma christoffel_flrwIso (a k : ℝ) (ha : a ≠ 0) (x : SpaceChart)
+    (hs : flrwIsoS k x ≠ 0) (l i j : Fin 3) :
+    GeneralRelativity.Metrics.christoffel
+        (flrwIsotropicSliceMetric a (flrwIsotropicConformalFactor k))
+        (flrwIsotropicSliceMetricInv a (flrwIsotropicConformalFactor k)) x l i j =
+      flrwIsoChristoffel k x l i j := by
+  have hdiag : ∀ l' : Fin 3, l' ≠ l →
+      flrwIsotropicSliceMetricInv a (flrwIsotropicConformalFactor k) x l l' = 0 := by
+    intro l' hl'
+    simp [flrwIsotropicSliceMetricInv, Matrix.smul_apply, Ne.symm hl']
+  rw [GeneralRelativity.Metrics.christoffel_diag _ _ x l i j hdiag]
+  simp only [flrwIsotropicSliceMetric, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
+  rw [coordDeriv_flrwIsoSliceMetric_raw a k i j l x hs,
+    coordDeriv_flrwIsoSliceMetric_raw a k j i l x hs,
+    coordDeriv_flrwIsoSliceMetric_raw a k l i j x hs]
+  simp only [flrwIsotropicSliceMetricInv, flrwIsotropicConformalFactor_eq_inv,
+    Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
+  fin_cases l <;> fin_cases i <;> fin_cases j <;>
+    simp [flrwIsoChristoffel, flrwIsoA] <;> field_simp [ha, hs]
+
+lemma coordDeriv_flrwIsoA (x : SpaceChart) (t l i j : Fin 3) :
+    CoordinateCurvature.coordDeriv t (fun y => flrwIsoA y l i j) x = flrwIsoAd t l i j := by
+  rw [CoordinateCurvature.coordDeriv_eq_deriv_update]
+  have hslice : (fun u : ℝ => flrwIsoA (Function.update x t u) l i j)
+      = fun u => flrwIsoA x l i j + flrwIsoAd t l i j * (u - x t) := by
+    funext u
+    fin_cases t <;> fin_cases l <;> fin_cases i <;> fin_cases j <;>
+      simp [flrwIsoA, flrwIsoAd, Function.update] <;> ring
+  rw [hslice]
+  have hb : HasDerivAt (fun u : ℝ => u - x t) 1 (x t) := (hasDerivAt_id (x t)).sub_const (x t)
+  have h := (hb.const_mul (flrwIsoAd t l i j)).const_add (flrwIsoA x l i j)
+  rw [h.deriv]
+  ring
+
+lemma coordDeriv_flrwIsoS_inv (k : ℝ) (t : Fin 3) (x : SpaceChart) (hs : flrwIsoS k x ≠ 0) :
+    CoordinateCurvature.coordDeriv t (fun y => (flrwIsoS k y)⁻¹) x =
+      -(k * x t) / (2 * flrwIsoS k x ^ 2) :=
+  coordDeriv_flrwIsotropicConformalFactor k t x hs
+
+lemma coordDeriv_flrwIsoChristoffel (k : ℝ) (t l i j : Fin 3) (x : SpaceChart)
+    (hs : flrwIsoS k x ≠ 0) :
+    CoordinateCurvature.coordDeriv t (fun y => flrwIsoChristoffel k y l i j) x =
+      -(k / 2) * (-(k * x t) / (2 * flrwIsoS k x ^ 2) * flrwIsoA x l i j +
+        (flrwIsoS k x)⁻¹ * flrwIsoAd t l i j) := by
+  have hfun : (fun y => flrwIsoChristoffel k y l i j)
+      = fun y => (-(k / 2)) * ((flrwIsoS k y)⁻¹ * flrwIsoA y l i j) := by
+    funext y; simp only [flrwIsoChristoffel]; ring
+  rw [hfun, CoordinateCurvature.coordDeriv_const_mul]
+  have hdiff1 : DifferentiableAt ℝ
+      (fun u : ℝ => (flrwIsoS k (Function.update x t u))⁻¹) (x t) := by
+    have hd : DifferentiableAt ℝ (fun u : ℝ => flrwIsoS k (Function.update x t u)) (x t) :=
+      (hasDerivAt_flrwIsoS_slice k t x).differentiableAt
+    have hne : flrwIsoS k (Function.update x t (x t)) ≠ 0 := by
+      rw [Function.update_eq_self]; exact hs
+    exact hd.inv hne
+  have heqA : (fun u : ℝ => flrwIsoA (Function.update x t u) l i j)
+      = fun u => flrwIsoA x l i j + flrwIsoAd t l i j * (u - x t) := by
+    funext u
+    fin_cases t <;> fin_cases l <;> fin_cases i <;> fin_cases j <;>
+      simp [flrwIsoA, flrwIsoAd, Function.update] <;> ring
+  have hdiff2 : DifferentiableAt ℝ (fun u : ℝ => flrwIsoA (Function.update x t u) l i j) (x t) := by
+    have hb : HasDerivAt (fun u : ℝ => u - x t) 1 (x t) := (hasDerivAt_id (x t)).sub_const (x t)
+    have h := (hb.const_mul (flrwIsoAd t l i j)).const_add (flrwIsoA x l i j)
+    rw [heqA]
+    exact h.differentiableAt
+  rw [CoordinateCurvature.coordDeriv_mul (μ := t) (f := fun y => (flrwIsoS k y)⁻¹)
+    (g := fun y => flrwIsoA y l i j) x hdiff1 hdiff2]
+  rw [coordDeriv_flrwIsoS_inv k t x hs, coordDeriv_flrwIsoA x t l i j]
+
+/-- The Christoffel symbols of the isotropic slice as a field, for use in the curvature
+tensor. -/
+lemma christoffel_flrwIso_fun (a k : ℝ) (ha : a ≠ 0) (hk : ∀ y : SpaceChart, flrwIsoS k y ≠ 0)
+    (l i j : Fin 3) :
+    (fun y => GeneralRelativity.Metrics.christoffel
+        (flrwIsotropicSliceMetric a (flrwIsotropicConformalFactor k))
+        (flrwIsotropicSliceMetricInv a (flrwIsotropicConformalFactor k)) y l i j) =
+      fun y => flrwIsoChristoffel k y l i j := by
+  funext y
+  exact christoffel_flrwIso a k ha y (hk y) l i j
+
+lemma coordDeriv_christoffel_flrwIso (a k : ℝ) (ha : a ≠ 0)
+    (hk : ∀ y : SpaceChart, flrwIsoS k y ≠ 0) (t : Fin 3) (l i j : Fin 3) (x : SpaceChart) :
+    CoordinateCurvature.coordDeriv t (fun y => GeneralRelativity.Metrics.christoffel
+        (flrwIsotropicSliceMetric a (flrwIsotropicConformalFactor k))
+        (flrwIsotropicSliceMetricInv a (flrwIsotropicConformalFactor k)) y l i j) x =
+      -(k / 2) * (-(k * x t) / (2 * flrwIsoS k x ^ 2) * flrwIsoA x l i j +
+        (flrwIsoS k x)⁻¹ * flrwIsoAd t l i j) := by
+  rw [CoordinateCurvature.coordDeriv_congr t x (fun y => christoffel_flrwIso a k ha y (hk y) l i j)]
+  exact coordDeriv_flrwIsoChristoffel k t l i j x (hk x)
+
+/-- **The Ricci tensor of the isotropic conformal slice is `2k/s²` on the diagonal and
+vanishes off it.** -/
+lemma ricciTensor_flrwIso (a k : ℝ) (ha : a ≠ 0) (hk : ∀ y : SpaceChart, flrwIsoS k y ≠ 0)
+    (x : SpaceChart) (i j : Fin 3) :
+    GeneralRelativity.Tensors.Ricci.ricciTensor
+        (flrwIsotropicSliceMetric a (flrwIsotropicConformalFactor k))
+        (flrwIsotropicSliceMetricInv a (flrwIsotropicConformalFactor k)) x i j =
+      if i = j then 2 * k / flrwIsoS k x ^ 2 else 0 := by
+  have hdG : ∀ (μ : Fin 3) (ρ σ ν : Fin 3),
+      CoordinateCurvature.coordDeriv μ (fun y => GeneralRelativity.Metrics.christoffel
+        (flrwIsotropicSliceMetric a (flrwIsotropicConformalFactor k))
+        (flrwIsotropicSliceMetricInv a (flrwIsotropicConformalFactor k)) y ρ σ ν) x =
+        -(k / 2) * (-(k * x μ) / (2 * flrwIsoS k x ^ 2) * flrwIsoA x ρ σ ν +
+          (flrwIsoS k x)⁻¹ * flrwIsoAd μ ρ σ ν) :=
+    fun μ ρ σ ν => coordDeriv_christoffel_flrwIso a k ha hk μ ρ σ ν x
+  have hG : ∀ (l i j : Fin 3),
+      GeneralRelativity.Metrics.christoffel
+        (flrwIsotropicSliceMetric a (flrwIsotropicConformalFactor k))
+        (flrwIsotropicSliceMetricInv a (flrwIsotropicConformalFactor k)) x l i j =
+        flrwIsoChristoffel k x l i j :=
+    fun l i j => christoffel_flrwIso a k ha x (hk x) l i j
+  simp only [GeneralRelativity.Tensors.Ricci.ricciTensor, GeneralRelativity.Tensors.Riemann.riemann,
+    Fin.sum_univ_three, hdG, hG, flrwIsoChristoffel, flrwIsoA, flrwIsoAd]
+  fin_cases i <;> fin_cases j <;> simp <;> field_simp [ha, hk x] <;>
+    simp only [flrwIsoS] <;> ring
+
+/-- **Spatial scalar curvature of the isotropic slicing of curvature `k`**: `³R = 6k/a²`. -/
+lemma spatialScalarCurvOf_flrwIsotropic (a k : ℝ) (ha : a ≠ 0)
+    (hk : ∀ y : SpaceChart, flrwIsoS k y ≠ 0) (x : SpaceChart) :
+    spatialScalarCurvOf (flrwIsotropicSliceMetric a (flrwIsotropicConformalFactor k))
+        (flrwIsotropicSliceMetricInv a (flrwIsotropicConformalFactor k)) x = 6 * k / a ^ 2 := by
+  have h : ∀ i j : Fin 3,
+      GeneralRelativity.Tensors.Ricci.ricciTensor
+        (flrwIsotropicSliceMetric a (flrwIsotropicConformalFactor k))
+        (flrwIsotropicSliceMetricInv a (flrwIsotropicConformalFactor k)) x i j =
+        if i = j then 2 * k / flrwIsoS k x ^ 2 else 0 :=
+    fun i j => ricciTensor_flrwIso a k ha hk x i j
+  simp only [spatialScalarCurvOf, GeneralRelativity.Tensors.Ricci.ricciScalar, Fin.sum_univ_three,
+    h, flrwIsotropicSliceMetricInv, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
+  rw [flrwIsotropicConformalFactor_eq_inv]
+  simp
+  field_simp [ha, hk x]
+  ring
+
+
+
+/-- **Hamiltonian constraint value of the curved FLRW data**, with the spatial scalar
+curvature `³R = 6k/a²` substituted: `³R + 6 (a'/a)² = 6 (k/a² + (a'/a)²)`. -/
+lemma flrwCurved_hamiltonian_value (a a' k : ℝ) (ha : a ≠ 0)
+    (hk : ∀ y : SpaceChart, flrwIsoS k y ≠ 0) (x : SpaceChart) :
+    hamiltonianConstraintOf (flrwIsotropicSliceMetric a (flrwIsotropicConformalFactor k))
+        (flrwIsotropicSliceMetricInv a (flrwIsotropicConformalFactor k))
+        (flrwIsotropicExtrinsicCurvature a a' (flrwIsotropicConformalFactor k)) x
+      = 6 * (k / a ^ 2 + (a' / a) ^ 2) := by
+  rw [(flrwCurved_extrinsicCurvature_constraints a a' k ha
+    (fun y => by simpa [flrwIsoS] using hk y) x).1, spatialScalarCurvOf_flrwIsotropic a k ha hk x]
+  ring
+
+/-- **The curved FLRW slice satisfies both ADM constraints** once the Hamiltonian data
+condition `3 ((a')² + k) = Λ a²` holds: the momentum constraint vanishes and the
+Hamiltonian constraint takes the value `2Λ`.  The symbolic `³R` left open in
+`flrwCurved_extrinsicCurvature_constraints` is now `6k/a²`. -/
+lemma flrwCurved_constraints (a a' k Λ : ℝ) (ha : a ≠ 0)
+    (hk : ∀ y : SpaceChart, flrwIsoS k y ≠ 0) (x : SpaceChart)
+    (hHam : 3 * (a' ^ 2 + k) = Λ * a ^ 2) :
+    hamiltonianConstraintOf (flrwIsotropicSliceMetric a (flrwIsotropicConformalFactor k))
+        (flrwIsotropicSliceMetricInv a (flrwIsotropicConformalFactor k))
+        (flrwIsotropicExtrinsicCurvature a a' (flrwIsotropicConformalFactor k)) x = 2 * Λ ∧
+      ∀ i : Fin 3, momentumConstraintOf
+        (flrwIsotropicSliceMetricInv a (flrwIsotropicConformalFactor k))
+        (flrwIsotropicExtrinsicCurvature a a' (flrwIsotropicConformalFactor k)) x i = 0 := by
+  constructor
+  · rw [flrwCurved_hamiltonian_value a a' k ha hk x]
+    have h2 : 6 * (k / a ^ 2 + (a' / a) ^ 2) = 2 * Λ := by
+      have ha2 : a ^ 2 ≠ 0 := pow_ne_zero 2 ha
+      field_simp
+      linarith
+    rw [h2]
+  · exact (flrwCurved_extrinsicCurvature_constraints a a' k ha
+      (fun y => by simpa [flrwIsoS] using hk y) x).2
+
 
 end GeneralRelativity.InitialData

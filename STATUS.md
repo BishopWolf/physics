@@ -90,7 +90,7 @@ at branch commit `2aad9037`, while the `physlib` requirement points at merged
 master `0674d615`, the merge base the branch was written against, which supplies
 the base library. `Schwarzschild/IncompressibleSphere` is vendored too, because
 the branch moved it into the `GeneralRelativity.Schwarzschild` namespace. The
-1621 audited declarations are those sources plus the local
+1644 audited declarations are those sources plus the local
 `Gravitation.Bianchi`, `Gravitation.CauchyInterfaces`, `Gravitation.ConformalDecomposition`,
 `Gravitation.Divergence3D`, `Gravitation.EddingtonFinkelstein`,
 `Gravitation.ExplicitDevelopments`, `Gravitation.GaugeRecovery`,
@@ -149,7 +149,7 @@ branch lands.
 * Axiom policy — no `axiom`, `constant`, `opaque`, `sorry`, `admit` or
   `native_decide` in the audited surface; `scripts/audit_axioms.sh` now covers
   both the local module and the Physlib GR subtree, prints `#print axioms` for
-  all 1621 declarations (991 theorem-like) and rejects anything outside
+  all 1644 declarations (1010 theorem-like) and rejects anything outside
   `{propext, Classical.choice, Quot.sound}`. `Proof-Status.md` is regenerated
   from that audit and CI fails if it is stale.
 * Silent build — `lake build` emits no messages; `scripts/check_messages.sh`
