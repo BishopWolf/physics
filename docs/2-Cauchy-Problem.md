@@ -347,16 +347,16 @@ they need is precisely what the local existence theorem has to supply.
 Every number quoted above is evaluated independently in double precision. The
 pass computes the coordinate-time extrinsic curvature of each slicing from
 central differences of the metric and compares the ADM data with their closed
-forms:
+forms. The last column is the case number inside the pass:
 
-| Data | largest deviation |
-| --- | --- |
-| Flat expanding slicing, $\max|K_{ij}+aa'\delta_{ij}|$, $|\operatorname{tr}K+3a'/a|$, $|(\operatorname{tr}K)^2-K_{ij}K^{ij}-6(a'/a)^2|$ | $1.263\times10^{-7}$ |
-| Curved expanding slicing $k=0.3$, the same checks plus $|2G_{tt}-{}^{3}R-(\operatorname{tr}K)^2+K_{ij}K^{ij}|$ | $9.399\times10^{-7}$ |
-| Vacuum Milne slicing $a=1+t$, $k=-1$, the same checks | $9.993\times10^{-7}$ |
-| Anisotropic Kasner data, $|K+p/(1+t)\,h|$, $|\operatorname{tr}K+1/(1+t)|$, $|K_{ij}K^{ij}-1/(1+t)^2|$, $|2G_{tt}|$ | $1.658\times10^{-8}$ |
-| Kasner flow, $|\partial_t h_{ij}+2K_{ij}|$, $|\partial_tK^i{}_j-(\operatorname{tr}K)K^i{}_j|$ | $2.223\times10^{-9}$ |
-| Conformally flat planar slice, $|2G_{tt}-{}^{3}R|$ and $|G_{ij}-\mathrm{diag}(0,4,-2,-2)/(1+x)^2|$ | $8.000\times10^{-8}$ |
+| Data | largest deviation | pass case |
+| --- | --- | --- |
+| Flat expanding slicing, $\max|K_{ij}+aa'\delta_{ij}|$, $|\operatorname{tr}K+3a'/a|$, $|(\operatorname{tr}K)^2-K_{ij}K^{ij}-6(a'/a)^2|$ | $1.263\times10^{-7}$ | 7 |
+| Curved expanding slicing $k=0.3$, the same checks plus $|2G_{tt}-{}^{3}R-(\operatorname{tr}K)^2+K_{ij}K^{ij}|$ | $9.399\times10^{-7}$ | 5 |
+| Vacuum Milne slicing $a=1+t$, $k=-1$, the same checks | $9.993\times10^{-7}$ | 8 |
+| Anisotropic Kasner data, $|K+p/(1+t)\,h|$, $|\operatorname{tr}K+1/(1+t)|$, $|K_{ij}K^{ij}-1/(1+t)^2|$, $|2G_{tt}|$ | $1.658\times10^{-8}$ | 9 |
+| Kasner flow, $|\partial_t h_{ij}+2K_{ij}|$, $|\partial_tK^i{}_j-(\operatorname{tr}K)K^i{}_j|$ | $2.223\times10^{-9}$ | 9 |
+| Conformally flat planar slice, $|2G_{tt}-{}^{3}R|$ and $|G_{ij}-\mathrm{diag}(0,4,-2,-2)/(1+x)^2|$ | $8.000\times10^{-8}$ | 10 |
 
 The planar row is the one that rules out a vacuous check: the constraint value is
 zero while the curvature itself is of order one, so a flat slice would not pass
