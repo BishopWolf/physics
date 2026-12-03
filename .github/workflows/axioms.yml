@@ -51,6 +51,9 @@ jobs:
       - name: Declaration census matches the audit
         run: bash scripts/check_census.sh
 
+      - name: Declaration names in the written front matter exist
+        run: bash scripts/check_doc_names.sh
+
       - name: Proof-status table is current
         run: bash scripts/proof_status.sh --check
 

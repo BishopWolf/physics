@@ -78,7 +78,23 @@ promotion would require.
 
 T15–T19 use none of T1–T14, nor T20, and can proceed in parallel with them.
 
-## 5. Order
+## 5. Limitations that are work items
+
+The accounts are explicit about what the record cannot support. Some of those
+limitations are themselves closable, and are items here rather than sentences.
+
+| Id | Missing | Closing statement |
+| --- | --- | --- |
+| T21 | The quantum-gravity note | Every claim in *Which modified-gravity theory matches which quantum-gravity approach?* supported by a declaration or a citation, or removed. Its Lean claims have been checked and its three false ones corrected; the literature claims — $a_0\approx cH_0/2\pi$, the Starobinsky $n_s$ and $r$, the GW170817 bound — are stated without individual citations |
+| T22 | Device coverage of the numerical rows | The pass records both devices for every case; today the initial-data rows were measured only on the software driver, and the two accounts quote different columns |
+| T23 | The magnetic Weyl part and the rotating frame curvature | The pass computes the magnetic part of the Weyl tensor, and the frame curvature of Kerr and Reissner–Nordström, not only their coordinate components; today the electric part is checked for the static cases and the frame Ricci only for the diagonal ones |
+| T24 | Removal of the vendored copy | The `gravity` branch merged upstream, `gravitation/vendor/` deleted, the imports restored to `PhyslibAlpha.*`, and the whole check set passing on the merged revision |
+| T25 | The survey | The counts and claims that `STATUS.md` attributes to other developments rechecked against those repositories, or marked as reported rather than verified |
+
+T24 waits on a merge outside this repository. T21, T22, T23 and T25 can be
+worked on at any time.
+
+## 6. Order
 
 1. **T3 at smooth data in a fixed gauge** (the third account's nearest target):
    the first layer whose statement is meaningful without any of the later ones.
@@ -89,7 +105,9 @@ T15–T19 use none of T1–T14, nor T20, and can proceed in parallel with them.
    where T9 lives.
 4. **T8, T10, T11, T12, T13, T14** as they become relevant to the layer being
    built; none of them blocks T3.
-5. **T15–T19** independently of all of the above.
+5. **T15–T19** independently of all of the above, and **T21, T22, T23 and
+   T25** whenever the accounts they concern are being read; **T24** only after
+   the branch merges.
 
 No ordering makes the theorem nearer than it is. The list exists so that the
 distance is a set of statements rather than a sentence.
