@@ -67,7 +67,7 @@ part against `diag(0, −2k, k, k)` with `k = M/r³` after adding back the trace
 `R^θ_φφ = (2M/r + Λr²/3) sin²θ`.
 
 Case 3 checks the Kerr vacuum: `Ric = 0` and `G = 0` from the Boyer–Lindquist
-metric, which is `ricciOf_kerr_eq_zero` and `einsteinOf_kerr_eq_zero`. It also
+metric, which is `KerrSpacetime.ricciTensor_eq_zero` and `KerrSpacetime.einsteinTensor_eq_zero`. It also
 checks the Kerr Kretschmann scalar
 `K = 48M²(r⁶ − 15a²r⁴cos²θ + 15a⁴r²cos⁴θ − a⁶cos⁶θ)/Σ⁶`, `Σ = r² + a²cos²θ`,
 which contracts the full Riemann tensor of a non-diagonal metric rather than
@@ -77,7 +77,7 @@ recovered from differences of the emitted metric; for a vacuum metric the
 residual is a consistency check on the emitted tensor field.
 
 Case 4 checks the Reissner–Nordström Einstein–Maxwell equations
-`G_ij = 8π T_ij` of `einsteinOf_rn_eq_maxwell`, with the Maxwell stress-energy
+`G_ij = 8π T_ij` of `ReissnerNordstromSpacetime.einsteinTensor_eq_maxwell`, with the Maxwell stress-energy
 of `F_01 = −Q/r²`. The expected right-hand side is
 `diag(Q²f/r⁴, −Q²/(f r⁴), Q²/r², Q²sin²θ/r²)`. Besides `G = 8πT` it checks
 the scalar curvature `R = 0` (the Maxwell stress-energy is traceless) and the
@@ -86,8 +86,8 @@ angular components of the Riemann tensor. Since `G` is nonzero here, the
 contracted Bianchi identity `∇_a G^{ab} = 0` is a genuine conservation test:
 the lattice residual is `6.83e-5` against a curvature scale of `0.028`.
 
-Case 5 checks the FLRW closed forms `ricciOf_flrw`, `scalarOf_flrw` and
-`einsteinOf_flrw` for `a(t) = 1 + Ht + t²` (so `a'' = 2` is exercised) and
+Case 5 checks the FLRW closed forms `FLRWSpacetime.ricciTensor`, `FLRWSpacetime.ricciScalar` and
+`FLRWSpacetime.einsteinTensor` for `a(t) = 1 + Ht + t²` (so `a'' = 2` is exercised) and
 spatial curvature `k`.
 
 Case 6 checks the interior Schwarzschild metric of the incompressible sphere:
@@ -179,6 +179,6 @@ of falling back to its default scan.
 
 For the diagonal cases 0–2 the host forms the orthonormal-frame components
 `Ric_ab / sqrt(|g_aa g_bb|)` and checks them against `Λ diag(−1,1,1,1)`, the
-frame statement proved as `sdsRic_eq`; at `Λ = 0` this is the vanishing of the
+frame statement proved as `frameRicciTensor_eq`; at `Λ = 0` this is the vanishing of the
 Schwarzschild frame Ricci tensor (`SchwarzschildSpacetime.ricciTensor_eq_zero`). Reported as
 `frame Ricci |Ric - Lambda eta|`.
