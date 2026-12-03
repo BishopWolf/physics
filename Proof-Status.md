@@ -6,7 +6,7 @@ surface is this repository's `Gravitation` module together with the vendored
 copy of the unmerged `gravity` branch (`gravitation/vendor/Gravitation/`, module
 paths `Gravitation.{Relativity,Cosmology,Mathematics,ClassicalMechanics}.*`,
 commit `2aad9037`), including the branch's
-`Schwarzschild.IncompressibleSphere`: 1597 declarations, 973 of them
+`Schwarzschild.IncompressibleSphere`: 1612 declarations, 986 of them
 theorem-like. The table below is the
 status of each one: "proved" means the audit has a `#print axioms` report for it
 and that report stays inside `{propext, Classical.choice, Quot.sound}`.
@@ -660,6 +660,7 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.InitialData.directionalWave3D_local_existence` | `Gravitation/ReducedCauchy.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.directionalWave3D_add` | `Gravitation/ReducedCauchy.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.directionalWave3D_superposition` | `Gravitation/ReducedCauchy.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.directionalWave3D_add_directions_cauchy_data` | `Gravitation/ReducedCauchy.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.coordDeriv_add` | `Gravitation/ReducedCauchy.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.spatialLaplacian3D_add` | `Gravitation/ReducedCauchy.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.directionalWave3D_add_directions_wave_equation` | `Gravitation/ReducedCauchy.lean` | propext, Classical.choice, Quot.sound | proved |
@@ -1568,6 +1569,8 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.InitialData.spatialScalarCurvOf_sdsSpatial` | `Gravitation/SobolevInitialData.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.schwarzschild_spatial_hamiltonian_zero` | `Gravitation/SobolevInitialData.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.flrw_initial_constraints` | `Gravitation/SobolevInitialData.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.flrwSpatialExtrinsicCurvature` | `Gravitation/SobolevInitialData.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.flrw_extrinsicCurvature_constraints` | `Gravitation/SobolevInitialData.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.tevesActionDensity` | `Gravitation/TeVeSFieldTheory.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.tevesScalarResidual` | `Gravitation/TeVeSFieldTheory.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.tevesScalarResidual_eq_zero_iff` | `Gravitation/TeVeSFieldTheory.lean` | propext, Classical.choice, Quot.sound | proved |

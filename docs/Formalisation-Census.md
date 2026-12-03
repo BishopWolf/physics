@@ -38,7 +38,7 @@ in the proofs are the `GeneralRelativity` ones either way.
 | `Gravitation.AqualVariation` | 63 |
 | `Gravitation.Relativity.General.Schwarzschild.IncompressibleSphere` | 61 |
 | `Gravitation.DiracCounting` | 53 |
-| `Gravitation.SobolevInitialData` | 41 |
+| `Gravitation.SobolevInitialData` | 43 |
 | `Gravitation.EddingtonFinkelstein` | 36 |
 | `Gravitation.SchwarzschildManifold` | 34 |
 | `Gravitation.KruskalSzekeres` | 33 |
@@ -53,7 +53,7 @@ in the proofs are the `GeneralRelativity` ones either way.
 | `Gravitation.Relativity.Modified.ChameleonScreening` | 24 |
 | `Gravitation.CauchyInterfaces` | 27 |
 | `Gravitation.Mathematics.Calculus.CoordDeriv` | 22 |
-| `Gravitation.ReducedCauchy` | 28 |
+| `Gravitation.ReducedCauchy` | 29 |
 | `Gravitation.Relativity.Modified.EinsteinAether` | 21 |
 | `Gravitation.WaveEnergy3D` | 21 |
 | `Gravitation.ConformalDecomposition` | 20 |
@@ -155,9 +155,9 @@ in the proofs are the `GeneralRelativity` ones either way.
 | `Gravitation.Relativity.General.Linearized.LinearizedEinstein` | 1 |
 | `Gravitation.Relativity.Tensors.PerfectFluidStressEnergy` | 1 |
 | `Gravitation.Relativity.Tensors.Ricci.RicciCurvature` | 1 |
-| **Total** | **1609** |
+| **Total** | **1612** |
 
-All 1609 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
+All 1612 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
 
 ## B. Source format
 

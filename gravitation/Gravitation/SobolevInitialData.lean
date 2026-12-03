@@ -895,4 +895,35 @@ lemma flrw_initial_constraints (a₀ H : ℝ) (ha : a₀ ≠ 0) (x : SpaceChart)
   · intro i
     simp [momentumConstraintOf, CoordinateCurvature.coordDeriv_const]
 
+/-- The extrinsic curvature of a flat FLRW slice read off from the metric,
+`K_{ij} = -½ ∂ₜ h_{ij} = -a a' δ_{ij}`, as a field on the slice. -/
+noncomputable def flrwSpatialExtrinsicCurvature (a a' : ℝ) : SpaceChart → Tensor2 3 :=
+  fun _ i j => -(a * a') * (if i = j then 1 else 0)
+
+/-- **The extrinsic curvature of the FLRW slices satisfies the ADM
+constraints**: with `h_{ij} = a² δ_{ij}` and `K_{ij} = -a a' δ_{ij}`, the
+momentum constraint vanishes identically and the Hamiltonian constraint equals
+`6 (a'/a)²`.  This ties the second fundamental form read off from the metric to
+the constraint equations; `3 (a'/a)² = Λ` is exactly the vanishing of the full
+Hamiltonian constraint in the presence of `Λ`. -/
+lemma flrw_extrinsicCurvature_constraints (a a' : ℝ) (ha : a ≠ 0) (x : SpaceChart) :
+    hamiltonianConstraintOf (fun _ => a ^ 2 • (1 : Tensor2 3))
+        (fun _ => (a ^ 2)⁻¹ • (1 : Tensor2 3))
+        (flrwSpatialExtrinsicCurvature a a') x = 6 * (a' / a) ^ 2 ∧
+      ∀ i : Fin 3, momentumConstraintOf (fun _ => (a ^ 2)⁻¹ • (1 : Tensor2 3))
+        (flrwSpatialExtrinsicCurvature a a') x i = 0 := by
+  have hK : flrwSpatialExtrinsicCurvature a a' =
+      fun _ => (-(a' / a) * a ^ 2) • (1 : Tensor2 3) := by
+    funext y i j
+    simp only [flrwSpatialExtrinsicCurvature]
+    rw [Matrix.smul_apply]
+    simp only [Matrix.one_apply]
+    field_simp [ha]
+    ring
+  rw [hK]
+  have h := flrw_initial_constraints a (-(a' / a)) ha x
+  refine ⟨?_, h.2⟩
+  rw [h.1]
+  ring
+
 end GeneralRelativity.InitialData

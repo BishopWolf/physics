@@ -358,6 +358,27 @@ lemma directionalWave3D_superposition
     fun x => (directionalWave3D_cauchy_data k (F₁ + F₂) (G₁ + G₂) (F₁' + F₂') hF hGc x).1,
     fun x => (directionalWave3D_cauchy_data k (F₁ + F₂) (G₁ + G₂) (F₁' + F₂') hF hGc x).2⟩
 
+/-- **The interference identity on the initial slice.**  The sum of two waves
+with different directions takes the sum of the two data sets: the sum of the
+initial positions and the sum of the initial velocities. -/
+lemma directionalWave3D_add_directions_cauchy_data
+    (k₁ k₂ : SpaceChart) (F₁ G₁ F₂ G₂ F₁' F₂' : ℝ → ℝ)
+    (hF₁ : ∀ y, HasDerivAt F₁ (F₁' y) y) (hF₂ : ∀ y, HasDerivAt F₂ (F₂' y) y)
+    (hG₁c : Continuous G₁) (hG₂c : Continuous G₂) (x : SpaceChart) :
+    directionalWave3D k₁ F₁ G₁ 0 x + directionalWave3D k₂ F₂ G₂ 0 x =
+        F₁ (dot3 k₁ x) + F₂ (dot3 k₂ x) ∧
+      HasDerivAt (fun t : ℝ =>
+          directionalWave3D k₁ F₁ G₁ t x + directionalWave3D k₂ F₂ G₂ t x)
+        (G₁ (dot3 k₁ x) + G₂ (dot3 k₂ x)) 0 := by
+  refine ⟨by simp [directionalWave3D, dAlembert_zero], ?_⟩
+  have h1 : HasDerivAt (fun t : ℝ => directionalWave3D k₁ F₁ G₁ t x)
+      (G₁ (dot3 k₁ x)) 0 :=
+    hasDerivAt_dAlembert_zero F₁ G₁ F₁' hF₁ hG₁c (dot3 k₁ x)
+  have h2 : HasDerivAt (fun t : ℝ => directionalWave3D k₂ F₂ G₂ t x)
+      (G₂ (dot3 k₂ x)) 0 :=
+    hasDerivAt_dAlembert_zero F₂ G₂ F₂' hF₂ hG₂c (dot3 k₂ x)
+  exact h1.add h2
+
 /-- Superposition of coordinate derivatives along axis `i`. -/
 lemma coordDeriv_add (u v : SpaceChart → ℝ) (i : Fin 3) (x : SpaceChart)
     (hu : DifferentiableAt ℝ (fun s => u (Function.update x i s)) (x i))
