@@ -175,7 +175,7 @@ is derived from the other symmetries rather than assumed.
 
 ## 4. Schwarzschild geometry
 
-The Schwarzschild line element is
+The Schwarzschild line element [14] is
 
 $$
 ds^2=-f(r)\,dt^2+\frac{dr^2}{f(r)}
@@ -333,7 +333,7 @@ the task list records it as such.
 
 ## 6. Kerr, Reissner–Nordström, FLRW, and linearized gravity
 
-**Kerr.** In Boyer–Lindquist coordinates $(t,r,\theta,\varphi)$, with
+**Kerr.** The Kerr metric [15], in Boyer–Lindquist coordinates $(t,r,\theta,\varphi)$, with
 $\Sigma=r^2+a^2\cos^2\theta$ and $\Delta=r^2-2Mr+a^2$, the metric is
 stationary and axisymmetric. The development computes its Christoffel symbols
 and proves
@@ -366,7 +366,7 @@ The inner and outer horizons, their coalescence at $Q^2=M^2$, and positivity
 of $f$ in the overcharged regime follow from the same metric.
 
 **FLRW.** For the homogeneous and isotropic metric with scale factor $a(t)$
-and spatial curvature $k$,
+and spatial curvature $k$ [16],
 
 $$
 ds^2=-dt^2+a(t)^2
@@ -551,3 +551,6 @@ behind it goes back to [3,4,5,6].
 11. A. Vergara Gil. *The Initial-Value Problem for the Einstein Equations.* Second account of the series, 2026.
 12. A. Vergara Gil. *The Choquet–Bruhat–Geroch Theorem.* Third account of the series, 2026.
 13. A. Vergara Gil. *Modified Theories of Gravity, Formalised.* Fourth account of the series, 2026.
+14. K. Schwarzschild. *Über das Gravitationsfeld eines Massenpunktes nach der Einsteinschen Theorie.* Sitzungsber. Preuss. Akad. Wiss. Berlin (Math.-Phys.) 1916, 189–196. No arXiv version; English translation arXiv:physics/9905030.
+15. R. P. Kerr. *Gravitational field of a spinning mass as an example of algebraically special metrics.* Phys. Rev. Lett. 11 (1963) 237–238. doi:10.1103/PhysRevLett.11.237.
+16. A. Friedmann. *Über die Krümmung des Raumes.* Z. Phys. 10 (1922) 377–386. doi:10.1007/BF01332580.

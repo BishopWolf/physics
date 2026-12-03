@@ -351,6 +351,10 @@ is precisely what the local existence theorem has to supply. The three gaps are
 items T3, T9 and T4 of the task list, each with the statement that would close
 it.
 
+![Three developments of the reduced Einstein equation with constraint-satisfying data.](figures/flrw-development.svg)
+
+**Figure 2.** Three solutions of the reduced evolution equation $2aa''+(a')^2+k=\Lambda a^2$ whose data satisfy the Hamiltonian constraint $3((a')^2+k)=\Lambda a^2$ at $t=0$, all with $a(0)=1$ and $a'(0)=1$: flat vacuum (linear), flat with $\Lambda=3$ (exponential) and curved with $k=0.3$, $\Lambda=3.9$ (hyperbolic cosine). The curves are the closed forms of Section 5, so none of them is a numerical solution; the extrinsic curvature $K_{ij}=-(a'/a)h_{ij}$ of the same family and its constraint combinations are what the pass checks on its own curved slice.
+
 ## 6. Numerical checks of the data
 
 Every number quoted above is evaluated independently in double precision, on the

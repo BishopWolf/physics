@@ -178,6 +178,10 @@ list that accompanies the series.
 The dependencies force the following order; C1 and C2 are independent and can
 be built in parallel, everything else is sequential.
 
+![The order forced by the dependencies between the six layers.](figures/layer-dependencies.svg)
+
+**Figure 2.** The order forced by the dependencies of this section. C1 and C2 can be built in parallel, C3 needs both, and C4, C5 and C6 follow in order; the dashed box marks the nearest target, C3 restricted to smooth data in a fixed gauge. The arcs are implications between the layers, not estimates of the work: no length or area in the panel is a quantity.
+
 1. **C1 and C2 first.** C3 needs both a manifold-level slice with a Cauchy
    surface and $H^s$ data on it. Neither can be replaced by its coordinate-level
    or box-level shadow, because C4 and C5 quantify over developments rather than

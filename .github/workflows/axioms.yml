@@ -57,6 +57,9 @@ jobs:
       - name: Proof-status table is current
         run: bash scripts/proof_status.sh --check
 
+      - name: Every figure matches its script
+        run: bash scripts/check_figures.sh
+
   # The Vulkan check runs on a software driver, so it needs no GPU runner.
   vulkan:
     runs-on: ubuntu-latest
