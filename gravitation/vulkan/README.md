@@ -47,6 +47,13 @@ The metric is selected by a push constant (`metricId`), with parameters `massM`,
 host-visible SSBO of 79 doubles per point, runs the eleven cases, and checks the
 closed forms proved in Physlib, exiting nonzero on failure.
 
+For the FLRW cases it also reads off `K_ij = -½ ∂_t g_ij` from the emitted
+metric and checks it against `-(a'/a)h_ij`, together with `trK = -3a'/a`, the
+kinetic combination `6(a'/a)²` and, on the curved slicing, the Hamiltonian
+relation `2G_tt = ³R + (trK)² - K·K` with `³R = 6k/a²`. The momentum constraint
+vanishes identically for these data (`K^i_j` is a spatially constant multiple
+of the identity), so it is noted rather than measured.
+
 For cases 0–2 it checks `max|Ric|` (cases 0, 1) or `max|Ric − Λg|` (case 2),
 the frame Ricci tensor against `Λ diag(−1,1,1,1)` (`sdsRic_eq`), the
 Kretschmann scalar against `48M²/r⁶` (`kretschmann_scalar`) — and, for case 2,
@@ -120,6 +127,7 @@ Measured on an AMD RX 570 (RADV POLARIS10, Vulkan 1.4.354) and on lavapipe
 | FLRW `H = 1`, `k = 0.3` | `Ric`, `R`, `G` vs closed forms | `1.27e-6` | `1.24e-6` |
 | Interior Schwarzschild `Rc = 5`, `Ra = 4` | `max\|G − 8π diag(ρ,p,p,p)\|` | `8.89e-8` | `9.17e-8` |
 | FLRW flat Cartesian `a = 1 + Ht + t²` | `\|K_ij + aa'δ_ij\|`, `\|trK + 3a'/a\|`, `\|(trK)² − K·K − 6(a'/a)²\|` | — | `1.26e-7` |
+| FLRW `k = 0.3` | `\|K_ij + (a'/a)h_ij\|`, `\|trK + 3a'/a\|`, `\|(trK)² − K·K − 6(a'/a)²\|`, `\|2G_tt − ³R − (trK)² + K·K\|` | — | `9.40e-7` |
 | Schwarzschild `M = 2`, `r ∈ [5, 5.75]` | `max\|Ric\|`, `K` | `1.93e-7, 1.05e-7 rel` | `1.91e-7, 1.02e-7 rel` |
 | Schwarzschild–de Sitter `Λ = −0.05` | `max\|Ric − Λg\|`, `K` | `1.83e-7, 7.51e-8 rel` | `1.80e-7, 8.56e-8 rel` |
 GLSL has no double-precision `sin`, so the metric's `sin²θ` is expanded in

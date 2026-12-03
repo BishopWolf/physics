@@ -117,6 +117,21 @@ value to $1.3\times10^{-7}$, the level of discretisation noise, so the
 constraint data used in the development are not merely assumed consistent but
 checked against the closed forms.
 
+The flat case is not special. For a spatially curved slicing the spatial metric
+is $h_{ij}=(a\psi)^2\delta_{ij}$ in isotropic coordinates, and the extrinsic
+curvature read off from the metric is still $K_{ij}=-(a'/a)h_{ij}$. In mixed
+form $K^i{}_j=-(a'/a)\delta^i{}_j$ is spatially constant, so the momentum
+constraint vanishes identically for every conformal factor, and the kinetic
+combination $(\operatorname{tr}K)^2-K_{ij}K^{ij}$ is still $6(a'/a)^2$. The
+spatial curvature enters only through ${}^{3}R$: the Hamiltonian constraint
+value of such data is ${}^{3}R+6(a'/a)^2$, and for curvature $k$ the closed form
+is $6(a'/a)^2+6k/a^2$. The numerical pass confirms the extrinsic curvature, its
+trace, the kinetic combination and the curvature term on the curved slicing
+$k=0.3$ to $9.4\times10^{-7}$, tying the curvature term to the computed
+Einstein tensor through $2G_{tt}={}^{3}R+(\operatorname{tr}K)^2-K_{ij}K^{ij}$.
+So both constraints are controlled for curved expanding data as well, not only
+for the flat family.
+
 The development checks these equations once $h$, $K$, ${}^{3}R$ and the
 derivative of $K$ are supplied. A coordinate layer computes the spatial Riemann
 tensor from a metric field and the derivative of $K$ from the extrinsic
@@ -378,7 +393,7 @@ rather than a vague target.
 | C1. Manifold Lorentzian geometry | Smooth atlas, Lorentzian metric, time and causal orientation, Cauchy surface and global hyperbolicity, isometry of spacetimes, restriction of a development to a coordinate chart | M1 at coordinate and global-coordinate scope: coordinate spacetimes, coordinate curvature, coordinate Cauchy surface, Minkowski global hyperbolicity, isometric coordinate transitions, isometry invariance of causal structure and of the induced slice metric | A globally hyperbolic predicate on manifold spacetimes, isometry laws, and a theorem that every coordinate chart of a globally hyperbolic spacetime induces a coordinate spacetime with a Cauchy surface |
 | C2. Analysis on the slice | $H^s(\Sigma)$ as a Banach space with chart-invariant norm, trace and embedding theorems, constraint operator and its solvability as an input hypothesis | M2 at 1D/3D-box and curved-slice scope: one-dimensional embedding and trace estimates, a three-dimensional box norm, derived ADM constraints, explicit slices | $H^s$ spaces with the trace/embedding bounds for $s>5/2$, and an interface packaging a solution of the constraints; general elliptic solving stays a cited input |
 | C3. Reduced local existence | Wave-gauge reduction of the Einstein equations and local existence/uniqueness for the quasilinear reduced system at $H^s$, $s>5/2$ | M3 at linearized 3D box and nonlinear flat-FLRW scope: linearized box reduced existence, arbitrary smooth profiles along a direction, superposition of co-propagating profiles and interference of different directions, flat-FLRW reduced existence for arbitrary constraint-satisfying initial scale factor and expansion rate, and same-gauge uniqueness for flat FLRW | A theorem producing, for arbitrary smooth constraint data on a ball, a reduced solution on a neighbourhood of the slice, unique among reduced solutions with the same data |
-| C4. Gauge recovery and propagation | A reduced solution satisfies the wave gauge and the full Einstein equations, and the constraints propagate, at the regularity of C3 | M4 at linearized-box and FLRW scope: linearized gauge recovery, full Einstein recovery for flat FLRW from the reduced evolution equation, the Bianchi constraint split, the composition producing a flat-FLRW development of arbitrary constraint-satisfying data, and the extrinsic-curvature constraints of flat expanding data, verified numerically to $1.3\times10^{-7}$ | A theorem turning the C3 solution into a development of the given data, with no symmetry assumption |
+| C4. Gauge recovery and propagation | A reduced solution satisfies the wave gauge and the full Einstein equations, and the constraints propagate, at the regularity of C3 | M4 at linearized-box and FLRW scope: linearized gauge recovery, full Einstein recovery for flat FLRW from the reduced evolution equation, the Bianchi constraint split, the composition producing a flat-FLRW development of arbitrary constraint-satisfying data, and the extrinsic-curvature constraints of flat and spatially curved expanding data, verified numerically to $1.3\times10^{-7}$ and $9.4\times10^{-7}$ | A theorem turning the C3 solution into a development of the given data, with no symmetry assumption |
 | C5. Patching and maximality | Geometric amalgamation of developments along isometric boundaries, and the Zorn argument producing a maximal one, unique up to isometry | M5 at abstract and 1D open-domain scope: maximal existence and amalgamation uniqueness for an ordered development system, isometry invariance of the development relation, agreement of the slice data and of the development relation along isometric overlaps and along chains of them, and an interval instance | An amalgamation theorem for developments of the same data and a maximal development theorem whose uniqueness is isometry of spacetimes |
 | C6. Statement and composition | The Choquet–Bruhat–Geroch theorem itself, with exactly the C1–C5 results as hypotheses and no additional assumptions | interfaces only | A theorem whose statement is §7.1 and whose proof is the composition of C1–C5 |
 

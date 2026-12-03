@@ -440,6 +440,7 @@ int main(int argc, char **argv)
         double maxRtt = 0.0, maxRrr = 0.0, maxRtp = 0.0;
         double maxKsds = 0.0, maxRicFrame = 0.0, maxMaxwell = 0.0;
         double maxFlrw = 0.0, maxInterior = 0.0, maxAdm = 0.0;
+        double maxAdmCurved = 0.0;
         double maxKerrK = 0.0, maxRnK = 0.0, maxDivG = 0.0;
         const double PI = 3.14159265358979323846;
         const double kTol = 1e-6;
@@ -707,11 +708,41 @@ int main(int argc, char **argv)
                                                   + kk / (a * a)));
                 if (gdev > maxFlrw) maxFlrw = gdev;
 
-                // ADM check on the flat FLRW slices: the extrinsic curvature
-                // read off from the metric, K_ij = -1/2 d_t g_ij = -a a' delta_ij,
-                // its trace and square, and the resulting Hamiltonian value
-                // (tr K)^2 - K_ij K^ij = 6 (a'/a)^2.  The momentum constraint
-                // vanishes because K and h are spatially constant.
+                // Extrinsic curvature of the curved slices.  With
+                // h = diag(a^2/(1-k r^2), a^2 r^2, a^2 r^2 sin^2) the metric
+                // gives K_ij = -1/2 d_t g_ij = -(a'/a) h_ij, hence
+                // tr K = -3 a'/a and K.K = 3 (a'/a)^2, so the trace-square
+                // combination is the kinetic value 6 (a'/a)^2.  The full
+                // Hamiltonian constraint value adds 3R = 6k/a^2; the slice
+                // carries no 3R of its own here, so the curvature term is
+                // checked against the computed Einstein tensor through
+                // 2 G_tt = 3R + (tr K)^2 - K.K.  The momentum constraint
+                // vanishes because K^i_j = -(a'/a) delta^i_j is spatially
+                // constant.
+                {
+                    double hd[3] = { a * a / (1.0 - kk * rr * rr),
+                                     a * a * rr * rr,
+                                     a * a * rr * rr * s2 };
+                    double hi[3] = { 1.0 / hd[0], 1.0 / hd[1], 1.0 / hd[2] };
+                    double trK = 0.0, ksq = 0.0;
+                    for (int i = 0; i < 3; ++i) {
+                        trK += hi[i] * o[70 + 3 * i + i];
+                        for (int j = 0; j < 3; ++j) {
+                            double kij = o[70 + 3 * i + j];
+                            ksq += hi[i] * hi[j] * kij * kij;
+                            double e = (i == j) ? -(ap / a) * hd[i] : 0.0;
+                            double dev = fabs(kij - e);
+                            if (dev > maxAdmCurved) maxAdmCurved = dev;
+                        }
+                    }
+                    double dtr = fabs(trK + 3.0 * ap / a);
+                    if (dtr > maxAdmCurved) maxAdmCurved = dtr;
+                    double ham = trK * trK - ksq;
+                    double dham = fabs(ham - 6.0 * (ap / a) * (ap / a));
+                    if (dham > maxAdmCurved) maxAdmCurved = dham;
+                    double hcons = fabs(2.0 * Gm[0] - (ham + 6.0 * kk / (a * a)));
+                    if (hcons > maxAdmCurved) maxAdmCurved = hcons;
+                }
             }
 
             // Flat FLRW in Cartesian coordinates: h_ij = a^2 delta_ij and the
@@ -795,6 +826,7 @@ int main(int argc, char **argv)
              maxR > cases[c].tol || maxDivG > divRnTol))
             bad = 1;
         if (cases[c].id == 5 && maxFlrw > cases[c].tol) bad = 1;
+        if (cases[c].id == 5 && maxAdmCurved > cases[c].tol) bad = 1;
         if (cases[c].id == 7 && maxAdm > cases[c].tol) bad = 1;
         if (cases[c].id == 6 && maxInterior > cases[c].tol) bad = 1;
         if (cases[c].id <= 2 && maxRicFrame > eTol) bad = 1;
@@ -816,8 +848,9 @@ int main(int argc, char **argv)
         else if (cases[c].id == 5) {
             printf("        max|Ric, R, G - FLRW closed form| = %.3e  (tol %.0e)  [%s]\n",
                    maxFlrw, cases[c].tol, maxFlrw <= cases[c].tol ? "ok" : "FAIL");
-            if ((double)cases[c].Lambda == 0.0)
-                printf("        FLRW closed form at k = 0 checked as well\n");
+            printf("        ADM |K + a'/a h|, |trK + 3a'/a|, |(trK)^2 - K.K - 6H^2|, |2G_tt - 3R - (trK)^2 + K.K| = %.3e  (tol %.0e)  [%s]\n",
+                   maxAdmCurved, cases[c].tol,
+                   maxAdmCurved <= cases[c].tol ? "ok" : "FAIL");
         }
         else if (cases[c].id == 7)
             printf("        ADM |K + a a' delta|, |trK + 3H|, |(trK)^2 - K.K - 6H^2| = %.3e  (tol %.0e)  [%s]\n",
