@@ -100,7 +100,7 @@ replacements for general relativity. The main contributions are:
    the exact solutions.
 6. **Independent numerical and formal checks.** A double-precision Vulkan pass
    evaluates the same tensors from the same metrics, while every symbolic
-   statement is machine-checked from its hypotheses with no unproved step.
+   statement is machine-checked from its hypotheses.
 
 ## 2. The gap
 
