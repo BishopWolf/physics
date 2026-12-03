@@ -69,13 +69,13 @@ The standard is V1–V5 (account 4, Section 2) and the verdicts are in its Secti
 5. Every theory in the series is demoted today, and the items below are what a
 promotion would require.
 
-| Id | Missing | Closing statement |
-| --- | --- | --- |
-| T15 | Field equations from actions | The STVG and TeVeS field equations derived from their actions, with the vector and scalar stress in the Einstein equation |
-| T16 | Post-Newtonian limits | V2 for every theory that passes V1, computed through the formalised PPN dictionary rather than quoted |
-| T17 | Stability | V3 with a continuum bracket: degrees of freedom counted and ghosts or gradient instabilities excluded or exhibited, beyond the finite models |
-| T18 | Cosmology | V4 for the theories that survive T16 and T17: background equations and linear perturbations |
-| T19 | The filter | V5 applied to the survivors, and the verdicts of account 4 rewritten to match |
+| Id | Missing | Closing statement | Where the partial work is |
+| --- | --- | --- | --- |
+| T15 | Field equations from actions | The STVG and TeVeS field equations derived from their actions, with the vector and scalar stress in the Einstein equation | — |
+| T16 | Post-Newtonian limits | V2 for every theory that passes V1, computed through the formalised PPN dictionary rather than quoted | — |
+| T17 | Stability | V3 with a continuum bracket: degrees of freedom counted and ghosts or gradient instabilities excluded or exhibited, beyond the finite models | — |
+| T18 | Cosmology | V4 for the theories that survive T16 and T17: background equations and linear perturbations | — |
+| T19 | The filter | V5 applied to the survivors, and the verdicts of account 4 rewritten to match | — |
 | T27 | Screening in $f(R)$ | The chameleon mechanism instantiated for $f(R)$ gravity, so that the $\gamma=1/2$ prediction is shown to be hidden in dense regions rather than merely asserted | The mechanism itself: the density–mass–range chain, Yukawa suppression and the thin-shell parameter are formalised (account 4, Section 4.6); its $f(R)$ realisation is not |
 
 T15–T19 use none of T1–T14, nor T20, and can proceed in parallel with them.
