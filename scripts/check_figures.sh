@@ -18,7 +18,7 @@ cp docs/figures/*.py "$tmp"/
 for script in docs/figures/*.py; do
     name="$(basename "$script" .py)"
     case "$name" in
-        make_numerical_checks|make_device_comparison) continue ;;
+        make_numerical_checks) continue ;;
     esac
     (cd "$tmp" && python3 "$(basename "$script")" >/dev/null)
 done

@@ -478,7 +478,7 @@ is looked up; the pass's own table records the same checks for a second device.
 These values come from the hardware run. The same pass on a software driver
 reproduces every residual to within a factor of 1.5 — the widest gap is in the
 Kasner row, $2.48\times10^{-8}$ against $1.66\times10^{-8}$, the narrowest in the
-rows that vanish (Figure 4 plots the pairing) — and both columns are
+rows that vanish — and both columns are
 recorded side by side with the pass itself. On either column no residual comes
 within a factor of five of its tolerance. Repeated runs on one device are
 bit-identical, so what separates the columns is the implementation of the
@@ -506,10 +506,6 @@ second account.
 ![Maximum deviations of every computed quantity from its closed form, on a logarithmic scale.](figures/numerical-checks.svg)
 
 **Figure 3.** Every residual reported by the pass, one bar per check, on a common logarithmic scale, with the tolerance admitted for that check marked by a dashed tick. Each bar is a maximum over the lattice. The initial-data rows sit at the same noise level as the static metrics, so the extrinsic curvature and the Hamiltonian value are recovered as accurately as the curvature itself; they are discussed in the second account. The vanishing residuals in the flat case are exact, since that metric is constant. A non-vacuum check such as the expanding slicing matters because it would be insensitive to an error that only shows up in the expansion terms. Generated directly from the output of the pass.
-
-![Each check's residual on the two devices, on a common logarithmic scale.](figures/device-comparison.svg)
-
-**Figure 4.** Each check's residual on the RX 570 against the same check on the software driver, one point per check on a common log-log scale; the dashed diagonal is equality and the shaded band a factor of two. Every check lies inside the band. The largest departures are the anisotropic Kasner row, at $2.48\times10^{-8}$ against $1.66\times10^{-8}$; the points nearest the lower left are the residuals that are pure roundoff on both devices. Produced from the two runs of the same binary.
 
 This is a regression test for the implementation and for the closed forms, not
 evidence for the theorems. Finite differences say nothing about an analytic
