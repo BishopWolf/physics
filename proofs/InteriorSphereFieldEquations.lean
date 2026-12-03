@@ -3,7 +3,8 @@
 
 This file is a final artefact, not a library module: it is meant to be read and
 checked on its own rather than used further. It therefore repeats whatever
-definitions it needs instead of importing them from the library.
+definitions it needs instead of importing them from the library, and its only
+import is the upstream Physlib package.
 
 ## What is proved here
 
@@ -21,7 +22,7 @@ later curvature computation needs.
 ### A.1. Components
 -/
 
-import Mathlib
+import Physlib
 
 -- Some matrix entries need the closing `ring` and others are already closed,
 -- so the combinator is conditional; the style linters read it as redundant.

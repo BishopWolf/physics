@@ -44,6 +44,7 @@ public import Gravitation.MogFieldTheory
 public import Gravitation.MondFieldTheory
 public import Gravitation.PPNParameters
 public import Gravitation.Perturbation
+public import Gravitation.PhyslibBase
 public import Gravitation.ReducedCauchy
 public import Gravitation.ReducedWave3D
 public import Gravitation.Relativity.General.Bianchi.Chart
