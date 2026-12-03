@@ -129,6 +129,7 @@ public import Gravitation.Relativity.Tensors.Riemann.RiemannMetric
 public import Gravitation.Relativity.Tensors.Riemann.RiemannTensor
 public import Gravitation.Relativity.Tensors.Tensor2
 public import Gravitation.SchwarzschildManifold
+public import Gravitation.InhomogeneousSlices
 public import Gravitation.Kasner
 public import Gravitation.SobolevInitialData
 public import Gravitation.TeVeSFieldTheory
