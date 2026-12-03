@@ -114,4 +114,29 @@ lemma hasDerivAt_inv_lapseSq (Rc r : ℝ) (hRc : Rc ≠ 0) (h : lapseSq Rc r ≠
   field_simp [lapseSq, hRc, hRc2, h]
   try ring
 
+/-! ### B.2. Derivatives of the metric components in `r`
+
+These are the only derivatives the Christoffel symbols of this metric use. -/
+
+/-- The time-time component differentiates to `2r/Rc²`. -/
+lemma deriv_metric_tt (Rc t r θ φ : ℝ) :
+    deriv (fun s : ℝ => interiorMetric Rc t s θ φ 0 0) r = 2 * r / Rc ^ 2 := by
+  simp [interiorMetric]
+
+/-- The radial-radial component differentiates to `2r/(Rc² a²)`. -/
+lemma deriv_metric_rr (Rc t r θ φ : ℝ) (hRc : Rc ≠ 0) (h : lapseSq Rc r ≠ 0) :
+    deriv (fun s : ℝ => interiorMetric Rc t s θ φ 1 1)
+      r = 2 * r / (Rc ^ 2 * lapseSq Rc r ^ 2) := by
+  simpa [interiorMetric, lapseSq] using (hasDerivAt_inv_lapseSq Rc r hRc h).deriv
+
+/-- The `θθ` component differentiates to `2r`. -/
+lemma deriv_metric_thth (Rc t r θ φ : ℝ) :
+    deriv (fun s : ℝ => interiorMetric Rc t s θ φ 2 2) r = 2 * r := by
+  simp [interiorMetric]
+
+/-- The `φφ` component differentiates to `2r sin²θ`. -/
+lemma deriv_metric_phph (Rc t r θ φ : ℝ) :
+    deriv (fun s : ℝ => interiorMetric Rc t s θ φ 3 3) r = 2 * r * Real.sin θ ^ 2 := by
+  simp [interiorMetric]
+
 end
