@@ -238,6 +238,35 @@ lemma chartDevelopment_iff_of_isometry {X Y : ChartSpacetime}
   simp only [ChartInitialData.transport]
   rw [GeneralRelativity.InitialData.ChartSpacetime.Isometry.spatialMetric_eq e]
 
+/-- **Agreement of developments along an isometric overlap.**  If two global
+charts are related by an isometric transition and their initial data are
+compatible, then each chart is a development of its data exactly when the
+other is, and the two developments carry the same ADM metric.  This is the
+overlap statement a patching argument uses; geometric amalgamation of
+developments is not asserted. -/
+lemma ManifoldTransition.development_iff {X Y : ManifoldSpacetime}
+    (e : ManifoldTransition X Y) {D : ManifoldInitialData X} {E : ManifoldInitialData Y}
+    (h : ManifoldInitialData.IsCompatible e D E) :
+    X.chartSpacetime.IsChartDevelopment D.data ↔
+      Y.chartSpacetime.IsChartDevelopment E.data := by
+  constructor
+  · intro _
+    simpa [_root_.GeneralRelativity.ChartSpacetime.IsChartDevelopment] using
+      h.right_induced.symm
+  · intro _
+    simpa [_root_.GeneralRelativity.ChartSpacetime.IsChartDevelopment] using
+      h.left_induced.symm
+
+/-- Developments agree along a chain of isometric overlaps. -/
+lemma development_chain_iff {X Y Z : ManifoldSpacetime}
+    (e : ManifoldTransition X Y) (f : ManifoldTransition Y Z)
+    {D : ManifoldInitialData X} {E : ManifoldInitialData Y} {F : ManifoldInitialData Z}
+    (hDE : ManifoldInitialData.IsCompatible e D E)
+    (hEF : ManifoldInitialData.IsCompatible f E F) :
+    X.chartSpacetime.IsChartDevelopment D.data ↔
+      Z.chartSpacetime.IsChartDevelopment F.data :=
+  (ManifoldTransition.development_iff e hDE).trans (ManifoldTransition.development_iff f hEF)
+
 /-- Scoped cross-check: the Minkowski initial data have a chart development. -/
 lemma minkowskiChart_explicit_development :
     ∃ D : ChartInitialData minkowskiChart,

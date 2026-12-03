@@ -51,9 +51,9 @@ in the proofs are the `GeneralRelativity` ones either way.
 | `Gravitation.Relativity.General.Kerr.Basic` | 24 |
 | `Gravitation.Relativity.General.Schwarzschild.Basic` | 24 |
 | `Gravitation.Relativity.Modified.ChameleonScreening` | 24 |
-| `Gravitation.CauchyInterfaces` | 24 |
+| `Gravitation.CauchyInterfaces` | 26 |
 | `Gravitation.Mathematics.Calculus.CoordDeriv` | 22 |
-| `Gravitation.ReducedCauchy` | 25 |
+| `Gravitation.ReducedCauchy` | 27 |
 | `Gravitation.Relativity.Modified.EinsteinAether` | 21 |
 | `Gravitation.WaveEnergy3D` | 21 |
 | `Gravitation.ConformalDecomposition` | 20 |
@@ -155,9 +155,9 @@ in the proofs are the `GeneralRelativity` ones either way.
 | `Gravitation.Relativity.General.Linearized.LinearizedEinstein` | 1 |
 | `Gravitation.Relativity.Tensors.PerfectFluidStressEnergy` | 1 |
 | `Gravitation.Relativity.Tensors.Ricci.RicciCurvature` | 1 |
-| **Total** | **1603** |
+| **Total** | **1607** |
 
-All 1603 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
+All 1607 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
 
 ## B. Source format
 

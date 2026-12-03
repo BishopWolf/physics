@@ -242,6 +242,48 @@ lemma directionalWave3D_local_existence
     fun x => (directionalWave3D_cauchy_data k F G F' hF hGc x).1,
     fun x => (directionalWave3D_cauchy_data k F G F' hF hGc x).2⟩
 
+/-- Co-propagating profiles superpose: the directional wave with summed data
+is the sum of the two directional waves. -/
+lemma directionalWave3D_add (k : SpaceChart) (F₁ G₁ F₂ G₂ : ℝ → ℝ)
+    (hG₁ : Continuous G₁) (hG₂ : Continuous G₂) (t : ℝ) (x : SpaceChart) :
+    directionalWave3D k (F₁ + F₂) (G₁ + G₂) t x =
+      directionalWave3D k F₁ G₁ t x + directionalWave3D k F₂ G₂ t x := by
+  unfold directionalWave3D dAlembert
+  simp only [Pi.add_apply]
+  rw [intervalIntegral.integral_add (hG₁.intervalIntegrable _ _) (hG₂.intervalIntegrable _ _)]
+  ring
+
+/-- **Superposition of co-propagating wave profiles.**  For two profile pairs
+travelling in the same unit direction, the summed data are attained by the sum
+of the two solutions, and that sum solves the 3D wave equation with the summed
+Cauchy data. -/
+lemma directionalWave3D_superposition
+    (k : SpaceChart) (hk : (∑ i : Fin 3, k i ^ 2) = 1)
+    (F₁ G₁ F₂ G₂ F₁' F₁'' G₁' F₂' F₂'' G₂' : ℝ → ℝ)
+    (hF₁ : ∀ y, HasDerivAt F₁ (F₁' y) y) (hF₁' : ∀ y, HasDerivAt F₁' (F₁'' y) y)
+    (hG₁ : ∀ y, HasDerivAt G₁ (G₁' y) y)
+    (hF₂ : ∀ y, HasDerivAt F₂ (F₂' y) y) (hF₂' : ∀ y, HasDerivAt F₂' (F₂'' y) y)
+    (hG₂ : ∀ y, HasDerivAt G₂ (G₂' y) y) :
+    (∀ t x, directionalWave3D k (F₁ + F₂) (G₁ + G₂) t x =
+        directionalWave3D k F₁ G₁ t x + directionalWave3D k F₂ G₂ t x) ∧
+      (∀ t x, deriv (fun s : ℝ => deriv (fun s : ℝ =>
+          directionalWave3D k (F₁ + F₂) (G₁ + G₂) s x) s) t =
+        spatialLaplacian3D (directionalWave3D k (F₁ + F₂) (G₁ + G₂) t) x) ∧
+      (∀ x, directionalWave3D k (F₁ + F₂) (G₁ + G₂) 0 x = (F₁ + F₂) (dot3 k x)) ∧
+      (∀ x, HasDerivAt (fun t : ℝ => directionalWave3D k (F₁ + F₂) (G₁ + G₂) t x)
+        ((G₁ + G₂) (dot3 k x)) 0) := by
+  have hG₁c : Continuous G₁ := continuous_iff_continuousAt.mpr fun y => (hG₁ y).continuousAt
+  have hG₂c : Continuous G₂ := continuous_iff_continuousAt.mpr fun y => (hG₂ y).continuousAt
+  have hF : ∀ y, HasDerivAt (F₁ + F₂) ((F₁' + F₂') y) y := fun y => (hF₁ y).add (hF₂ y)
+  have hF' : ∀ y, HasDerivAt (F₁' + F₂') ((F₁'' + F₂'') y) y := fun y => (hF₁' y).add (hF₂' y)
+  have hG : ∀ y, HasDerivAt (G₁ + G₂) ((G₁' + G₂') y) y := fun y => (hG₁ y).add (hG₂ y)
+  have hGc : Continuous (G₁ + G₂) := hG₁c.add hG₂c
+  exact ⟨fun t x => directionalWave3D_add k F₁ G₁ F₂ G₂ hG₁c hG₂c t x,
+    fun t x => directionalWave3D_wave_equation k hk (F₁ + F₂) (G₁ + G₂)
+      (F₁' + F₂') (F₁'' + F₂'') (G₁' + G₂') hF hF' hG hGc t x,
+    fun x => (directionalWave3D_cauchy_data k (F₁ + F₂) (G₁ + G₂) (F₁' + F₂') hF hGc x).1,
+    fun x => (directionalWave3D_cauchy_data k (F₁ + F₂) (G₁ + G₂) (F₁' + F₂') hF hGc x).2⟩
+
 /-- Superposition of coordinate derivatives along axis `i`. -/
 lemma coordDeriv_add (u v : SpaceChart → ℝ) (i : Fin 3) (x : SpaceChart)
     (hu : DifferentiableAt ℝ (fun s => u (Function.update x i s)) (x i))
