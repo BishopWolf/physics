@@ -264,7 +264,8 @@ Weyl tensor removes.
 
 The 3D wave theorem is a linear constant-coefficient model, not a field-equation
 existence theorem. The M3–M6 results are scoped: linearized-box and nonlinear
-flat-FLRW reduced existence/recovery, abstract Zorn/open-domain maximality, and
+FLRW reduced existence for any spatial curvature and its flat-case recovery,
+abstract Zorn/open-domain maximality, and
 explicit-solution/initial-slice checks. Development existence for arbitrary
 data under the full Choquet–Bruhat–Geroch theorem is neither claimed nor
 axiomatised; `InitialData` is a predicate on a slice.
