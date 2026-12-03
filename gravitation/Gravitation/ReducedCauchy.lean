@@ -515,6 +515,16 @@ private lemma flrwBall_bounds (a₀ v₀ : ℝ) {p : ℝ × ℝ}
   · have := abs_add_le (p.2 - v₀) v₀
     simpa using le_trans this (by linarith)
 
+/-- A point of the safe FLRW ball `closedBall (a₀, v₀) (|a₀| / 2)` has nonzero
+first coordinate, so the scale factor stays away from the coordinate
+singularity. -/
+lemma flrwBall_first_ne (a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0)
+    {p : ℝ × ℝ} (hp : p ∈ closedBall (a₀, v₀) (|a₀| / 2)) : p.1 ≠ 0 := by
+  obtain ⟨h1, _⟩ := flrwBall_bounds a₀ v₀ hp
+  refine abs_pos.mp (lt_of_lt_of_le ?_ h1)
+  have ha_pos : 0 < |a₀| := abs_pos.mpr ha₀
+  linarith
+
 /-- Elementary explicit Lipschitz constant for `flrwField Λ` on
 `closedBall (a₀, v₀) (|a₀| / 2)`. -/
 lemma flrwField_lipschitzOn (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
@@ -692,15 +702,7 @@ lemma flrw_reducedLocalExistence (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
     rcases hspec with ⟨z, hz0, hz⟩
     let δ := flrwLocalRadius Λ a₀ v₀ ha₀
     refine ⟨⟨fun t => z t.1⟩, ⟨z, fun t ht => ⟨rfl, hz t ht⟩⟩, hz0, fun t ht => ?_⟩
-    have hball := (hz t ht).2
-    rw [mem_closedBall, dist_eq_norm, Prod.norm_def] at hball
-    have hsub : |(z t).1 - a₀| ≤ |a₀| / 2 := le_trans (le_max_left _ _) hball
-    have ha_pos : 0 < |a₀| := abs_pos.mpr ha₀
-    have hlb : |a₀| / 2 ≤ |(z t).1| := by
-      have := abs_sub_abs_le_abs_sub a₀ (z t).1
-      rw [abs_sub_comm a₀ (z t).1] at this
-      linarith
-    exact abs_pos.mp (by linarith)
+    exact flrwBall_first_ne a₀ v₀ ha₀ (hz t ht).2
   local_uniqueness := fun u v ⟨z₁, hz₁⟩ ⟨z₂, hz₂⟩ hu₀ hv₀ => by
     obtain ⟨K, hK⟩ := flrwField_lipschitzOn Λ a₀ v₀ ha₀
     let δ := flrwLocalRadius Λ a₀ v₀ ha₀

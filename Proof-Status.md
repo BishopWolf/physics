@@ -314,6 +314,7 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.InitialData.flrwConstraintReducedProblem` | `Gravitation/GaugeRecovery.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.flrwGaugeRecoveryProblem` | `Gravitation/GaugeRecovery.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.flrw_gaugeRecovery` | `Gravitation/GaugeRecovery.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.flrw_development_of_constraint_data` | `Gravitation/GaugeRecovery.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.spacetimeSlice` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.spacetimeSlice_injective` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.contDiff_spacetimeSlice` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
@@ -662,6 +663,7 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.InitialData.ttWave_reduced_solution` | `Gravitation/ReducedCauchy.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.flrwField` | `Gravitation/ReducedCauchy.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.contDiffAt_flrwField` | `Gravitation/ReducedCauchy.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.flrwBall_first_ne` | `Gravitation/ReducedCauchy.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.flrwField_lipschitzOn` | `Gravitation/ReducedCauchy.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.flrw_ivp_exists_in_ball` | `Gravitation/ReducedCauchy.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.flrwLocalRadius` | `Gravitation/ReducedCauchy.lean` | propext, Classical.choice, Quot.sound | proved |
