@@ -28,21 +28,10 @@ The four-dimensional metric is what the curvature computation of the interior
 needs; the spatial metric of the slice is the separate object recorded in
 `Gravitation.InteriorSphereSpatial`.
 
-## Warning: the time-time coefficient is not yet the interior one
-
-The entry recorded here, `-(1 - r^2 / Rc^2)`, is the vacuum (de Sitter)
-coefficient.  For a constant-density interior it is instead
-
-`-((3/2) cos χ_a - (1/2) √(1 - r^2 / Rc^2))^2`,
-
-with `sin χ_a = Ra / Rc`, which is the coefficient `gttIn` of
-`PhyslibAlpha.Relativity.General.Schwarzschild.IncompressibleSphere`, taken up
-to the sign of the signature.  The radial and angular entries here agree with
-that file.  Correcting the time-time entry, and with it the Christoffel symbols
-that depend on it, is outstanding.
 
 ## ii. Key results
 
+* `interiorSphereLapseCoefficient` : the time-time coefficient of the interior.
 * `interiorSphereMetric`, `interiorSphereMetricInv` : the metric and its inverse.
 * `interiorSphereMetric_mul_inv` : the inverse relation in product order.
 * `interiorSphereMetric_inv_mul` : the inverse relation in the other order.
@@ -67,19 +56,25 @@ open Matrix
 
 /-! ## A. The metric and its inverse -/
 
+/-- The coefficient multiplying `dt` in the constant-density interior,
+`3/2 cos χ_a - 1/2 √(1 - r^2 / Rc^2)` with `sin χ_a = Ra / Rc`
+(Schwarzschild's interior solution). -/
+noncomputable def interiorSphereLapseCoefficient (Rc Ra r : ℝ) : ℝ :=
+  3 / 2 * Real.sqrt (1 - Ra ^ 2 / Rc ^ 2) - 1 / 2 * Real.sqrt (1 - r ^ 2 / Rc ^ 2)
+
 /-- The metric of the constant-density interior at the point `(t, r, θ, φ)`. -/
-noncomputable def interiorSphereMetric (Rc : ℝ) (_t r θ _φ : ℝ) :
+noncomputable def interiorSphereMetric (Rc Ra : ℝ) (_t r θ _φ : ℝ) :
     Matrix (Fin 4) (Fin 4) ℝ :=
-  !![-(1 - r ^ 2 / Rc ^ 2), 0, 0, 0;
+  !![-((interiorSphereLapseCoefficient Rc Ra r) ^ 2), 0, 0, 0;
      0, (1 - r ^ 2 / Rc ^ 2)⁻¹, 0, 0;
      0, 0, r ^ 2, 0;
      0, 0, 0, r ^ 2 * Real.sin θ ^ 2]
 
 /-- The inverse of `interiorSphereMetric`: reciprocal entries on the diagonal and
 zero elsewhere. -/
-noncomputable def interiorSphereMetricInv (Rc : ℝ) (_t r θ _φ : ℝ) :
+noncomputable def interiorSphereMetricInv (Rc Ra : ℝ) (_t r θ _φ : ℝ) :
     Matrix (Fin 4) (Fin 4) ℝ :=
-  !![ -((1 - r ^ 2 / Rc ^ 2)⁻¹), 0, 0, 0;
+  !![ -(((interiorSphereLapseCoefficient Rc Ra r) ^ 2)⁻¹), 0, 0, 0;
      0, 1 - r ^ 2 / Rc ^ 2, 0, 0;
      0, 0, (r ^ 2)⁻¹, 0;
      0, 0, 0, (r ^ 2 * Real.sin θ ^ 2)⁻¹]
@@ -91,14 +86,17 @@ order. -/
 
 set_option linter.unusedTactic false in
 set_option linter.unnecessarySeqFocus false in
-/-- Away from the centre, off the axis and away from `r = Rc`, the inverse
-metric multiplies the metric to the identity. -/
-lemma interiorSphereMetric_mul_inv (Rc t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
-    (hsin : Real.sin θ ≠ 0) (hf : 1 - r ^ 2 / Rc ^ 2 ≠ 0) :
-    interiorSphereMetric Rc t r θ φ * interiorSphereMetricInv Rc t r θ φ = 1 := by
+/-- Away from the centre, off the axis, away from `r = Rc` and where the lapse
+coefficient does not vanish, the inverse metric multiplies the metric to the
+identity. -/
+lemma interiorSphereMetric_mul_inv (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) (hf : 1 - r ^ 2 / Rc ^ 2 ≠ 0)
+    (hA : interiorSphereLapseCoefficient Rc Ra r ≠ 0) :
+    interiorSphereMetric Rc Ra t r θ φ * interiorSphereMetricInv Rc Ra t r θ φ = 1 := by
   have hr2 : r ^ 2 ≠ 0 := pow_ne_zero 2 hr
   have h3 : r ^ 2 * Real.sin θ ^ 2 ≠ 0 :=
     mul_ne_zero hr2 (pow_ne_zero 2 hsin)
+  have hA2 : (interiorSphereLapseCoefficient Rc Ra r) ^ 2 ≠ 0 := pow_ne_zero 2 hA
   have hk : Rc ^ 2 - r ^ 2 ≠ 0 := by
     have hsplit : Rc ^ 2 * (1 - r ^ 2 / Rc ^ 2) = Rc ^ 2 - r ^ 2 := by
       field_simp
@@ -108,17 +106,19 @@ lemma interiorSphereMetric_mul_inv (Rc t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r
   fin_cases i <;> fin_cases j <;>
     simp [interiorSphereMetric, interiorSphereMetricInv, Matrix.mul_apply,
       Fin.sum_univ_four] <;>
-    field_simp [hRc, hf, hr2, h3, hk] <;> try ring
+    field_simp [hRc, hf, hr2, h3, hA2, hk]
 
 set_option linter.unusedTactic false in
 set_option linter.unnecessarySeqFocus false in
 /-- The same relation with the two factors the other way round. -/
-lemma interiorSphereMetric_inv_mul (Rc t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
-    (hsin : Real.sin θ ≠ 0) (hf : 1 - r ^ 2 / Rc ^ 2 ≠ 0) :
-    interiorSphereMetricInv Rc t r θ φ * interiorSphereMetric Rc t r θ φ = 1 := by
+lemma interiorSphereMetric_inv_mul (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) (hf : 1 - r ^ 2 / Rc ^ 2 ≠ 0)
+    (hA : interiorSphereLapseCoefficient Rc Ra r ≠ 0) :
+    interiorSphereMetricInv Rc Ra t r θ φ * interiorSphereMetric Rc Ra t r θ φ = 1 := by
   have hr2 : r ^ 2 ≠ 0 := pow_ne_zero 2 hr
   have h3 : r ^ 2 * Real.sin θ ^ 2 ≠ 0 :=
     mul_ne_zero hr2 (pow_ne_zero 2 hsin)
+  have hA2 : (interiorSphereLapseCoefficient Rc Ra r) ^ 2 ≠ 0 := pow_ne_zero 2 hA
   have hk : Rc ^ 2 - r ^ 2 ≠ 0 := by
     have hsplit : Rc ^ 2 * (1 - r ^ 2 / Rc ^ 2) = Rc ^ 2 - r ^ 2 := by
       field_simp
@@ -128,6 +128,6 @@ lemma interiorSphereMetric_inv_mul (Rc t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r
   fin_cases i <;> fin_cases j <;>
     simp [interiorSphereMetric, interiorSphereMetricInv, Matrix.mul_apply,
       Fin.sum_univ_four] <;>
-    field_simp [hRc, hf, hr2, h3, hk] <;> try ring
+    field_simp [hRc, hf, hr2, h3, hA2, hk]
 
 end GeneralRelativity.InitialData
