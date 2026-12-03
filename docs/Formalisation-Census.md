@@ -1,7 +1,8 @@
 # Formalisation census and source format
 
-Engineering companion to `docs/Gravitation-Formalisation.md` and
-`docs/Cauchy-Problem.md`. Those manuscripts are written for physicists and
+Engineering companion to the four accounts `docs/1-Einstein-Formalisation.md`,
+`docs/2-Cauchy-Problem.md`, `docs/3-CBG-Theorem.md` and
+`docs/4-Modified-Theories.md`. Those manuscripts are written for physicists and
 avoid implementation detail; this page carries the per-module declaration
 census, the tooling that checks it, and the source-format note. The physics
 content is not duplicated here.
@@ -163,4 +164,4 @@ All 1689 declarations are `proved` against `{propext, Classical.choice, Quot.sou
 
 ## B. Source format
 
-This article is written in Markdown with LaTeX mathematics so that it can be read in the repository. For arXiv submission, `pandoc -f markdown -t latex Gravitation-Formalisation.md -o gravitation.tex` produces a LaTeX manuscript; the mathematics is already in `$…$`/`$$…$$` form and needs no rewriting. Figures 1 and 2 are SVGs produced by `docs/figures/make_tidal_figure.py` and `docs/figures/make_kretschmann_figure.py`; `rsvg-convert -f pdf` converts each to the PDF that arXiv prefers.
+This article is written in Markdown with LaTeX mathematics so that it can be read in the repository. For arXiv submission, `pandoc -f markdown -t latex 1-Einstein-Formalisation.md -o einstein.tex` produces a LaTeX manuscript; the mathematics is already in `$…$`/`$$…$$` form and needs no rewriting. Figures 1 and 2 are SVGs produced by `docs/figures/make_tidal_figure.py` and `docs/figures/make_kretschmann_figure.py`; `rsvg-convert -f pdf` converts each to the PDF that arXiv prefers.

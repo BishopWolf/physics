@@ -1,28 +1,30 @@
-# Alternatives to General Relativity as Field Theories: A Formalisation Plan
+# Modified Theories of Gravity, Formalised
+
+*One standard, sixteen theories, and what each would need*
 
 **Alex Vergara Gil**
 
-26 November 2026
+3 December 2026
 
-> **Companion paper.** This is the fourth of four accounts. The first
-> (`Gravitation-Formalisation.md`) records sixteen alternative and modified
-> theories, but with uneven depth: some carry their field equations, while MOND,
-> MOG and TeVeS remain structural statements. This paper's goal is to promote
-> each alternative to a full field theory — action, field equations, weak-field
-> limit, stability and cosmology — or to record precisely why it cannot be
-> promoted. It is a plan; the present development is the starting point it
-> describes.
+> **Fourth of four accounts.** This account has one goal: to set a uniform
+> standard for what counts as a formalised alternative to general relativity,
+> to record how far each of the sixteen candidates reaches against it, and to
+> say what each would need to be promoted. It is a plan grounded in what
+> exists, not a claim that any alternative is a full field theory. The first
+> account derives the Einstein field equations for the standard spacetimes, the
+> second isolates the initial-value problem, and the third the
+> Choquet–Bruhat–Geroch theorem.
 
 ---
 
 ## Abstract
 
-The development contains machine-checked material on modified gravity: the
+The library already contains machine-checked material on modified gravity: the
 deep-MOND relation and flat rotation curves, the bounded MOG enhancement, the
 TeVeS disformal metric, Brans–Dicke and $f(R)$ field equations, chameleon
 screening, Einstein–Aether, massive gravity, Kaluza–Klein, Lovelock,
 Einstein–Cartan, teleparallel, Nordström, Galileon and PPN parameters. The
-depth is uneven. This paper sets a uniform standard: a theory counts as
+depth is uneven. This account sets a uniform standard: a theory counts as
 formalised when its action, field equations, parameterised post-Newtonian
 limit, degrees of freedom and background cosmology are all machine-checked. It
 goes through the alternatives one by one against that standard, records what is
@@ -36,18 +38,25 @@ formalised. No alternative is claimed to be a full theory today.
 
 ---
 
-## 1. The gap
+## 1. The goal
 
-The first paper says it plainly: Einstein–Cartan, teleparallel, Kaluza–Klein,
+The first account says it plainly: Einstein–Cartan, teleparallel, Kaluza–Klein,
 Lovelock, Einstein–Aether, massive gravity, PPN, Brans–Dicke/$f(R)$ and
 chameleon screening carry their field equations or exact reductions, while
 MOND, MOG and TeVeS remain structural, and the Galileon result is
 one-dimensional. None is a full nonlinear solution theory, and empirical
 strengths and weaknesses are prose, not theorems.
 
-That is a defensible place to stop for a paper about general relativity, but it
+That is a defensible place to stop for an account about general relativity, but it
 is not a uniform standard. A reader cannot tell whether MOND fails to be a
 field theory or simply has not been written down yet in this development.
+
+That is the gap this account closes. Its single claim is a uniform standard:
+for every alternative it states what a formalisation of that theory would have
+to contain, measures the existing development against it, and records the
+distance without rounding it down. A theory either meets the standard or is
+labelled by the criterion it fails; there is no third category in which a name
+and a hope substitute for a field equation.
 
 ## 2. The standard
 
@@ -66,17 +75,88 @@ V1–V4 are the promotion test; V5 is a filter that a viable theory must pass.
 A theory that fails V1 remains a *shadow*; one that passes V1 but not V2–V4 is
 *partial*.
 
-## 3. The alternatives
+## 3. What is already formalised
+
+The series records sixteen alternatives, at the depth each admits.  The
+paragraphs below are the record of what is already there, and they are the
+starting point for the promotion test of Section 2.
+Several are taken to their field equations, not merely named:
+
+* **Einstein–Cartan.** An affine connection with torsion, metric compatibility,
+  the contorsion tensor, and the algebraic inversion of Cartan's spin–torsion
+  equation. In vacuum the torsion equation forces the GR reduction.
+* **Teleparallel / TEGR.** The Weitzenböck connection and torsion from a tetrad,
+  the superpotential and torsion scalar, a flat FLRW tetrad, the identity
+  $R_{\mathrm{LC}}=-T+B$, and the $f(T)$ Friedmann equation.
+* **Kaluza–Klein.** The five-dimensional metric with an explicit inverse, its
+  unitriangular factorization, the compact-circle diffeomorphism inducing the
+  $U(1)$ shift, the Kaluza miracle $R^5=R^4-\tfrac14F^2$, and the
+  equivalence of the five-dimensional vacuum equations with four-dimensional
+  Einstein–Maxwell.
+* **Lovelock / Gauss–Bonnet.** Generalized Kronecker deltas, the five-index
+  contraction identity, and the Bach–Lanczos theorem that the Gauss–Bonnet
+  variation vanishes identically for $n\le4$.
+* **Einstein–Aether.** The Jacobson–Mattingly coupling combinations, the
+  kinetic tensor and quadratic Lagrangian, the spin-2/1/0 squared speeds, the
+  GW170817 luminal-graviton condition, and the renormalized Newton constant.
+* **Massive gravity.** The Fierz–Pauli mass term, the Boulware–Deser ghost-free
+  tuning, the trace identities, the vDVZ static and light-deflection ratios,
+  and the dRGT elementary-symmetric potentials.
+* **PPN.** The full Will–Nordtvedt ten-parameter structure, the
+  fully/semiconservative classes, embeddings of GR, Brans–Dicke, metric
+  $f(R)$ and Nordström, and the light-deflection, Shapiro, perihelion and
+  Nordtvedt factors.
+* **Brans–Dicke and $f(R)$/Starobinsky.** The PPN parameter, coupling bounds
+  and Cassini constraint, the $\omega\to\infty$ limit and ghost pole; the
+  algebraic $f(R)$ field equation, its trace identity, the Starobinsky
+  potential, scalar mass and Einstein-frame plateau.
+* **Chameleon screening.** The density–mass–range chain, Yukawa suppression,
+  the thin-shell factor, and the exterior profile with screened and unscreened
+  fifth-force bounds.
+* **MOND, MOG, TeVeS, Nordström.** The deep-MOND relation and flat rotation
+  curves, the bounded MOG enhancement, the TeVeS disformal metric with explicit
+  inverse and preserved Lorentzian signature, and Nordström's conformal metric
+  with $S=-6\Box\phi/\phi^3$ and the Einstein–Fokker equivalence.
+* **Galileon and Ostrogradsky.** The one-dimensional total-derivative and shift
+  structure; the degenerate velocity Hessian and the Hamiltonian unbounded
+  below, contrasted with a positive-definite kinetic term.
+
+The depth is uneven, and the per-theory entries of Section 4 say what each one
+carries. Einstein–Cartan, teleparallel,
+Kaluza–Klein, Lovelock, Einstein–Aether, massive gravity, PPN, Brans–Dicke/$f(R)$
+and chameleon screening carry their field equations or exact reductions; MOND,
+MOG and TeVeS remain structural (their full cosmological perturbation theory is
+not formalised), and the Galileon result is one-dimensional. None of these is a
+full non-linear solution theory, and empirical strengths and weaknesses are
+recorded in prose, not as theorems.
+
+## 4. The alternatives
+
+The sixteen candidates are not sixteen independent projects. They fall into
+five families, and the theories inside a family share most of the work: the
+same PPN dictionary, the same degree-of-freedom count, or the same algebraic
+identity does the job for several of them at once. The families are:
+
+| Family | Theories | What they share |
+| --- | --- | --- |
+| Scalar–tensor | Brans–Dicke, $f(R)$/Starobinsky, chameleon screening, Nordström | one scalar field coupled to curvature or to matter; the conformal frame, the PPN parameters and the fifth-force bounds carry over |
+| Vector–tensor and relativistic MOND | TeVeS, MOG/STVG, Einstein–Aether | an extra unit-timelike vector; the Dirac count and the gravitational-wave speed decide viability |
+| Higher-curvature and extra-dimensional | Lovelock/Gauss–Bonnet, Kaluza–Klein, massive gravity | the action is built from curvature invariants or a fifth dimension; the generalized Kronecker identities and the factorization of the extra dimension recur |
+| Connection-based | Einstein–Cartan, teleparallel/TEGR | the connection is independent of the metric; torsion replaces curvature and the vacuum reduction to general relativity is the test |
+| Phenomenological and effective | MOND/AQUAL, Galileon/Ostrogradsky, PPN | a modified force law or a scalar sector whose stability is decided by the degree-of-freedom analysis |
+
+Each entry below states what is formalised now, what promotion needs, and the
+current verdict under the standard of Section 2.
 
 Each entry states what is formalised now, what promotion needs, and the current
-verdict under §2.
+verdict under Section 2.
 
-### 3.1 MOND
+### 4.1 MOND
 
 **Now.** The deep-MOND relation, the flat-rotation law and the acceleration
 scale. The AQUAL action density
 $-(a_0^2/8\pi G)F(|\nabla\phi|^2/a_0^2)-\rho\phi$ and the field equation
-$\nabla\cdot[\mu(|\nabla\phi|/a_0)\nabla\phi]=4\pi G\rho$ are stated, with the
+$\nabla·[\mu(|\nabla\phi|/a_0)\nabla\phi]=4\pi G\rho$ are stated, with the
 interpolating function $\mu(x)=x/\sqrt{1+x^2}$ and the Poisson limit at
 $\mu=1$. The weak-field limits $\mu(x)/x\to1$ as $x\to0$ and $\mu(x)\le x$ for
 $x\ge0$ are proved.
@@ -117,9 +197,9 @@ support, under the standard domination data: integrability at zero, measurabilit
 and an integrable bound for the parameter derivative on a neighbourhood of zero.
 The best developed of the three.
 
-**PPN and degrees of freedom.** See §3.16–3.17.
+**PPN and degrees of freedom.** See §4.16–4.17.
 
-### 3.2 MOG / STVG
+### 4.2 MOG / STVG
 
 **Now.** The Yukawa-like enhancement
 $\Phi=-(GM/r)[1+\alpha(1-e^{-\mu r})]$ and the bounded-enhancement statement.
@@ -132,9 +212,9 @@ metric, the PPN parameters, and stability of the vector sector.
 **Verdict.** V1 stated (action and Proca equation); PPN, stability and
 cosmology absent, so partial.
 
-**PPN and degrees of freedom.** See §3.16–3.17.
+**PPN and degrees of freedom.** See §4.16–4.17.
 
-### 3.3 TeVeS
+### 4.3 TeVeS
 
 **Now.** The disformal physical metric with explicit inverse; the physical
 metric is shown to stay Lorentzian for every scalar, and its spatial part is a
@@ -149,9 +229,9 @@ should then be checked rather than asserted.
 **Verdict.** V1 stated: the geometric core and the action now exist; the
 derivation and the PPN limit do not.
 
-**PPN and degrees of freedom.** See §3.16–3.17.
+**PPN and degrees of freedom.** See §4.16–4.17.
 
-### 3.4 Brans–Dicke
+### 4.4 Brans–Dicke
 
 **Now.** The field equation, the Cassini bound on $\omega$, the
 $\omega\to\infty$ limit and the ghost pole.
@@ -161,7 +241,7 @@ stability statement beyond the pole.
 
 **Verdict.** Partial: field equations present.
 
-### 3.5 f(R) gravity
+### 4.5 f(R) gravity
 
 **Now.** The algebraic field equation, the trace identity, the Starobinsky
 potential, the scalar mass and the Einstein-frame plateau.
@@ -171,7 +251,7 @@ limit, and the perturbation equations used by cosmology.
 
 **Verdict.** Partial.
 
-### 3.6 Chameleon screening
+### 4.6 Chameleon screening
 
 **Now.** The density–mass–range chain, Yukawa suppression, the thin-shell
 factor, and the exterior profile with screened and unscreened fifth-force
@@ -182,7 +262,7 @@ evolution of the screening radius.
 
 **Verdict.** Mechanism, not a theory on its own.
 
-### 3.7 Einstein–Aether
+### 4.7 Einstein–Aether
 
 **Now.** The aether field and its field equations.
 
@@ -191,7 +271,7 @@ background, plus the GW-speed constraint.
 
 **Verdict.** Partial.
 
-### 3.8 Massive gravity
+### 4.8 Massive gravity
 
 **Now.** Fierz–Pauli, the vDVZ discontinuity and the dRGT mass term.
 
@@ -200,7 +280,7 @@ ghost, and the cosmological background.
 
 **Verdict.** Partial.
 
-### 3.9 Kaluza–Klein
+### 4.9 Kaluza–Klein
 
 **Now.** The five-dimensional metric, the Kaluza miracle and the gauge
 transformation.
@@ -210,7 +290,7 @@ including the scalar and the tower, and the PPN limit.
 
 **Verdict.** Partial.
 
-### 3.10 Lovelock gravity
+### 4.10 Lovelock gravity
 
 **Now.** The Lovelock invariants and the generalised Kronecker symbol.
 
@@ -219,7 +299,7 @@ cosmological solutions.
 
 **Verdict.** Algebraic.
 
-### 3.11 Einstein–Cartan
+### 4.11 Einstein–Cartan
 
 **Now.** Torsion and the Einstein–Cartan field equations.
 
@@ -228,7 +308,7 @@ perturbation theory.
 
 **Verdict.** Partial.
 
-### 3.12 Teleparallel gravity
+### 4.12 Teleparallel gravity
 
 **Now.** The tetrad formulation, $f(T)$ gravity and the FLRW torsion ansatz.
 
@@ -237,7 +317,7 @@ the PPN limit.
 
 **Verdict.** Partial.
 
-### 3.13 Nordström's theory
+### 4.13 Nordström's theory
 
 **Now.** The conformal metric, $S=-6\Box\phi/\phi^3$ and the Einstein–Fokker
 equivalence.
@@ -248,7 +328,7 @@ observation.
 
 **Verdict.** Full as a toy theory; excluded observationally.
 
-### 3.14 Galileon and Ostrogradsky
+### 4.14 Galileon and Ostrogradsky
 
 **Now.** The one-dimensional total-derivative and shift structure, the
 degenerate velocity Hessian and the unbounded Hamiltonian, contrasted with a
@@ -259,7 +339,7 @@ Vainshtein screening solution.
 
 **Verdict.** Mechanism plus a no-go check.
 
-### 3.15 PPN parameters
+### 4.15 PPN parameters
 
 **Now.** The parameter dictionary.
 
@@ -268,7 +348,7 @@ theory. Its role is to receive the parameters from the sections above.
 
 **Verdict.** Framework.
 
-### 3.16 PPN parameters of the three candidates
+### 4.16 PPN parameters of the three candidates
 
 The parameterised post-Newtonian expansion compares a metric theory with the
 Solar-System data through $\gamma$, $\beta$, the preferred-frame parameters
@@ -347,7 +427,7 @@ treatment and $2/3$ for Deng–Xie–Huang. What remains open is the derivation 
 theory's parameters and the comparison with the Solar-System bounds; the
 framework in which that comparison is to be made is now fixed.
 
-### 3.17 Degrees of freedom and ghosts
+### 4.17 Degrees of freedom and ghosts
 
 | Theory | Tensor | Vector | Scalar | Total | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -395,7 +475,7 @@ cosmological value of the scalar forces it negative, making scalar waves
 superluminal. These are not all ghosts, but they are dynamical pathologies, and
 they are why TeVeS is listed as partial rather than promoted.
 
-## 4. Verdict
+## 5. Verdict
 
 The promotion test (V1–V5 of §2) is applied to each alternative. The table
 records, per theory, whether the action and field equations are formalised
@@ -409,7 +489,7 @@ phenomenological statement, not as a full field theory in this development.
 | MOND (AQUAL) | action density, residual and the 1D and whole-line action-to-field-equation route proved (`AqualVariation`) | weak-field limits `mu(x)/x -> 1` and `mu <= x`; PPN framework stated | — | demoted: structural, with the most complete action route (1D models) |
 | MOG / STVG | action density, Proca equation and modified Einstein equation stated (`MogFieldTheory`) | literature values collected | Dirac count; smeared Proca and unit-vector brackets | demoted: structural |
 | TeVeS | action density, scalar equation and modified Einstein equation stated (`TeVeSFieldTheory`) | literature values collected | Dirac count | demoted: structural |
-| Brans–Dicke, f(R), chameleon, Einstein–Aether, massive gravity, Kaluza–Klein, Lovelock, Einstein–Cartan, teleparallel, Nordström, Galileon | stated in Paper I | — | — | demoted: not promoted here |
+| Brans–Dicke, f(R), chameleon, Einstein–Aether, massive gravity, Kaluza–Klein, Lovelock, Einstein–Cartan, teleparallel, Nordström, Galileon | stated in the first account | — | — | demoted: not promoted here |
 
 No alternative is promoted to a full field theory in this development. The
 formalised core on which a promotion would build is the AQUAL action route
@@ -421,19 +501,18 @@ with its dust reduction. The
 per-theory derivations (STVG and TeVeS from their actions, the PPN parameters
 of each theory, the continuum brackets) remain open.
 
-## 5. The order of work
+## 6. The order of work
 
 1. Derive the STVG and TeVeS field equations from their actions, adding the
    vector and scalar stress to the Einstein equation.
 2. Compute V2 for every theory that passes V1, using the PPN dictionary.
 3. Audit V3, starting with the theories whose actions carry higher derivatives
-   or vector sectors. The literature audit of §3.17 is the starting point; a
+   or vector sectors. The literature audit of §4.17 is the starting point; a
    Dirac or Hamiltonian analysis is new work.
 4. Add V4 for the theories that survive V2 and V3.
-5. Apply V5 as a filter and record the verdicts in the first paper's
-   alternatives section, demoting prose that no longer matches.
+5. Apply V5 as a filter and record the verdicts in Section 4 of this account, demoting prose that no longer matches.
 
-## 6. What is not claimed
+## 7. What is not claimed
 
 - No alternative is a full field theory in this development today.
 - The Euler-Lagrange residual of the AQUAL action is assembled, its two partial
@@ -455,8 +534,8 @@ of each theory, the continuum brackets) remain open.
   compact support, assuming the standard domination data for the parameter
   derivative. The STVG and TeVeS equations are stated, not derived from their
   actions.
-- The PPN values of §3.16 are collected from the literature. The
-  degree-of-freedom counts of §3.17 are reproduced by the formalised Dirac
+- The PPN values of §4.16 are collected from the literature. The
+  degree-of-freedom counts of §4.17 are reproduced by the formalised Dirac
   formula for the stated field content; the Proca and unit-vector brackets are
   computed on finite models, with the constraint classification as input data.
   No preferred-frame or ghost computation is carried out, and a continuum
@@ -468,14 +547,25 @@ of each theory, the continuum brackets) remain open.
 - No quantum-gravity embedding. The structural correspondences in
   `QUANTUM-GRAVITY-MAPPING.md` are classification, not derivation.
 
-## 7. Relation to the other papers
+## 8. Relation to the other accounts
 
-The first paper owns the alternatives' current statements; this paper owns their
-promotion. The Cauchy and constraint papers are independent of this track.
-The quantum-gravity mapping note records which programmes the structures
-resemble; it is not part of the promotion test.
+The four accounts divide the subject by question, not by topic. The first asks
+whether a given line element solves its field equations, and answers it for the
+standard spacetimes. The second asks what initial data must satisfy and which
+developments exist, and answers it for the linear model and for the isotropic,
+anisotropic and time-symmetric families. The third states the
+Choquet–Bruhat–Geroch theorem and records, layer by layer, how far the
+development reaches towards it. This account asks a different question again:
+not whether a theory is true, but what would have to be proved for it to be
+counted as formalised, and how much of that is already done.
 
-## 8. Reproducibility and trust
+The boundary with the first account is the record of results: Section 3 is that
+record, so the two accounts do not compete. The boundary with the PPN layer is
+`PPNParameters`, which both use. Nothing here bears on the existence theory of
+the second and third accounts; a modified theory would need its own Cauchy
+problem, and none is attempted.
+
+## 9. Reproducibility and trust
 
 The development's build, axiom and proof-status checks apply unchanged. Any
 promoted statement is fully proved like the rest, with no axiom of its own.
@@ -497,3 +587,6 @@ promoted statement is fully proved like the rest, with no axiom of its own.
 13. C. Skordis, T. Złośnik. *Can TeVeS be a viable theory of gravity?* arXiv:1402.4696.
 14. M. D. Seifert. *Stability of spherically symmetric spacetimes in metric $f(R)$ gravity and TeVeS.* Phys. Rev. D 76 (2007) 064002. arXiv:gr-qc/0703060.
 15. C. R. Contaldi, T. Wiseman, B. Withers. *TeVeS gets caught on caustics.* Phys. Rev. D 78 (2008) 044034. arXiv:0802.1215.
+16. A. Vergara Gil. *The Einstein Field Equations, Formalised.* First account of the series, 2026.
+17. A. Vergara Gil. *The Initial-Value Problem for the Einstein Equations.* Second account of the series, 2026.
+18. A. Vergara Gil. *The Choquet–Bruhat–Geroch Theorem.* Third account of the series, 2026.

@@ -47,7 +47,7 @@ awk -F'\t' '
 
 if ! diff -u "$ACTUAL" "$ROWS"; then
   echo "FAIL: census table does not match the per-module audit counts"
-  echo "      (left: audit, right: docs/Gravitation-Formalisation.md)"
+  echo "      (left: audit, right: docs/Formalisation-Census.md)"
   exit 1
 fi
 

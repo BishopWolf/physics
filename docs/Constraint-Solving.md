@@ -4,13 +4,14 @@
 
 26 November 2026
 
-> **Companion paper.** This is the third of four accounts. The first
-> (`Gravitation-Formalisation.md`) proves that the explicit metrics have the
-> curvature and solve the field equations claimed for them. The second
-> (`Cauchy-Problem.md`) isolates the initial-value problem and identifies
-> constraint solving as the layer it consumes but does not supply. This paper
-> takes that layer: solving the Hamiltonian and momentum constraints on an
-> arbitrary compact three-manifold. It is a plan with a machine-checked
+> **Companion plan to the third account.** The series has four accounts: the
+> Einstein field equations (`1-Einstein-Formalisation.md`), the initial-value
+> problem (`2-Cauchy-Problem.md`), the Choquet--Bruhat--Geroch theorem
+> (`3-CBG-Theorem.md`) and the modified theories
+> (`4-Modified-Theories.md`). This document is not a fifth account. It takes
+> one layer of the third---C2, the elliptic constraint problem---and sets out
+> how it would be formalised: solving the Hamiltonian and momentum constraints
+> on an arbitrary compact three-manifold. It is a plan with a machine-checked
 > interface, not a solution theorem.
 
 ---
@@ -145,11 +146,12 @@ Killing term — the shift-free form of the equation.
 
 ## 7. Relation to the other papers
 
-The first paper supplies the tensor calculus and the exact solutions; the
-Cauchy paper supplies the constraint functionals, the chart data packaging and
-the hyperbolic roadmap. This paper adds the conformal split and the $H^s$
-interface. A solution of the system here would enter the Cauchy paper as its
-second layer and would not by itself prove Choquet–Bruhat–Geroch: hyperbolic
+The first account supplies the tensor calculus and the exact solutions; the
+second supplies the constraint functionals, the chart data packaging and the
+hyperbolic roadmap; the third states the theorem that consumes them. This plan
+adds the conformal split and the $H^s$ interface, and it is layer C2 of that
+third account. A solution of the system here would enter the theorem as its
+second layer and would not by itself prove Choquet--Bruhat--Geroch: hyperbolic
 existence and geometric maximality remain separate layers.
 
 ## 8. Reproducibility and trust
@@ -168,5 +170,6 @@ checked against it in continuous integration.
 5. Y. Choquet-Bruhat. *General Relativity and the Einstein Equations.* Oxford University Press, 2009.
 6. R. M. Wald. *General Relativity.* University of Chicago Press, 1984.
 7. R. A. Adams, J. J. F. Fournier. *Sobolev Spaces.* 2nd ed., Academic Press, 2003.
-8. A. Vergara Gil. *A Machine-Checked Solution Theory of General Relativity and Its Alternatives.* `docs/Gravitation-Formalisation.md`, 2026.
-9. A. Vergara Gil. *The Cauchy Problem for the Einstein Equations: Formalised Constraints, a Wave Model, and a Roadmap.* `docs/Cauchy-Problem.md`, 2026.
+8. A. Vergara Gil. *The Einstein Field Equations, Formalised.* `docs/1-Einstein-Formalisation.md`, 2026.
+9. A. Vergara Gil. *The Initial-Value Problem for the Einstein Equations.* `docs/2-Cauchy-Problem.md`, 2026.
+10. A. Vergara Gil. *The Choquet--Bruhat--Geroch Theorem.* `docs/3-CBG-Theorem.md`, 2026.

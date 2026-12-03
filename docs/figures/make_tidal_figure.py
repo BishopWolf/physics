@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate the tidal-eigenvalue figure for docs/Gravitation-Formalisation.md.
+"""Regenerate the tidal-eigenvalue figure for docs/1-Einstein-Formalisation.md.
 
 Frame eigenvalues of the Schwarzschild-de Sitter Riemann tensor, M = 1:
 
