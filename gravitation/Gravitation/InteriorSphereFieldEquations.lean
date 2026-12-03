@@ -85,4 +85,33 @@ lemma interiorMetric_inv_mul (Rc t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0
     simp [interiorMetric, interiorMetricInv, Matrix.mul_apply, Fin.sum_univ_four] <;>
     field_simp [hRc, hf, hr2, h3, hk] <;> try ring
 
+/-! ## B. The lapse factor
+
+Every derivative below is taken in `r` alone, at fixed `t`, `θ`, `φ`. -/
+
+/-- The factor `1 - r²/Rc²` that appears in both the time and the radial
+component of the interior metric. -/
+def lapseSq (Rc r : ℝ) : ℝ := 1 - r ^ 2 / Rc ^ 2
+
+/-- Its derivative in `r`. -/
+lemma hasDerivAt_lapseSq (Rc r : ℝ) :
+    HasDerivAt (lapseSq Rc) (-2 * r / Rc ^ 2) r := by
+  have h : HasDerivAt (fun r : ℝ => r ^ 2 / Rc ^ 2) (2 * r / Rc ^ 2) r := by
+    simpa using (hasDerivAt_pow 2 r).div_const (Rc ^ 2)
+  have h' := (hasDerivAt_const (x := r) (c := (1 : ℝ))).sub h
+  convert h' using 1
+  · funext x
+    simp [lapseSq, Pi.sub_apply]
+  · ring
+
+/-- The derivative of its reciprocal, wherever the factor does not vanish. -/
+lemma hasDerivAt_inv_lapseSq (Rc r : ℝ) (hRc : Rc ≠ 0) (h : lapseSq Rc r ≠ 0) :
+    HasDerivAt (fun r : ℝ => (lapseSq Rc r)⁻¹)
+      (2 * r / (Rc ^ 2 * (lapseSq Rc r) ^ 2)) r := by
+  have h' := (hasDerivAt_lapseSq Rc r).inv h
+  convert h' using 1
+  have hRc2 : Rc ^ 2 ≠ 0 := pow_ne_zero 2 hRc
+  field_simp [lapseSq, hRc, hRc2, h]
+  try ring
+
 end
