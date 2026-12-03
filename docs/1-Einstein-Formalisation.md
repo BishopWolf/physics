@@ -415,6 +415,17 @@ arbitrary metric; no solution-theory result depends on it. Once the identity is
 supplied, $\alpha\,\mathrm{Ric}+\beta\,Sg$ is conserved only when
 $\alpha=-2\beta$.
 
+Every metric-level statement in Sections 4 to 7 holds where $r\neq0$, $f\neq0$
+and $\sin\theta\neq0$: at $r=0$ the curvature scalar diverges, at $f=0$ the
+static chart's $g_{rr}$ and $g^{rr}$ diverge while the curvature stays finite,
+and the polar axis degenerates the angular coordinate. The ingoing
+Eddington–Finkelstein chart removes the second obstruction at the level of the
+metric, its inverse and its coordinate Ricci tensor, including at $r=2M$, and a
+Kruskal–Szekeres chart is available at metric level. The Riemann component
+theorems themselves remain in Schwarzschild coordinates, and gluing beyond the
+exterior overlap is not attempted; those two are items T26 and T12 of the task
+list.
+
 ## 8. Numerical cross-check
 
 The same metrics are evaluated independently by a Vulkan compute pass in double
@@ -493,29 +504,7 @@ solution; the symbolic statement is exact, while the numerical agreement is
 second-order accurate at $h^2\approx10^{-8}$ with roundoff
 $\varepsilon/h^2\approx10^{-8}$.
 
-## 9. Limitations
-
-The frame-level Weyl, Kretschmann, Ricci and Einstein results are total. The
-metric-level derivations in Schwarzschild coordinates assume $r\neq0$,
-$f\neq0$ and $\sin\theta\neq0$. These are coordinate restrictions, not
-physical ones. At $r=0$ the curvature scalar diverges, so no chart can remove
-that point. At $f=0$ the static chart's $g_{rr}$ and $g^{rr}$ diverge,
-although the curvature is finite; this is the horizon. At $\sin\theta=0$ the
-angular coordinate $\varphi$ degenerates, as it does on any polar axis.
-
-The ingoing Eddington–Finkelstein chart removes the $f\neq0$ obstruction at
-the level of the metric and inverse: the metric is a nondegenerate tensor at
-$r=2M$, with $g_{rr}=0$, $g^{rr}=0$ and $g_{vr}=1$. Its coordinate Ricci
-tensor is proved flat directly from the EF components, including at $r=2M$.
-It does not remove the curvature singularity or the axis, and the full Riemann
-component theorems above remain stated in Schwarzschild coordinates. A Kruskal–Szekeres chart is available at metric level, with a certified
-nondegenerate metric across the horizon. The Eddington–Finkelstein and
-Schwarzschild exterior charts are proved to agree on their overlap, via the
-tortoise-coordinate transition map and a metric pullback identity; general
-multi-chart gluing still requires the Cauchy development treated in the
-second account.
-
-## 10. Reproducibility
+## 9. Reproducibility
 
 Every derivation in this account is machine-checked: each claim follows from its
 hypotheses, and the logical basis is that of the standard foundations of
@@ -528,7 +517,7 @@ reproduces the closed forms at the accuracy reported above. It checks quantities
 that are themselves theorems, so it tests the implementation rather than
 substituting for proof.
 
-## 11. Conclusion
+## 10. Conclusion
 
 The solution theory of general relativity is formalisable, at least for the
 static spherically symmetric family and several further exact solutions. The

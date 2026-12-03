@@ -129,23 +129,12 @@ Killing term — the shift-free form of the equation.
 | L4 | Regularity and uniqueness of the solution; comparison with the constant, warped and Brill–Lindquist instances | open |
 | L5 | Handing the solved constraints to the hyperbolic layer | open; depends on L1–L4 |
 
-## 6. What is not claimed
+What this plan does not claim is the content of items T2 and T9 of the task
+list: no existence theorem for the constraints, no constructed Sobolev space, no
+elliptic regularity or a priori estimate, and no boundary-value theory. Those
+statements live there, with the statement that would close each one.
 
-- No existence theorem for the constraint equations on any manifold.
-- No constructed Sobolev space. The $H^s$ interface records the estimates a
-  solver would use; it does not prove them.
-- No elliptic regularity, Fredholm property, maximum principle or a priori
-  estimate.
-- No statement about boundary conditions, asymptotically flat ends, or
-  non-compact $\Sigma$.
-- No derivation of the field equation from the action for the alternatives
-  (that is the fourth paper), and no numerical constraint solver.
-- No construction of the conformal Killing operator or of covariant
-  derivatives; they are supplied as data.
-- The solution predicate is a condition on supplied operators, not a
-  construction of them.
-
-## 7. Relation to the other papers
+## 6. Relation to the other papers
 
 The first account supplies the tensor calculus and the exact solutions; the
 second supplies the constraint functionals, the chart data packaging and the
@@ -155,7 +144,7 @@ third account. A solution of the system here would enter the theorem as its
 second layer and would not by itself prove Choquet--Bruhat--Geroch: hyperbolic
 existence and geometric maximality remain separate layers.
 
-## 8. Reproducibility and trust
+## 7. Reproducibility and trust
 
 The build is silent, every statement in the development is fully proved, and no
 proof introduces an axiom beyond the three standard ones of the base libraries.

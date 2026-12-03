@@ -21,6 +21,10 @@ programme — is proved from its hypotheses. A scope recorded in the third accou
 is not a closure: that account says, for each layer, how far the present
 framework reaches, and reaching a scope is not reaching the layer.
 
+The four accounts used to carry a section listing what they do not claim. Those
+statements are items here instead, and the accounts point to the item that owns
+each one, so that a gap appears once and with the statement that would close it.
+
 The items are ordered by dependency. Several can be worked on in parallel; none
 of them depends on an item that appears after it in its own group.
 
@@ -49,12 +53,12 @@ until then the honest form is the conditional statement over hypotheses.
 | T20 | The evolution equations of a slicing | For a metric in adapted coordinates with unit lapse and vanishing shift, the Gauss–Codazzi decomposition: the four-dimensional Ricci tensor written through the spatial Ricci tensor, the extrinsic curvature and its time derivative, and the evolution equations for $h_{ij}$ and $K^i{}_j$ that follow | Nothing: four-dimensional curvature is computed for specified metrics only, never decomposed |
 | T7 | An inhomogeneous development | A development of the conformally flat planar data, whose spatial geometry is neither flat nor homogeneous; the simplest case of T3 that is not homogeneous | The slice itself: its curvature, vanishing scalar curvature and constraint data are established, and the numerical pass checks them (account 2, Section 5). A development needs T20; until that exists this item cannot start |
 | T8 | Field equations of the interior sphere | The Einstein tensor of the constant-density interior proved from the metric, with the pressure profile derived rather than matched, and the junction to the exterior proved | Nothing is proved: even the junction is unformalised. The tensor is reproduced numerically to $8.9\times10^{-8}$ against the closed form (account 1, Section 5) |
-| T9 | General constraint solving | A solution of the Hamiltonian and momentum constraints on an arbitrary compact three-manifold, or an interface that packages one | The conformal split and the Sobolev interface are set out in *The Einstein Constraint Equations on Compact Three-Manifolds*; the constraints themselves are checked on explicit data only |
+| T9 | General constraint solving | A solution of the Hamiltonian and momentum constraints on a compact three-manifold: elliptic regularity with the Fredholm property and an a priori estimate, the conformal Killing operator and its adjoint built rather than supplied, a fixed point for the Lichnerowicz–York equation, and boundary conditions for asymptotically flat ends | The conformal split and the Sobolev interface are set out in *The Einstein Constraint Equations on Compact Three-Manifolds*; the constraints themselves are checked on explicit data only |
 | T10 | The linearized reduction | A derivation of the linearized Einstein equations from a gauge choice at manifold level | The wave-gauge form and a transverse–traceless plane-wave instance are recorded as an interface (account 2, Section 4) |
 | T11 | Global geodesics | Existence beyond a neighbourhood, and a maximal interval of definition | Local existence and uniqueness on a coordinate domain (account 2, Section 3) |
 | T12 | Multi-chart gluing | An arbitrary atlas with compatible transitions, instead of the single exterior overlap | The Eddington–Finkelstein and Schwarzschild charts and their overlap, with a metric pullback identity (accounts 1 and 3) |
 | T13 | Covariant differentiation in general | A covariant derivative constructed for an arbitrary metric, so that the contracted Bianchi identity is no longer a hypothesis | The identity is proved for the frame Einstein space used in the Schwarzschild–de Sitter analysis (account 1, Section 7) |
-| T26 | Curvature in the horizon-regular charts | The Riemann, Ricci and scalar curvature of the Eddington–Finkelstein and Kruskal–Szekeres charts, proved from their own components rather than from Schwarzschild coordinates | The metric, its inverse and the coordinate Ricci tensor in the ingoing Eddington–Finkelstein chart, and the metric of the Kruskal–Szekeres chart (account 1, Section 9) |
+| T26 | Curvature in the horizon-regular charts | The Riemann, Ricci and scalar curvature of the Eddington–Finkelstein and Kruskal–Szekeres charts, proved from their own components rather than from Schwarzschild coordinates | The metric, its inverse and the coordinate Ricci tensor in the ingoing Eddington–Finkelstein chart, and the metric of the Kruskal–Szekeres chart (account 1, Section 7) |
 | T14 | Time evolution in the numerical pass | A check of a development as a function of time, not only of its data at one slice | The Kasner flow is the only development checked in time; the planar slice is checked at $t=0$ alone (account 2, Section 6) |
 
 T7 is the item most likely to be confused with T3. It is a special case, and it

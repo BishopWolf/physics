@@ -45,10 +45,11 @@ constraint data of the series. These are symmetric or time-symmetric families,
 not the general theorem, but each is a complete instance of the chain from data
 to development.
 
-The account closes by naming what the initial-value problem still lacks—a
-general solution of the constraints and a quasilinear existence theorem for
-non-symmetric data—and leaves the layered decomposition of that gap to the
-third account.
+The account closes by naming what separates it from an existence theorem for
+arbitrary data: a general solution of the constraints (T9), a quasilinear
+existence theorem for non-symmetric data (T3), and propagation where the
+reduction is not explicit (T4). The layered decomposition of that gap is the
+third account's.
 
 **Keywords:** general relativity · Cauchy problem · ADM constraints ·
 wave equation · energy method · formal verification
@@ -337,10 +338,14 @@ constraint is checked on data whose curvature does not vanish, rather than on a
 flat control.
 
 What still separates this from the theorem is the non-symmetric case in full
-generality. The anisotropic data are spatially homogeneous, so the reduced
-equations they satisfy are ordinary differential equations in time; the planar
-data drop homogeneity but sit at a moment of time symmetry, so the development
-they need is precisely what the local existence theorem has to supply.
+generality, and with it two other gaps: the constraints are checked rather than
+solved, and propagation is proved only where the reduction is explicit. The
+anisotropic data are spatially homogeneous, so the reduced equations they
+satisfy are ordinary differential equations in time; the planar data drop
+homogeneity but sit at a moment of time symmetry, so the development they need
+is precisely what the local existence theorem has to supply. The three gaps are
+items T3, T9 and T4 of the task list, each with the statement that would close
+it.
 
 ## 6. Numerical checks of the data
 
@@ -369,31 +374,7 @@ These numbers test the implementation against the mathematics. They are not
 evidence for the theorems, and finite differences say nothing about an analytic
 solution.
 
-## 7. What the initial-value problem still lacks
-
-Three things separate this account from an existence theorem for arbitrary data.
-
-* **The constraints are checked, not solved.** A general solution of the
-  Hamiltonian and momentum constraints on a compact three-manifold requires
-  elliptic theory that is not available here. The conformal method reduces the
-  problem to a scalar equation, and the slices above are the cases in which that
-  equation has a known solution.
-* **Existence is established for symmetric and time-symmetric families only.**
-  The isotropic development is nonlinear but homogeneous; the Bianchi I
-  development is anisotropic but homogeneous; the planar slice is inhomogeneous
-  but at a moment of time symmetry, so its evolution is exactly what is missing.
-  The general case is a quasilinear hyperbolic system in three space dimensions.
-* **Propagation is proved only where the reduction is explicit.** Gauge recovery
-  and constraint propagation are established for the isotropic family at every
-  spatial curvature. For non-symmetric data there is nothing yet to propagate.
-
-The three deficiencies are the same three layers that the Choquet–Bruhat–Geroch
-theorem [1,6] supplies, stated there as objects to be built rather than as gaps in this
-account. The third account gives that decomposition and the order in which the
-layers have to be constructed; the task list restates each of them as a numbered
-work item with a closing statement.
-
-## 8. Reproducibility
+## 7. Reproducibility
 
 The development is machine-checked: every statement that is asserted as
 established is proved from its hypotheses, and the logical basis is that of the
@@ -408,21 +389,7 @@ maintained with the source and are not part of this account.
 The mathematical content is the content of this account; the numerical pass is a
 cross-check, not a substitute for proof.
 
-## 9. What is not claimed
-
-- No local existence theorem for the non-symmetric four-dimensional
-  quasilinear Einstein equations in $H^s(\mathbb{R}^3)$. The established
-  existence results are the linear wave model, the reduced isotropic family at
-  every spatial curvature, the anisotropic Bianchi I family and the exact
-  Milne development.
-- No solution of the general constraint equations. The constraints are checked
-  on explicit data, and their reductions are recorded; they are not solved.
-- No maximal development, and no uniqueness beyond the same-gauge statement for
-  the isotropic family.
-- No claim that the numerical agreement is evidence for existence. It tests the
-  closed forms against an independent computation.
-
-## 10. Conclusion
+## 8. Conclusion
 
 The initial-value problem is formalisable in layers, and this account
 establishes the first three layers of that problem: the constraints on explicit data, a linear Cauchy

@@ -52,9 +52,9 @@ their results are load-bearing for an existence theorem and which are checks.
 
 - **A line element and its curvature.** Account 1, Sections 2 to 7. The
   numerical cross-check is Section 8 and can be read on its own.
-- **What is missing for a genuine Cauchy theorem.** Account 2, Section 7, then
-  account 3, Sections 3 to 6. The first names the three deficiencies, the second
-  turns them into six layers with acceptance criteria.
+- **What is missing for a genuine Cauchy theorem.** Account 2, Section 5 ends
+  with the three deficiencies, which the task list states as T9, T3 and T4;
+  account 3, Sections 3 to 6 turns them into layers with acceptance criteria.
 - **The gaps as work items.** *Everything Not Yet Achieved*, which adds nothing
   to the accounts but orders their open statements by dependency.
 - **Alternatives judged consistently.** Account 4, Section 2 for the standard

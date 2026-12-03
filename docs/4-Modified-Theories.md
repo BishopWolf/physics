@@ -475,8 +475,10 @@ count with the smeared Proca and unit-vector brackets, and the FLRW
 linear-perturbation layer, whose Bardeen-form field equations and master
 equation are proved, together
 with its dust reduction. The
-per-theory derivations (STVG and TeVeS from their actions, the PPN parameters
-of each theory, the continuum brackets) remain open.
+per-theory derivations remain open: the field equations are not derived from
+their actions (T15), no preferred-frame parameter or continuum bracket is
+computed (T16, T17), and the quantum-gravity correspondences are a
+classification rather than a derivation (T21).
 
 ## 6. The order of work
 
@@ -493,28 +495,7 @@ of each theory, the continuum brackets) remain open.
 These five steps are items T15–T19 of the task list, which run independently of
 the existence-theory items.
 
-## 7. What is not claimed
-
-- No alternative is a full field theory in this development today.
-- The Euler–Lagrange residual of the AQUAL action is assembled, and stationarity
-  is proved equivalent to the MOND equation in one-dimensional models: on a finite
-  graph, on an interval by integration by parts, and on the whole line without
-  compact support. The three-dimensional action is not varied, and the STVG and
-  TeVeS field equations are stated, not derived from their actions.
-- The PPN values of §4.15 are collected from the literature. The
-  degree-of-freedom counts of §4.16 are reproduced by the formalised Dirac
-  formula for the stated field content; the Proca and unit-vector brackets are
-  computed on finite models, with the constraint classification as input data.
-  No preferred-frame or ghost computation is carried out, and a continuum
-  field-theoretic bracket is not formalised.
-- No observational data analysis: PPN bounds and GW170817 are cited as filters,
-  not re-derived.
-- No claim that a theory failing V1 is physically wrong; only that it is not
-  formalised as a field theory here.
-- No quantum-gravity embedding. The structural correspondences recorded in the
-  repository's quantum-gravity mapping note are classification, not derivation.
-
-## 8. Relation to the other accounts
+## 7. Relation to the other accounts
 
 The four accounts divide the subject by question, not by topic. The first [17] asks
 whether a given line element solves its field equations, and answers it for the
@@ -532,7 +513,7 @@ parameter dictionary, which both use. Nothing here bears on the existence theory
 the second and third accounts; a modified theory would need its own Cauchy
 problem, and none is attempted.
 
-## 9. Reproducibility and trust
+## 8. Reproducibility and trust
 
 The development's build, axiom and proof-status checks apply unchanged. Any
 promoted statement is fully proved like the rest, with no axiom of its own.

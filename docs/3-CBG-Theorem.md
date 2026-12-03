@@ -215,21 +215,11 @@ reported in the second account, together with the numerical checks of their
 data. None of them is the theorem; each is one more data set for which the
 reduced solution is known.
 
-## 7. What is not claimed
+The theorem is not proved, and no layer is met at manifold scope: each of the
+six is an item of the task list, T1 to T6, with the statement that would close
+it.
 
-- No proof of the Choquet–Bruhat–Geroch theorem, in any regularity.
-- No manifold-level globally hyperbolic spacetime, and therefore no
-  manifold-level development.
-- No solution of the general constraint equations, and no $H^s$ theory on a
-  manifold.
-- No quasilinear local existence for the non-symmetric Einstein system.
-- No geometric patching of developments, and no maximality theorem beyond the
-  abstract ordered-development model.
-- The layers recorded as done are done at the scopes stated in the tables; a
-  scope is not a proof of the layer. Each open layer is one numbered item of the
-  task list, with the statement that would close it.
-
-## 8. Reproducibility
+## 7. Reproducibility
 
 Every statement asserted as established in this account is machine-checked from
 its hypotheses, and the logical basis is that of the standard foundations of
