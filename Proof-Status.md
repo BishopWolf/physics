@@ -671,6 +671,7 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.InitialData.FLRWReducedSol` | `Gravitation/ReducedCauchy.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.flrwReducedProblem` | `Gravitation/ReducedCauchy.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.flrw_reducedLocalExistence` | `Gravitation/ReducedCauchy.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.flrw_reduced_unique` | `Gravitation/ReducedCauchy.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.coordDeriv` | `Gravitation/ReducedWave3D.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.coordDeriv2` | `Gravitation/ReducedWave3D.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.spatialLaplacian3D` | `Gravitation/ReducedWave3D.lean` | propext, Classical.choice, Quot.sound | proved |

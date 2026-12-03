@@ -43,7 +43,7 @@ the present pointwise framework. The missing layers are identified and ordered
 into a concrete roadmap: manifold Lorentzian geometry, Sobolev and elliptic
 theory for the constraints, quasilinear hyperbolic existence in a suitable
 gauge, and gauge/constraint propagation together with geometric maximality.
-The Cauchy-programme modules contribute 358 of the 1599 audited declarations
+The Cauchy-programme modules contribute 359 of the 1600 audited declarations
 in Paper I's development.
 
 **Keywords:** general relativity · Cauchy problem · ADM constraints ·
@@ -361,7 +361,7 @@ acceptance criterion rather than a vague target.
 | --- | --- | --- | --- |
 | C1. Manifold Lorentzian geometry | Smooth atlas, Lorentzian metric, time and causal orientation, Cauchy surface and global hyperbolicity, isometry of spacetimes, restriction of a development to a chart | M1 at chart/global-chart scope: `ChartSpacetime`, coordinate curvature, chart Cauchy surface, Minkowski global hyperbolicity, isometric chart transitions | A `GloballyHyperbolic` predicate on manifold spacetimes, isometry laws, and a theorem that every chart of a globally hyperbolic spacetime is a `ChartSpacetime` with a Cauchy surface |
 | C2. Analysis on the slice | $H^s(\Sigma)$ as a Banach space with chart-invariant norm, trace and embedding theorems, constraint operator and its solvability as an input hypothesis | M2 at 1D/3D-box and curved-slice scope: `sobolev_embedding_1D`, `trace_estimate_1D`, `sobolevH1NormSq3D`, derived ADM constraints, explicit slices | $H^s$ spaces with the trace/embedding bounds for $s>5/2$, and an interface `ConstraintData` packaging a solution of the constraints; general elliptic solving stays a cited input |
-| C3. Reduced local existence | Wave-gauge reduction of the Einstein equations and local existence/uniqueness for the quasilinear reduced system at $H^s$, $s>5/2$ | M3 at linearized 3D box and nonlinear flat-FLRW scope: box reduced existence, and `flrw_development_of_constraint_data` for arbitrary constraint-satisfying `(a₀, v₀)` | A theorem producing, for arbitrary smooth constraint data on a ball, a reduced solution on a neighbourhood of the slice, unique among reduced solutions with the same data |
+| C3. Reduced local existence | Wave-gauge reduction of the Einstein equations and local existence/uniqueness for the quasilinear reduced system at $H^s$, $s>5/2$ | M3 at linearized 3D box and nonlinear flat-FLRW scope: box reduced existence, `flrw_development_of_constraint_data` for arbitrary constraint-satisfying `(a₀, v₀)`, and same-gauge uniqueness `flrw_reduced_unique` | A theorem producing, for arbitrary smooth constraint data on a ball, a reduced solution on a neighbourhood of the slice, unique among reduced solutions with the same data |
 | C4. Gauge recovery and propagation | A reduced solution satisfies the wave gauge and the full Einstein equations, and the constraints propagate, at the regularity of C3 | M4 at linearized-box and FLRW scope: `linearizedBox_gaugeRecovery`, `flrw_full_einstein_of_reduced`, Bianchi constraint split; `flrw_development_of_constraint_data` composes C3 with this recovery | A theorem turning the C3 solution into a development of the given data, with no symmetry assumption |
 | C5. Patching and maximality | Geometric amalgamation of developments along isometric boundaries, and the Zorn argument producing a maximal one, unique up to isometry | M5 at abstract Zorn and 1D open-domain scope: `OrderedDevelopmentSystem`, `MaximalDevelopmentCertificate`, interval instance | An amalgamation theorem for developments of the same data and a maximal development theorem whose uniqueness is isometry of spacetimes |
 | C6. Statement and composition | The CBG theorem itself, with exactly the C1–C5 results as hypotheses and no additional assumptions | interfaces only (`ReducedCauchyProblem`, `GaugeRecoveryCertificate`, `DevelopmentInterface`, `MaximalDevelopmentCertificate`) | `theorem choquetBruhatGeroch` whose statement is §7.1 and whose proof is the composition of C1–C5 |
@@ -401,18 +401,21 @@ takes an initial scale factor `a₀ ≠ 0` and expansion rate `v₀` satisfying 
 Hamiltonian constraint `3 v₀² = Λ a₀²`, and returns a radius `δ > 0` and a
 scale factor on `Ioo (-δ) δ` which solves the reduced evolution equation and,
 by constraint propagation, the full 4D Einstein equations at every regular
-chart point. What the criterion still requires is the non-symmetric case and
-the uniqueness statement in the same gauge. The $H^s$ version, the general
-gauge-recovery step and maximality then follow in the order above.
+chart point. Uniqueness in the same gauge is the companion statement
+`flrw_reduced_unique`: two phase-space curves solving the reduced ODE on a
+common interval, staying in the safe ball around the shared initial point and
+agreeing there at `t = 0`, coincide. What the criterion still requires is the
+non-symmetric case. The $H^s$ version, the general gauge-recovery step and
+maximality then follow in the order above.
 
 ## 8. Relation to Paper I
 
-The development audited in Paper I has 1599 declarations. It contains the
+The development audited in Paper I has 1600 declarations. It contains the
 constraint, geodesic, wave, energy, uniqueness, chart, Bianchi, Sobolev,
 reduced-Cauchy, gauge-recovery, maximal-development and explicit-development
 layers discussed here, together with the solution theory, the alternative
 theories, the axiom audit and the numerical pass. This paper's formal
-contribution is 358 declarations. The remainder of Paper I is the written
+contribution is 359 declarations. The remainder of Paper I is the written
 account of the exact solutions.
 
 The two papers share a boundary. Paper I proves that explicit metrics solve
@@ -428,7 +431,7 @@ take for granted when they exhibit a solution.
 The build is silent, no declaration uses `sorry`, `admit` or an axiom of its
 own, and every axiom report stays inside
 $\{\mathrm{propext},\mathrm{Classical.choice},\mathrm{Quot.sound}\}$. The
-axiom audit covers 1599 declarations, 975 of them theorem-like, and the
+axiom audit covers 1600 declarations, 976 of them theorem-like, and the
 generated proof-status table is checked against the audit. The commands are:
 
 ```sh

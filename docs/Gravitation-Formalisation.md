@@ -41,7 +41,7 @@ a one-dimensional wave Cauchy theorem with an energy uniqueness argument. It
 also contains the field equations or exact reductions of sixteen alternative
 theories. All statements are checked in Lean 4 against Mathlib, with no
 `sorry` and no axiom beyond those of the base libraries; the audited surface
-contains 1599 declarations, 975 of them theorem-like. An independent Vulkan
+contains 1600 declarations, 976 of them theorem-like. An independent Vulkan
 pass evaluates the same tensors in double precision and reproduces the closed
 forms at the $10^{-6}$ level.
 
@@ -174,7 +174,7 @@ or the first Bianchi identity cannot be passed off as curvature.
 ### 3.1 Verification
 
 The derivation is checked in Lean 4 with Mathlib. The audited surface contains
-1599 declarations, 975 of them theorem-like; no declaration uses `sorry`,
+1600 declarations, 976 of them theorem-like; no declaration uses `sorry`,
 `admit` or an axiom of its own, and every axiom report stays inside
 `{propext, Classical.choice, Quot.sound}`. The build is silent, and CI checks
 the axiom audit, the silent build and the generated proof-status table. The
@@ -677,7 +677,7 @@ in the proofs are the `GeneralRelativity` ones either way.
 | `Gravitation.Relativity.Modified.ChameleonScreening` | 24 |
 | `Gravitation.CauchyInterfaces` | 22 |
 | `Gravitation.Mathematics.Calculus.CoordDeriv` | 22 |
-| `Gravitation.ReducedCauchy` | 23 |
+| `Gravitation.ReducedCauchy` | 24 |
 | `Gravitation.Relativity.Modified.EinsteinAether` | 21 |
 | `Gravitation.WaveEnergy3D` | 21 |
 | `Gravitation.ConformalDecomposition` | 20 |
@@ -779,9 +779,9 @@ in the proofs are the `GeneralRelativity` ones either way.
 | `Gravitation.Relativity.General.Linearized.LinearizedEinstein` | 1 |
 | `Gravitation.Relativity.Tensors.PerfectFluidStressEnergy` | 1 |
 | `Gravitation.Relativity.Tensors.Ricci.RicciCurvature` | 1 |
-| **Total** | **1599** |
+| **Total** | **1600** |
 
-All 1599 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
+All 1600 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
 
 ## References
 

@@ -723,4 +723,27 @@ lemma flrw_reducedLocalExistence (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0) :
     funext t
     rw [(hz₁ t.1 t.2).1, (hz₂ t.1 t.2).1, heq t.2]
 
+/-- **Uniqueness of flat FLRW reduced solutions in the same gauge**: two
+phase-space curves `(a, a')` solving the reduced Einstein evolution equation
+`2 a a'' + (a')² = Λ a²` on a common interval, staying in the safe ball around
+the shared initial point `(a₀, v₀)` and agreeing there at `t = 0`, coincide on
+the interval.  This is the uniqueness clause of the flat-FLRW instance of the
+reduced Cauchy acceptance criterion. -/
+lemma flrw_reduced_unique {δ : ℝ} (hδ : 0 < δ) (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0)
+    {a₁ a₁' a₂ a₂' : ℝ → ℝ}
+    (h₁ : ∀ t ∈ Ioo (-δ) δ,
+      HasDerivAt (fun s => (a₁ s, a₁' s)) (flrwField Λ (a₁ t, a₁' t)) t ∧
+        (a₁ t, a₁' t) ∈ closedBall (a₀, v₀) (|a₀| / 2))
+    (h₂ : ∀ t ∈ Ioo (-δ) δ,
+      HasDerivAt (fun s => (a₂ s, a₂' s)) (flrwField Λ (a₂ t, a₂' t)) t ∧
+        (a₂ t, a₂' t) ∈ closedBall (a₀, v₀) (|a₀| / 2))
+    (h0 : (a₁ 0, a₁' 0) = (a₂ 0, a₂' 0)) :
+    ∀ t ∈ Ioo (-δ) δ, a₁ t = a₂ t := by
+  obtain ⟨K, hK⟩ := flrwField_lipschitzOn Λ a₀ v₀ ha₀
+  have ht0 : (0 : ℝ) ∈ Ioo (-δ) δ := ⟨neg_lt_zero.mpr hδ, hδ⟩
+  have heq : EqOn (fun s => (a₁ s, a₁' s)) (fun s => (a₂ s, a₂' s)) (Ioo (-δ) δ) :=
+    ODE_solution_unique_of_mem_Ioo (fun _ _ => hK) ht0 h₁ h₂ h0
+  intro t ht
+  exact congrArg Prod.fst (heq ht)
+
 end GeneralRelativity.InitialData
