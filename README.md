@@ -116,8 +116,8 @@ incremental.
 All results are checked by the Lean kernel against Mathlib `v4.36.0`, with no
 `sorry` and no added axioms. The solution theory lives in the vendored `gravity`
 tree or the pinned upstream dependency; the local Cauchy-problem development
-covers the wave, chart, Sobolev and M3–M6 modules. The audit covers 1618
-declarations, 988 of them theorem-like.
+covers the wave, chart, Sobolev and M3–M6 modules. The audit covers 1620
+declarations, 990 of them theorem-like.
 
 ### Curvature calculus and the field equations
 
@@ -264,8 +264,8 @@ Weyl tensor removes.
 
 The 3D wave theorem is a linear constant-coefficient model, not a field-equation
 existence theorem. The M3–M6 results are scoped: linearized-box and nonlinear
-FLRW reduced existence for any spatial curvature and its flat-case recovery,
-abstract Zorn/open-domain maximality, and
+FLRW reduced existence, constraint propagation and full Einstein recovery
+for any spatial curvature, abstract Zorn/open-domain maximality, and
 explicit-solution/initial-slice checks. Development existence for arbitrary
 data under the full Choquet–Bruhat–Geroch theorem is neither claimed nor
 axiomatised; `InitialData` is a predicate on a slice.
@@ -384,7 +384,7 @@ scripts/audit_axioms.sh
 ```
 
 It fails on any forbidden declaration, generates `#print axioms` for every
-declaration (1618 at this revision, 988 theorem-like) and rejects any axiom outside
+declaration (1620 at this revision, 990 theorem-like) and rejects any axiom outside
 `{propext, Classical.choice, Quot.sound}`. The audit runs in CI on every push and
 pull request (`.github/workflows/axioms.yml`).
 

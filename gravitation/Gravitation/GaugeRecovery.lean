@@ -43,11 +43,12 @@ conservation identity:
    `(0, j)` constraints.
 3. **Nonlinear 4D flat FLRW Einstein system (`flrw_gaugeRecovery`)**:
    if a scale factor `a` solves the reduced evolution equation
-   `2 a a'' + (a')² = Λ a²` on `Ioo (-δ) δ` and satisfies the initial Hamiltonian
-   constraint `3 (a'(0))² = Λ a(0)²`, then `d/dt [a (3 (a')² - Λ a²)] = 0`
-   propagates `3 (a')² = Λ a²` everywhere on `Ioo (-δ) δ`, and
-   `FLRW.einsteinTensorOf_flrw_iff_friedmann` recovers the full 4D Einstein
-   equations `G_{ij} + Λ g_{ij} = 0` at every regular chart point.
+   `2 a a'' + (a')² + k = Λ a²` on `Ioo (-δ) δ` and satisfies the initial
+   Hamiltonian constraint `3 (a'(0))² + 3k = Λ a(0)²`, then
+   `d/dt [a (3 (a')² + 3k - Λ a²)] = 0` propagates `3 (a')² + 3k = Λ a²`
+   everywhere on `Ioo (-δ) δ`, and `einsteinTensor_iff_friedmann` recovers the
+   full 4D Einstein equations `G_{ij} + Λ g_{ij} = 0` at every regular chart
+   point, for flat and curved slicings alike.
 
 ## ii. Key results
 
@@ -55,8 +56,11 @@ conservation identity:
   constraint-propagation split.
 - `linearizedBox_gaugeRecovery` : the certificate for the linearized 3D
   wave-gauge system.
-- `flrw_constraint_propagates`, `flrw_full_einstein_of_reduced` : nonlinear FLRW
-  constraint propagation and full Einstein recovery.
+- `flrw_constraint_propagates`, `flrw_full_einstein_of_reduced_curved` : nonlinear
+  FLRW constraint propagation and full Einstein recovery for any spatial
+  curvature; `flrw_full_einstein_of_reduced` is the flat case.
+- `flrwCurved_development_of_constraint_data` : a curved development of
+  arbitrary constraint-satisfying `(a₀, v₀, k)`.
 - `flrw_gaugeRecovery` : the certificate for the nonlinear 4D flat FLRW
   system.
 - `flrw_development_of_constraint_data` : combines the reduced existence
@@ -67,7 +71,7 @@ conservation identity:
 
 - A. General nonlinear Bianchi constraint-propagation split
 - B. Linearized 3D wave-gauge recovery and constraint preservation
-- C. Nonlinear 4D flat FLRW constraint propagation and Einstein recovery
+- C. Nonlinear 4D FLRW constraint propagation and Einstein recovery
 
 ## iv. References
 
@@ -256,47 +260,48 @@ lemma linearizedBox_gaugeRecovery (I : BoxIntegral.Box (Fin 3)) :
   constraints_preserved := fun P hsol t x hx j =>
     linearizedBox_fullEinstein_aux I P hsol t x hx 0 j
 
-/-! ## C. Nonlinear 4D flat FLRW constraint propagation and Einstein recovery -/
+/-! ## C. Nonlinear 4D FLRW constraint propagation and Einstein recovery -/
 
 /-- Exact nonlinear FLRW Bianchi/constraint identity: if `a` satisfies the
-reduced evolution equation `2 a a'' + (a')² = Λ a²`, then the weighted
-Hamiltonian constraint quantity `C(t) = a(t) (3 a'(t)² - Λ a(t)²)` has zero
-derivative. -/
+reduced evolution equation `2 a a'' + (a')² + k = Λ a²`, then the weighted
+Hamiltonian constraint quantity `C(t) = a(t) (3 a'(t)² + 3 k - Λ a(t)²)` has
+zero derivative. -/
 lemma hasDerivAt_flrw_constraint_invariant
-    (a a' a'' : ℝ → ℝ) (Λ t : ℝ)
+    (a a' a'' : ℝ → ℝ) (Λ k t : ℝ)
     (ha1 : HasDerivAt a (a' t) t)
     (ha2 : HasDerivAt a' (a'' t) t)
-    (hevol : 2 * a t * a'' t + a' t ^ 2 = Λ * a t ^ 2) :
-    HasDerivAt (fun s : ℝ => a s * (3 * a' s ^ 2 - Λ * a s ^ 2)) 0 t := by
+    (hevol : 2 * a t * a'' t + a' t ^ 2 + k = Λ * a t ^ 2) :
+    HasDerivAt (fun s : ℝ => a s * (3 * a' s ^ 2 + 3 * k - Λ * a s ^ 2)) 0 t := by
   have ha'2 : HasDerivAt (fun s : ℝ => 3 * a' s ^ 2) (3 * (2 * a' t ^ (2 - 1) * a'' t)) t :=
     ((ha2.pow 2)).const_mul 3
   have ha2p : HasDerivAt (fun s : ℝ => Λ * a s ^ 2) (Λ * (2 * a t ^ (2 - 1) * a' t)) t :=
     ((ha1.pow 2)).const_mul Λ
-  have hdiff : HasDerivAt (fun s : ℝ => 3 * a' s ^ 2 - Λ * a s ^ 2)
+  have hdiff : HasDerivAt (fun s : ℝ => 3 * a' s ^ 2 + 3 * k - Λ * a s ^ 2)
       (3 * (2 * a' t ^ (2 - 1) * a'' t) - Λ * (2 * a t ^ (2 - 1) * a' t)) t :=
-    ha'2.fun_sub ha2p
+    (ha'2.add_const (3 * k)).fun_sub ha2p
   have hprod := ha1.fun_mul hdiff
   convert hprod using 1
   simp only [Nat.reduceSub, pow_one]
   linear_combination -(3 * a' t) * hevol
 
-/-- **Nonlinear 4D flat FLRW constraint propagation**: on `Ioo (-δ) δ`, if
-`a(t) ≠ 0`, `2 a a'' + (a')² = Λ a²`, and the initial Hamiltonian constraint
-`3 a'(0)² = Λ a(0)²` holds at `t = 0`, then `3 a'(t)² = Λ a(t)²` for every
-`t ∈ Ioo (-δ) δ`. -/
+/-- **Nonlinear FLRW constraint propagation for any spatial curvature**: on
+`Ioo (-δ) δ`, if `a(t) ≠ 0`, `2 a a'' + (a')² + k = Λ a²`, and the initial
+Hamiltonian constraint `3 a'(0)² + 3 k = Λ a(0)²` holds at `t = 0`, then
+`3 a'(t)² + 3 k = Λ a(t)²` for every `t ∈ Ioo (-δ) δ`. -/
 lemma flrw_constraint_propagates
-    (a a' a'' : ℝ → ℝ) (Λ δ : ℝ) (hδ : 0 < δ)
+    (a a' a'' : ℝ → ℝ) (Λ k δ : ℝ) (hδ : 0 < δ)
     (ha_ne : ∀ t ∈ Ioo (-δ) δ, a t ≠ 0)
     (ha1 : ∀ t ∈ Ioo (-δ) δ, HasDerivAt a (a' t) t)
     (ha2 : ∀ t ∈ Ioo (-δ) δ, HasDerivAt a' (a'' t) t)
-    (hevol : ∀ t ∈ Ioo (-δ) δ, 2 * a t * a'' t + a' t ^ 2 = Λ * a t ^ 2)
-    (hham0 : 3 * a' 0 ^ 2 = Λ * a 0 ^ 2) :
-    ∀ t ∈ Ioo (-δ) δ, 3 * a' t ^ 2 = Λ * a t ^ 2 := by
-  let C : ℝ → ℝ := fun s => a s * (3 * a' s ^ 2 - Λ * a s ^ 2)
+    (hevol : ∀ t ∈ Ioo (-δ) δ, 2 * a t * a'' t + a' t ^ 2 + k = Λ * a t ^ 2)
+    (hham0 : 3 * a' 0 ^ 2 + 3 * k = Λ * a 0 ^ 2) :
+    ∀ t ∈ Ioo (-δ) δ, 3 * a' t ^ 2 + 3 * k = Λ * a t ^ 2 := by
+  let C : ℝ → ℝ := fun s => a s * (3 * a' s ^ 2 + 3 * k - Λ * a s ^ 2)
   have hC0 : C 0 = 0 := by
-    simp only [C, hham0, sub_self, mul_zero]
+    have hz : 3 * a' 0 ^ 2 + 3 * k - Λ * a 0 ^ 2 = 0 := by linarith
+    simp only [C, hz, mul_zero]
   have hCd : ∀ s ∈ Ioo (-δ) δ, HasDerivAt C 0 s := fun s hs =>
-    hasDerivAt_flrw_constraint_invariant a a' a'' Λ s
+    hasDerivAt_flrw_constraint_invariant a a' a'' Λ k s
       (ha1 s hs) (ha2 s hs) (hevol s hs)
   intro t ht
   have hCt : C t = 0 := by
@@ -326,6 +331,55 @@ lemma flrw_constraint_propagates
   · exact False.elim (ha_ne t ht ha0)
   · linarith
 
+/-- **Full nonlinear 4D Einstein recovery for curved FLRW**: from reduced
+evolution `2 a a'' + (a')² + k = Λ a²` and the initial Hamiltonian constraint
+`3 a'(0)² + 3 k = Λ a(0)²`, the full 4D Einstein equations
+`einsteinTensor (flrwSpacetime a k) + Λ flrwSpacetime a k = 0` follow at every
+regular chart point with `x 0 ∈ Ioo (-δ) δ` and `1 - k (x 1)² ≠ 0`. -/
+lemma flrw_full_einstein_of_reduced_curved
+    (a a' a'' : ℝ → ℝ) (Λ k δ : ℝ) (hδ : 0 < δ)
+    (ha_ne : ∀ t ∈ Ioo (-δ) δ, a t ≠ 0)
+    (ha1 : ∀ t ∈ Ioo (-δ) δ, HasDerivAt a (a' t) t)
+    (ha2 : ∀ t ∈ Ioo (-δ) δ, HasDerivAt a' (a'' t) t)
+    (hevol : ∀ t ∈ Ioo (-δ) δ, 2 * a t * a'' t + a' t ^ 2 + k = Λ * a t ^ 2)
+    (hham0 : 3 * a' 0 ^ 2 + 3 * k = Λ * a 0 ^ 2)
+    {x : Fin 4 → ℝ} (hx0 : x 0 ∈ Ioo (-δ) δ)
+    (hr : x 1 ≠ 0) (hkr : 1 - k * (x 1) ^ 2 ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
+    (i j : Fin 4) :
+    einsteinTensor ((flrwSpacetime a k).metric)
+      ((flrwSpacetime a k).metricInv) x i j +
+      Λ * (flrwSpacetime a k).metric x i j = 0 := by
+  have hham := flrw_constraint_propagates a a' a'' Λ k δ hδ ha_ne ha1 ha2 hevol hham0
+  have ha_x0 : a (x 0) ≠ 0 := ha_ne (x 0) hx0
+  have hdiff_nhds : ∀ᶠ t in 𝓝 (x 0), DifferentiableAt ℝ a t := by
+    filter_upwards [isOpen_Ioo.mem_nhds hx0] with t ht
+    exact (ha1 t ht).differentiableAt
+  have hderiv_eq : deriv a =ᶠ[𝓝 (x 0)] a' := by
+    filter_upwards [isOpen_Ioo.mem_nhds hx0] with t ht
+    exact (ha1 t ht).deriv
+  have hd2 : HasDerivAt (deriv a) (a'' (x 0)) (x 0) :=
+    (ha2 (x 0) hx0).congr_of_eventuallyEq hderiv_eq
+  have hd1_eq : deriv a (x 0) = a' (x 0) := (ha1 (x 0) hx0).deriv
+  have hd2_eq : deriv (deriv a) (x 0) = a'' (x 0) := hd2.deriv
+  have hf1 : (deriv a (x 0) / a (x 0)) ^ 2 = -(k / (a (x 0)) ^ 2) + Λ / 3 := by
+    rw [hd1_eq]
+    have h1 := hham (x 0) hx0
+    field_simp [ha_x0]
+    linarith
+  have hf2 : deriv (deriv a) (x 0) / a (x 0) = Λ / 3 := by
+    rw [hd2_eq]
+    have h1 := hham (x 0) hx0
+    have h2 := hevol (x 0) hx0
+    have hprod : a (x 0) * (3 * a'' (x 0)) = a (x 0) * (Λ * a (x 0)) := by linarith
+    have hcancel := mul_left_cancel₀ ha_x0 hprod
+    field_simp [ha_x0]
+    linarith
+  have hiff := (Cosmology.FLRW.FLRWSpacetime.einsteinTensor_iff_friedmann
+    (flrwSpacetime a k) 1 Λ 1 0 0 x
+    ha_x0 hr hkr hsin hdiff_nhds hd2.differentiableAt).mpr
+      ⟨by simpa using hf1, by simpa using hf2⟩ i j
+  simpa [GeneralRelativity.Tensors.perfectFluidStressEnergy] using hiff
+
 /-- **Full nonlinear 4D Einstein recovery for flat FLRW**: from reduced
 evolution `2 a a'' + (a')² = Λ a²` and the initial Hamiltonian constraint
 `3 a'(0)² = Λ a(0)²`, the full 4D Einstein equations
@@ -342,37 +396,10 @@ lemma flrw_full_einstein_of_reduced
     (hr : x 1 ≠ 0) (hsin : Real.sin (x 2) ≠ 0) (i j : Fin 4) :
     einsteinTensor ((flrwSpacetime a 0).metric)
       ((flrwSpacetime a 0).metricInv) x i j +
-      Λ * (flrwSpacetime a 0).metric x i j = 0 := by
-  have hham := flrw_constraint_propagates a a' a'' Λ δ hδ ha_ne ha1 ha2 hevol hham0
-  have ha_x0 : a (x 0) ≠ 0 := ha_ne (x 0) hx0
-  have hdiff_nhds : ∀ᶠ t in 𝓝 (x 0), DifferentiableAt ℝ a t := by
-    filter_upwards [isOpen_Ioo.mem_nhds hx0] with t ht
-    exact (ha1 t ht).differentiableAt
-  have hderiv_eq : deriv a =ᶠ[𝓝 (x 0)] a' := by
-    filter_upwards [isOpen_Ioo.mem_nhds hx0] with t ht
-    exact (ha1 t ht).deriv
-  have hd2 : HasDerivAt (deriv a) (a'' (x 0)) (x 0) :=
-    (ha2 (x 0) hx0).congr_of_eventuallyEq hderiv_eq
-  have hd1_eq : deriv a (x 0) = a' (x 0) := (ha1 (x 0) hx0).deriv
-  have hd2_eq : deriv (deriv a) (x 0) = a'' (x 0) := hd2.deriv
-  have hf1 : (deriv a (x 0) / a (x 0)) ^ 2 = Λ / 3 := by
-    rw [hd1_eq]
-    have h1 := hham (x 0) hx0
-    field_simp [ha_x0]
-    linarith
-  have hf2 : deriv (deriv a) (x 0) / a (x 0) = Λ / 3 := by
-    rw [hd2_eq]
-    have h1 := hham (x 0) hx0
-    have h2 := hevol (x 0) hx0
-    have hprod : a (x 0) * (3 * a'' (x 0)) = a (x 0) * (Λ * a (x 0)) := by linarith
-    have hcancel := mul_left_cancel₀ ha_x0 hprod
-    field_simp [ha_x0]
-    linarith
-  have hiff := (Cosmology.FLRW.FLRWSpacetime.einsteinTensor_iff_friedmann
-    (flrwSpacetime a 0) 1 Λ 1 0 0 x
-    ha_x0 hr (by norm_num) hsin hdiff_nhds hd2.differentiableAt).mpr
-      ⟨by simpa using hf1, by simpa using hf2⟩ i j
-  simpa [GeneralRelativity.Tensors.perfectFluidStressEnergy] using hiff
+      Λ * (flrwSpacetime a 0).metric x i j = 0 :=
+  flrw_full_einstein_of_reduced_curved a a' a'' Λ 0 δ hδ ha_ne ha1 ha2
+    (fun t ht => by simpa using hevol t ht) (by simpa using hham0)
+    hx0 hr (by norm_num) hsin i j
 
 /-- Reduced Cauchy problem for flat FLRW with initial Hamiltonian constraint
 `3 a'(0)² = Λ a(0)²`. -/
@@ -417,13 +444,13 @@ lemma flrw_gaugeRecovery (Λ δ : ℝ) (hδ : 0 < δ) :
       (fun t ht => (hsol t ht).2.2.2)
       hham0 hx0 hr hsin i j
   constraints_preserved := fun a ⟨a', a'', hsol, hham0⟩ t ht =>
-    ⟨a' t, (hsol t ht).2.1,
-      flrw_constraint_propagates a a' a'' Λ δ hδ
+    ⟨a' t, (hsol t ht).2.1, by
+     simpa using flrw_constraint_propagates a a' a'' Λ 0 δ hδ
         (fun s hs => (hsol s hs).1)
         (fun s hs => (hsol s hs).2.1)
         (fun s hs => (hsol s hs).2.2.1)
-        (fun s hs => (hsol s hs).2.2.2)
-        hham0 t ht⟩
+        (fun s hs => by simpa using (hsol s hs).2.2.2)
+        (by simpa using hham0) t ht⟩
 
 /-! ### C.1. A development from constraint data -/
 
@@ -471,5 +498,53 @@ lemma flrw_development_of_constraint_data (Λ a₀ v₀ : ℝ) (ha₀ : a₀ ≠
   exact flrw_full_einstein_of_reduced _ _ _ Λ δ hδ (fun t ht => hne t ht)
     (fun t ht => hd1 t ht) (fun t ht => hd2 t ht) (fun t ht => hevol t ht)
     (by simpa [hz0] using hham0) hx0 hr hsin i j
+
+/-- **A curved FLRW development from vacuum constraint data**: given an initial
+scale factor `a₀ ≠ 0`, expansion rate `v₀` and spatial curvature `k` satisfying
+the Hamiltonian constraint `3 v₀² + 3 k = Λ a₀²`, there is a radius `δ > 0` and
+a scale factor `a` on `Ioo (-δ) δ` with `a 0 = a₀` and `a' 0 = v₀` which solves
+the curved reduced Einstein evolution equation `2 a a'' + (a')² + k = Λ a²`
+and, by constraint propagation, the full 4D Einstein equations
+`G_{ij} + Λ g_{ij} = 0` at every regular chart point of the curved metric with
+`x 0 ∈ Ioo (-δ) δ` and `1 - k (x 1)² ≠ 0`.  This is the curved C3 existence
+input combined with the curved C4 recovery. -/
+lemma flrwCurved_development_of_constraint_data (Λ k a₀ v₀ : ℝ) (ha₀ : a₀ ≠ 0)
+    (hham0 : 3 * v₀ ^ 2 + 3 * k = Λ * a₀ ^ 2) :
+    ∃ δ > 0, ∃ a a' a'' : ℝ → ℝ,
+      a 0 = a₀ ∧ a' 0 = v₀ ∧
+      (∀ t ∈ Ioo (-δ) δ, a t ≠ 0 ∧ HasDerivAt a (a' t) t ∧
+        HasDerivAt a' (a'' t) t ∧ 2 * a t * a'' t + a' t ^ 2 + k = Λ * a t ^ 2) ∧
+      (∀ x : Fin 4 → ℝ, x 0 ∈ Ioo (-δ) δ → x 1 ≠ 0 → 1 - k * (x 1) ^ 2 ≠ 0 →
+        Real.sin (x 2) ≠ 0 →
+        ∀ i j : Fin 4,
+          einsteinTensor (flrwSpacetime a k).metric (flrwSpacetime a k).metricInv x i j +
+            Λ * (flrwSpacetime a k).metric x i j = 0) := by
+  obtain ⟨δ, hδ, z, hz0, hz⟩ := flrw_ivp_exists_in_ball Λ k a₀ v₀ ha₀
+  have hne : ∀ t ∈ Ioo (-δ) δ, (z t).1 ≠ 0 :=
+    fun t ht => flrwBall_first_ne a₀ v₀ ha₀ (hz t ht).2
+  have hd1 : ∀ t ∈ Ioo (-δ) δ, HasDerivAt (fun s => (z s).1) (z t).2 t :=
+    fun t ht => by
+      have h1 := (hz t ht).1.hasFDerivAt.fst.hasDerivAt
+      simpa only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_fst',
+        ContinuousLinearMap.toSpanSingleton_apply, one_smul, flrwField] using h1
+  have hd2 : ∀ t ∈ Ioo (-δ) δ, HasDerivAt (fun s => (z s).2) (flrwField Λ k (z t)).2 t :=
+    fun t ht => by
+      have h1 := (hz t ht).1.hasFDerivAt.snd.hasDerivAt
+      simpa only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_snd',
+        ContinuousLinearMap.toSpanSingleton_apply, one_smul] using h1
+  have hevol : ∀ t ∈ Ioo (-δ) δ,
+      2 * (z t).1 * (flrwField Λ k (z t)).2 + (z t).2 ^ 2 + k = Λ * (z t).1 ^ 2 :=
+    fun t ht => by
+      have h1 := hne t ht
+      simp only [flrwField]
+      field_simp [h1]
+      ring
+  refine ⟨δ, hδ, fun t => (z t).1, fun t => (z t).2, fun t => (flrwField Λ k (z t)).2,
+    by simp [hz0], by simp [hz0], fun t ht => ⟨hne t ht, hd1 t ht, hd2 t ht, hevol t ht⟩,
+    fun x hx0 hr hkr hsin i j => ?_⟩
+  exact flrw_full_einstein_of_reduced_curved _ _ _ Λ k δ hδ (fun t ht => hne t ht)
+    (fun t ht => hd1 t ht) (fun t ht => hd2 t ht) (fun t ht => hevol t ht)
+    (by simpa [hz0] using hham0) hx0 hr hkr hsin i j
+
 
 end GeneralRelativity.InitialData

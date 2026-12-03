@@ -6,7 +6,7 @@ surface is this repository's `Gravitation` module together with the vendored
 copy of the unmerged `gravity` branch (`gravitation/vendor/Gravitation/`, module
 paths `Gravitation.{Relativity,Cosmology,Mathematics,ClassicalMechanics}.*`,
 commit `2aad9037`), including the branch's
-`Schwarzschild.IncompressibleSphere`: 1618 declarations, 988 of them
+`Schwarzschild.IncompressibleSphere`: 1620 declarations, 990 of them
 theorem-like. The table below is the
 status of each one: "proved" means the audit has a `#print axioms` report for it
 and that report stays inside `{propext, Classical.choice, Quot.sound}`.
@@ -315,11 +315,13 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.InitialData.linearizedBox_gaugeRecovery` | `Gravitation/GaugeRecovery.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.hasDerivAt_flrw_constraint_invariant` | `Gravitation/GaugeRecovery.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.flrw_constraint_propagates` | `Gravitation/GaugeRecovery.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.flrw_full_einstein_of_reduced_curved` | `Gravitation/GaugeRecovery.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.flrw_full_einstein_of_reduced` | `Gravitation/GaugeRecovery.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.flrwConstraintReducedProblem` | `Gravitation/GaugeRecovery.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.flrwGaugeRecoveryProblem` | `Gravitation/GaugeRecovery.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.flrw_gaugeRecovery` | `Gravitation/GaugeRecovery.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.flrw_development_of_constraint_data` | `Gravitation/GaugeRecovery.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.flrwCurved_development_of_constraint_data` | `Gravitation/GaugeRecovery.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.spacetimeSlice` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.spacetimeSlice_injective` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.contDiff_spacetimeSlice` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |

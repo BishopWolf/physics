@@ -73,7 +73,7 @@ in the proofs are the `GeneralRelativity` ones either way.
 | `Gravitation.ReducedWave3D` | 13 |
 | `Gravitation.Cosmology.FLRW.Basic` | 12 |
 | `Gravitation.Cosmology.FLRW.FriedmannEquations` | 12 |
-| `Gravitation.GaugeRecovery` | 13 |
+| `Gravitation.GaugeRecovery` | 15 |
 | `Gravitation.MondFieldTheory` | 12 |
 | `Gravitation.Relativity.General.Bianchi.Contracted` | 12 |
 | `Gravitation.Relativity.General.SchwarzschildDeSitter.SchwarzschildDeSitterCurvature` | 12 |
@@ -155,9 +155,9 @@ in the proofs are the `GeneralRelativity` ones either way.
 | `Gravitation.Relativity.General.Linearized.LinearizedEinstein` | 1 |
 | `Gravitation.Relativity.Tensors.PerfectFluidStressEnergy` | 1 |
 | `Gravitation.Relativity.Tensors.Ricci.RicciCurvature` | 1 |
-| **Total** | **1618** |
+| **Total** | **1620** |
 
-All 1618 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
+All 1620 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
 
 ## B. Source format
 
