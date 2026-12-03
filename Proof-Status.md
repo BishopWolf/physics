@@ -6,7 +6,7 @@ surface is this repository's `Gravitation` module together with the vendored
 copy of the unmerged `gravity` branch (`gravitation/vendor/Gravitation/`, module
 paths `Gravitation.{Relativity,Cosmology,Mathematics,ClassicalMechanics}.*`,
 commit `2aad9037`), including the branch's
-`Schwarzschild.IncompressibleSphere`: 1695 declarations, each with its axiom
+`Schwarzschild.IncompressibleSphere`: 1699 declarations, each with its axiom
 footprint. The table below is the
 status of each one: "proved" means the audit has a `#print axioms` report for it
 and that report stays inside `{propext, Classical.choice, Quot.sound}`.
@@ -430,6 +430,10 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.InitialData.minkowskiManifoldInitialData` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.minkowskiManifoldInitialData_isInduced` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.minkowskiManifoldInitialData_isCompatible` | `Gravitation/InitialDataInterface.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.interiorSphereSpatial` | `Gravitation/InteriorSphereSpatial.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.interiorSphereSpatialInv` | `Gravitation/InteriorSphereSpatial.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.interiorSphereSpatialInv_mul` | `Gravitation/InteriorSphereSpatial.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.interiorSphereSpatial_mul_inv` | `Gravitation/InteriorSphereSpatial.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.KasnerExponents` | `Gravitation/Kasner.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.kasnerExtrinsic` | `Gravitation/Kasner.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.kasner_trace_data` | `Gravitation/Kasner.lean` | propext, Classical.choice, Quot.sound | proved |

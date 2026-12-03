@@ -28,6 +28,7 @@ public import Gravitation.EddingtonFinkelstein
 public import Gravitation.ExplicitDevelopments
 public import Gravitation.GaugeRecovery
 public import Gravitation.InitialDataInterface
+public import Gravitation.InteriorSphereSpatial
 public import Gravitation.KretschmannTotal
 public import Gravitation.KruskalSzekeres
 public import Gravitation.LinearizedWaveGauge

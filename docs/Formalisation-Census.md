@@ -35,6 +35,7 @@ in the proofs are the `GeneralRelativity` ones either way.
 | Module | Declarations |
 | --- | --- |
 | `Gravitation.InitialDataInterface` | 89 |
+| `Gravitation.InteriorSphereSpatial` | 4 |
 | `Gravitation.ManifoldInterface` | 83 |
 | `Gravitation.AqualVariation` | 63 |
 | `Gravitation.Relativity.General.Schwarzschild.IncompressibleSphere` | 61 |
@@ -158,9 +159,9 @@ in the proofs are the `GeneralRelativity` ones either way.
 | `Gravitation.Relativity.General.Linearized.LinearizedEinstein` | 1 |
 | `Gravitation.Relativity.Tensors.PerfectFluidStressEnergy` | 1 |
 | `Gravitation.Relativity.Tensors.Ricci.RicciCurvature` | 1 |
-| **Total** | **1695** |
+| **Total** | **1699** |
 
-All 1695 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
+All 1699 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
 
 ## B. Source format
 
