@@ -423,7 +423,7 @@ Eddington–Finkelstein chart removes the second obstruction at the level of the
 metric, its inverse and its coordinate Ricci tensor, including at $r=2M$, and a
 Kruskal–Szekeres chart is available at metric level. The Riemann component
 theorems themselves remain in Schwarzschild coordinates, and gluing beyond the
-exterior overlap is not attempted; those two are items T25 and T12 of the task
+exterior overlap is not attempted; those two are items T24 and T12 of the task
 list.
 
 ## 8. Numerical cross-check
@@ -468,8 +468,9 @@ second device.
 | Interior Schwarzschild $Rc=5$, $Ra=4$, $\max\lvert G-8\pi\,\mathrm{diag}(\rho,p,p,p)\rvert$ | $8.895\times10^{-8}$ | 6 |
 
 These values come from the hardware run. The same pass on a software driver
-reproduces every residual to within about a fifth — the widest gap is in the
-Kerr vacuum row, the narrowest in the rows that vanish — and both columns are
+reproduces every residual to within a factor of 1.5 — the widest gap is in the
+Kasner row, $2.48\times10^{-8}$ against $1.66\times10^{-8}$, the narrowest in the
+rows that vanish — and both columns are
 recorded side by side with the pass itself. On either column no residual comes
 within a factor of five of its tolerance. Repeated runs on one device are
 bit-identical, so what separates the columns is the implementation of the
