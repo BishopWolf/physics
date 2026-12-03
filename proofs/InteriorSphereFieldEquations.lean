@@ -30,7 +30,9 @@ tensor at rest in these coordinates, at all ten independent components: the
 angular equation gives the same pressure as the radial one, which is hydrostatic
 balance, and the six mixed equations have zero on both sides. The pressure also
 satisfies `p' = -(ρ + p) A'/A`, the conservation equation of the fluid, proved
-from the two functions rather than assumed of them.
+from the two functions rather than assumed of them. The pressure is positive
+inside the sphere when the sphere is not too compact (`9(1 - Ra²/Rc²) > 1`),
+decreases outward, and is `ρ(1 - A(0))/(3A(0))` at the centre.
 
 ## A. The metric
 
@@ -1618,5 +1620,119 @@ lemma interiorPressure_zero_at_surface (Rc Ra : ℝ) (hRc : Rc ≠ 0)
   rw [hAeq]
   field_simp [Real.pi_ne_zero, hs0]
   ring
+
+/-! ### B.13. The pressure inside the sphere
+
+The pressure vanishes at the surface and is positive inside it, and it decreases
+outward — the fluid is held up by its own pressure gradient. Positivity needs one
+condition on the radius, `9 (1 - Ra²/Rc²) > 1`: the central pressure is positive
+exactly when the sphere is not too compact, since `A` at the centre is
+`(3√a_a - 1)/2`. The sphere cannot be arbitrarily dense at fixed curvature radius.
+
+The lapse coefficient rises from that central value to `√a_a` at the surface
+while `√a` falls from `1` to `√a_a`, so `√a/A` exceeds `1` throughout the
+interior: that is the pressure, and the ratio falls as `A` grows. -/
+
+/-- The lapse coefficient stays below `√a` strictly inside the sphere. -/
+lemma lapseCoeff_lt_sqrt (Rc Ra r : ℝ) (hRc : 0 < Rc) (hRa : 0 < Ra)
+    (hRaRc : Ra < Rc) (hr : 0 ≤ r) (hrRa : r < Ra) :
+    lapseCoeff Rc Ra r < Real.sqrt (lapseSq Rc r) := by
+  have hR2 : 0 < Rc ^ 2 := pow_pos hRc 2
+  have hr2 : r ^ 2 < Ra ^ 2 := by nlinarith
+  have hRa2 : Ra ^ 2 < Rc ^ 2 := by nlinarith
+  have h1 : 0 ≤ 1 - Ra ^ 2 / Rc ^ 2 := by
+    have : Ra ^ 2 / Rc ^ 2 < 1 := (div_lt_one hR2).2 hRa2
+    linarith
+  have h2 : 1 - Ra ^ 2 / Rc ^ 2 < 1 - r ^ 2 / Rc ^ 2 := by
+    have : r ^ 2 / Rc ^ 2 < Ra ^ 2 / Rc ^ 2 := div_lt_div_of_pos_right hr2 hR2
+    linarith
+  have hs := Real.sqrt_lt_sqrt h1 h2
+  simp only [lapseCoeff, lapseSq]
+  linarith
+
+/-- The lapse coefficient is positive inside the sphere, provided the central
+pressure is positive. -/
+lemma lapseCoeff_pos (Rc Ra r : ℝ) (hRc : 0 < Rc)
+    (hcentral : 1 < 9 * (1 - Ra ^ 2 / Rc ^ 2)) (hr : 0 ≤ r) (hrRa : r < Ra) :
+    0 < lapseCoeff Rc Ra r := by
+  have hR2 : 0 < Rc ^ 2 := pow_pos hRc 2
+  have hsq : Real.sqrt (1 - r ^ 2 / Rc ^ 2) ≤ 1 := by
+    refine (Real.sqrt_le_one).2 ?_
+    have : 0 ≤ r ^ 2 / Rc ^ 2 := by positivity
+    linarith
+  have hsa : 1 / 3 < Real.sqrt (1 - Ra ^ 2 / Rc ^ 2) :=
+    (Real.lt_sqrt (by norm_num)).2 (by nlinarith)
+  simp only [lapseCoeff]
+  linarith
+
+/-- The density of the interior is positive. -/
+lemma interiorDensity_pos (Rc : ℝ) (hRc : 0 < Rc) : 0 < interiorDensity Rc := by
+  have hR2 : 0 < Rc ^ 2 := pow_pos hRc 2
+  have : 0 < 8 * Real.pi * Rc ^ 2 := by positivity
+  simp only [interiorDensity]
+  exact div_pos (by norm_num) this
+
+/-- The pressure is positive inside the sphere, provided the central pressure is
+positive. -/
+lemma interiorPressure_pos (Rc Ra r : ℝ) (hRc : 0 < Rc) (hRa : 0 < Ra)
+    (hRaRc : Ra < Rc) (hcentral : 1 < 9 * (1 - Ra ^ 2 / Rc ^ 2)) (hr : 0 ≤ r)
+    (hrRa : r < Ra) : 0 < interiorPressure Rc Ra r := by
+  have hA := lapseCoeff_pos Rc Ra r hRc hcentral hr hrRa
+  have hlt := lapseCoeff_lt_sqrt Rc Ra r hRc hRa hRaRc hr hrRa
+  have hnum : 0 < Real.sqrt (lapseSq Rc r)
+      - lapseCoeff Rc Ra r := by linarith
+  have hden : 0 < 8 * Real.pi * Rc ^ 2 := by positivity
+  have hq : 0 < Real.sqrt (lapseSq Rc r)
+      / lapseCoeff Rc Ra r - 1 := by
+    have hsub : (Real.sqrt (lapseSq Rc r) - lapseCoeff Rc Ra r)
+        / lapseCoeff Rc Ra r
+        = Real.sqrt (lapseSq Rc r) / lapseCoeff Rc Ra r - 1 := by
+      rw [sub_div]
+      field_simp
+    rw [← hsub]
+    exact div_pos hnum hA
+  simp only [interiorPressure]
+  exact div_pos hq hden
+
+/-- The radial derivative of the pressure is negative inside the sphere: the
+pressure decreases outward. -/
+lemma deriv_interiorPressure_neg (Rc Ra r : ℝ) (hRc : 0 < Rc) (hRa : 0 < Ra)
+    (hRaRc : Ra < Rc) (hcentral : 1 < 9 * (1 - Ra ^ 2 / Rc ^ 2)) (hr : 0 < r)
+    (hrRa : r < Ra) : deriv (fun s : ℝ => interiorPressure Rc Ra s) r < 0 := by
+  have hA := lapseCoeff_pos Rc Ra r hRc hcentral (le_of_lt hr) hrRa
+  have ha : 0 < lapseSq Rc r := by
+    have hR2 : 0 < Rc ^ 2 := pow_pos hRc 2
+    have hRa2 : Ra ^ 2 < Rc ^ 2 := by nlinarith
+    have : r ^ 2 / Rc ^ 2 < 1 := (div_lt_one hR2).2 (by nlinarith)
+    simp only [lapseSq]
+    linarith
+  have hAp : 0 < lapseCoeffPrime Rc r := by
+    have hs : 0 < Real.sqrt (lapseSq Rc r) := Real.sqrt_pos.2 ha
+    simp only [lapseCoeffPrime]
+    positivity
+  have hrp : 0 < interiorDensity Rc + interiorPressure Rc Ra r := by
+    have h1 := interiorDensity_pos Rc hRc
+    have h2 := interiorPressure_pos Rc Ra r hRc hRa hRaRc hcentral (le_of_lt hr) hrRa
+    linarith
+  rw [hydrostatic Rc Ra r (ne_of_gt hRc) (ne_of_gt hr) ha (ne_of_gt hA)]
+  calc -(interiorDensity Rc + interiorPressure Rc Ra r)
+        * lapseCoeffPrime Rc r / lapseCoeff Rc Ra r
+      = -((interiorDensity Rc + interiorPressure Rc Ra r)
+          * lapseCoeffPrime Rc r / lapseCoeff Rc Ra r) := by
+        ring
+    _ < 0 := neg_lt_zero.mpr (div_pos (mul_pos hrp hAp) hA)
+
+/-- At the centre `√a = 1`, so the pressure is `ρ (1 - A(0))/(3 A(0))`: the
+central pressure is fixed by the central lapse coefficient, and it is positive
+exactly when `A(0) > 0`, that is when `9 (1 - Ra²/Rc²) > 1`. -/
+lemma interiorPressure_centre (Rc Ra : ℝ) (hRc : 0 < Rc)
+    (hA0 : lapseCoeff Rc Ra 0 ≠ 0) :
+    interiorPressure Rc Ra 0
+      = interiorDensity Rc * (1 - lapseCoeff Rc Ra 0)
+          / (3 * lapseCoeff Rc Ra 0) := by
+  have h1 : lapseSq Rc 0 = 1 := by
+    simp [lapseSq]
+  simp only [interiorPressure, interiorDensity, h1, Real.sqrt_one]
+  field_simp [Real.pi_ne_zero, hA0]
 
 end

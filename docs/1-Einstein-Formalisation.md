@@ -344,6 +344,10 @@ against the perfect-fluid stress-energy tensor, so the pressure is read off the
 field equations rather than inserted into them, and it obeys the conservation
 equation $p'=-(\rho+p)A'/A$ — the angular and radial equations are related by
 $\nabla_\mu T^{\mu\nu}=0$ rather than independent, which is hydrostatic balance.
+The pressure is positive throughout the interior exactly when the sphere is not
+too compact, $9(1-R_a^2/R_c^2)>1$ — the central value is $\rho(1-A(0))/(3A(0))$,
+so this is the condition for the central pressure not to be negative — and it
+decreases outward.
 What is not formalised is the converse direction: that this is the *only*
 static, spherically symmetric perfect-fluid solution of constant density, that
 is, the derivation of the metric from the field equations. The whole computation
