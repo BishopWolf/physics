@@ -139,18 +139,27 @@ noncomputable def interiorSphereStressEnergyUpChart (Rc Ra : ℝ) (x : Fin 4 →
     (i j : Fin 4) : ℝ :=
   interiorSphereStressEnergyUp Rc Ra (x 0) (x 1) (x 2) (x 3) i j
 
-/-- The coordinate divergence `∇_μ T^{μν}` of the raised stress-energy tensor,
-`∂_μ T^{μν} + Γ^μ_{μλ} T^{λν} + Γ^ν_{μλ} T^{μλ}`, with the partial derivatives
-taken with `CoordinateCurvature.coordDeriv`. -/
+/-- The coordinate divergence `∇_μ T^{μν}` of a tensor field with a given
+connection, `∂_μ T^{μν} + Γ^μ_{μλ} T^{λν} + Γ^ν_{μλ} T^{μλ}`, with the partial
+derivatives taken with `CoordinateCurvature.coordDeriv`. -/
+noncomputable def chartDivergence (Γ : Fin 4 → Fin 4 → Fin 4 → ℝ)
+    (T : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (x : Fin 4 → ℝ) (ν : Fin 4) : ℝ :=
+  (∑ μ : Fin 4, CoordinateCurvature.coordDeriv μ (fun y => T y μ ν) x)
+    + (∑ μ : Fin 4, ∑ k : Fin 4, Γ μ μ k * T x k ν)
+    + (∑ μ : Fin 4, ∑ k : Fin 4, Γ ν μ k * T x μ k)
+
+/-- The divergence is linear in the tensor field. -/
+lemma chartDivergence_const_mul (Γ : Fin 4 → Fin 4 → Fin 4 → ℝ)
+    (T : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (x : Fin 4 → ℝ) (ν : Fin 4) (c : ℝ) :
+    chartDivergence Γ (fun y i j => c * T y i j) x ν
+      = c * chartDivergence Γ T x ν := by
+  simp only [chartDivergence, CoordinateCurvature.coordDeriv_const_mul, mul_add,
+    Finset.mul_sum, Finset.sum_mul, mul_assoc, mul_comm, mul_left_comm]
+
+/-- The coordinate divergence of the raised stress-energy tensor. -/
 noncomputable def interiorSphereDivergence (Rc Ra : ℝ) (x : Fin 4 → ℝ) (ν : Fin 4) : ℝ :=
-  (∑ μ : Fin 4, CoordinateCurvature.coordDeriv μ
-      (fun y => interiorSphereStressEnergyUpChart Rc Ra y μ ν) x)
-    + (∑ μ : Fin 4, ∑ k : Fin 4,
-        interiorSphereChristoffel Rc Ra (x 0) (x 1) (x 2) (x 3) μ μ k
-          * interiorSphereStressEnergyUpChart Rc Ra x k ν)
-    + (∑ μ : Fin 4, ∑ k : Fin 4,
-        interiorSphereChristoffel Rc Ra (x 0) (x 1) (x 2) (x 3) ν μ k
-          * interiorSphereStressEnergyUpChart Rc Ra x μ k)
+  chartDivergence (fun i j k => interiorSphereChristoffel Rc Ra (x 0) (x 1) (x 2) (x 3) i j k)
+    (fun y i j => interiorSphereStressEnergyUpChart Rc Ra y i j) x ν
 
 /-- A field that vanishes identically has zero coordinate derivative. -/
 lemma coordDeriv_of_forall_zero {f : (Fin 4 → ℝ) → ℝ} {x : Fin 4 → ℝ} {μ : Fin 4}
@@ -211,7 +220,8 @@ lemma interiorSphereDivergence_eq (Rc Ra : ℝ) (x : Fin 4 → ℝ) (ν : Fin 4)
             * interiorSphereStressEnergyUpChart Rc Ra x ν ν
         + ∑ μ : Fin 4, interiorSphereChristoffel Rc Ra (x 0) (x 1) (x 2) (x 3) ν μ μ
             * interiorSphereStressEnergyUpChart Rc Ra x μ μ := by
-  rw [interiorSphereDivergence, sum_christoffel_mul, sum_christoffel_mul_diag]
+  rw [interiorSphereDivergence, chartDivergence, sum_christoffel_mul,
+    sum_christoffel_mul_diag]
 
 /-- The time component of the divergence vanishes: the fluid is static. -/
 lemma interiorSphereDivergence_zero_t (Rc Ra : ℝ) (x : Fin 4 → ℝ) :

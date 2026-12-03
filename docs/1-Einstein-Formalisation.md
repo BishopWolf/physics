@@ -408,7 +408,11 @@ tensor. The Einstein equations hold exactly when the Friedmann equations do,
 and the result is bridged to the cosmological FLRW API. Because the
 equivalence is stated for general $k$, it covers every spatial curvature; what
 that curvature does to the initial-value problem is the second account's
-question.
+question. One caveat in contrast with the interior sphere: the continuity
+equation $\dot\rho=-3H(\rho+p)$ is a hypothesis of the cosmological solution
+structure (`ContinuityEquation`), not derived there from
+$\nabla_\mu T^{\mu\nu}=0$; for the constant-density interior it is now derived,
+so the two solutions differ in what their conservation statement rests on.
 
 **Linearized gravity.** Around $g=\eta+h$, the trace-reversed perturbation is
 $\bar h_{\mu\nu}=h_{\mu\nu}-\tfrac12\eta_{\mu\nu}h$. The linearized Riemann,
