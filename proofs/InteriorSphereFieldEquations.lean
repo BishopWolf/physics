@@ -30,6 +30,9 @@ import Physlib
 -- so the combinator is conditional; the style linters read it as redundant.
 set_option linter.unusedTactic false
 set_option linter.unnecessarySeqFocus false
+-- Some of the vanishing components need only one of the two metric matrices,
+-- others both; the linter cannot tell which.
+set_option linter.unusedSimpArgs false
 
 noncomputable section
 
@@ -354,6 +357,41 @@ lemma deriv_christoffel_th_phph_th (Rc Ra t r θ φ : ℝ) (hr : r ≠ 0) :
     convert h2 using 1
     ring
   exact hd.deriv
+
+/-- The symbol with indices `0 0 0` vanishes. -/
+lemma christoffel_t_tt (Rc Ra t r θ φ : ℝ) :
+    christoffel Rc Ra t r θ φ 0 0 0 = 0 := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
+
+/-- The symbol with indices `0 2 0` vanishes. -/
+lemma christoffel_t_tht (Rc Ra t r θ φ : ℝ) :
+    christoffel Rc Ra t r θ φ 0 2 0 = 0 := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
+
+/-- The symbol with indices `1 2 1` vanishes. -/
+lemma christoffel_r_thr (Rc Ra t r θ φ : ℝ) :
+    christoffel Rc Ra t r θ φ 1 2 1 = 0 := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
+
+/-- The symbol with indices `0 2 2` vanishes. -/
+lemma christoffel_t_thth (Rc Ra t r θ φ : ℝ) :
+    christoffel Rc Ra t r θ φ 0 2 2 = 0 := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
+
+/-- The symbol with indices `2 2 2` vanishes. -/
+lemma christoffel_th_thth (Rc Ra t r θ φ : ℝ) :
+    christoffel Rc Ra t r θ φ 2 2 2 = 0 := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
+
+/-- The symbol with indices `3 2 2` vanishes. -/
+lemma christoffel_ph_thth (Rc Ra t r θ φ : ℝ) :
+    christoffel Rc Ra t r θ φ 3 2 2 = 0 := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
+
+/-- The symbol with indices `3 3 3` vanishes. -/
+lemma christoffel_ph_phph (Rc Ra t r θ φ : ℝ) :
+    christoffel Rc Ra t r θ φ 3 3 3 = 0 := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
 
 /-! ### B.4. The Ricci tensor
 
