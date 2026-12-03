@@ -179,7 +179,7 @@ reproduces the Poisson solution on a path. The three-dimensional action is not
 varied, so the route stops at one-dimensional models. Of the three entries in
 this family, it is the most developed.
 
-**PPN and degrees of freedom.** See §4.16–4.17.
+**PPN and degrees of freedom.** See §4.15–4.16.
 
 ### 4.2 MOG / STVG
 
@@ -194,7 +194,7 @@ metric, the PPN parameters, and stability of the vector sector.
 **Verdict.** V1 stated (action and Proca equation); PPN, stability and
 cosmology absent, so partial.
 
-**PPN and degrees of freedom.** See §4.16–4.17.
+**PPN and degrees of freedom.** See §4.15–4.16.
 
 ### 4.3 TeVeS
 
@@ -212,7 +212,7 @@ asserted.
 **Verdict.** V1 stated: the geometric core and the action now exist; the
 derivation and the PPN limit do not.
 
-**PPN and degrees of freedom.** See §4.16–4.17.
+**PPN and degrees of freedom.** See §4.15–4.16.
 
 ### 4.4 Brans–Dicke
 
@@ -247,10 +247,13 @@ evolution of the screening radius.
 
 ### 4.7 Einstein–Aether
 
-**Now.** The aether field and its field equations.
+**Now.** The Jacobson–Mattingly coupling combinations, the kinetic tensor and
+quadratic Lagrangian, the spin-2, spin-1 and spin-0 squared speeds, the
+luminal-graviton condition of GW170817 [7], and the renormalised Newton
+constant.
 
 **Needs.** The PPN parameters, the linearised spectrum and the cosmological
-background, plus the GW-speed constraint.
+background.
 
 **Verdict.** Partial.
 
@@ -309,7 +312,8 @@ equivalence.
 The promotion here is to state its PPN parameters and its failure against
 observation.
 
-**Verdict.** Full as a toy theory; excluded observationally.
+**Verdict.** The most complete of the sixteen as a theory, and observationally
+excluded: V1 is met, and the failure is exactly what V2 is for.
 
 ### 4.14 Galileon and Ostrogradsky
 
@@ -322,16 +326,10 @@ Vainshtein screening solution.
 
 **Verdict.** Mechanism plus a no-go check.
 
-### 4.15 PPN parameters
+### 4.15 PPN parameters of the three candidates
 
-**Now.** The parameter dictionary.
-
-**Needs.** Nothing for promotion: PPN is the comparison framework V2, not a
-theory. Its role is to receive the parameters from the sections above.
-
-**Verdict.** Framework.
-
-### 4.16 PPN parameters of the three candidates
+PPN is the comparison framework V2, not a theory: its role is to receive the
+parameters of the sections above.
 
 The parameterised post-Newtonian expansion compares a metric theory with the
 Solar-System data through $\gamma$, $\beta$, the preferred-frame parameters
@@ -384,7 +382,7 @@ $\gamma=1$; Deng, Xie and Huang report $\gamma=1/3$ in a scheme where the
 vector field is kept but the PPN potentials are not extended, and the dispute
 has not been resolved in the literature. Because the vector couples
 universally to matter, STVG violates the Einstein equivalence principle, and
-the standard PPN formalism - which assumes it - does not apply without
+the standard PPN formalism — which assumes it — does not apply without
 qualification.
 
 MOND itself has no PPN parameters. AQUAL is a non-relativistic potential
@@ -406,7 +404,7 @@ open is the derivation of each theory's parameters and their comparison with the
 Solar-System bounds; the framework in which that comparison is to be made is now
 fixed.
 
-### 4.17 Degrees of freedom and ghosts
+### 4.16 Degrees of freedom and ghosts
 
 | Theory | Tensor | Vector | Scalar | Total | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -486,7 +484,7 @@ of each theory, the continuum brackets) remain open.
    vector and scalar stress to the Einstein equation.
 2. Compute V2 for every theory that passes V1, using the PPN dictionary.
 3. Audit V3, starting with the theories whose actions carry higher derivatives
-   or vector sectors. The literature audit of §4.17 is the starting point; a
+   or vector sectors. The literature audit of §4.16 is the starting point; a
    Dirac or Hamiltonian analysis is new work.
 4. Add V4 for the theories that survive V2 and V3.
 5. Apply V5 as a filter and record the verdicts in Section 4 of this account,
@@ -503,8 +501,8 @@ the existence-theory items.
   graph, on an interval by integration by parts, and on the whole line without
   compact support. The three-dimensional action is not varied, and the STVG and
   TeVeS field equations are stated, not derived from their actions.
-- The PPN values of §4.16 are collected from the literature. The
-  degree-of-freedom counts of §4.17 are reproduced by the formalised Dirac
+- The PPN values of §4.15 are collected from the literature. The
+  degree-of-freedom counts of §4.16 are reproduced by the formalised Dirac
   formula for the stated field content; the Proca and unit-vector brackets are
   computed on finite models, with the constraint classification as input data.
   No preferred-frame or ghost computation is carried out, and a continuum

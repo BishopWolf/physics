@@ -46,8 +46,8 @@ until then the honest form is the conditional statement over hypotheses.
 
 | Id | Missing | Closing statement | Where the partial work is |
 | --- | --- | --- | --- |
-| T7 | An inhomogeneous development | A development of the conformally flat planar data, whose spatial geometry is neither flat nor homogeneous; the simplest case of T3 that is not homogeneous | The slice itself: its curvature, vanishing scalar curvature and constraint data are established, and the numerical pass checks them (account 2, Section 5) |
-| T8 | Field equations of the interior sphere | The Einstein tensor of the constant-density interior proved from the metric, with the pressure profile derived rather than matched | The junction to the exterior is proved; the tensor is reproduced numerically to $8.9\times10^{-8}$ but not derived (account 1, Section 5) |
+| T7 | An inhomogeneous development | A development of the conformally flat planar data, whose spatial geometry is neither flat nor homogeneous; the simplest case of T3 that is not homogeneous | The slice itself: its curvature, vanishing scalar curvature and constraint data are established, and the numerical pass checks them (account 2, Section 5). A development needs the ADM evolution equations, which are not formalised anywhere; that is the first missing piece of this item |
+| T8 | Field equations of the interior sphere | The Einstein tensor of the constant-density interior proved from the metric, with the pressure profile derived rather than matched, and the junction to the exterior proved | Nothing is proved: even the junction is unformalised. The tensor is reproduced numerically to $8.9\times10^{-8}$ against the closed form (account 1, Section 5) |
 | T9 | General constraint solving | A solution of the Hamiltonian and momentum constraints on an arbitrary compact three-manifold, or an interface that packages one | The conformal split and the Sobolev interface are set out in *The Einstein Constraint Equations on Compact Three-Manifolds*; the constraints themselves are checked on explicit data only |
 | T10 | The linearized reduction | A derivation of the linearized Einstein equations from a gauge choice at manifold level | The wave-gauge form and a transverse–traceless plane-wave instance are recorded as an interface (account 2, Section 4) |
 | T11 | Global geodesics | Existence beyond a neighbourhood, and a maximal interval of definition | Local existence and uniqueness on a coordinate domain (account 2, Section 3) |
@@ -57,7 +57,11 @@ until then the honest form is the conditional statement over hypotheses.
 
 T7 is the item most likely to be confused with T3. It is a special case, and it
 is the honest next target: it removes homogeneity without requiring the general
-constraint problem of T9.
+constraint problem of T9. It is also blocked earlier than T3 is: the evolution
+of the extrinsic curvature along a slicing — the Gauss–Codazzi decomposition of
+the four-dimensional curvature, specialised to zero shift and unit lapse — is
+not formalised, and T7 cannot start without it. That prerequisite is the first
+concrete step of the item, not a separate entry in this list.
 
 ## 4. The modified theories
 

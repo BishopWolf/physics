@@ -21,9 +21,9 @@
 
 General relativity is usually presented through its curvature tensors, but the
 physical content of a solution lies in the passage from a line element to the
-field equations it satisfies. This account reports a machine-checked development of that
-passage for Schwarzschild, Schwarzschild–de Sitter, Kerr,
-Reissner–Nordström, FLRW and the interior Schwarzschild sphere: from the
+field equations it satisfies. This account reports a machine-checked development
+of that passage for Schwarzschild, Schwarzschild–de Sitter, Kerr,
+Reissner–Nordström and FLRW: from the
 metric and its inverse, the Christoffel symbols, Riemann tensor, Ricci tensor,
 scalar curvature and Einstein tensor are computed by differentiation and
 contraction, and the Friedmann equations, the Einstein–Maxwell equations and
@@ -323,12 +323,13 @@ The metric-level statements hold where $r\neq0$, $f\neq0$ and
 $\sin\theta\neq0$. For $\Lambda>0$, the middle condition excludes the roots
 of $3r-6M-\Lambda r^3$.
 
-**Interior sphere.** For a sphere of constant density the interior metric is
-joined to the exterior Schwarzschild metric at the surface; the metric and the
-extrinsic curvature agree across the boundary. The Einstein tensor of the
-interior is not derived symbolically, but the numerical pass evaluates it and
-reproduces the constant-density closed form to $8.9\times10^{-8}$, so the
-interior side is checked by the same pass that checks the vacuum solutions.
+**Interior sphere.** For a sphere of constant density neither the interior
+metric nor its junction to the exterior is formalised: no field equation is
+derived and no matching at the surface is proved. The numerical pass evaluates
+the interior Einstein tensor and reproduces the constant-density closed form to
+$8.9\times10^{-8}$, which is a check of a classical formula and not of a
+derivation. It is the one solution in the pass whose physics is not proved, and
+the task list records it as such.
 
 ## 6. Kerr, Reissner–Nordström, FLRW, and linearized gravity
 

@@ -897,8 +897,9 @@ int main(int argc, char **argv)
             // rho = 3/(8 pi Rc^2) and pressure
             // p = rho (2 cos chi_a / (3 cos chi_a - cos chi) - 1), with
             // cos chi = sqrt(1 - r^2/Rc^2).  Checks the Einstein tensor of the
-            // interior metric; the Lean module proves the junction, not the
-            // field equations.
+            // interior metric against the closed form. Neither the field
+            // equations nor the junction to the exterior is formalised; this
+            // row checks a classical formula only.
             if (cases[c].id == 6) {
                 int i1 = (int)((p / (uint32_t)G[0]) % (uint32_t)G[1]);
                 double rr = (double)P.lo[1] + (double)i1 * (double)P.stepv[1];
