@@ -516,7 +516,12 @@ $$
 
 the coordinate pipeline gives the Ricci tensor, scalar curvature and Einstein
 tensor. The Einstein equations hold exactly when the Friedmann equations do,
-and the result is bridged to the cosmological FLRW API.
+and the result is bridged to the cosmological FLRW API. Because that
+equivalence is stated for general $k$, the initial-value side carries the same
+curvature: the reduced evolution equation $2aa''+(a')^2+k=\Lambda a^2$ together
+with the initial constraint $3(a')^2+3k=\Lambda a^2$ propagates the constraint
+and yields the full field equations, so an expanding curved universe is
+developed from data exactly as a flat one is.
 
 **Linearized gravity.** Around $g=\eta+h$, the trace-reversed perturbation is
 $\bar h_{\mu\nu}=h_{\mu\nu}-\tfrac12\eta_{\mu\nu}h$. The linearized Riemann,
