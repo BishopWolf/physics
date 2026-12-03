@@ -30,6 +30,8 @@ proved rather than assumed.
 * `interiorSphereDensity`, `interiorSpherePressure` : the two functions.
 * `interiorSphereFourVelocity`, `interiorSphereStressEnergy` : the fluid.
 * `interiorSphereFieldEquation_tt` and the rest : `G_{ij} = 8πT_{ij}`.
+* `interiorSphereHydrostatic` : `p' = -(ρ + p) A'/A`.
+* `interiorSpherePressure_zero_at_surface` : `p(Ra) = 0`.
 
 ## iii. Table of contents
 
@@ -37,6 +39,7 @@ proved rather than assumed.
   - A.1. The density, the pressure and the four-velocity
   - A.2. The components of the stress-energy tensor
 - B. The field equations
+- C. Hydrostatic equilibrium
 
 ## iv. References
 
@@ -180,5 +183,76 @@ lemma interiorSphereFieldEquation_thph (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) 
       = 8 * Real.pi * interiorSphereStressEnergy Rc Ra t r θ φ 2 3 := by
   simp [interiorSphereEinstein, interiorSphereMetric, interiorSphereStressEnergy, interiorSphereFourVelocity,
     interiorSphereRicci_thph Rc Ra t r θ φ hRc hr h hA hsin]
+
+/-! ## C. Hydrostatic equilibrium
+
+The two field equations are not independent; the angular one and the radial one
+differ by the conservation of the stress-energy tensor, which for a fluid at rest
+says that the pressure gradient balances the weight:
+
+`p' = -(ρ + p) A'/A`.
+
+This is the equation of hydrostatic equilibrium, and here it is a consequence of
+the two functions rather than an assumption about them. -/
+
+/-- The derivative of `√a/A`, the only `r`-dependent factor of the pressure. -/
+lemma interiorSphereDerivSqrtDivLapse (Rc Ra r : ℝ) (hRc : Rc ≠ 0)
+    (h : 0 < interiorSphereLapse Rc r)
+    (hA : interiorSphereLapseCoefficient Rc Ra r ≠ 0) :
+    deriv (fun s : ℝ => Real.sqrt (interiorSphereLapse Rc s)
+        / interiorSphereLapseCoefficient Rc Ra s) r
+      = ((-r / (Rc ^ 2 * Real.sqrt (interiorSphereLapse Rc r)))
+            * interiorSphereLapseCoefficient Rc Ra r
+          - Real.sqrt (interiorSphereLapse Rc r)
+            * interiorSphereLapseCoefficientDeriv Rc r)
+        / interiorSphereLapseCoefficient Rc Ra r ^ 2 := by
+  have hs := hasDerivAt_sqrt_interiorSphereLapse Rc r hRc h
+  have hAs := hasDerivAt_interiorSphereLapseCoefficient' Rc Ra r hRc h
+  exact (hs.div hAs hA).deriv
+
+/-- Hydrostatic equilibrium: `p' = -(ρ + p) A'/A`. -/
+lemma interiorSphereHydrostatic (Rc Ra r : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < interiorSphereLapse Rc r)
+    (hA : interiorSphereLapseCoefficient Rc Ra r ≠ 0) :
+    deriv (fun s : ℝ => interiorSpherePressure Rc Ra s) r
+      = -(interiorSphereDensity Rc + interiorSpherePressure Rc Ra r)
+          * interiorSphereLapseCoefficientDeriv Rc r
+          / interiorSphereLapseCoefficient Rc Ra r := by
+  have hs0 : Real.sqrt (interiorSphereLapse Rc r) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 h)
+  have ha : Real.sqrt (interiorSphereLapse Rc r) * Real.sqrt (interiorSphereLapse Rc r)
+      = interiorSphereLapse Rc r := Real.mul_self_sqrt (le_of_lt h)
+  have hs := hasDerivAt_sqrt_interiorSphereLapse Rc r hRc h
+  have hAs := hasDerivAt_interiorSphereLapseCoefficient' Rc Ra r hRc h
+  have hp : HasDerivAt
+      (fun s : ℝ => (Real.sqrt (interiorSphereLapse Rc s)
+          / interiorSphereLapseCoefficient Rc Ra s - 1) / (8 * Real.pi * Rc ^ 2))
+      ((((-r / (Rc ^ 2 * Real.sqrt (interiorSphereLapse Rc r)))
+            * interiorSphereLapseCoefficient Rc Ra r
+          - Real.sqrt (interiorSphereLapse Rc r)
+            * interiorSphereLapseCoefficientDeriv Rc r)
+        / interiorSphereLapseCoefficient Rc Ra r ^ 2)
+        / (8 * Real.pi * Rc ^ 2)) r :=
+    ((hs.div hAs hA).sub_const 1).div_const (8 * Real.pi * Rc ^ 2)
+  simp only [interiorSpherePressure, interiorSphereDensity]
+  rw [hp.deriv]
+  simp only [interiorSphereLapseCoefficientDeriv]
+  field_simp [Real.pi_ne_zero, hs0, hA, hRc, hr] <;> ring_nf <;> nlinarith [ha, h]
+
+/-- At `r = Ra` the lapse coefficient equals `√a`, so the pressure vanishes
+there: the interior joins the vacuum exterior with zero pressure, which is what
+fixes the surface radius. -/
+lemma interiorSpherePressure_zero_at_surface (Rc Ra : ℝ) (hRc : Rc ≠ 0)
+    (h : 0 < interiorSphereLapse Rc Ra)
+    (hA : interiorSphereLapseCoefficient Rc Ra Ra ≠ 0) :
+    interiorSpherePressure Rc Ra Ra = 0 := by
+  have hAeq : interiorSphereLapseCoefficient Rc Ra Ra
+      = Real.sqrt (interiorSphereLapse Rc Ra) := by
+    simp [interiorSphereLapseCoefficient, interiorSphereLapse]
+    ring
+  have hs0 : Real.sqrt (interiorSphereLapse Rc Ra) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 h)
+  simp only [interiorSpherePressure]
+  rw [hAeq]
+  field_simp [Real.pi_ne_zero, hs0]
+  ring
 
 end GeneralRelativity.InitialData

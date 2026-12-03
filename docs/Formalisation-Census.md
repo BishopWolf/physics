@@ -162,11 +162,11 @@ in the proofs are the `GeneralRelativity` ones either way.
 | `Gravitation.InteriorSphereConnection` | 74 |
 | `Gravitation.InteriorSphereCurvature` | 38 |
 | `Gravitation.InteriorSphereEinstein` | 7 |
-| `Gravitation.InteriorSphereFieldEquations` | 14 |
+| `Gravitation.InteriorSphereFieldEquations` | 17 |
 | `Gravitation.InteriorSphereMetric` | 5 |
-| **Total** | **1840** |
+| **Total** | **1843** |
 
-All 1840 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
+All 1843 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
 
 ## B. Source format
 

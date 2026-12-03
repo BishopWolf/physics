@@ -28,7 +28,9 @@ that the density is the constant `3/(8πRc²)` and that the pressure, which is
 put in the form `G_ij = 8πT_ij` against an explicit perfect-fluid stress-energy
 tensor at rest in these coordinates, at all ten independent components: the
 angular equation gives the same pressure as the radial one, which is hydrostatic
-balance, and the six mixed equations have zero on both sides.
+balance, and the six mixed equations have zero on both sides. The pressure also
+satisfies `p' = -(ρ + p) A'/A`, the conservation equation of the fluid, proved
+from the two functions rather than assumed of them.
 
 ## A. The metric
 
@@ -1545,5 +1547,76 @@ lemma einstein_field_thph (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0
       = 8 * Real.pi * interiorStressEnergy Rc Ra t r θ φ 2 3 := by
   simp [einstein, interiorMetric, interiorStressEnergy, interiorFourVelocity,
     ricci_thph Rc Ra t r θ φ hRc hr h hA hsin]
+
+/-! ### B.12. Hydrostatic equilibrium
+
+The two field equations are not independent; the angular one and the radial one
+differ by the conservation of the stress-energy tensor, which for a fluid at rest
+says that the pressure gradient balances the weight:
+
+`p' = -(ρ + p) A'/A`.
+
+This is the equation of hydrostatic equilibrium, and here it is a consequence of
+the two functions rather than an assumption about them. -/
+
+/-- The derivative of `√a/A`, the only `r`-dependent factor of the pressure. -/
+lemma deriv_sqrt_div_lapseCoeff (Rc Ra r : ℝ) (hRc : Rc ≠ 0)
+    (h : 0 < lapseSq Rc r)
+    (hA : lapseCoeff Rc Ra r ≠ 0) :
+    deriv (fun s : ℝ => Real.sqrt (lapseSq Rc s)
+        / lapseCoeff Rc Ra s) r
+      = ((-r / (Rc ^ 2 * Real.sqrt (lapseSq Rc r)))
+            * lapseCoeff Rc Ra r
+          - Real.sqrt (lapseSq Rc r)
+            * lapseCoeffPrime Rc r)
+        / lapseCoeff Rc Ra r ^ 2 := by
+  have hs := hasDerivAt_sqrt_lapseSq Rc r hRc h
+  have hAs := hasDerivAt_lapseCoeff' Rc Ra r hRc h
+  exact (hs.div hAs hA).deriv
+
+/-- Hydrostatic equilibrium: `p' = -(ρ + p) A'/A`. -/
+lemma hydrostatic (Rc Ra r : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r)
+    (hA : lapseCoeff Rc Ra r ≠ 0) :
+    deriv (fun s : ℝ => interiorPressure Rc Ra s) r
+      = -(interiorDensity Rc + interiorPressure Rc Ra r)
+          * lapseCoeffPrime Rc r
+          / lapseCoeff Rc Ra r := by
+  have hs0 : Real.sqrt (lapseSq Rc r) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 h)
+  have ha : Real.sqrt (lapseSq Rc r) * Real.sqrt (lapseSq Rc r)
+      = lapseSq Rc r := Real.mul_self_sqrt (le_of_lt h)
+  have hs := hasDerivAt_sqrt_lapseSq Rc r hRc h
+  have hAs := hasDerivAt_lapseCoeff' Rc Ra r hRc h
+  have hp : HasDerivAt
+      (fun s : ℝ => (Real.sqrt (lapseSq Rc s)
+          / lapseCoeff Rc Ra s - 1) / (8 * Real.pi * Rc ^ 2))
+      ((((-r / (Rc ^ 2 * Real.sqrt (lapseSq Rc r)))
+            * lapseCoeff Rc Ra r
+          - Real.sqrt (lapseSq Rc r)
+            * lapseCoeffPrime Rc r)
+        / lapseCoeff Rc Ra r ^ 2)
+        / (8 * Real.pi * Rc ^ 2)) r :=
+    ((hs.div hAs hA).sub_const 1).div_const (8 * Real.pi * Rc ^ 2)
+  simp only [interiorPressure, interiorDensity]
+  rw [hp.deriv]
+  simp only [lapseCoeffPrime]
+  field_simp [Real.pi_ne_zero, hs0, hA, hRc, hr] <;> ring_nf <;> nlinarith [ha, h]
+
+/-- At `r = Ra` the lapse coefficient equals `√a`, so the pressure vanishes
+there: the interior joins the vacuum exterior with zero pressure, which is what
+fixes the surface radius. -/
+lemma interiorPressure_zero_at_surface (Rc Ra : ℝ) (hRc : Rc ≠ 0)
+    (h : 0 < lapseSq Rc Ra)
+    (hA : lapseCoeff Rc Ra Ra ≠ 0) :
+    interiorPressure Rc Ra Ra = 0 := by
+  have hAeq : lapseCoeff Rc Ra Ra
+      = Real.sqrt (lapseSq Rc Ra) := by
+    simp [lapseCoeff, lapseSq]
+    ring
+  have hs0 : Real.sqrt (lapseSq Rc Ra) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 h)
+  simp only [interiorPressure]
+  rw [hAeq]
+  field_simp [Real.pi_ne_zero, hs0]
+  ring
 
 end
