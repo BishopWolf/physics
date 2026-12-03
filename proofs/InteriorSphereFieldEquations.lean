@@ -17,8 +17,8 @@ the metric in areal coordinates `(t, r, θ, φ)`
 equal to `3/(8πρ)`. This file establishes the metric and its inverse, proves
 they are mutually inverse, computes the connection of the interior — the nine
 nonvanishing symbols, the vanishing ones, the interchange of the lower indices
-and the derivatives the contraction needs — and contracts it to the angular
-component `R_θθ` of the Ricci tensor.
+and the derivatives the contraction needs — and contracts it at the angular,
+time-time and radial index pairs, giving `R_θθ`, `R_tt` and `R_rr`.
 
 ## A. The metric
 
@@ -784,6 +784,223 @@ lemma ricci_tt (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
   field_simp
   ring_nf
   rw [hs]
+  ring
+
+/-- The symbol with indices `0 1 1` vanishes. -/
+lemma christoffel_0_11 (Rc Ra t r θ φ : ℝ) :
+    christoffel Rc Ra t r θ φ 0 1 1 = 0 := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
+
+/-- The symbol with indices `2 1 1` vanishes. -/
+lemma christoffel_2_11 (Rc Ra t r θ φ : ℝ) :
+    christoffel Rc Ra t r θ φ 2 1 1 = 0 := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
+
+/-- The symbol with indices `3 1 1` vanishes. -/
+lemma christoffel_3_11 (Rc Ra t r θ φ : ℝ) :
+    christoffel Rc Ra t r θ φ 3 1 1 = 0 := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
+
+/-- The symbol with indices `2 1 0` vanishes. -/
+lemma christoffel_2_10 (Rc Ra t r θ φ : ℝ) :
+    christoffel Rc Ra t r θ φ 2 1 0 = 0 := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
+
+/-- The symbol with indices `0 1 2` vanishes. -/
+lemma christoffel_0_12 (Rc Ra t r θ φ : ℝ) :
+    christoffel Rc Ra t r θ φ 0 1 2 = 0 := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
+
+/-- The symbol with indices `3 1 0` vanishes. -/
+lemma christoffel_3_10 (Rc Ra t r θ φ : ℝ) :
+    christoffel Rc Ra t r θ φ 3 1 0 = 0 := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
+
+/-- The symbol with indices `0 1 3` vanishes. -/
+lemma christoffel_0_13 (Rc Ra t r θ φ : ℝ) :
+    christoffel Rc Ra t r θ φ 0 1 3 = 0 := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
+
+/-- The symbol with indices `3 1 2` vanishes. -/
+lemma christoffel_3_12 (Rc Ra t r θ φ : ℝ) :
+    christoffel Rc Ra t r θ φ 3 1 2 = 0 := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
+
+/-- The symbol with indices `2 1 3` vanishes. -/
+lemma christoffel_2_13 (Rc Ra t r θ φ : ℝ) :
+    christoffel Rc Ra t r θ φ 2 1 3 = 0 := by
+  simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
+
+/-! ### B.8. The radial component of the Ricci tensor
+
+`R_rr` consumes four radial derivatives and the squares of two symbols. The
+pieces are named rather than expanded: `A'` and `A''` become their own
+definitions, so that the squares `(A'/A)²` that appear in two of the sums
+cancel before anything is put over a common denominator, and the radical is
+never squared.
+
+### B.8.1. The first two derivatives of the lapse coefficient -/
+
+/-- `A'`, the derivative of the lapse coefficient in `r`. -/
+def lapseCoeffPrime (Rc r : ℝ) : ℝ := r / (2 * Rc ^ 2 * Real.sqrt (lapseSq Rc r))
+
+/-- `A''`, the second derivative of the lapse coefficient in `r`. -/
+def lapseCoeffSecond (Rc r : ℝ) : ℝ :=
+  (1 / (2 * Rc ^ 2)) * (1 / Real.sqrt (lapseSq Rc r)
+    + r ^ 2 / (Rc ^ 2 * lapseSq Rc r * Real.sqrt (lapseSq Rc r)))
+
+/-- The lapse coefficient differentiates to `A'`. -/
+lemma hasDerivAt_lapseCoeff' (Rc Ra r : ℝ) (hRc : Rc ≠ 0) (h : 0 < lapseSq Rc r) :
+    HasDerivAt (lapseCoeff Rc Ra) (lapseCoeffPrime Rc r) r := by
+  have hd := hasDerivAt_lapseCoeff Rc Ra r hRc h
+  convert hd using 1
+  simp [lapseCoeffPrime]
+  ring
+
+/-- `A'` differentiates to `A''`. -/
+lemma hasDerivAt_lapseCoeffPrime (Rc r : ℝ) (hRc : Rc ≠ 0) (h : 0 < lapseSq Rc r) :
+    HasDerivAt (lapseCoeffPrime Rc) (lapseCoeffSecond Rc r) r := by
+  have hs0 : Real.sqrt (lapseSq Rc r) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 h)
+  have h_a : HasDerivAt (fun s : ℝ => 2 * Rc ^ 2 * Real.sqrt (lapseSq Rc s))
+      (2 * Rc ^ 2 * (-r / (Rc ^ 2 * Real.sqrt (lapseSq Rc r)))) r :=
+    (hasDerivAt_sqrt_lapseSq Rc r hRc h).const_mul (2 * Rc ^ 2)
+  have hg0 : 2 * Rc ^ 2 * Real.sqrt (lapseSq Rc r) ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (by norm_num) (pow_ne_zero 2 hRc)) hs0
+  have hq := (hasDerivAt_id r).div h_a hg0
+  convert hq using 1
+  · funext s
+    simp [lapseCoeffPrime]
+  · simp only [lapseCoeffSecond]
+    field_simp
+    simp only [id_eq]
+    rw [Real.sq_sqrt (le_of_lt h)]
+    ring
+
+/-- The combination of `A''` and `A'` that `R_rr` produces is a single term. -/
+lemma lapseCoeffSecond_sub (Rc r : ℝ) (hRc : Rc ≠ 0) (h : 0 < lapseSq Rc r) :
+    lapseCoeffSecond Rc r - r * lapseCoeffPrime Rc r / (Rc ^ 2 * lapseSq Rc r)
+      = 1 / (2 * Rc ^ 2 * Real.sqrt (lapseSq Rc r)) := by
+  simp only [lapseCoeffSecond, lapseCoeffPrime]
+  field_simp
+  ring
+
+/-! ### B.8.2. `A'/A` and its derivative
+
+`Γᵗₜᵣ` is exactly `A'/A`, so its two radial versions and its derivative are
+statements about the lapse coefficient alone. -/
+
+/-- `Γᵗₜᵣ = A'/A` in terms of `A'`. -/
+lemma christoffel_t_tr' (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (h : 0 < lapseSq Rc r)
+    (hA : lapseCoeff Rc Ra r ≠ 0) :
+    christoffel Rc Ra t r θ φ 0 0 1 = lapseCoeffPrime Rc r / lapseCoeff Rc Ra r := by
+  rw [christoffel_t_tr Rc Ra t r θ φ hRc h hA]
+  simp only [lapseCoeffPrime]
+  field_simp
+
+/-- `Γᵗᵣₜ = A'/A`, the mirror image. -/
+lemma christoffel_t_rt' (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (h : 0 < lapseSq Rc r)
+    (hA : lapseCoeff Rc Ra r ≠ 0) :
+    christoffel Rc Ra t r θ φ 0 1 0 = lapseCoeffPrime Rc r / lapseCoeff Rc Ra r := by
+  rw [christoffel_symm Rc Ra t r θ φ 0 1 0]
+  exact christoffel_t_tr' Rc Ra t r θ φ hRc h hA
+
+/-- The radial derivative of `Γᵗᵣₜ`, which is `(A'/A)' = A''/A - (A'/A)²`. -/
+lemma deriv_christoffel_t_rt (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0) :
+    deriv (fun s : ℝ => christoffel Rc Ra t s θ φ 0 1 0) r
+      = lapseCoeffSecond Rc r / lapseCoeff Rc Ra r
+        - (lapseCoeffPrime Rc r / lapseCoeff Rc Ra r) ^ 2 := by
+  have hcont : Continuous (fun s : ℝ => lapseSq Rc s) := by
+    unfold lapseSq
+    fun_prop
+  have hopen : IsOpen {s : ℝ | 0 < lapseSq Rc s} := isOpen_lt continuous_const hcont
+  have hcontA : Continuous (fun s : ℝ => lapseCoeff Rc Ra s) := by
+    unfold lapseCoeff
+    fun_prop
+  have hopenA : IsOpen {s : ℝ | lapseCoeff Rc Ra s ≠ 0} := isOpen_ne.preimage hcontA
+  have hfun : (fun s : ℝ => christoffel Rc Ra t s θ φ 0 1 0) =ᶠ[nhds r]
+      fun s => lapseCoeffPrime Rc s / lapseCoeff Rc Ra s := by
+    filter_upwards [hopen.mem_nhds h, hopenA.mem_nhds hA] with s hs hsA
+    exact christoffel_t_rt' Rc Ra t s θ φ hRc hs hsA
+  rw [hfun.deriv_eq]
+  have hd := (hasDerivAt_lapseCoeffPrime Rc r hRc h).div
+    (hasDerivAt_lapseCoeff' Rc Ra r hRc h) hA
+  have hd' : deriv (fun s : ℝ => lapseCoeffPrime Rc s / lapseCoeff Rc Ra s) r
+      = (lapseCoeffSecond Rc r * lapseCoeff Rc Ra r
+          - lapseCoeffPrime Rc r * lapseCoeffPrime Rc r) / lapseCoeff Rc Ra r ^ 2 :=
+    hd.deriv
+  rw [hd']
+  field_simp
+
+/-! ### B.8.3. The other three radial derivatives -/
+
+/-- The radial derivative of `Γʳᵣᵣ`. -/
+lemma deriv_christoffel_r_rr (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0)
+    (h : 0 < lapseSq Rc r) :
+    deriv (fun s : ℝ => christoffel Rc Ra t s θ φ 1 1 1) r
+      = (1 + r ^ 2 / Rc ^ 2) / (Rc ^ 2 * lapseSq Rc r ^ 2) := by
+  have hne : lapseSq Rc r ≠ 0 := ne_of_gt h
+  have hcont : Continuous (fun s : ℝ => lapseSq Rc s) := by
+    unfold lapseSq
+    fun_prop
+  have hopen : IsOpen {s : ℝ | 0 < lapseSq Rc s} := isOpen_lt continuous_const hcont
+  have hfun : (fun s : ℝ => christoffel Rc Ra t s θ φ 1 1 1) =ᶠ[nhds r]
+      fun s => s / (Rc ^ 2 * lapseSq Rc s) := by
+    filter_upwards [hopen.mem_nhds h] with s hs
+    rw [christoffel_r_rr Rc Ra t s θ φ hRc hs]
+  rw [hfun.deriv_eq]
+  have hg : HasDerivAt (fun s : ℝ => Rc ^ 2 * lapseSq Rc s) (Rc ^ 2 * (-2 * r / Rc ^ 2)) r :=
+    (hasDerivAt_lapseSq Rc r).const_mul (Rc ^ 2)
+  have hg0 : Rc ^ 2 * lapseSq Rc r ≠ 0 := mul_ne_zero (pow_ne_zero 2 hRc) hne
+  have hq := (hasDerivAt_id r).div hg hg0
+  have hq' : deriv (fun s : ℝ => s / (Rc ^ 2 * lapseSq Rc s)) r
+      = (1 * (Rc ^ 2 * lapseSq Rc r) - r * (Rc ^ 2 * (-2 * r / Rc ^ 2)))
+        / (Rc ^ 2 * lapseSq Rc r) ^ 2 := hq.deriv
+  rw [hq']
+  simp only [lapseSq]
+  field_simp
+  ring
+
+/-- The radial derivative of `Γφᵣφ`, off the centre. -/
+lemma deriv_christoffel_ph_rph (Rc Ra t r θ φ : ℝ) (hr : r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) :
+    deriv (fun s : ℝ => christoffel Rc Ra t s θ φ 3 1 3) r = -(r ^ 2)⁻¹ := by
+  have he : (fun s : ℝ => christoffel Rc Ra t s θ φ 3 1 3) =ᶠ[nhds r] fun s => s⁻¹ := by
+    filter_upwards [isOpen_ne.mem_nhds hr] with s hs
+    rw [christoffel_ph_rph Rc Ra t s θ φ hs hsin]
+    simp [one_div]
+  rw [he.deriv_eq]
+  exact (hasDerivAt_inv hr).deriv
+
+/-! ### B.8.4. `R_rr` -/
+
+/-- `R_rr = 2/(Rc² a) - 1/(2Rc² A √a)`, the radial component of the Ricci
+tensor; this is `(4A - √a)/(2Rc² a A)` and equals `4π(ρ - p)/a`. -/
+lemma ricci_rr (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) :
+    ricci Rc Ra t r θ φ 1 1
+      = 2 / (Rc ^ 2 * lapseSq Rc r)
+        - 1 / (2 * Rc ^ 2 * lapseCoeff Rc Ra r * Real.sqrt (lapseSq Rc r)) := by
+  have hsub := lapseCoeffSecond_sub Rc r hRc h
+  have hA'' : lapseCoeffSecond Rc r
+      = r * lapseCoeffPrime Rc r / (Rc ^ 2 * lapseSq Rc r)
+        + 1 / (2 * Rc ^ 2 * Real.sqrt (lapseSq Rc r)) := by
+    linarith
+  simp [ricci, Fin.sum_univ_four, christoffelDeriv, christoffel_t_tr',
+    christoffel_t_rt', christoffel_r_rr, christoffel_th_rth, christoffel_ph_rph,
+    christoffel_th_thr, christoffel_ph_phr, christoffel_t_tt, christoffel_t_tht,
+    christoffel_r_thr, christoffel_t_thth, christoffel_th_thth, christoffel_ph_thth,
+    christoffel_th_thph, christoffel_0_11, christoffel_2_11, christoffel_3_11,
+    christoffel_2_10, christoffel_0_12, christoffel_3_10, christoffel_0_13,
+    christoffel_3_12, christoffel_2_13, christoffel_1_10, christoffel_1_12,
+    christoffel_1_13, christoffel_2_00, christoffel_3_00, christoffel_0_02,
+    christoffel_0_03, christoffel_2_20, christoffel_3_30, christoffel_0_21,
+    christoffel_0_23, christoffel_1_20, christoffel_1_23, christoffel_3_20,
+    christoffel_3_21, deriv_christoffel_t_rt, deriv_christoffel_r_rr,
+    deriv_christoffel_th_rth, deriv_christoffel_ph_rph, hRc, hr, h, hA, hsin]
+  rw [hA'']
+  field_simp
   ring
 
 end
