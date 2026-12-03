@@ -415,11 +415,14 @@ $\nabla^a\mathrm{Ric}_{ab}=\tfrac12\nabla_b S$; the divergence of the Einstein
 tensor then follows. This is the conservation law that makes the field
 equations consistent with the contracted Bianchi identity.
 
-For a general metric the algebraic lemmas take the contracted Bianchi identity
-as an explicit hypothesis, because no covariant derivative is constructed for an
-arbitrary metric; no solution-theory result depends on it. Once the identity is
-supplied, $\alpha\,\mathrm{Ric}+\beta\,Sg$ is conserved only when
-$\alpha=-2\beta$.
+For a general metric the identity is not a hypothesis either: the covariant
+derivative, metric compatibility and both Bianchi identities are proved for any
+smooth coordinate metric in arbitrary dimension, and the contracted identity
+then gives $\nabla^\mu G_{\mu\nu}=0$ without assuming normal coordinates. What
+is not constructed is a derivative operator intrinsic to a smooth manifold, so
+what is proved is a coordinate identity rather than a geometric one. No
+solution-theory result depends on it. The combination
+$\alpha\,\mathrm{Ric}+\beta\,Sg$ is conserved only when $\alpha=-2\beta$.
 
 Every metric-level statement in Sections 4 to 7 holds where $r\neq0$, $f\neq0$
 and $\sin\theta\neq0$: at $r=0$ the curvature scalar diverges, at $f=0$ the
