@@ -165,3 +165,25 @@ All 1689 declarations are `proved` against `{propext, Classical.choice, Quot.sou
 ## B. Source format
 
 This article is written in Markdown with LaTeX mathematics so that it can be read in the repository. For arXiv submission, `pandoc -f markdown -t latex 1-Einstein-Formalisation.md -o einstein.tex` produces a LaTeX manuscript; the mathematics is already in `$…$`/`$$…$$` form and needs no rewriting. Figures 1 and 2 are SVGs produced by `docs/figures/make_tidal_figure.py` and `docs/figures/make_kretschmann_figure.py`; `rsvg-convert -f pdf` converts each to the PDF that arXiv prefers.
+
+## Where the development stands
+
+A survey of the relevant repositories (November 2026) motivates the scope of
+the first account.
+
+| Repository | Contents | Physics / GR |
+| --- | --- | --- |
+| `anthropics/formal-math` | self-contained machine-checked projects (zeta zeros, 3SUM-APSP, ETH) | none |
+| `anthropics/fermats-last-theorem` | complete machine-checked proof of Fermat's Last Theorem | none |
+| `openai/ten-proofs` | machine-checked certificates for ten results | none |
+| `openai/math` | 722 manuscripts, 162 with machine-checked proofs | none |
+| `leanprover-community/physlib` | classical mechanics, EM, QFT, QM, relativity | special-relativistic kinematics and representation theory; a development branch adds the material reported here |
+| HepLean | particles, gauge theory, spinors | not gravitation |
+| `TataSatyaPratheek/mathematical-physics-lean` | dimension-parametric Einstein tensor and field equations | conditional on 365 unproved assumptions; the trust surface is the assumptions, not the derivations |
+| QIQT (Zenodo 20837810) | conditional derivation of the field equations from an information bound | explicitly conditional |
+
+Two conclusions follow. First, curvature *definitions* are not the bottleneck.
+Second, no surveyed project proves that a black-hole metric solves the vacuum
+equations: Schwarzschild appears, where it appears at all, as an unproved
+claim. The gap is the passage from definitions to solutions, and that is what
+this development addresses.

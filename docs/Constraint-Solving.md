@@ -12,7 +12,8 @@
 > one layer of the third---C2, the elliptic constraint problem---and sets out
 > how it would be formalised: solving the Hamiltonian and momentum constraints
 > on an arbitrary compact three-manifold. It is a plan with a machine-checked
-> interface, not a solution theorem.
+> interface, not a solution theorem, and its subject is item T9 of the task
+> list.
 
 ---
 

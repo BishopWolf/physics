@@ -97,38 +97,24 @@ are:
    same tensors from the same metrics, so every closed form is tested against a
    computation that shares none of its code.
 
+Why this is worth doing is a matter of what already exists. A survey of the
+other machine-checked developments [7,8,9,10], recorded in full in the
+engineering companion, finds curvature definitions in abundance and no proof
+that a black-hole metric solves the vacuum equations. The gap is the passage
+from definitions to solutions, and that passage is what this account closes.
+
 What this account does not do is equally part of its statement. It does not ask
 whether arbitrary initial data have a development: the exact metrics below are
 exhibited, not produced from data. That question is the subject of the second
-account. It does not state or prove the Choquet–Bruhat–Geroch theorem (third
-account), and it does not develop the modified theories beyond the field
-equations recorded in the fourth.
+account [11]. It does not state or prove the Choquet–Bruhat–Geroch theorem
+(third account [12]), and it does not develop the modified theories beyond the
+field equations recorded in the fourth [13].
 
-## 2. The gap
-
-A survey of the relevant repositories (November 2026) motivates the scope.
-
-| Repository | Contents | Physics / GR |
-| --- | --- | --- |
-| `anthropics/formal-math` | self-contained machine-checked projects (zeta zeros, 3SUM-APSP, ETH) | none |
-| `anthropics/fermats-last-theorem` | complete machine-checked proof of Fermat's Last Theorem | none |
-| `openai/ten-proofs` | machine-checked certificates for ten results | none |
-| `openai/math` | 722 manuscripts, 162 with machine-checked proofs | none |
-| `leanprover-community/physlib` | classical mechanics, EM, QFT, QM, relativity | special-relativistic kinematics and representation theory; a development branch adds the material reported here |
-| HepLean | particles, gauge theory, spinors | not gravitation |
-| `TataSatyaPratheek/mathematical-physics-lean` | dimension-parametric Einstein tensor and field equations | conditional on 365 unproved assumptions; the trust surface is the assumptions, not the derivations |
-| QIQT (Zenodo 20837810) | conditional derivation of the field equations from an information bound | explicitly conditional |
-
-Two conclusions follow. First, curvature *definitions* are not the bottleneck.
-Second, no surveyed project proves that a black-hole metric solves the vacuum
-equations: Schwarzschild appears, where it appears at all, as an unproved
-claim. The gap is the passage from definitions to solutions, and that is what
-this development addresses.
-
-## 3. From a line element to a field equation
+## 2. From a line element to a field equation
 
 The starting point is a four-dimensional metric $g_{\mu\nu}$ and its inverse
-$g^{\mu\nu}$, with signature $(-,+,+,+)$. The Levi-Civita connection is
+$g^{\mu\nu}$, with signature $(-,+,+,+)$, in the conventions of [1,2]. The
+Levi-Civita connection is
 
 $$
 \Gamma^\rho{}_{\mu\nu}
@@ -172,15 +158,7 @@ actually appears in the line element. The curvature interface also carries the
 algebraic symmetries of a Riemann tensor, so a tensor that fails antisymmetry
 or the first Bianchi identity cannot be passed off as curvature.
 
-### 3.1 Verification
-
-The derivation is machine-checked. No statement is assumed: each claim follows
-from its hypotheses, and every step rests on the standard foundations of
-mathematics. The mathematical statements are the ones in the text; the
-bookkeeping of the check is maintained with the source and is not part of this
-account.
-
-## 4. The curvature calculus
+## 3. The curvature calculus
 
 For any metric satisfying the curvature interface, the Einstein tensor is
 symmetric, and its trace is
@@ -195,7 +173,7 @@ vanishing of the Einstein tensor or by Ricci flatness. The first Bianchi
 identity is part of the curvature interface, and antisymmetry in the first pair
 is derived from the other symmetries rather than assumed.
 
-## 5. Schwarzschild geometry
+## 4. Schwarzschild geometry
 
 The Schwarzschild line element is
 
@@ -263,7 +241,7 @@ $\sin\theta=0$. The full Riemann computation above remains in Schwarzschild
 coordinates, but the coordinate Ricci tensor is also proved to vanish directly
 from the EF components, with no $f\neq0$ hypothesis, including at $r=2M$.
 
-## 6. Schwarzschild–de Sitter for general $\Lambda$
+## 5. Schwarzschild–de Sitter for general $\Lambda$
 
 With
 
@@ -345,7 +323,14 @@ The metric-level statements hold where $r\neq0$, $f\neq0$ and
 $\sin\theta\neq0$. For $\Lambda>0$, the middle condition excludes the roots
 of $3r-6M-\Lambda r^3$.
 
-## 7. Kerr, Reissner–Nordström, FLRW, and linearized gravity
+**Interior sphere.** For a sphere of constant density the interior metric is
+joined to the exterior Schwarzschild metric at the surface; the metric and the
+extrinsic curvature agree across the boundary. The Einstein tensor of the
+interior is not derived symbolically, but the numerical pass evaluates it and
+reproduces the constant-density closed form to $8.9\times10^{-8}$, so the
+interior side is checked by the same pass that checks the vacuum solutions.
+
+## 6. Kerr, Reissner–Nordström, FLRW, and linearized gravity
 
 **Kerr.** In Boyer–Lindquist coordinates $(t,r,\theta,\varphi)$, with
 $\Sigma=r^2+a^2\cos^2\theta$ and $\Delta=r^2-2Mr+a^2$, the metric is
@@ -389,12 +374,10 @@ $$
 
 the coordinate pipeline gives the Ricci tensor, scalar curvature and Einstein
 tensor. The Einstein equations hold exactly when the Friedmann equations do,
-and the result is bridged to the cosmological FLRW API. Because that
-equivalence is stated for general $k$, the initial-value side carries the same
-curvature: the reduced evolution equation $2aa''+(a')^2+k=\Lambda a^2$ together
-with the initial constraint $3(a')^2+3k=\Lambda a^2$ propagates the constraint
-and yields the full field equations, so an expanding curved universe is
-developed from data exactly as a flat one is.
+and the result is bridged to the cosmological FLRW API. Because the
+equivalence is stated for general $k$, it covers every spatial curvature; what
+that curvature does to the initial-value problem is the second account's
+question.
 
 **Linearized gravity.** Around $g=\eta+h$, the trace-reversed perturbation is
 $\bar h_{\mu\nu}=h_{\mu\nu}-\tfrac12\eta_{\mu\nu}h$. The linearized Riemann,
@@ -410,7 +393,7 @@ The transverse–traceless plane wave solves the linearized vacuum equations, an
 the Newtonian limit reduces to Poisson's equation
 $\nabla^2\Phi=4\pi\rho$.
 
-## 8. Conservation
+## 7. Conservation
 
 The contracted Bianchi identity
 
@@ -425,14 +408,13 @@ $\nabla^a\mathrm{Ric}_{ab}=\tfrac12\nabla_b S$; the divergence of the Einstein
 tensor then follows. This is the conservation law that makes the field
 equations consistent with the contracted Bianchi identity.
 
-For a general curvature bundle the algebraic lemmas still take the identity as
-an explicit parameter, because no covariant derivative for an arbitrary bundle
-is formalised. That is a generality gap in the API, not an assumption in the
-solution theory: no solution-theory theorem depends on it as a hypothesis. Once
-the identity is supplied, $\alpha\,\mathrm{Ric}+\beta\,Sg$ is conserved only
-when $\alpha=-2\beta$.
+For a general metric the algebraic lemmas take the contracted Bianchi identity
+as an explicit hypothesis, because no covariant derivative is constructed for an
+arbitrary metric; no solution-theory result depends on it. Once the identity is
+supplied, $\alpha\,\mathrm{Ric}+\beta\,Sg$ is conserved only when
+$\alpha=-2\beta$.
 
-## 9. Numerical cross-check
+## 8. Numerical cross-check
 
 The same metrics are evaluated independently by a Vulkan compute pass in double
 precision. For each lattice point it computes $g_{ab}$, central-difference
@@ -499,7 +481,7 @@ solution; the symbolic statement is exact, while the numerical agreement is
 second-order accurate at $h^2\approx10^{-8}$ with roundoff
 $\varepsilon/h^2\approx10^{-8}$.
 
-## 10. Limitations
+## 9. Limitations
 
 The frame-level Weyl, Kretschmann, Ricci and Einstein results are total. The
 metric-level derivations in Schwarzschild coordinates assume $r\neq0$,
@@ -514,14 +496,14 @@ the level of the metric and inverse: the metric is a nondegenerate tensor at
 $r=2M$, with $g_{rr}=0$, $g^{rr}=0$ and $g_{vr}=1$. Its coordinate Ricci
 tensor is proved flat directly from the EF components, including at $r=2M$.
 It does not remove the curvature singularity or the axis, and the full Riemann
-component theorems above remain stated in Schwarzschild coordinates. A Kruskal–Szekeres chart is now available at metric level, with a certified
+component theorems above remain stated in Schwarzschild coordinates. A Kruskal–Szekeres chart is available at metric level, with a certified
 nondegenerate metric across the horizon. The Eddington–Finkelstein and
 Schwarzschild exterior charts are proved to agree on their overlap, via the
 tortoise-coordinate transition map and a metric pullback identity; general
 multi-chart gluing still requires the Cauchy development treated in the
 second account.
 
-## 11. Reproducibility
+## 10. Reproducibility
 
 Every derivation in this account is machine-checked: each claim follows from its
 hypotheses, and the logical basis is that of the standard foundations of
@@ -530,13 +512,11 @@ maintained with the source, so a reader who wants to repeat the checks can do
 so; the engineering details are not part of the exposition.
 
 The numerical pass evaluates the same tensor components in double precision and
-reproduces the closed forms at the stated accuracy, including the extrinsic
-curvature of a family of expanding spatial slices and the constraint
-combination it enters. It checks quantities that are themselves theorems, so it
-tests the implementation against the mathematics rather than substituting for
-it.
+reproduces the closed forms at the accuracy reported above. It checks quantities
+that are themselves theorems, so it tests the implementation rather than
+substituting for proof.
 
-## 12. Conclusion
+## 11. Conclusion
 
 The solution theory of general relativity is formalisable, at least for the
 static spherically symmetric family and several further exact solutions. The
@@ -551,25 +531,22 @@ Reissner–Nordström and FLRW.
 That is the whole of this account's claim, and it is complete on its own terms:
 every solution is derived, every closed form is checked numerically, and the
 coordinate restrictions under which the derivations hold are named in Section
-11. The existence of a development for arbitrary data is a different question,
-taken up in the second account.
+9. The existence of a development for arbitrary data is a different question,
+taken up in the second account [11]; the analytic input
+behind it goes back to [3,4,5,6].
 
 ## References
 
-1. J. Tooby-Smith. *HepLean.* arXiv:2405.08863.
-2. QIQT. *An audited human–AI loop: a conditional derivation of the Einstein field equations.* Zenodo 20837810.
-3. `TataSatyaPratheek/mathematical-physics-lean`. https://github.com/TataSatyaPratheek/mathematical-physics-lean
-4. `anthropics/formal-math`, `anthropics/fermats-last-theorem`, `openai/ten-proofs`, `openai/math`.
-5. R. M. Wald. *General Relativity.* University of Chicago Press, 1984.
-6. C. W. Misner, K. S. Thorne, J. A. Wheeler. *Gravitation.* Freeman, 1973.
-7. Y. Choquet-Bruhat, R. Geroch. *Global aspects of the Cauchy problem in general relativity.* Comm. Math. Phys. 14 (1969) 329–335.
-8. M. Milgrom. *A modification of the Newtonian dynamics as a possible alternative to the hidden mass hypothesis.* ApJ 270 (1983) 365.
-9. J. W. Moffat. *Scalar–tensor–vector gravity theory.* JCAP 03 (2006) 004.
-10. J. D. Bekenstein. *Relativistic gravitation theory for the modified Newtonian dynamics paradigm.* Phys. Rev. D 70 (2004) 083509.
-11. M. Ostrogradsky. *Mémoires sur les équations différentielles, relatives au problème des isopérimètres.* Mem. Acad. St. Petersbourg 6 (1850) 385.
-12. A. Vergara Gil. *The Initial-Value Problem for the Einstein Equations.* Second account of the series, 2026.
-13. Y. Choquet-Bruhat. *Théorème d'existence pour certains systèmes d'équations aux dérivées partielles non linéaires.* Acta Math. 88 (1952) 141–225. doi:10.1007/BF02392131. No arXiv version.
-14. Y. Choquet-Bruhat. *Beginnings of the Cauchy problem.* arXiv:1410.3490 (2014).
-15. Y. Choquet-Bruhat. *General Relativity and the Einstein Equations.* Oxford Mathematical Monographs, Oxford University Press, 2009.
-16. A. Vergara Gil. *The Choquet–Bruhat–Geroch Theorem.* Third account of the series, 2026.
-17. A. Vergara Gil. *Modified Theories of Gravity, Formalised.* Fourth account of the series, 2026.
+1. R. M. Wald. *General Relativity.* University of Chicago Press, 1984.
+2. C. W. Misner, K. S. Thorne, J. A. Wheeler. *Gravitation.* Freeman, 1973.
+3. Y. Choquet-Bruhat, R. Geroch. *Global aspects of the Cauchy problem in general relativity.* Comm. Math. Phys. 14 (1969) 329–335.
+4. Y. Choquet-Bruhat. *Théorème d'existence pour certains systèmes d'équations aux dérivées partielles non linéaires.* Acta Math. 88 (1952) 141–225. doi:10.1007/BF02392131. No arXiv version.
+5. Y. Choquet-Bruhat. *Beginnings of the Cauchy problem.* arXiv:1410.3490 (2014).
+6. Y. Choquet-Bruhat. *General Relativity and the Einstein Equations.* Oxford Mathematical Monographs, Oxford University Press, 2009.
+7. J. Tooby-Smith. *HepLean.* arXiv:2405.08863.
+8. QIQT. *An audited human–AI loop: a conditional derivation of the Einstein field equations.* Zenodo 20837810.
+9. `TataSatyaPratheek/mathematical-physics-lean`. https://github.com/TataSatyaPratheek/mathematical-physics-lean
+10. `anthropics/formal-math`, `anthropics/fermats-last-theorem`, `openai/ten-proofs`, `openai/math`.
+11. A. Vergara Gil. *The Initial-Value Problem for the Einstein Equations.* Second account of the series, 2026.
+12. A. Vergara Gil. *The Choquet–Bruhat–Geroch Theorem.* Third account of the series, 2026.
+13. A. Vergara Gil. *Modified Theories of Gravity, Formalised.* Fourth account of the series, 2026.

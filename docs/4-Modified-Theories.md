@@ -69,18 +69,19 @@ statements about it:
 | V2 PPN limit | The post-Newtonian parameters $\gamma,\beta,\alpha_i,\zeta_i$ and their comparison with Solar-System bounds |
 | V3 Stability | Degrees of freedom counted, ghosts and gradient instabilities excluded or exhibited |
 | V4 Cosmology | Background equations and linear perturbations, with the expansion history recovered |
-| V5 Filter | Gravitational-wave speed consistent with GW170817, $\lvert c_{gw}-c\rvert/c<10^{-15}$, where the theory predicts a speed |
+| V5 Filter | Gravitational-wave speed consistent with GW170817 [7], $\lvert c_{gw}-c\rvert/c<10^{-15}$, where the theory predicts a speed |
 
 V1–V4 are the promotion test; V5 is a filter that a viable theory must pass.
-A theory that fails V1 remains a *shadow*; one that passes V1 but not V2–V4 is
-*partial*.
+The four criteria are the ones used in the reviews [5,6], made into statements
+about a formalisation rather than about a theory. A theory that fails V1 remains
+a *shadow*; one that passes V1 but not V2–V4 is *partial*.
 
 ## 3. What is already formalised
 
-The series records sixteen alternatives, at the depth each admits.  The
+The series records sixteen alternatives, at the depth each admits. The
 paragraphs below are the record of what is already there, and they are the
-starting point for the promotion test of Section 2.
-Several are taken to their field equations, not merely named:
+starting point for the promotion test of Section 2. Several are taken to their
+field equations, not merely named:
 
 * **Einstein–Cartan.** An affine connection with torsion, metric compatibility,
   the contorsion tensor, and the algebraic inversion of Cartan's spin–torsion
@@ -119,7 +120,7 @@ Several are taken to their field equations, not merely named:
   with $S=-6\Box\phi/\phi^3$ and the Einstein–Fokker equivalence.
 * **Galileon and Ostrogradsky.** The one-dimensional total-derivative and shift
   structure; the degenerate velocity Hessian and the Hamiltonian unbounded
-  below, contrasted with a positive-definite kinetic term.
+  below [16], contrasted with a positive-definite kinetic term.
 
 The depth is uneven, and the per-theory entries of Section 4 say what each one
 carries. Einstein–Cartan, teleparallel,
@@ -146,16 +147,16 @@ identity does the job for several of them at once. The families are:
 | Phenomenological and effective | MOND/AQUAL, Galileon/Ostrogradsky, PPN | a modified force law or a scalar sector whose stability is decided by the degree-of-freedom analysis |
 
 Each entry below states what is formalised now, what promotion needs, and the
-current verdict under the standard of Section 2.
-
-Each entry states what is formalised now, what promotion needs, and the current
-verdict under Section 2.
+current verdict under the standard of Section 2. Within a family the entries
+share their machinery, so the work done for one of them is not wasted on the
+others.
 
 ### 4.1 MOND
 
-**Now.** The deep-MOND relation, the flat-rotation law and the acceleration
+**Now.** The deep-MOND relation [1], the flat-rotation law and the acceleration
 scale. The AQUAL action density
-$-(a_0^2/8\pi G)F(|\nabla\phi|^2/a_0^2)-\rho\phi$ and the field equation
+$-(a_0^2/8\pi G)F(|\nabla\phi|^2/a_0^2)-\rho\phi$ of the AQUAL formulation [2]
+and the field equation
 $\nabla·[\mu(|\nabla\phi|/a_0)\nabla\phi]=4\pi G\rho$ are stated, with the
 interpolating function $\mu(x)=x/\sqrt{1+x^2}$ and the Poisson limit at
 $\mu=1$. The weak-field limits $\mu(x)/x\to1$ as $x\to0$ and $\mu(x)\le x$ for
@@ -167,41 +168,22 @@ variational theory on a compact interval, including the nonlinear free function,
 is now proved from smoothness of the data rather than an abstract parametric
 regularity hypothesis.
 
-**Verdict.** V1 stated, with the Euler-Lagrange residual assembled, its two
-partial derivatives computed, and stationarity proved equivalent to the field
-equation in a one-dimensional model: the field equation makes the first-variation
-integral vanish for every endpoint-vanishing test function, and conversely a
-`C^3` field whose first variation vanishes for all such test functions satisfies
-the field equation (the fundamental lemma). A
-finite-graph version computes the first
-variation, proves summation by parts, and derives the discrete Euler-Lagrange
-equation from stationarity, and the exact quadratic profile on a three-site path
-reproduces the Poisson solution. On an interval, integration by parts converts
-the first-variation integral into the residual integral when the test function
-vanishes at both endpoints; in the Poisson limit the action is differentiable at
-zero with derivative the first-variation integral, and the fundamental lemma for
-continuous residuals is proved. The exact quadratic profile satisfies the
-discrete equation at every interior site of an arbitrary path and converges to
-the continuum Poisson solution under grid refinement. The nonlinear density has
-the same chain rule for an arbitrary free function, and the nonlinear action is
-differentiable under the interval integral whenever the free function is `C^2`,
-its derivative is continuous, and the fields and their first derivatives are
-`C^1`; the parametric `C^1` hypothesis is derived from these assumptions, not
-imposed separately. The discrete residual of a sampled profile is the negative
-second difference over $4\pi G$ plus the source; the symmetric second difference
-tends to the second derivative for `C^2` profiles, so the normalized residual
-converges at fixed sampled sites, and the same Taylor argument with a moving
-centre gives the limit at varying sites without any relation between site
-convergence and spacing. The whole-line action is differentiated without compact
-support, under the standard domination data: integrability at zero, measurability,
-and an integrable bound for the parameter derivative on a neighbourhood of zero.
-The best developed of the three.
+**Verdict.** V1 stated: the residual of the AQUAL action is assembled, its two
+partial derivatives are computed, and stationarity is proved equivalent to the
+field equation in one dimension — the first variation vanishes for every
+endpoint-vanishing test function, and conversely a $C^3$ field with that property
+satisfies the field equation. A discrete version on a finite graph, an interval
+version with integration by parts, and the whole-line action differentiated
+without compact support are proved as well, and the exact quadratic profile
+reproduces the Poisson solution on a path. The three-dimensional action is not
+varied, so the route stops at one-dimensional models. Of the three entries in
+this family, it is the most developed.
 
 **PPN and degrees of freedom.** See §4.16–4.17.
 
 ### 4.2 MOG / STVG
 
-**Now.** The Yukawa-like enhancement
+**Now.** The Yukawa-like enhancement of the Moffat theory [4]
 $\Phi=-(GM/r)[1+\alpha(1-e^{-\mu r})]$ and the bounded-enhancement statement.
 The gravitational sector of the STVG action — Einstein term, Proca mass term
 and scalar potential — and the Proca field equation are also stated.
@@ -216,15 +198,16 @@ cosmology absent, so partial.
 
 ### 4.3 TeVeS
 
-**Now.** The disformal physical metric with explicit inverse; the physical
+**Now.** The disformal physical metric of Bekenstein's TeVeS [3] with explicit inverse; the physical
 metric is shown to stay Lorentzian for every scalar, and its spatial part is a
 conformal rescaling. The action density with the aether-projected scalar
 kinetic term, and the scalar and Einstein field equations, are stated.
 
 **Needs.** The full TeVeS action (metric, scalar, unit vector), the scalar and
 vector field equations, the lensing prediction, and the cosmological
-perturbation spectrum. The known constraints (GW speed, cluster lensing, CMB)
-should then be checked rather than asserted.
+perturbation spectrum. The known constraints — GW speed [7], cluster lensing
+[15], the cosmic microwave background [8] — should then be checked rather than
+asserted.
 
 **Verdict.** V1 stated: the geometric core and the action now exist; the
 derivation and the PPN limit do not.
@@ -408,24 +391,20 @@ MOND itself has no PPN parameters. AQUAL is a non-relativistic potential
 theory; any $\gamma$ or $\beta$ attributed to MOND belongs to a relativistic
 completion such as TeVeS or a newer construction, not to the AQUAL action.
 
-**Formalised here.** The PPN language itself is machine-checked in
-`Gravitation.PPNParameters`: the ten parameters (`PPNParameters`), the
-general-relativistic point (`grParameters`), the leading metric components
-`ppnG00`/`ppnGij` with their GR reductions, the Newtonian-limit slopes
-`hasDerivAt_ppnG00` ($d g_{00}/dU=2$) and `hasDerivAt_ppnGij`
-($d g_{ij}/dU=2\gamma\delta_{ij}$) at $U=0$, and the Solar-System observables
-`lightDeflectionFactor`, `perihelionPrecessionFactor` and `nordtvedtParameter`
-with their GR values $1$, $1$, $0$. The Brans–Dicke parameter
-`bransDickeGamma` and its Cassini bound are stated, and the TeVeS values
-`tevesParameters` ($\gamma=\beta=1$, $\xi=\zeta_i=0$, preferred-frame
-$\alpha_1,\alpha_2$ as data) give `lightDeflectionFactor_teves` $=1$,
-`perihelionPrecessionFactor_teves` $=1$ and `nordtvedtParameter_teves`
-$=-\alpha_1+\tfrac23\alpha_2$. The MOG values `mogParameters` keep $\gamma$ as
-data ($\beta=1$, preferred-frame and conservation parameters zero), with
-`lightDeflectionFactor_mog` $=(1+\gamma)/2$ giving $1$ for the Moffat–Toth
-treatment and $2/3$ for Deng–Xie–Huang. What remains open is the derivation of each
-theory's parameters and the comparison with the Solar-System bounds; the
-framework in which that comparison is to be made is now fixed.
+**Formalised here.** The PPN language itself is machine-checked: the ten
+parameters, the general-relativistic point, the leading metric components with
+their GR reductions, the Newtonian-limit slopes $dg_{00}/dU=2$ and
+$dg_{ij}/dU=2\gamma\delta_{ij}$ at $U=0$, and the Solar-System observables —
+light deflection, perihelion precession and the Nordtvedt parameter — with their
+GR values $1$, $1$ and $0$. The Brans–Dicke parameter $\gamma$ and its Cassini
+bound are stated. For TeVeS [9,10] the parameters $\gamma=\beta=1$, $\xi=\zeta_i=0$,
+with the preferred-frame parameters as data, give light deflection $1$,
+perihelion precession $1$ and Nordtvedt $-\alpha_1+\tfrac23\alpha_2$. For MOG,
+$\gamma$ is kept as data, so light deflection is $(1+\gamma)/2$: it is $1$ in
+the Moffat–Toth treatment [11] and $2/3$ in Deng–Xie–Huang [12]. What remains
+open is the derivation of each theory's parameters and their comparison with the
+Solar-System bounds; the framework in which that comparison is to be made is now
+fixed.
 
 ### 4.17 Degrees of freedom and ghosts
 
@@ -433,7 +412,7 @@ framework in which that comparison is to be made is now fixed.
 | --- | --- | --- | --- | --- | --- |
 | General relativity | 2 | — | — | 2 | — |
 | STVG | 2 | 3 (massive Proca) | 1 for $G$, plus 1 if the vector mass $\mu$ is dynamical | 6 (7) | Proca sector ghost-free; the scalar needs a positive kinetic term and a bounded potential; no nonlinear Hamiltonian analysis is available |
-| TeVeS | 2 | 3 (constrained unit timelike) | 1 | 6 | claimed ghost-free in the Hamiltonian analysis of Skordis–Złośnik; other analyses report a linear instability of the Schwarzschild–TeVeS solution, caustic formation in the vector field, and superluminal scalar modes for some parameter choices |
+| TeVeS | 2 | 3 (constrained unit timelike) | 1 | 6 | claimed ghost-free in the Hamiltonian analysis of Skordis–Złośnik [8]; other analyses report a linear instability of the Schwarzschild–TeVeS solution [14], caustic formation in the vector field [15], and superluminal scalar modes for some parameter choices [13] |
 
 The counts are field-content counts, and the formalised Dirac formula
 reproduces them once the constraint classification is supplied: a constrained
@@ -486,17 +465,17 @@ phenomenological statement, not as a full field theory in this development.
 
 | Theory | V1 action/field eq | V2 PPN | V3 DOF/stability | Verdict |
 | --- | --- | --- | --- | --- |
-| MOND (AQUAL) | action density, residual and the 1D and whole-line action-to-field-equation route proved (`AqualVariation`) | weak-field limits `mu(x)/x -> 1` and `mu <= x`; PPN framework stated | — | demoted: structural, with the most complete action route (1D models) |
-| MOG / STVG | action density, Proca equation and modified Einstein equation stated (`MogFieldTheory`) | literature values collected | Dirac count; smeared Proca and unit-vector brackets | demoted: structural |
-| TeVeS | action density, scalar equation and modified Einstein equation stated (`TeVeSFieldTheory`) | literature values collected | Dirac count | demoted: structural |
+| MOND (AQUAL) | action density, residual and the one-dimensional and whole-line action-to-field-equation route proved | weak-field limits $\mu(x)/x\to1$ and $\mu\le x$; PPN framework stated | — | demoted: structural, with the most complete action route (1D models) |
+| MOG / STVG | action density, Proca equation and modified Einstein equation stated | literature values collected | Dirac count; smeared Proca and unit-vector brackets | demoted: structural |
+| TeVeS | action density, scalar equation and modified Einstein equation stated | literature values collected | Dirac count | demoted: structural |
 | Brans–Dicke, f(R), chameleon, Einstein–Aether, massive gravity, Kaluza–Klein, Lovelock, Einstein–Cartan, teleparallel, Nordström, Galileon | stated in the first account | — | — | demoted: not promoted here |
 
 No alternative is promoted to a full field theory in this development. The
 formalised core on which a promotion would build is the AQUAL action route
-(one-dimensional and whole-line), the PPN language (`PPNParameters`), the Dirac
-degree-of-freedom count with the smeared Proca and unit-vector brackets
-(`DiracCounting`), and the FLRW linear-perturbation layer (`Perturbation`),
-whose Bardeen-form field equations and master equation are proved, together
+(one-dimensional and whole-line), the PPN language, the Dirac degree-of-freedom
+count with the smeared Proca and unit-vector brackets, and the FLRW
+linear-perturbation layer, whose Bardeen-form field equations and master
+equation are proved, together
 with its dust reduction. The
 per-theory derivations (STVG and TeVeS from their actions, the PPN parameters
 of each theory, the continuum brackets) remain open.
@@ -510,30 +489,20 @@ of each theory, the continuum brackets) remain open.
    or vector sectors. The literature audit of §4.17 is the starting point; a
    Dirac or Hamiltonian analysis is new work.
 4. Add V4 for the theories that survive V2 and V3.
-5. Apply V5 as a filter and record the verdicts in Section 4 of this account, demoting prose that no longer matches.
+5. Apply V5 as a filter and record the verdicts in Section 4 of this account,
+   demoting prose that no longer matches.
+
+These five steps are items T15–T19 of the task list, which run independently of
+the existence-theory items.
 
 ## 7. What is not claimed
 
 - No alternative is a full field theory in this development today.
-- The Euler-Lagrange residual of the AQUAL action is assembled, its two partial
-  derivatives are computed, and stationarity is proved to be the MOND equation
-  in a one-dimensional model. A finite-graph version computes the first
-  variation, proves summation by parts, shows that stationarity under
-  boundary-vanishing variations is the discrete Euler-Lagrange equation, and
-  reproduces the Poisson solution with the exact quadratic profile on a
-  three-site path. On an interval, integration by parts converts the
-  first-variation integral to the residual integral; in the Poisson limit the
-  action is differentiated under the integral, the fundamental lemma for
-  continuous residuals is proved, and the quadratic profile on a general path
-  converges to the continuum solution. The nonlinear interval variation derives
-  its parametric `C^1` regularity from smoothness of the free function, its
-  derivative, and the fields; the free-function corollary with nonvanishing field
-  derivative is complemented by a global-derivative version. The sampled residual
-  bridge is unconditional at both fixed and varying sites, the latter by Taylor's
-  theorem at each moving centre. The whole-line action is differentiated without
-  compact support, assuming the standard domination data for the parameter
-  derivative. The STVG and TeVeS equations are stated, not derived from their
-  actions.
+- The Euler–Lagrange residual of the AQUAL action is assembled, and stationarity
+  is proved equivalent to the MOND equation in one-dimensional models: on a finite
+  graph, on an interval by integration by parts, and on the whole line without
+  compact support. The three-dimensional action is not varied, and the STVG and
+  TeVeS field equations are stated, not derived from their actions.
 - The PPN values of §4.16 are collected from the literature. The
   degree-of-freedom counts of §4.17 are reproduced by the formalised Dirac
   formula for the stated field content; the Proca and unit-vector brackets are
@@ -544,24 +513,24 @@ of each theory, the continuum brackets) remain open.
   not re-derived.
 - No claim that a theory failing V1 is physically wrong; only that it is not
   formalised as a field theory here.
-- No quantum-gravity embedding. The structural correspondences in
-  `QUANTUM-GRAVITY-MAPPING.md` are classification, not derivation.
+- No quantum-gravity embedding. The structural correspondences recorded in the
+  repository's quantum-gravity mapping note are classification, not derivation.
 
 ## 8. Relation to the other accounts
 
-The four accounts divide the subject by question, not by topic. The first asks
+The four accounts divide the subject by question, not by topic. The first [17] asks
 whether a given line element solves its field equations, and answers it for the
-standard spacetimes. The second asks what initial data must satisfy and which
+standard spacetimes. The second [18] asks what initial data must satisfy and which
 developments exist, and answers it for the linear model and for the isotropic,
-anisotropic and time-symmetric families. The third states the
+anisotropic and time-symmetric families. The third [19] states the
 Choquet–Bruhat–Geroch theorem and records, layer by layer, how far the
 development reaches towards it. This account asks a different question again:
 not whether a theory is true, but what would have to be proved for it to be
 counted as formalised, and how much of that is already done.
 
 The boundary with the first account is the record of results: Section 3 is that
-record, so the two accounts do not compete. The boundary with the PPN layer is
-`PPNParameters`, which both use. Nothing here bears on the existence theory of
+record, so the two accounts do not compete. The boundary with the PPN layer is the
+parameter dictionary, which both use. Nothing here bears on the existence theory of
 the second and third accounts; a modified theory would need its own Cauchy
 problem, and none is attempted.
 
@@ -587,6 +556,7 @@ promoted statement is fully proved like the rest, with no axiom of its own.
 13. C. Skordis, T. Złośnik. *Can TeVeS be a viable theory of gravity?* arXiv:1402.4696.
 14. M. D. Seifert. *Stability of spherically symmetric spacetimes in metric $f(R)$ gravity and TeVeS.* Phys. Rev. D 76 (2007) 064002. arXiv:gr-qc/0703060.
 15. C. R. Contaldi, T. Wiseman, B. Withers. *TeVeS gets caught on caustics.* Phys. Rev. D 78 (2008) 044034. arXiv:0802.1215.
-16. A. Vergara Gil. *The Einstein Field Equations, Formalised.* First account of the series, 2026.
-17. A. Vergara Gil. *The Initial-Value Problem for the Einstein Equations.* Second account of the series, 2026.
-18. A. Vergara Gil. *The Choquet–Bruhat–Geroch Theorem.* Third account of the series, 2026.
+16. M. Ostrogradsky. *Mémoires sur les équations différentielles, relatives au problème des isopérimètres.* Mem. Acad. St. Petersbourg 6 (1850) 385.
+17. A. Vergara Gil. *The Einstein Field Equations, Formalised.* First account of the series, 2026.
+18. A. Vergara Gil. *The Initial-Value Problem for the Einstein Equations.* Second account of the series, 2026.
+19. A. Vergara Gil. *The Choquet–Bruhat–Geroch Theorem.* Third account of the series, 2026.

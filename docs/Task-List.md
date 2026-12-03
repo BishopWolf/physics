@@ -1,0 +1,90 @@
+# Everything Not Yet Achieved
+
+*The open items of the series*
+
+**Alex Vergara Gil**
+
+3 December 2026
+
+> **What this is.** The four accounts state what is established and, just as
+> carefully, what is not. This list turns the second half into work items: one
+> per gap, numbered, each with the statement that would close it and a pointer to
+> the partial work that already exists. Nothing here is a theorem, and no item is
+> claimed to be close.
+
+---
+
+## 1. How an item closes
+
+An item closes when its *closing statement* — a mathematical statement, not a
+programme — is proved from its hypotheses. A scope recorded in the third account
+is not a closure: that account says, for each layer, how far the present
+framework reaches, and reaching a scope is not reaching the layer.
+
+The items are ordered by dependency. Several can be worked on in parallel; none
+of them depends on an item that appears after it in its own group.
+
+## 2. The theorem and its layers
+
+The numbering of the layers is the third account's (Section 3); the milestones
+that populate them are its Section 4. The closing statement of each item is the
+acceptance criterion of the corresponding row of that table.
+
+| Id | Missing | Closing statement | Partial work |
+| --- | --- | --- | --- |
+| T1 | Manifold Lorentzian geometry (C1) | A Lorentzian metric on a smooth manifold, its Levi-Civita connection and curvature; chronological and causal relations; a Cauchy surface and global hyperbolicity as predicates on manifolds; isometry of spacetimes; every chart of a globally hyperbolic spacetime induces a coordinate spacetime with a Cauchy surface | Coordinate and global-coordinate geometry (M1): Christoffel, Riemann, Ricci, scalar and Einstein tensors, causal classification, covariant derivatives, a coordinate Cauchy surface, Minkowski global hyperbolicity, invariance under isometric coordinate changes |
+| T2 | Analysis on the slice (C2) | $H^s(\Sigma)$ on a manifold with a chart-invariant norm, trace and embedding theorems for $s>5/2$, and a constraint operator whose solvability is an explicit hypothesis | One-dimensional and box Sobolev theory, derived spatial curvature and momentum derivative, Brill–Lindquist and Schwarzschild–de Sitter slices, flat FLRW data (M2) |
+| T3 | Reduced local existence (C3) | The wave-gauge reduction of the full Einstein equations, and local existence with same-gauge uniqueness for the resulting quasilinear symmetric hyperbolic system at $H^s$, $s>5/2$, from arbitrary smooth constraint data on a ball | Linearized box existence with arbitrary smooth profiles and superpositions; the nonlinear isotropic family at every spatial curvature, with same-gauge uniqueness (M3) |
+| T4 | Gauge recovery and constraint propagation (C4) | A reduced solution satisfies the wave gauge and the full field equations, and the constraints propagate, at the regularity of T3 and with no symmetry assumption | Linearized gauge recovery; full recovery for isotropic data at every curvature from the reduced evolution equation; the Bianchi constraint split (M4) |
+| T5 | Patching and maximality (C5) | Amalgamation of developments along isometric boundaries in four-dimensional Lorentzian signature, and a maximal development unique up to isometry | An abstract ordered-development model with maximal existence and amalgamation uniqueness, its interval instance, and the Eddington–Finkelstein–Schwarzschild exterior overlap (M5) |
+| T6 | The composition (C6) | The Choquet–Bruhat–Geroch theorem with exactly the results of T1–T5 as hypotheses | Nothing: only the statement of the theorem and the interfaces between layers |
+
+T6 cannot be attempted before T1–T5 have closed, and the third account says so:
+until then the honest form is the conditional statement over hypotheses.
+
+## 3. Physics left open inside the accounts
+
+| Id | Missing | Closing statement | Where the partial work is |
+| --- | --- | --- | --- |
+| T7 | An inhomogeneous development | A development of the conformally flat planar data, whose spatial geometry is neither flat nor homogeneous; the simplest case of T3 that is not homogeneous | The slice itself: its curvature, vanishing scalar curvature and constraint data are established, and the numerical pass checks them (account 2, Section 5) |
+| T8 | Field equations of the interior sphere | The Einstein tensor of the constant-density interior proved from the metric, with the pressure profile derived rather than matched | The junction to the exterior is proved; the tensor is reproduced numerically to $8.9\times10^{-8}$ but not derived (account 1, Section 5) |
+| T9 | General constraint solving | A solution of the Hamiltonian and momentum constraints on an arbitrary compact three-manifold, or an interface that packages one | The conformal split and the Sobolev interface are set out in *The Einstein Constraint Equations on Compact Three-Manifolds*; the constraints themselves are checked on explicit data only |
+| T10 | The linearized reduction | A derivation of the linearized Einstein equations from a gauge choice at manifold level | The wave-gauge form and a transverse–traceless plane-wave instance are recorded as an interface (account 2, Section 4) |
+| T11 | Global geodesics | Existence beyond a neighbourhood, and a maximal interval of definition | Local existence and uniqueness on a coordinate domain (account 2, Section 3) |
+| T12 | Multi-chart gluing | An arbitrary atlas with compatible transitions, instead of the single exterior overlap | The Eddington–Finkelstein and Schwarzschild charts and their overlap, with a metric pullback identity (accounts 1 and 3) |
+| T13 | Covariant differentiation in general | A covariant derivative constructed for an arbitrary metric, so that the contracted Bianchi identity is no longer a hypothesis | The identity is proved for the frame Einstein space used in the Schwarzschild–de Sitter analysis (account 1, Section 7) |
+| T14 | Time evolution in the numerical pass | A check of a development as a function of time, not only of its data at one slice | The Kasner flow is the only development checked in time; the planar slice is checked at $t=0$ alone (account 2, Section 6) |
+
+T7 is the item most likely to be confused with T3. It is a special case, and it
+is the honest next target: it removes homogeneity without requiring the general
+constraint problem of T9.
+
+## 4. The modified theories
+
+The standard is V1–V5 (account 4, Section 2) and the verdicts are in its Section
+5. Every theory in the series is demoted today, and the items below are what a
+promotion would require.
+
+| Id | Missing | Closing statement |
+| --- | --- | --- |
+| T15 | Field equations from actions | The STVG and TeVeS field equations derived from their actions, with the vector and scalar stress in the Einstein equation |
+| T16 | Post-Newtonian limits | V2 for every theory that passes V1, computed through the formalised PPN dictionary rather than quoted |
+| T17 | Stability | V3 with a continuum bracket: degrees of freedom counted and ghosts or gradient instabilities excluded or exhibited, beyond the finite models |
+| T18 | Cosmology | V4 for the theories that survive T16 and T17: background equations and linear perturbations |
+| T19 | The filter | V5 applied to the survivors, and the verdicts of account 4 rewritten to match |
+
+T15–T19 use none of T1–T14 and can proceed in parallel with them.
+
+## 5. Order
+
+1. **T3 at smooth data in a fixed gauge** (the third account's nearest target):
+   the first layer whose statement is meaningful without any of the later ones.
+2. **T7** immediately after, as the first inhomogeneous instance of T3.
+3. **T1 and T2** in parallel with the above; T4 and T5 need them, and T2 is
+   where T9 lives.
+4. **T8, T10, T11, T12, T13, T14** as they become relevant to the layer being
+   built; none of them blocks T3.
+5. **T15–T19** independently of all of the above.
+
+No ordering makes the theorem nearer than it is. The list exists so that the
+distance is a set of statements rather than a sentence.

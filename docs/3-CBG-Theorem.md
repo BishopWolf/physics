@@ -61,21 +61,19 @@ The local existence and uniqueness half is Choquet-Bruhat's theorem [4],
 developed in her book [8] and recounted in the arXiv historical account [9]; the
 maximal-development and uniqueness half is the Choquet–Bruhat–Geroch paper
 [1], with a Zorn-free construction by Sbierski [2]. Survey treatments are
-Rendall [3] and Chru\'sciel [7]. The two founding papers [1,4] predate arXiv and
+Rendall [3], Chruściel [7] and Wald [5]. The two founding papers [1,4] predate arXiv and
 have no arXiv version.
 
-At the regularity used in practice the statement reads as follows.
+At the regularity used in practice the same statement reads as follows.
 
-The Choquet–Bruhat–Geroch theorem is the statement that the initial value
-problem for the Einstein equations has a solution and that the solution is as
-large as possible. Concretely: let $\Sigma$ be a connected orientable
-3-manifold, let $(h,K)$ be initial data on $\Sigma$ satisfying the Hamiltonian
-and momentum constraints, with $h$ complete and of Sobolev regularity
-$H^s_{\mathrm{loc}}(\Sigma)$, $s>5/2$. Then there is a globally hyperbolic
-spacetime $(M,g)$ with an embedding $\iota:\Sigma\to M$ whose induced first and
-second fundamental forms are $(h,K)$ and whose metric satisfies the Einstein
-equations; among all such developments there is one that is maximal under
-isometric embedding, and it is unique up to isometry.
+> **Theorem (Choquet–Bruhat–Geroch, $H^s$ form).** Let $\Sigma$ be a connected
+> orientable three-manifold and $(h,K)$ initial data on $\Sigma$ satisfying the
+> Hamiltonian and momentum constraints, with $h$ complete and of Sobolev
+> regularity $H^s_{\mathrm{loc}}(\Sigma)$, $s>5/2$. Then there is a globally
+> hyperbolic spacetime $(M,g)$ with an embedding $\iota:\Sigma\to M$ whose
+> induced first and second fundamental forms are $(h,K)$ and whose metric
+> satisfies the Einstein equations; among all such developments there is one
+> that is maximal under isometric embedding, and it is unique up to isometry.
 
 No part of that statement is established today. The development proves
 curvature identities, explicit solutions and model equations, but it has
@@ -161,26 +159,15 @@ layers, which parts of the programme are done.
 | M5 | Maximal development | **Done at abstract and 1D open-domain scope**: maximal existence and amalgamation uniqueness for an ordered development system, isometry invariance of causal structure and of the induced slice metric, agreement of developments along isometric overlaps, and isometry invariance of the development relation; geometric 4D Lorentzian patching remains outside |
 | M6 | Cross-checks against explicit solutions | **Done at explicit coordinate and $t=0$ slice scope**: Schwarzschild, Schwarzschild–de Sitter, Kerr and FLRW satisfy the 4D field equations and agree with their initial slices |
 
-M0 is complete for the linear constant-coefficient wave model; it is a model
-result, not an Einstein theorem. M0.5 is a coordinate-level interface for the
-linearized wave-gauge equations, not a proof of the manifold-level reduction.
-M1 is complete at coordinate scope: coordinate Christoffel, Riemann,
-Ricci, scalar and Einstein tensors, timelike/null/spacelike classification,
-covariant derivatives, torsion-freeness, metric compatibility, a coordinate
-Cauchy surface, Minkowski global hyperbolicity, the general second and
-contracted Bianchi identities, and the invariance of causal structure,
-global hyperbolicity and the induced slice metric under isometric coordinate
-changes. The Eddington–Finkelstein chart is a concrete instance with direct
-Ricci flatness, including at the horizon. Isometric coordinate transitions are
-checked, including compatibility of induced initial data and the
-Eddington–Finkelstein–Schwarzschild exterior overlap; arbitrary multi-chart
-gluing remains open. M2 is complete
-at 1D/3D-box Sobolev and curved-slice scope, but general elliptic constraint
-solving on arbitrary 3-manifolds is open. M3 and M4 are complete at
-linearized-box and nonlinear-FLRW scope; the non-symmetric nonlinear 4D
-$H^s$ problem is open. M5 is complete at abstract and 1D open-domain
-scope, while geometric Lorentzian patching remains open. M6 is complete at
-explicit coordinate and $t=0$ slice scope.
+Read as a whole, the table says that the theorem is reached nowhere and that
+every layer is reached somewhere. The two milestones whose scope is more than a
+model are M1 and M6: coordinate geometry, and the exact solutions as slices of
+their own developments. M3 and M4 stop at the linearized box and at the
+isotropic family; M0 and M2 stop at a linear model and at box Sobolev theory;
+M0.5 is an interface. Each of these is the part of its layer that the present
+framework can express, and a scope is never a proof of the layer. The gaps that
+remain are collected, numbered and given their closing statements, in the task
+list that accompanies the series.
 
 ## 5. Ordering
 
@@ -239,7 +226,8 @@ reduced solution is known.
 - No geometric patching of developments, and no maximality theorem beyond the
   abstract ordered-development model.
 - The layers recorded as done are done at the scopes stated in the tables; a
-  scope is not a proof of the layer.
+  scope is not a proof of the layer. Each open layer is one numbered item of the
+  task list, with the statement that would close it.
 
 ## 8. Reproducibility
 
@@ -251,7 +239,8 @@ pass reported in the first two accounts is a cross-check of the closed forms; it
 is not evidence for any layer of the theorem.
 
 This account contains no proof of its own: it states the theorem, records the
-layers, and cites the two other accounts for the instances that populate them.
+layers, and cites the first account [6] and the second for the instances that populate
+them, and shares only its tensor machinery with the fourth [10].
 
 ## References
 
@@ -264,5 +253,4 @@ layers, and cites the two other accounts for the instances that populate them.
 7. P. T. Chruściel. *Cauchy problems for the Einstein equations: an introduction.* Lecture notes, 2018. https://homepage.univie.ac.at/piotr.chrusciel/teaching/Cauchy/Roscoff.pdf
 8. Y. Choquet-Bruhat. *General Relativity and the Einstein Equations.* Oxford Mathematical Monographs, Oxford University Press, 2009.
 9. Y. Choquet-Bruhat. *Beginnings of the Cauchy problem.* arXiv:1410.3490 (2014).
-10. A. Vergara Gil. *The Choquet–Bruhat–Geroch Theorem.* Third account of the series, 2026.
-11. A. Vergara Gil. *Modified Theories of Gravity, Formalised.* Fourth account of the series, 2026.
+10. A. Vergara Gil. *Modified Theories of Gravity, Formalised.* Fourth account of the series, 2026.

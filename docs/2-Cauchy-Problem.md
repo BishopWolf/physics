@@ -57,7 +57,7 @@ wave equation · energy method · formal verification
 
 ## 1. The goal
 
-The first account answers questions of the form: *given this metric, what is
+The first account [3] answers questions of the form: *given this metric, what is
 its curvature, and does it solve this field equation?* That is solution theory.
 It is not existence theory. The statement that *arbitrary* constraint-satisfying
 initial data have a development is a theorem of quasilinear hyperbolic PDE
@@ -86,7 +86,7 @@ quasilinear PDE theorem, and this account never presents them as one.
 
 ## 2. Initial data and the constraint equations
 
-In the ADM 3+1 decomposition, a spacetime is foliated by spacelike slices
+In the ADM 3+1 decomposition [2], a spacetime is foliated by spacelike slices
 $\Sigma_t$. On a slice $\Sigma$, the initial data consist of a Riemannian
 3-metric $h_{ij}$, a symmetric extrinsic curvature $K_{ij}$, and the
 3-dimensional scalar curvature ${}^{3}R$ determined by $h$. The vacuum
@@ -117,11 +117,9 @@ For a flat expanding family of slices, $a(t)=1+Ht+t^2$, the slices carry
 ${}^{3}R=0$ and $K_{ij}=-aa'\delta_{ij}$, so $\operatorname{tr}K=-3a'/a$ and
 the Hamiltonian value is purely kinetic, $(\operatorname{tr}K)^2-K_{ij}K^{ij}
 =6(a'/a)^2$; the momentum constraint vanishes because the data are spatially
-constant. An independent numerical evaluation of the extrinsic curvature of
-these slices recovers the extrinsic curvature, its trace and the Hamiltonian
-value to $1.3\times10^{-7}$, the level of discretisation noise, so the
-constraint data used in the development are not merely assumed consistent but
-checked against the closed forms.
+constant. The independent pass of the first account evaluates the extrinsic curvature of
+these slices, so the data used in the development are checked against closed
+forms rather than assumed consistent; the numbers are collected in Section 6.
 
 The flat case is not special. For a spatially curved slicing the spatial metric
 is $h_{ij}=(a\psi)^2\delta_{ij}$ in isotropic coordinates, and the extrinsic
@@ -136,15 +134,14 @@ the Christoffel symbols of $(a\psi)^2\delta_{ij}$ gives a Ricci tensor equal to
 $(2k/s^2)\delta_{ij}$ with $s=1+k|x|^2/4$, hence ${}^{3}R=6k/a^2$ on the slice.
 With the data condition $3((a')^2+k)=\Lambda a^2$ the Hamiltonian constraint
 therefore takes the value $2\Lambda$, which is exactly the condition used to
-set up the development. The numerical pass confirms the extrinsic curvature,
-its trace, the kinetic combination and the curvature term on the curved slicing
-$k=0.3$ to $9.4\times10^{-7}$, tying the curvature term to the computed
-Einstein tensor through $2G_{tt}={}^{3}R+(\operatorname{tr}K)^2-K_{ij}K^{ij}$.
-So both constraints are controlled for curved expanding data as well, not only
-for the flat family.
+set up the development. The same pass confirms these quantities on the curved slicing and ties the
+curvature term to the computed Einstein tensor through
+$2G_{tt}={}^{3}R+(\operatorname{tr}K)^2-K_{ij}K^{ij}$, so both constraints are
+controlled for curved expanding data as well, not only for the flat family; the
+numbers are collected in Section 6.
 
 The development checks these equations once $h$, $K$, ${}^{3}R$ and the
-derivative of $K$ are supplied. A coordinate layer computes the spatial Riemann
+derivative of $K$ are supplied. A coordinate construction computes the spatial Riemann
 tensor from a metric field and the derivative of $K$ from the extrinsic
 curvature field, and rebuilds the Minkowski data end to end. A nonconstant
 warped metric,
@@ -267,9 +264,10 @@ linearized Einstein equations from a gauge choice remains open.
 
 The wave model of the previous section is linear with constant coefficients.
 The first nonlinear instance of the full chain—data, reduced equation, gauge
-recovery, full field equations—is the isotropic family. Write $a$ for the
-scale factor of a spatially flat slicing and $\Lambda$ for the cosmological
-constant; the reduced Einstein equation is
+recovery, full field equations—is the isotropic family: the reduced system of
+[4,5], restricted to one function. Write $a$ for the scale factor of a
+spatially flat slicing and $\Lambda$ for the cosmological constant; the reduced
+Einstein equation is
 
 $$
 2aa''+(a')^2=\Lambda a^2 .
@@ -297,12 +295,13 @@ Curved data therefore have a development exactly as flat data do, with
 $3v_0^2+3k=\Lambda a_0^2$ replacing $3v_0^2=\Lambda a_0^2$, and the curvature
 that enters the constraint is derived, ${}^{3}R=6k/a^2$, not assumed.
 
-The exact curved instance is the Milne slicing: `a(t) = 1 + t` with `k = -1`
-and `Λ = 0` has `3(a')^2 + 3k = 0` at `t = 0`, satisfies the reduced equation
+The exact curved instance is the Milne slicing: $a(t)=1+t$ with $k=-1$ and
+$\Lambda=0$ has $3(a')^2+3k=0$ at $t=0$, satisfies the reduced equation
 identically, and its full four-dimensional Einstein tensor vanishes. The
 numerical pass confirms both the vanishing field equations and the constraint
-relation for this metric to $1.0\times10^{-6}$, so a curved, constraint-
-satisfying development is checked end to end rather than only in existence.
+relation for this metric to $1.0\times10^{-6}$, so a curved,
+constraint-satisfying development is checked end to end rather than only in
+existence.
 
 Two further families show that the construction does not depend on isotropy or
 on homogeneity.
@@ -321,20 +320,21 @@ checks the development as a flow rather than as a sequence of slices: the closed
 form is differentiated in time and matched against the computed extrinsic
 curvature, confirming that the metric shears against twice the extrinsic
 curvature and that the mixed extrinsic curvature is carried along its own trace,
-to $2.2\times10^{-9}$. The data
-are not symmetric under any spatial rotation unless the exponents coincide, so
-the symmetric ansatz is no longer what makes the development work.
+to $2.2\times10^{-9}$. The data are not symmetric under any spatial rotation
+unless the exponents coincide, so the symmetric ansatz is no longer what makes
+the development work.
 
 The first data whose spatial dependence is not radial are recorded as well. On
-the chart the conformal factor `s = 1 + x` gives the metric `h = s^4 δ`; its
-Ricci tensor is `diag(4, -2, -2)/s^2`, so the slice is curved, while its scalar
-curvature vanishes identically. With vanishing extrinsic curvature the momentum
-constraint is trivial and the Hamiltonian value is exactly zero, so these are
-vacuum constraint data at a moment of time symmetry whose spatial geometry is
-neither flat nor homogeneous. The numerical pass recovers the Einstein tensor
-`diag(0, 4, -2, -2)/s^2` to $8.0\times10^{-8}$ and confirms the vanishing
-scalar curvature to $1.5\times10^{-7}$, so the constraint is checked on data
-whose curvature does not vanish, rather than on a flat control.
+the chart the conformal factor $s=1+x$ gives the metric $h_{ij}=s^4\delta_{ij}$;
+its Ricci tensor is $\mathrm{diag}(4,-2,-2)/s^2$, so the slice is curved, while
+its scalar curvature vanishes identically. With vanishing extrinsic curvature the
+momentum constraint is trivial and the Hamiltonian value is exactly zero, so
+these are vacuum constraint data at a moment of time symmetry whose spatial
+geometry is neither flat nor homogeneous. The numerical pass recovers the
+Einstein tensor $\mathrm{diag}(0,4,-2,-2)/s^2$ to $8.0\times10^{-8}$ and
+confirms the vanishing scalar curvature to $1.5\times10^{-7}$, so the
+constraint is checked on data whose curvature does not vanish, rather than on a
+flat control.
 
 What still separates this from the theorem is the non-symmetric case in full
 generality. The anisotropic data are spatially homogeneous, so the reduced
@@ -344,9 +344,9 @@ they need is precisely what the local existence theorem has to supply.
 
 ## 6. Numerical checks of the data
 
-Every quantitative claim above is evaluated independently in double precision.
-The pass computes the coordinate-time extrinsic curvature of each slicing from
-central differences of the metric, and compares the ADM data with their closed
+Every number quoted above is evaluated independently in double precision. The
+pass computes the coordinate-time extrinsic curvature of each slicing from
+central differences of the metric and compares the ADM data with their closed
 forms:
 
 | Data | largest deviation |
@@ -388,9 +388,10 @@ Three things separate this account from an existence theorem for arbitrary data.
   spatial curvature. For non-symmetric data there is nothing yet to propagate.
 
 The three deficiencies are the same three layers that the Choquet–Bruhat–Geroch
-theorem supplies, stated there as objects to be built rather than as gaps in this
+theorem [1,6] supplies, stated there as objects to be built rather than as gaps in this
 account. The third account gives that decomposition and the order in which the
-layers have to be constructed.
+layers have to be constructed; the task list restates each of them as a numbered
+work item with a closing statement.
 
 ## 8. Reproducibility
 
@@ -439,14 +440,9 @@ and measures how far the present development reaches towards it.
 
 ## References
 
-1. Y. Choquet-Bruhat, R. Geroch. *Global aspects of the Cauchy problem in general relativity.* Comm. Math. Phys. 14 (1969) 329–335. doi:10.1007/BF01645389. No arXiv version.
-2. J. Sbierski. *On the existence of a maximal Cauchy development for the Einstein equations — a dezornification.* arXiv:1309.7591 (2013).
-3. A. D. Rendall. *Theorems on existence and global dynamics for the Einstein equations.* Living Rev. Relativ. 8 (2005) 6. arXiv:gr-qc/0505133.
-4. Y. Choquet-Bruhat. *Théorème d'existence pour certains systèmes d'équations aux dérivées partielles non linéaires.* Acta Math. 88 (1952) 141–225. doi:10.1007/BF02392131. No arXiv version.
-5. R. M. Wald. *General Relativity.* University of Chicago Press, 1984.
-6. A. Vergara Gil. *The Einstein Field Equations, Formalised.* First account of the series, 2026.
-7. P. T. Chruściel. *Cauchy problems for the Einstein equations: an introduction.* Lecture notes, 2018. https://homepage.univie.ac.at/piotr.chrusciel/teaching/Cauchy/Roscoff.pdf
-8. Y. Choquet-Bruhat. *General Relativity and the Einstein Equations.* Oxford Mathematical Monographs, Oxford University Press, 2009.
-9. Y. Choquet-Bruhat. *Beginnings of the Cauchy problem.* arXiv:1410.3490 (2014).
-10. A. Vergara Gil. *The Choquet–Bruhat–Geroch Theorem.* Third account of the series, 2026.
-11. A. Vergara Gil. *Modified Theories of Gravity, Formalised.* Fourth account of the series, 2026.
+1. Y. Choquet-Bruhat, R. Geroch. *Global aspects of the Cauchy problem in general relativity.* Comm. Math. Phys. 14 (1969) 329–335.
+2. R. M. Wald. *General Relativity.* University of Chicago Press, 1984.
+3. A. Vergara Gil. *The Einstein Field Equations, Formalised.* First account of the series, 2026.
+4. Y. Choquet-Bruhat. *Théorème d'existence pour certains systèmes d'équations aux dérivées partielles non linéaires.* Acta Math. 88 (1952) 141–225.
+5. Y. Choquet-Bruhat. *General Relativity and the Einstein Equations.* Oxford Mathematical Monographs, Oxford University Press, 2009.
+6. A. Vergara Gil. *The Choquet–Bruhat–Geroch Theorem.* Third account of the series, 2026.
