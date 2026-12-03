@@ -126,6 +126,32 @@ lemma hasDerivAt_inv_lapseSq (Rc r : ℝ) (hRc : Rc ≠ 0) (h : lapseSq Rc r ≠
   have hRc2 : Rc ^ 2 ≠ 0 := pow_ne_zero 2 hRc
   field_simp [lapseSq, hRc, hRc2, h]
 
+/-- The square root of the radial factor is differentiable, with derivative
+`-r/(Rc² √a)`. -/
+lemma hasDerivAt_sqrt_lapseSq (Rc r : ℝ) (hRc : Rc ≠ 0) (h : 0 < lapseSq Rc r) :
+    HasDerivAt (fun s : ℝ => Real.sqrt (lapseSq Rc s))
+      (-r / (Rc ^ 2 * Real.sqrt (lapseSq Rc r))) r := by
+  have hd := (hasDerivAt_lapseSq Rc r).sqrt (ne_of_gt h)
+  convert hd using 1
+  have hRc2 : Rc ^ 2 ≠ 0 := pow_ne_zero 2 hRc
+  field_simp [hRc2]
+
+/-- The lapse coefficient of the interior is differentiable; the derivative is
+written in the form the subtraction of the two terms produces. -/
+lemma hasDerivAt_lapseCoeff (Rc Ra r : ℝ) (hRc : Rc ≠ 0) (h : 0 < lapseSq Rc r) :
+    HasDerivAt (lapseCoeff Rc Ra)
+      ((0 : ℝ) - 1 / 2 * (-r / (Rc ^ 2 * Real.sqrt (lapseSq Rc r)))) r := by
+  have hs := (hasDerivAt_sqrt_lapseSq Rc r hRc h).const_mul (1 / 2)
+  have hc := (hasDerivAt_const (x := r)
+    (c := 3 / 2 * Real.sqrt (1 - Ra ^ 2 / Rc ^ 2))).sub hs
+  have hfun : lapseCoeff Rc Ra
+      = (fun _ : ℝ => 3 / 2 * Real.sqrt (1 - Ra ^ 2 / Rc ^ 2))
+        - fun y => 1 / 2 * Real.sqrt (lapseSq Rc y) := by
+    funext x
+    simp [lapseCoeff, lapseSq]
+  rw [hfun]
+  exact hc
+
 /-! ### B.2. Derivatives of the metric components in `r`
 
 These are the derivatives the Christoffel symbols that do not involve the
