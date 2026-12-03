@@ -29,6 +29,7 @@ public import Gravitation.ExplicitDevelopments
 public import Gravitation.GaugeRecovery
 public import Gravitation.InitialDataInterface
 public import Gravitation.InteriorSphereConnection
+public import Gravitation.InteriorSphereConservation
 public import Gravitation.InteriorSphereCurvature
 public import Gravitation.InteriorSphereEinstein
 public import Gravitation.InteriorSphereFieldEquations

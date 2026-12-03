@@ -131,4 +131,36 @@ lemma interiorSphereMetric_inv_mul (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr 
       Fin.sum_univ_four] <;>
     field_simp [hRc, hf, hr2, h3, hA2, hk]
 
+/-! ## D. The components of the inverse metric
+
+The entries of `interiorSphereMetricInv`, entry by entry, and the off-diagonal
+ones vanish. These are what the raised-index stress-energy tensor needs. -/
+
+/-- `g^{tt} = -1/A²`. -/
+lemma interiorSphereMetricInv_tt (Rc Ra t r θ φ : ℝ) :
+    interiorSphereMetricInv Rc Ra t r θ φ 0 0
+      = -((interiorSphereLapseCoefficient Rc Ra r) ^ 2)⁻¹ := by
+  simp [interiorSphereMetricInv]
+
+/-- `g^{rr} = 1 - r²/Rc²`. -/
+lemma interiorSphereMetricInv_rr (Rc Ra t r θ φ : ℝ) :
+    interiorSphereMetricInv Rc Ra t r θ φ 1 1 = 1 - r ^ 2 / Rc ^ 2 := by
+  simp [interiorSphereMetricInv]
+
+/-- `g^{θθ} = r⁻²`. -/
+lemma interiorSphereMetricInv_thth (Rc Ra t r θ φ : ℝ) :
+    interiorSphereMetricInv Rc Ra t r θ φ 2 2 = (r ^ 2)⁻¹ := by
+  simp [interiorSphereMetricInv]
+
+/-- `g^{φφ} = (r² sin²θ)⁻¹`. -/
+lemma interiorSphereMetricInv_phph (Rc Ra t r θ φ : ℝ) :
+    interiorSphereMetricInv Rc Ra t r θ φ 3 3 = (r ^ 2 * Real.sin θ ^ 2)⁻¹ := by
+  simp [interiorSphereMetricInv]
+
+/-- The inverse metric is diagonal. -/
+lemma interiorSphereMetricInv_eq_zero (Rc Ra t r θ φ : ℝ) {i j : Fin 4} (h : i ≠ j) :
+    interiorSphereMetricInv Rc Ra t r θ φ i j = 0 := by
+  fin_cases i <;> fin_cases j <;> simp_all [interiorSphereMetricInv]
+
+
 end GeneralRelativity.InitialData

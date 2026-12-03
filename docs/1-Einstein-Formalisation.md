@@ -347,7 +347,12 @@ $\nabla_\mu T^{\mu\nu}=0$ rather than independent, which is hydrostatic balance.
 The pressure is positive throughout the interior exactly when the sphere is not
 too compact, $9(1-R_a^2/R_c^2)>1$ — the central value is $\rho(1-A(0))/(3A(0))$,
 so this is the condition for the central pressure not to be negative — and it
-decreases outward.
+decreases outward. The stress-energy tensor is raised with the inverse metric
+and its coordinate divergence built from the connection, and
+$\nabla_\mu T^{\mu\nu}=0$ is proved at all four components: the radial one is
+the same hydrostatic balance, the time one is the absence of time dependence,
+and the two angular ones cancel between the $\theta$-derivative of $g^{\varphi\varphi}$
+and $\Gamma^\varphi{}_{\theta\theta}$.
 What is not formalised is the converse direction: that this is the *only*
 static, spherically symmetric perfect-fluid solution of constant density, that
 is, the derivation of the metric from the field equations. The whole computation

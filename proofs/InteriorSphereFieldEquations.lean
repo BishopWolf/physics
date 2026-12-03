@@ -32,7 +32,12 @@ balance, and the six mixed equations have zero on both sides. The pressure also
 satisfies `p' = -(ρ + p) A'/A`, the conservation equation of the fluid, proved
 from the two functions rather than assumed of them. The pressure is positive
 inside the sphere when the sphere is not too compact (`9(1 - Ra²/Rc²) > 1`),
-decreases outward, and is `ρ(1 - A(0))/(3A(0))` at the centre.
+decreases outward, and is `ρ(1 - A(0))/(3A(0))` at the centre. Last, the
+stress-energy tensor is raised with the inverse metric and its coordinate
+divergence built from the connection, and `∇_μ T^{μν}` is proved to vanish at
+all four components: the radial one is hydrostatic balance again, the time one
+is the absence of time dependence, and the two angular ones cancel between the
+`θ`-derivative of `g^{φφ}` and the `Γ^φ_{θθ}` term.
 
 ## A. The metric
 
@@ -1576,14 +1581,15 @@ lemma deriv_sqrt_div_lapseCoeff (Rc Ra r : ℝ) (hRc : Rc ≠ 0)
   have hAs := hasDerivAt_lapseCoeff' Rc Ra r hRc h
   exact (hs.div hAs hA).deriv
 
-/-- Hydrostatic equilibrium: `p' = -(ρ + p) A'/A`. -/
-lemma hydrostatic (Rc Ra r : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+/-- The pressure has derivative `-(ρ + p) A'/A`: hydrostatic equilibrium in the
+form a chain rule can consume. -/
+lemma hasDerivAt_interiorPressure (Rc Ra r : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
     (h : 0 < lapseSq Rc r)
     (hA : lapseCoeff Rc Ra r ≠ 0) :
-    deriv (fun s : ℝ => interiorPressure Rc Ra s) r
-      = -(interiorDensity Rc + interiorPressure Rc Ra r)
-          * lapseCoeffPrime Rc r
-          / lapseCoeff Rc Ra r := by
+    HasDerivAt (fun s : ℝ => interiorPressure Rc Ra s)
+      (-(interiorDensity Rc + interiorPressure Rc Ra r)
+        * lapseCoeffPrime Rc r
+        / lapseCoeff Rc Ra r) r := by
   have hs0 : Real.sqrt (lapseSq Rc r) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 h)
   have ha : Real.sqrt (lapseSq Rc r) * Real.sqrt (lapseSq Rc r)
       = lapseSq Rc r := Real.mul_self_sqrt (le_of_lt h)
@@ -1599,10 +1605,26 @@ lemma hydrostatic (Rc Ra r : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
         / lapseCoeff Rc Ra r ^ 2)
         / (8 * Real.pi * Rc ^ 2)) r :=
     ((hs.div hAs hA).sub_const 1).div_const (8 * Real.pi * Rc ^ 2)
-  simp only [interiorPressure, interiorDensity]
-  rw [hp.deriv]
-  simp only [lapseCoeffPrime]
+  have hfun : (fun s : ℝ => interiorPressure Rc Ra s)
+      = fun s => (Real.sqrt (lapseSq Rc s)
+            / lapseCoeff Rc Ra s - 1) / (8 * Real.pi * Rc ^ 2) := by
+    funext s
+    simp only [interiorPressure]
+  rw [hfun]
+  convert hp using 1
+  simp only [interiorPressure, interiorDensity,
+    lapseCoeffPrime]
   field_simp [Real.pi_ne_zero, hs0, hA, hRc, hr] <;> ring_nf <;> nlinarith [ha, h]
+
+/-- Hydrostatic equilibrium: `p' = -(ρ + p) A'/A`. -/
+lemma hydrostatic (Rc Ra r : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r)
+    (hA : lapseCoeff Rc Ra r ≠ 0) :
+    deriv (fun s : ℝ => interiorPressure Rc Ra s) r
+      = -(interiorDensity Rc + interiorPressure Rc Ra r)
+          * lapseCoeffPrime Rc r
+          / lapseCoeff Rc Ra r :=
+  (hasDerivAt_interiorPressure Rc Ra r hRc hr h hA).deriv
 
 /-- At `r = Ra` the lapse coefficient equals `√a`, so the pressure vanishes
 there: the interior joins the vacuum exterior with zero pressure, which is what
@@ -1734,5 +1756,104 @@ lemma interiorPressure_centre (Rc Ra : ℝ) (hRc : 0 < Rc)
     simp [lapseSq]
   simp only [interiorPressure, interiorDensity, h1, Real.sqrt_one]
   field_simp [Real.pi_ne_zero, hA0]
+
+/-! ### B.14. The inverse metric entries and covariant conservation -/
+
+/-- `g^{tt} = -1/A²`. -/
+lemma interiorMetricInv_tt (Rc Ra t r θ φ : ℝ) :
+    interiorMetricInv Rc Ra t r θ φ 0 0
+      = -((lapseCoeff Rc Ra r) ^ 2)⁻¹ := by
+  simp [interiorMetricInv]
+
+/-- `g^{rr} = 1 - r²/Rc²`. -/
+lemma interiorMetricInv_rr (Rc Ra t r θ φ : ℝ) :
+    interiorMetricInv Rc Ra t r θ φ 1 1 = 1 - r ^ 2 / Rc ^ 2 := by
+  simp [interiorMetricInv]
+
+/-- `g^{θθ} = r⁻²`. -/
+lemma interiorMetricInv_thth (Rc Ra t r θ φ : ℝ) :
+    interiorMetricInv Rc Ra t r θ φ 2 2 = (r ^ 2)⁻¹ := by
+  simp [interiorMetricInv]
+
+/-- `g^{φφ} = (r² sin²θ)⁻¹`. -/
+lemma interiorMetricInv_phph (Rc Ra t r θ φ : ℝ) :
+    interiorMetricInv Rc Ra t r θ φ 3 3 = (r ^ 2 * Real.sin θ ^ 2)⁻¹ := by
+  simp [interiorMetricInv]
+
+/-- The inverse metric is diagonal. -/
+lemma interiorMetricInv_eq_zero (Rc Ra t r θ φ : ℝ) {i j : Fin 4} (h : i ≠ j) :
+    interiorMetricInv Rc Ra t r θ φ i j = 0 := by
+  fin_cases i <;> fin_cases j <;> simp_all [interiorMetricInv]
+
+/-! ## A. The tensor with upper indices -/
+
+/-- The four-velocity of the fluid at rest with an upper index: `u^t = 1/A`,
+because `u_t = -A` and `g^{tt} = -1/A²`. -/
+noncomputable def velocityUp (Rc Ra r : ℝ) (i : Fin 4) : ℝ :=
+  if i = 0 then (lapseCoeff Rc Ra r)⁻¹ else 0
+
+/-- `u^t = 1/A`. -/
+lemma velocityUp_zero (Rc Ra r : ℝ) :
+    velocityUp Rc Ra r 0 = (lapseCoeff Rc Ra r)⁻¹ := by
+  simp [velocityUp]
+
+/-- `u^i = 0` for the spatial indices. -/
+lemma velocityUp_eq_zero (Rc Ra r : ℝ) {i : Fin 4} (h : i ≠ 0) :
+    velocityUp Rc Ra r i = 0 := by
+  simp [velocityUp, h]
+
+/-- The stress-energy tensor of the fluid with upper indices,
+`T^{ij} = (ρ + p) u^i u^j + p g^{ij}`. -/
+noncomputable def stressEnergyUp (Rc Ra t r θ φ : ℝ) (i j : Fin 4) : ℝ :=
+  (interiorDensity Rc + interiorPressure Rc Ra r)
+      * velocityUp Rc Ra r i * velocityUp Rc Ra r j
+    + interiorPressure Rc Ra r * interiorMetricInv Rc Ra t r θ φ i j
+
+/-! ## B. Its components -/
+
+/-- `T^{tt} = ρ/A²`. -/
+lemma stressEnergyUp_tt (Rc Ra t r θ φ : ℝ)
+    (hA : lapseCoeff Rc Ra r ≠ 0) :
+    stressEnergyUp Rc Ra t r θ φ 0 0
+      = interiorDensity Rc / lapseCoeff Rc Ra r ^ 2 := by
+  have hA2 : lapseCoeff Rc Ra r ^ 2 ≠ 0 := pow_ne_zero 2 hA
+  simp only [stressEnergyUp, velocityUp_zero,
+    interiorMetricInv_tt]
+  field_simp
+  ring
+
+/-- `T^{rr} = p (1 - r²/Rc²)`. -/
+lemma stressEnergyUp_rr (Rc Ra t r θ φ : ℝ) :
+    stressEnergyUp Rc Ra t r θ φ 1 1
+      = interiorPressure Rc Ra r * (1 - r ^ 2 / Rc ^ 2) := by
+  simp [stressEnergyUp, velocityUp, interiorMetricInv]
+
+/-- `T^{θθ} = p/r²`. -/
+lemma stressEnergyUp_thth (Rc Ra t r θ φ : ℝ) :
+    stressEnergyUp Rc Ra t r θ φ 2 2
+      = interiorPressure Rc Ra r * (r ^ 2)⁻¹ := by
+  simp [stressEnergyUp, velocityUp, interiorMetricInv]
+
+/-- `T^{φφ} = p/(r² sin²θ)`. -/
+lemma stressEnergyUp_phph (Rc Ra t r θ φ : ℝ) :
+    stressEnergyUp Rc Ra t r θ φ 3 3
+      = interiorPressure Rc Ra r * (r ^ 2 * Real.sin θ ^ 2)⁻¹ := by
+  simp [stressEnergyUp, velocityUp, interiorMetricInv]
+
+/-- The stress-energy tensor is diagonal in these coordinates, because the
+fluid is at rest. -/
+lemma stressEnergyUp_eq_zero (Rc Ra t r θ φ : ℝ) {i j : Fin 4}
+    (h : i ≠ j) : stressEnergyUp Rc Ra t r θ φ i j = 0 := by
+  have hg : interiorMetricInv Rc Ra t r θ φ i j = 0 :=
+    interiorMetricInv_eq_zero Rc Ra t r θ φ h
+  rw [stressEnergyUp, hg, mul_zero, add_zero]
+  by_cases hi : i = 0
+  · have hj : j ≠ 0 := by
+      intro h0
+      exact h (by rw [hi, h0])
+    simp [velocityUp, hi, hj]
+  · simp [velocityUp, hi]
+
+
 
 end

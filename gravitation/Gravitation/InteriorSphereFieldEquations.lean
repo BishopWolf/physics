@@ -214,14 +214,15 @@ lemma interiorSphereDerivSqrtDivLapse (Rc Ra r : ℝ) (hRc : Rc ≠ 0)
   have hAs := hasDerivAt_interiorSphereLapseCoefficient' Rc Ra r hRc h
   exact (hs.div hAs hA).deriv
 
-/-- Hydrostatic equilibrium: `p' = -(ρ + p) A'/A`. -/
-lemma interiorSphereHydrostatic (Rc Ra r : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+/-- The pressure has derivative `-(ρ + p) A'/A`: hydrostatic equilibrium in the
+form a chain rule can consume. -/
+lemma hasDerivAt_interiorSpherePressure (Rc Ra r : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
     (h : 0 < interiorSphereLapse Rc r)
     (hA : interiorSphereLapseCoefficient Rc Ra r ≠ 0) :
-    deriv (fun s : ℝ => interiorSpherePressure Rc Ra s) r
-      = -(interiorSphereDensity Rc + interiorSpherePressure Rc Ra r)
-          * interiorSphereLapseCoefficientDeriv Rc r
-          / interiorSphereLapseCoefficient Rc Ra r := by
+    HasDerivAt (fun s : ℝ => interiorSpherePressure Rc Ra s)
+      (-(interiorSphereDensity Rc + interiorSpherePressure Rc Ra r)
+        * interiorSphereLapseCoefficientDeriv Rc r
+        / interiorSphereLapseCoefficient Rc Ra r) r := by
   have hs0 : Real.sqrt (interiorSphereLapse Rc r) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 h)
   have ha : Real.sqrt (interiorSphereLapse Rc r) * Real.sqrt (interiorSphereLapse Rc r)
       = interiorSphereLapse Rc r := Real.mul_self_sqrt (le_of_lt h)
@@ -237,10 +238,26 @@ lemma interiorSphereHydrostatic (Rc Ra r : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
         / interiorSphereLapseCoefficient Rc Ra r ^ 2)
         / (8 * Real.pi * Rc ^ 2)) r :=
     ((hs.div hAs hA).sub_const 1).div_const (8 * Real.pi * Rc ^ 2)
-  simp only [interiorSpherePressure, interiorSphereDensity]
-  rw [hp.deriv]
-  simp only [interiorSphereLapseCoefficientDeriv]
+  have hfun : (fun s : ℝ => interiorSpherePressure Rc Ra s)
+      = fun s => (Real.sqrt (interiorSphereLapse Rc s)
+            / interiorSphereLapseCoefficient Rc Ra s - 1) / (8 * Real.pi * Rc ^ 2) := by
+    funext s
+    simp only [interiorSpherePressure]
+  rw [hfun]
+  convert hp using 1
+  simp only [interiorSpherePressure, interiorSphereDensity,
+    interiorSphereLapseCoefficientDeriv]
   field_simp [Real.pi_ne_zero, hs0, hA, hRc, hr] <;> ring_nf <;> nlinarith [ha, h]
+
+/-- Hydrostatic equilibrium: `p' = -(ρ + p) A'/A`. -/
+lemma interiorSphereHydrostatic (Rc Ra r : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < interiorSphereLapse Rc r)
+    (hA : interiorSphereLapseCoefficient Rc Ra r ≠ 0) :
+    deriv (fun s : ℝ => interiorSpherePressure Rc Ra s) r
+      = -(interiorSphereDensity Rc + interiorSpherePressure Rc Ra r)
+          * interiorSphereLapseCoefficientDeriv Rc r
+          / interiorSphereLapseCoefficient Rc Ra r :=
+  (hasDerivAt_interiorSpherePressure Rc Ra r hRc hr h hA).deriv
 
 /-- At `r = Ra` the lapse coefficient equals `√a`, so the pressure vanishes
 there: the interior joins the vacuum exterior with zero pressure, which is what
