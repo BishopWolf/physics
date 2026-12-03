@@ -337,6 +337,24 @@ lemma deriv_christoffel_th_rth (Rc Ra t r θ φ : ℝ) (hr : r ≠ 0) :
   rw [he.deriv_eq]
   exact (hasDerivAt_inv hr).deriv
 
+/-- The `θ`-derivative of `Γθφφ`, which the angular Ricci components need. -/
+lemma deriv_christoffel_th_phph_th (Rc Ra t r θ φ : ℝ) (hr : r ≠ 0) :
+    deriv (fun s : ℝ => christoffel Rc Ra t r s φ 2 3 3) θ
+      = Real.sin θ ^ 2 - Real.cos θ ^ 2 := by
+  have h : (fun s : ℝ => christoffel Rc Ra t r s φ 2 3 3)
+      = fun s => -(Real.sin s * Real.cos s) := by
+    funext s
+    rw [christoffel_th_phph Rc Ra t r s φ hr]
+    ring
+  rw [h]
+  have hd : HasDerivAt (fun s : ℝ => -(Real.sin s * Real.cos s))
+      (Real.sin θ ^ 2 - Real.cos θ ^ 2) θ := by
+    have h1 := (Real.hasDerivAt_sin θ).mul (Real.hasDerivAt_cos θ)
+    have h2 := h1.neg
+    convert h2 using 1
+    ring
+  exact hd.deriv
+
 /-! ### B.4. The Ricci tensor
 
 With the connection in hand the Ricci tensor is the usual contraction, built
