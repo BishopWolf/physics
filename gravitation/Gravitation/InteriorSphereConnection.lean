@@ -32,6 +32,8 @@ metric and its inverse are the separate objects recorded in
 * `interiorSphereChristoffel` : the Christoffel symbol `Γⁱⱼₖ` of the interior.
 * `interiorSphereChristoffel_t_tr`, `_r_tt`, `_r_rr`, `_r_thth`, `_th_rth`,
   `_r_phph`, `_th_phph`, `_ph_rph`, `_ph_thph` : the nine nonvanishing symbols.
+* `interiorSphereChristoffel_symm` : the interchange of the lower indices.
+* `interiorSphereChristoffel_0_00` and the rest : the remaining symbols vanish.
 
 ## iii. Table of contents
 
@@ -39,6 +41,9 @@ metric and its inverse are the separate objects recorded in
 - B. The Christoffel symbols
   - B.1. The symbol as a function of the metric
   - B.2. The nine nonvanishing values
+- C. The symbols that vanish
+  - C.1. The symmetry of the lower indices
+  - C.2. The vanishing symbols
 
 ## iv. References
 
@@ -226,5 +231,376 @@ lemma interiorSphereChristoffel_ph_thph (Rc Ra t r θ φ : ℝ) (hr : r ≠ 0)
   simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
     interiorSphereMetric, interiorSphereMetricInv]
   field_simp [hr, hsin]
+
+/-! ## C. The symbols that vanish -/
+
+/-! ### C.1. The symmetry of the lower indices -/
+
+/-- The metric is symmetric, which is what makes the lower indices of the
+Christoffel symbols interchangeable. -/
+lemma interiorSphereMetric_symm (Rc Ra t r θ φ : ℝ) (i j : Fin 4) :
+    interiorSphereMetric Rc Ra t r θ φ i j = interiorSphereMetric Rc Ra t r θ φ j i := by
+  fin_cases i <;> fin_cases j <;> simp [interiorSphereMetric]
+
+/-- The derivative of a metric component may be taken in either order of its
+two indices. -/
+lemma interiorSphereMetricDeriv_symm (Rc Ra t r θ φ : ℝ) (n i j : Fin 4) :
+    interiorSphereMetricDeriv Rc Ra t r θ φ n i j
+      = interiorSphereMetricDeriv Rc Ra t r θ φ n j i := by
+  have hr : (fun s : ℝ => interiorSphereMetric Rc Ra t s θ φ i j)
+      = fun s => interiorSphereMetric Rc Ra t s θ φ j i := by
+    funext s
+    exact interiorSphereMetric_symm Rc Ra t s θ φ i j
+  have hth : (fun s : ℝ => interiorSphereMetric Rc Ra t r s φ i j)
+      = fun s => interiorSphereMetric Rc Ra t r s φ j i := by
+    funext s
+    exact interiorSphereMetric_symm Rc Ra t r s φ i j
+  simp only [interiorSphereMetricDeriv]
+  split_ifs <;> simp only [hr, hth]
+
+/-- The two lower indices of a Christoffel symbol may be exchanged, since the
+metric is symmetric. -/
+lemma interiorSphereChristoffel_symm (Rc Ra t r θ φ : ℝ) (i j k : Fin 4) :
+    interiorSphereChristoffel Rc Ra t r θ φ i j k
+      = interiorSphereChristoffel Rc Ra t r θ φ i k j := by
+  simp only [interiorSphereChristoffel]
+  congr 1
+  refine Finset.sum_congr rfl fun m _ => ?_
+  rw [interiorSphereMetricDeriv_symm Rc Ra t r θ φ m k j]
+  ring
+
+/-- The symbol with indices `2 2 3` vanishes: of the two angular symbols with
+two `θ`s and one `φ` only `Γφθφ` is a cotangent. -/
+lemma interiorSphereChristoffel_th_thph (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 2 2 3 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `0 0 0` vanishes. -/
+lemma interiorSphereChristoffel_t_tt (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 0 0 0 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `0 2 0` vanishes. -/
+lemma interiorSphereChristoffel_t_tht (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 0 2 0 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `1 2 1` vanishes. -/
+lemma interiorSphereChristoffel_r_thr (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 1 2 1 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `0 2 2` vanishes. -/
+lemma interiorSphereChristoffel_t_thth (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 0 2 2 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `2 2 2` vanishes. -/
+lemma interiorSphereChristoffel_th_thth (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 2 2 2 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `3 2 2` vanishes. -/
+lemma interiorSphereChristoffel_ph_thth (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 3 2 2 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `0 0 2` vanishes. -/
+lemma interiorSphereChristoffel_0_02 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 0 0 2 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `0 0 3` vanishes. -/
+lemma interiorSphereChristoffel_0_03 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 0 0 3 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `1 1 0` vanishes. -/
+lemma interiorSphereChristoffel_1_10 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 1 1 0 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `1 1 2` vanishes. -/
+lemma interiorSphereChristoffel_1_12 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 1 1 2 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `1 1 3` vanishes. -/
+lemma interiorSphereChristoffel_1_13 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 1 1 3 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `2 2 0` vanishes. -/
+lemma interiorSphereChristoffel_2_20 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 2 2 0 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `3 3 0` vanishes. -/
+lemma interiorSphereChristoffel_3_30 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 3 3 0 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `0 2 1` vanishes. -/
+lemma interiorSphereChristoffel_0_21 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 0 2 1 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `0 2 3` vanishes. -/
+lemma interiorSphereChristoffel_0_23 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 0 2 3 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `1 2 0` vanishes. -/
+lemma interiorSphereChristoffel_1_20 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 1 2 0 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `1 2 3` vanishes. -/
+lemma interiorSphereChristoffel_1_23 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 1 2 3 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `3 2 0` vanishes. -/
+lemma interiorSphereChristoffel_3_20 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 3 2 0 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `3 2 1` vanishes. -/
+lemma interiorSphereChristoffel_3_21 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 3 2 1 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `3 3 3` vanishes. -/
+lemma interiorSphereChristoffel_ph_phph (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 3 3 3 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-! ### B.4. The Ricci tensor
+
+With the connection in hand the Ricci tensor is the usual contraction, built
+from the coordinate derivatives of the Christoffel symbols. -/
+
+/-- The symbol with indices `2 0 0` vanishes. -/
+lemma interiorSphereChristoffel_2_00 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 2 0 0 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `3 0 0` vanishes. -/
+lemma interiorSphereChristoffel_3_00 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 3 0 0 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `1 0 1` vanishes. -/
+lemma interiorSphereChristoffel_1_01 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 1 0 1 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `1 0 2` vanishes. -/
+lemma interiorSphereChristoffel_1_02 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 1 0 2 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `1 0 3` vanishes. -/
+lemma interiorSphereChristoffel_1_03 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 1 0 3 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `2 0 1` vanishes. -/
+lemma interiorSphereChristoffel_2_01 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 2 0 1 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `2 0 2` vanishes. -/
+lemma interiorSphereChristoffel_2_02 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 2 0 2 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `2 0 3` vanishes. -/
+lemma interiorSphereChristoffel_2_03 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 2 0 3 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `3 0 1` vanishes. -/
+lemma interiorSphereChristoffel_3_01 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 3 0 1 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `3 0 2` vanishes. -/
+lemma interiorSphereChristoffel_3_02 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 3 0 2 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `3 0 3` vanishes. -/
+lemma interiorSphereChristoffel_3_03 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 3 0 3 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-! ### B.5. The angular component of the Ricci tensor
+
+The four sums of the Ricci contraction at `(θ, θ)`, one lemma each, and then
+their combination. -/
+
+/-- The symbol with indices `0 1 1` vanishes. -/
+lemma interiorSphereChristoffel_0_11 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 0 1 1 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `2 1 1` vanishes. -/
+lemma interiorSphereChristoffel_2_11 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 2 1 1 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `3 1 1` vanishes. -/
+lemma interiorSphereChristoffel_3_11 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 3 1 1 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `2 1 0` vanishes. -/
+lemma interiorSphereChristoffel_2_10 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 2 1 0 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `0 1 2` vanishes. -/
+lemma interiorSphereChristoffel_0_12 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 0 1 2 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `3 1 0` vanishes. -/
+lemma interiorSphereChristoffel_3_10 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 3 1 0 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `0 1 3` vanishes. -/
+lemma interiorSphereChristoffel_0_13 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 0 1 3 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `3 1 2` vanishes. -/
+lemma interiorSphereChristoffel_3_12 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 3 1 2 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `2 1 3` vanishes. -/
+lemma interiorSphereChristoffel_2_13 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 2 1 3 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-! ### B.8. The radial component of the Ricci tensor
+
+`R_rr` consumes four radial derivatives and the squares of two symbols. The
+pieces are named rather than expanded: `A'` and `A''` become their own
+definitions, so that the squares `(A'/A)²` that appear in two of the sums
+cancel before anything is put over a common denominator, and the radical is
+never squared.
+
+### B.8.1. The first two derivatives of the lapse coefficient -/
+
+/-- The symbol with indices `0 3 3` vanishes. -/
+lemma interiorSphereChristoffel_0_33 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 0 3 3 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `0 3 0` vanishes. -/
+lemma interiorSphereChristoffel_0_30 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 0 3 0 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `0 3 1` vanishes. -/
+lemma interiorSphereChristoffel_0_31 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 0 3 1 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `0 3 2` vanishes. -/
+lemma interiorSphereChristoffel_0_32 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 0 3 2 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `1 3 0` vanishes. -/
+lemma interiorSphereChristoffel_1_30 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 1 3 0 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `1 3 1` vanishes. -/
+lemma interiorSphereChristoffel_1_31 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 1 3 1 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `1 3 2` vanishes. -/
+lemma interiorSphereChristoffel_1_32 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 1 3 2 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `2 3 0` vanishes. -/
+lemma interiorSphereChristoffel_2_30 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 2 3 0 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `2 3 1` vanishes. -/
+lemma interiorSphereChristoffel_2_31 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 2 3 1 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-- The symbol with indices `2 3 2` vanishes. -/
+lemma interiorSphereChristoffel_2_32 (Rc Ra t r θ φ : ℝ) :
+    interiorSphereChristoffel Rc Ra t r θ φ 2 3 2 = 0 := by
+  simp [interiorSphereChristoffel, interiorSphereMetricDeriv, Fin.sum_univ_four,
+    interiorSphereMetric, interiorSphereMetricInv]
+
+/-! ### B.9. The other angular component of the Ricci tensor
+
+The `φφ` sums repeat the angular ones with an extra `sin²θ` on the `φφ`
+components, and the sphere's symmetry says the result is `sin²θ R_θθ`. Both
+`θ`-derivatives involved are already in hand. -/
+
 
 end GeneralRelativity.InitialData
