@@ -328,14 +328,29 @@ coefficients and their junction to the exterior are formalised. The surface is
 placed where the pressure vanishes; the central pressure is positive exactly
 when $\cos\chi_a>\tfrac13$, equivalently $R_a>\tfrac98\alpha$; and the glued
 metric is continuous with matching first derivative in $g_{tt}$, while the kink
-in $g_{rr}$ at the surface is proved rather than smoothed over. What is not
-formalised is the field equation itself: that these components satisfy
-$G^\mu{}_{\nu}=8\pi\,\mathrm{diag}(\rho,p,p,p)$, and therefore the derivation of
-the metric and of the pressure from it. The pass evaluates the interior Einstein
-tensor and reproduces the constant-density closed form to
-$8.9\times10^{-8}$, which is a check of a classical formula and not of a
-derivation. It is the one solution in the pass whose field equations are not
-proved, and the task list records it as such.
+in $g_{rr}$ at the surface is proved rather than smoothed over. The connection
+is computed in full — the nine nonvanishing symbols, the vanishing ones and the
+interchange of the lower indices — and the Ricci tensor contracted at all ten
+components: the four diagonal values are stated in closed form (with
+$R_{\varphi\varphi}=\sin^2\theta\,R_{\theta\theta}$ proved rather than
+assumed) and the six mixed ones vanish. Contracted once more, the trace is
+$6/R_c^2-3\sqrt{a}/(AR_c^2)$ and the Einstein tensor has
+$G^t{}_t=-3/R_c^2$, the constant density $3/(8\pi R_c^2)$, and
+$G^r{}_r=(\sqrt{a}/A-1)/R_c^2$, the pressure
+$p=(\sqrt{a}/A-1)/(8\pi R_c^2)$, which vanishes at the surface. With the density,
+the pressure and the four-velocity $u_t=-A$ defined from the metric, all ten
+independent components satisfy $G^\mu{}_{\nu}=8\pi\,\mathrm{diag}(-\rho,p,p,p)$
+against the perfect-fluid stress-energy tensor, so the pressure is read off the
+field equations rather than inserted into them, and it obeys the conservation
+equation $p'=-(\rho+p)A'/A$ — the angular and radial equations are related by
+$\nabla_\mu T^{\mu\nu}=0$ rather than independent, which is hydrostatic balance.
+What is not formalised is the converse direction: that this is the *only*
+static, spherically symmetric perfect-fluid solution of constant density, that
+is, the derivation of the metric from the field equations. The whole computation
+now exists twice, as the self-contained file in `proofs/` and as the library
+modules `Gravitation.InteriorSphere{Connection,Curvature,Einstein,FieldEquations}`.
+The pass evaluates the interior Einstein tensor and reproduces the closed form
+to $8.9\times10^{-8}$, which checks the implementation, not the derivation.
 
 ## 6. Kerr, Reissner–Nordström, FLRW, and linearized gravity
 
@@ -489,7 +504,7 @@ The de Sitter case is the control: it has genuinely nonzero Ricci curvature,
 recovered at the same noise level as the vacuum case, so the vacuum test is not
 vacuous. FLRW and the interior sphere are further non-vacuum controls: FLRW
 exercises the expansion terms, and the interior sphere checks the
-constant-density Einstein tensor. The host also forms the frame components
+constant-density Einstein tensor against the components proved in Lean. The host also forms the frame components
 $R_{ab}/\sqrt{|g_{aa}g_{bb}|}$ and checks them against
 $\Lambda\,\mathrm{diag}(-1,1,1,1)$, which lands at $2.0\times10^{-8}$ for
 both static cases. It confirms the lifted Kretschmann scalar of Figure 2 to
