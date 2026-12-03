@@ -308,4 +308,26 @@ lemma christoffel_ph_thph (Rc Ra t r θ φ : ℝ) (hr : r ≠ 0)
   simp [christoffel, metricDeriv, Fin.sum_univ_four, interiorMetric, interiorMetricInv]
   field_simp [hr, hsin]
 
+/-! ### B.4. The Ricci tensor
+
+With the connection in hand the Ricci tensor is the usual contraction, built
+from the coordinate derivatives of the Christoffel symbols. -/
+
+/-- The derivative of a Christoffel symbol in the direction of the coordinate
+numbered `n`, at the point `(t, r, θ, φ)`. -/
+def christoffelDeriv (Rc Ra t r θ φ : ℝ) (n i j k : Fin 4) : ℝ :=
+  if n = 1 then deriv (fun s : ℝ => christoffel Rc Ra t s θ φ i j k) r
+  else if n = 2 then deriv (fun s : ℝ => christoffel Rc Ra t r s φ i j k) θ
+  else 0
+
+/-- The Ricci tensor of the interior metric,
+`R_{jk} = ∂_m Γ^m_{jk} - ∂_k Γ^m_{jm} + Γ^m_{mn} Γ^n_{jk} - Γ^n_{jm} Γ^m_{kn}`. -/
+def ricci (Rc Ra t r θ φ : ℝ) (j k : Fin 4) : ℝ :=
+  Finset.univ.sum (fun m : Fin 4 => christoffelDeriv Rc Ra t r θ φ m m j k)
+    - Finset.univ.sum (fun m : Fin 4 => christoffelDeriv Rc Ra t r θ φ k m j m)
+    + Finset.univ.sum (fun m : Fin 4 => Finset.univ.sum (fun n : Fin 4 =>
+        christoffel Rc Ra t r θ φ m m n * christoffel Rc Ra t r θ φ n j k))
+    - Finset.univ.sum (fun m : Fin 4 => Finset.univ.sum (fun n : Fin 4 =>
+        christoffel Rc Ra t r θ φ n j m * christoffel Rc Ra t r θ φ m k n))
+
 end
