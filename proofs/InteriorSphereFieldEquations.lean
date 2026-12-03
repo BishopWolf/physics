@@ -152,6 +152,25 @@ lemma hasDerivAt_lapseCoeff (Rc Ra r : ℝ) (hRc : Rc ≠ 0) (h : 0 < lapseSq Rc
   rw [hfun]
   exact hc
 
+/-- The square of the lapse coefficient differentiates to `2 A A'`. -/
+lemma deriv_sq_lapseCoeff (Rc Ra r : ℝ) (hRc : Rc ≠ 0) (h : 0 < lapseSq Rc r) :
+    deriv (fun s : ℝ => (lapseCoeff Rc Ra s) ^ 2) r
+      = 2 * lapseCoeff Rc Ra r *
+          ((0 : ℝ) - 1 / 2 * (-r / (Rc ^ 2 * Real.sqrt (lapseSq Rc r)))) := by
+  have hd := (hasDerivAt_lapseCoeff Rc Ra r hRc h).pow 2
+  convert hd.deriv
+  simp
+
+/-- The negative of the square of the lapse coefficient, which is the time-time
+entry of the metric, has the corresponding negative derivative. -/
+lemma deriv_neg_sq_lapseCoeff (Rc Ra r : ℝ) (hRc : Rc ≠ 0) (h : 0 < lapseSq Rc r) :
+    deriv (fun s : ℝ => -((lapseCoeff Rc Ra s) ^ 2)) r
+      = -(2 * lapseCoeff Rc Ra r *
+          ((0 : ℝ) - 1 / 2 * (-r / (Rc ^ 2 * Real.sqrt (lapseSq Rc r))))) := by
+  have hd := ((hasDerivAt_lapseCoeff Rc Ra r hRc h).pow 2).neg
+  convert hd.deriv
+  simp
+
 /-! ### B.2. Derivatives of the metric components in `r`
 
 These are the derivatives the Christoffel symbols that do not involve the
@@ -212,6 +231,34 @@ def christoffel (Rc Ra t r θ φ : ℝ) (i j k : Fin 4) : ℝ :=
   1 / 2 * ∑ m : Fin 4, interiorMetricInv Rc Ra t r θ φ i m *
     (metricDeriv Rc Ra t r θ φ j m k + metricDeriv Rc Ra t r θ φ k m j -
       metricDeriv Rc Ra t r θ φ m j k)
+
+/-- `Γᵗₜᵣ = A'/A`, with `A` the lapse coefficient. -/
+lemma christoffel_t_tr (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (h : 0 < lapseSq Rc r)
+    (hA : lapseCoeff Rc Ra r ≠ 0) :
+    christoffel Rc Ra t r θ φ 0 0 1
+      = r / (2 * Rc ^ 2 * Real.sqrt (lapseSq Rc r) * lapseCoeff Rc Ra r) := by
+  simp only [christoffel, Fin.sum_univ_four]
+  simp only [metricDeriv]
+  simp [interiorMetric, interiorMetricInv]
+  rw [deriv_sq_lapseCoeff Rc Ra r hRc h]
+  have hs0 : Real.sqrt (lapseSq Rc r) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 h)
+  field_simp [hA, hs0]
+  ring
+
+/-- `Γʳₜₜ = a A A'`, with `a = 1 - r²/Rc²` and `A` the lapse coefficient. -/
+lemma christoffel_r_tt (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (h : 0 < lapseSq Rc r) :
+    christoffel Rc Ra t r θ φ 1 0 0
+      = lapseSq Rc r * lapseCoeff Rc Ra r *
+          (r / (2 * Rc ^ 2 * Real.sqrt (lapseSq Rc r))) := by
+  simp only [christoffel, Fin.sum_univ_four]
+  simp only [metricDeriv]
+  simp [interiorMetric, interiorMetricInv]
+  rw [deriv_sq_lapseCoeff Rc Ra r hRc h]
+  have hs0 : Real.sqrt (lapseSq Rc r) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 h)
+  field_simp [hs0]
+  simp only [lapseSq]
+  field_simp
+  ring
 
 /-- `Γʳθθ = -r a`. -/
 lemma christoffel_r_thth (Rc Ra t r θ φ : ℝ) :
