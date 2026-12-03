@@ -1,422 +1,121 @@
 # physics — a Lean 4 formalisation of gravitation
 
-A component (coordinate) formalisation of general relativity — maintained in
+General relativity is usually presented through its curvature tensors, but the
+physical content of a solution lies in the passage from a line element to the
+field equation it satisfies — and in knowing which solutions exist, and which
+initial data may be developed. This repository formalises that content in Lean 4,
+at the level of coordinates and components: a metric is written down, its
+connection and curvature are computed from it, and the field equation it solves
+is proved. The objects are components in a chart, which is what a physicist
+writes on paper; the coordinate-free formulation is not attempted.
+
+Alongside the proofs there is a double-precision Vulkan compute pass that
+evaluates the same tensors from the same metrics on a lattice and compares them
+with the closed forms. It is a regression test for the implementation and for
+the closed forms, never evidence for a theorem: finite differences say nothing
+about an analytic solution.
+
+Nothing here formalises general relativity end to end. An existence theorem for
+arbitrary initial data is not proved; it is stated, decomposed into layers with
+acceptance criteria, and worked on. The gap is named everywhere it occurs rather
+than hidden.
+
+The development is maintained in
 [Physlib](https://github.com/leanprover-community/physlib) on its `gravity`
-branch — together with a Vulkan compute path that verifies the solutions
-numerically.
+branch and vendored here until that branch is merged, so the proofs live under
+`gravitation/vendor/Gravitation/` with module paths of their own; removing the
+copy and restoring the `PhyslibAlpha.*` imports is the whole migration, and
+`gravitation/vendor/README.md` has the steps.
 
-The development itself lives in Physlib on its `gravity` branch, which is not
-yet merged upstream. Until it is, the branch's unmerged modules are **vendored**
-here (`gravitation/vendor/Gravitation/Relativity/{General,Metrics,Tensors}/`
-and `gravitation/vendor/Gravitation/Cosmology/FLRW/Metric.lean`, from commit
-`2aad9037`, as the module paths `Gravitation.Relativity.*` and
-`Gravitation.Cosmology.*`) and the base
-library is a pinned Physlib **master**. The namespace is still
-`GeneralRelativity` and the proofs are unchanged, so removing the vendored copy
-and switching the imports back to the corresponding `PhyslibAlpha.*` paths is
-the whole migration. The repository adds what Physlib does not carry: the numerical
-cross-check, the axiom/proof-status tooling, and the written account.
+## The four accounts
 
-Curvature *definitions* exist in several projects; this development adds
-solution theory — kernel-checked statements that specific metrics have specific
-curvature and solve specific field equations — and the standard alternatives to
-general relativity. See [`STATUS.md`](STATUS.md) for the survey that motivates
-the scope.
+The written record is four accounts. Each is one story with one goal, stated in
+its first section, and each claims nothing that belongs to another. The index,
+the dependencies between them and the reading paths are in
+[`docs/0-Accounts.md`](docs/0-Accounts.md).
 
-## Layout
+### 1. The Einstein Field Equations, Formalised
 
-```
-gravitation/
-├── Gravitation.lean                     umbrella: imports the GR modules
-├── lakefile.toml                        Physlib master + vendored GR library
-├── lake-manifest.json                   resolved dependency revisions
-├── Gravitation/WaveCauchy.lean          d'Alembert 1D wave Cauchy theorem
-├── Gravitation/WaveEnergy.lean          energy conservation and zero-data uniqueness
-├── Gravitation/Divergence3D.lean       box divergence theorem with vanishing boundary flux
-├── Gravitation/WaveEnergy3D.lean       3D wave energy and differentiation under the box integral
-├── Gravitation/LinearizedWaveGauge.lean  linearized Einstein wave-gauge interface
-├── Gravitation/ManifoldInterface.lean   global-chart spacetime, Levi-Civita and causality
-├── Gravitation/EddingtonFinkelstein.lean  horizon-regular ingoing EF metric, inverse and direct Ricci flatness
-├── Gravitation/KruskalSzekeres.lean     Kruskal–Szekeres chart and metric regularity across the horizon
-├── Gravitation/Bianchi.lean             general second and contracted Bianchi identities
-├── Gravitation/InitialDataInterface.lean chart ADM initial data and slice regularity
-├── Gravitation/SobolevInitialData.lean  1D/3D Sobolev estimates and curved initial data
-├── Gravitation/CauchyInterfaces.lean    M3–M6 certificate interfaces
-├── Gravitation/ReducedWave3D.lean       scoped 3D linear reduced-wave existence model
-├── Gravitation/ReducedCauchy.lean       M3 linearized-box and FLRW certificates
-├── Gravitation/GaugeRecovery.lean       M4 gauge-recovery and constraint propagation
-├── Gravitation/MaximalDevelopment.lean  M5 Zorn and open-domain maximal development
-├── Gravitation/ExplicitDevelopments.lean M6 explicit-solution certificates
-├── vendor/                              temporary copy of the unmerged branch
-│   ├── Gravitation/Relativity/General/  43 modules
-│   ├── Gravitation/Relativity/Metrics/   8 modules
-│   ├── Gravitation/Relativity/Tensors/   5 selected modules
-│   └── Gravitation/Cosmology/FLRW/            4 modules, commit 2aad9037
-└── vulkan/
-    ├── shaders/tensor.comp              GLSL compute: Γ, Ric, R, G, K on a lattice
-    ├── src/gr_vulkan.c                  host: nine metric cases, tolerance checks
-    └── Makefile
-docs/
-├── references.bib                       bibliography, cited as [ref: key]
-├── 0-Accounts.md                        index: which account answers which question
-├── 1-Einstein-Formalisation.md          account I: field equations and exact solutions
-├── 2-Cauchy-Problem.md                  account II: the initial-value problem
-├── 3-CBG-Theorem.md                     account III: the existence theorem and its layers
-├── 4-Modified-Theories.md               account IV: alternatives against one standard
-├── Constraint-Solving.md                companion plan: the elliptic layer (C2)
-├── Task-List.md                         every open item, numbered
-└── figures/                             SVGs generated by the Python scripts
-scripts/
-├── audit_axioms.sh                      axiom audit over this module + vendored GR
-├── proof_status.sh                      regenerates Proof-Status.md
-├── check_vendor_sync.sh                 vendored copy vs the gravity branch
-└── check_messages.sh                    fails unless `lake build` is silent
-```
+[`docs/1-Einstein-Formalisation.md`](docs/1-Einstein-Formalisation.md)
 
-## The Physlib dependency and the vendored branch
+**Goal.** Given this line element, does it solve the field equations, and what
+geometry does it describe? From a metric and its inverse, through the connection,
+the Riemann, Ricci, scalar and Einstein tensors, to the closed forms, the limits
+and the charts in which the geometry is regular.
 
-The general-relativity development (`Relativity/{General,Metrics,Modified,Tensors}`,
-`Cosmology/FLRW` and the shared `Mathematics`/`ClassicalMechanics` helpers,
-namespace `GeneralRelativity`) is on Physlib's `gravity` branch, which is not yet
-merged upstream. This repository vendors 94 of its modules. The build therefore
-has two parts:
+**Status.** Closed for the solutions it treats: Schwarzschild,
+Schwarzschild–de Sitter for general Λ, Kerr, Reissner–Nordström, FLRW, the
+ingoing Eddington–Finkelstein chart, the Kruskal–Szekeres chart, the Weyl
+decomposition for every Λ, and the linearised Einstein tensor. The interior
+sphere is the exception: neither its metric nor its junction to the exterior is
+formalised, and only its closed form is checked numerically.
 
-| Source | What | Revision |
-| --- | --- | --- |
-| `physlib` git requirement | base library: units, cosmology, Mathlib | upstream master `0674d615` |
-| `gravitation/vendor/` | the 94 unmerged GR modules, proofs unchanged | branch `gravity` `2aad9037` |
+### 2. The Initial-Value Problem for the Einstein Equations
 
-`Schwarzschild/IncompressibleSphere.lean` is vendored as well: the branch moved
-it into the `GeneralRelativity.Schwarzschild` namespace, which the pinned master
-copy does not have. The vendored files keep their proofs and their
-`GeneralRelativity` namespace but take `Gravitation.Relativity.*`,
-`Gravitation.Cosmology.*`, `Gravitation.Mathematics.*` or
-`Gravitation.ClassicalMechanics.*` module paths, so they cannot collide with
-Physlib's own `PhyslibAlpha.*` library globs. The `physlib` requirement is a
-merged upstream commit — the merge base the branch was written against — so
-nothing in the build depends on a personal fork or a moving branch.
+[`docs/2-Cauchy-Problem.md`](docs/2-Cauchy-Problem.md)
 
-**Removal once the branch is merged:** delete `gravitation/vendor/`, remove the
-`GravitationVendor` library from `gravitation/lakefile.toml`, switch the
-umbrella imports from `Gravitation.Relativity.*` and `Gravitation.Cosmology.*`
-back to the corresponding `PhyslibAlpha.*` paths, point `physlib` at the merged
-revision, then
-run `lake update physlib`, `lake build`, `scripts/audit_axioms.sh` and
-`scripts/proof_status.sh`. `gravitation/vendor/README.md` records the
-provenance and the exact steps.
+**Goal.** What must initial data satisfy, what does a Cauchy theorem have to
+supply, and which developments are actually constructed?
 
-CI guards the copy: `scripts/check_vendor_sync.sh` fetches the `gravity` branch,
-fails if its tip no longer matches `vendor/REVISION`, and diffs every vendored
-module against the branch after applying the same import rewrite. A branch move
-therefore cannot leave the vendored proofs silently stale.
+**Status.** Partial. The constraints are derived and evaluated on explicit data,
+the geodesic and the linear wave Cauchy problems are theorems, and the isotropic
+family is developed at every spatial curvature and for any constraint-satisfying
+initial data. Bianchi I data and one spatially inhomogeneous time-symmetric
+slice are evaluated but not developed: constructing an inhomogeneous
+development is the open physics of this account.
 
-`lake build` compiles the vendored modules and the Physlib modules the umbrella
-imports, so the first build takes a few minutes; subsequent builds are
-incremental.
+### 3. The Choquet–Bruhat–Geroch Theorem
 
-## What is proved
+[`docs/3-CBG-Theorem.md`](docs/3-CBG-Theorem.md)
 
-All results are checked by the Lean kernel against Mathlib `v4.36.0`, with no
-`sorry` and no added axioms. The solution theory lives in the vendored `gravity`
-tree or the pinned upstream dependency; the local Cauchy-problem development
-covers the wave, chart, Sobolev and M3–M6 modules. The audit covers 1689
-declarations, 1043 of them theorem-like.
+**Goal.** What would an existence theorem for arbitrary data require, and how
+much of it is here?
 
-### Curvature calculus and the field equations
+**Status.** Stated, not proved. The theorem is written in smooth and in Sobolev
+form, and its six layers are separated, each with the scope it is met at and an
+acceptance criterion that would close it. The layers are met only at model
+scope — coordinate charts, a wave model, isotropic data — and the composition
+of the six into the theorem is itself an open item.
 
-| Result | Statement |
-| --- | --- |
-| `GeneralRelativity.minkowskiMetric4_mul_self` | `η * η = 1`, i.e. `η` is its own inverse |
-| `GeneralRelativity.MetricTensor.ginv_symm` | the inverse of a symmetric metric is symmetric |
-| `GeneralRelativity.Riemann.skew_first` | `R_{ijkl} = −R_{jikl}`, derived from pair symmetry and antisymmetry in the last pair |
-| `GeneralRelativity.ricci_symm` | `Ric_{ij} = Ric_{ji}`, derived from pair symmetry |
-| `GeneralRelativity.einstein_symm` | the Einstein tensor is symmetric |
-| `GeneralRelativity.sum_ginv_mul_g` | `∑ g^{ij} g_{ij} = n` |
-| `GeneralRelativity.metricTrace_einstein` | `g^{ij}G_{ij} = (1 − n/2) S`; in 4D the trace of `G` is `−S` |
-| `GeneralRelativity.vacuum_iff_ricci_flat` | in 4D, `G = 0 ↔ Ric = 0` |
-| `GeneralRelativity.SchwarzschildDeSitterSpacetime.frame_bianchi` | the contracted Bianchi identity is proved, not assumed, for the frame Einstein space (`Ric = Λη`, `S = 4Λ`), and `sds_frame_einstein_conserved` gives `∇·G = 0` |
-| `GeneralRelativity.Schwarzschild.kretschmann_scalar_total`, `GeneralRelativity.SchwarzschildDeSitter.kretschmann_sds_total` | the frame Kretschmann scalars with no hypotheses: the `r ≠ 0` of `kretschmann_scalar` / `kretschmann_sds` is removed |
-| `GeneralRelativity.Pipeline.christoffel`, `riemann`, `ricciTensorOf`, `ricciScalarOf`, `einsteinTensorOf` | the chain `g ↦ ∂g ↦ Γ ↦ ∂Γ ↦ R ↦ Ric ↦ S ↦ G` from metric components |
+### 4. Modified Theories of Gravity, Formalised
 
-The Riemann tensor carries antisymmetry in the last pair, pair symmetry
-`R_{ijkl} = R_{klij}`, and the first Bianchi identity; antisymmetry in the first
-pair is *proved* from those (`skew_first`), not assumed.
+[`docs/4-Modified-Theories.md`](docs/4-Modified-Theories.md)
 
-### Exact solutions
+**Goal.** What would it take for an alternative to count as a field theory here,
+and how far does each get?
 
-| Solution | Result |
-| --- | --- |
-| Minkowski | `Minkowski.minkowski_ricci_eq_zero`, `minkowski_einstein_eq_zero`: computed flatness and vacuum |
-| Schwarzschild | `Schwarzschild.ricci_eq_zero`; `Schwarzschild.kretschmann_scalar` (`48M²/r⁶`); `Schwarzschild.weyl_purely_electric`; metric-level `Schwarzschild.ricciTensorOf_schwarzschild`, `Schwarzschild.ricciScalarOf_schwarzschild`, `Schwarzschild.einsteinTensorOf_schwarzschild` |
-| Interior Schwarzschild | `Schwarzschild.IncompressibleSphere`: TOV pressure profile and the Buchdahl compactness bound |
-| Schwarzschild–de Sitter | `SchwarzschildDeSitter.kretschmann_sds` (`48M²/r⁶ + 8Λ²/3`); `sdsRic_eq` (`Ric = Λη`), `sdsScalar_eq` (`S = 4Λ`), `sdsEinstein_eq` (`G = −Λη`); metric-level `SchwarzschildDeSitter.ricciTensorOf_sds`, `ricciScalarOf_sds`, `einsteinTensorOf_sds` for general `Λ` |
-| Reissner–Nordström | `ReissnerNordstrom.einsteinTensorOf_rn_eq_maxwell`: `G_{ij} = 8π T^{EM}_{ij}`; trace-free Maxwell stress-energy; Cauchy/event horizons and the extremal limit |
-| Kerr | `Kerr.ricciTensorOf_kerr_eq_zero`, `Kerr.ricciScalarOf_kerr_eq_zero`, `Kerr.einsteinTensorOf_kerr_eq_zero`: the Boyer–Lindquist metric is vacuum, with horizons, ergosphere and frame dragging |
-| FLRW | `FLRW.ricciTensorOf_flrw`, `ricciScalarOf_flrw`, `einsteinTensorOf_flrw`; `einsteinTensorOf_flrw_iff_friedmann`: the Einstein equations hold exactly when the Friedmann equations do |
+**Status.** The promotion standard is stated and sixteen verdicts are recorded
+against it; none of the sixteen is promoted. The field equations of the
+candidates are formalised at the level the standard asks for, and the
+post-Newtonian parameters, the stability analysis and the cosmological tests
+that promotion additionally needs are open.
 
-The static spherically symmetric family is also handled once, for an arbitrary
-lapse profile, in `StaticSpherical` (`ricciTensorOf_staticSpherical`,
-`ricciScalarOf_staticSpherical`, `einsteinTensorOf_staticSpherical`), so Schwarzschild,
-Schwarzschild–de Sitter and Reissner–Nordström share one derivation.
+## What remains
 
-For Schwarzschild–de Sitter the metric-level derivation is closed end to end:
-the metric's Christoffel symbols, their coordinate derivatives, and
-`riemann_sds_components` give all six independent Riemann components. The frame
-Weyl electric part is proved to be `diag(0, −2M/r³, M/r³, M/r³)` for every `Λ`:
-the cosmological constant enters the Riemann tensor only through the trace the
-Weyl tensor removes.
+[`docs/Task-List.md`](docs/Task-List.md) is the canonical list: every open item,
+numbered, with the statement that would close it and the work already done
+towards it. The gaps named in the four accounts above are its sections, and the
+theorem is not one item among them but the composition of the first six.
 
-### Cauchy problem, linearized gravity, and constants
-
-| Result | Statement |
-| --- | --- |
-| `InitialData` | ADM Hamiltonian and momentum constraints `H = ³R + (tr K)² − K_ij K^ij`, `M_i`; moment-of-time-symmetry and maximal-slicing reductions; a non-vacuum `K = diag(1,1,0)` example |
-| `Geodesics.geodesic_ivp_exists` | local existence for `γ'' = −Γ(γ)(γ', γ')` from `(x₀, v₀)`, via Picard–Lindelöf |
-| `Geodesics.geodesic_ivp_unique` | uniqueness under an explicit Lipschitz hypothesis |
-| `GeneralRelativity.dAlembert_wave_equation` | the d'Alembert formula solves `∂ₜ²u = ∂ₓ²u` with prescribed initial position and velocity |
-| `GeneralRelativity.waveEnergy_eq_initial` | energy conservation for a 1D wave field with homogeneous Dirichlet data |
-| `GeneralRelativity.wave_zero_of_zero_data` | interior zero-data uniqueness for the 1D wave equation, by energy |
-| `GeneralRelativity.wave_zero_of_zero_data_Icc` | zero-data uniqueness on the closed interval |
-| `GeneralRelativity.wave_unique_of_same_data` | general-data uniqueness on the closed interval |
-| `GeneralRelativity.integral_divergence_box_eq_zero` | 3D box divergence theorem with vanishing boundary flux |
-| `GeneralRelativity.waveEnergy3D` | 3D wave energy on a spatial box |
-| `GeneralRelativity.hasDerivAt_waveEnergy3D` | differentiation of the 3D energy under the box integral |
-| `GeneralRelativity.waveEnergy3D_eq_initial_of_divergence` | 3D energy conservation from an explicit divergence identity |
-| `GeneralRelativity.waveEnergy3D_eq_initial_of_wave` | 3D wave energy conservation from `u_tt = Δu` |
-| `GeneralRelativity.eq_zero_of_waveEnergy3D_eq_zero` | vanishing 3D box energy forces `u_t = 0` and `∇u = 0` |
-| `GeneralRelativity.wave_zero_of_zero_data3D` | zero-data uniqueness on the closed 3D box |
-| `GeneralRelativity.wave_unique3D_of_same_data` | general-data uniqueness on the closed 3D box |
-| `GeneralRelativity.Linearized.linearizedEinstein_eq_zero_of_waveGauge` | wave-gauge perturbation with `□h̄ = 0` is a linearized vacuum solution |
-| `GeneralRelativity.Linearized.ttWave_waveGauge` | the TT plane wave is a concrete wave-gauge perturbation |
-| `GeneralRelativity.EddingtonFinkelstein.metricTensor` | ingoing Eddington–Finkelstein `MetricTensor 4` for `r ≠ 0`, `sin θ ≠ 0`, with no horizon hypothesis |
-| `GeneralRelativity.EddingtonFinkelstein.horizonTensor`, `horizonTensor_g_rr`, `horizonTensor_ginv_rr`, `horizonTensor_g_vr` | at `r = 2M`, `g_rr = 0`, `g^rr = 0` and `g_vr = 1`, so the horizon metric is nondegenerate |
-| `GeneralRelativity.EddingtonFinkelstein.ricciTensorOf_metric`, `ricciTensorOf_metric_horizon` | coordinate Ricci tensor computed directly from the EF metric vanishes for `r ≠ 0`, `sin θ ≠ 0`, including at `r = 2M` |
-| `GeneralRelativity.PartialChartSpacetime`, `GeneralRelativity.EddingtonFinkelstein.partialChart`, `GeneralRelativity.EddingtonFinkelstein.partialChart_isSmooth` | partial-chart packaging of the EF metric on the restricted domain `r ≠ 0`, `sin θ ≠ 0`, with a smoothness certificate |
-| `GeneralRelativity.PartialChartTransition`, `PartialChartTransition.refl` | isometric overlap certificate between partial charts (smooth transition map, metric pullback through an explicit Jacobian), with the identity instance |
-| `GeneralRelativity.Schwarzschild.exteriorPartialDomain`, `exteriorPartialChart` | exterior Schwarzschild metric as a smooth partial chart on the open overlap `r > 2M`, `sin θ ≠ 0` |
-| `GeneralRelativity.EddingtonFinkelstein.tortoiseStar`, `deriv_tortoiseStar`, `schwarzschildToEF`, `transitionJacobian`, `schwarzschild_eq_pullback`, `schwarzschildEFTransition` | tortoise coordinate with derivative `(1 - 2M/r)⁻¹`, EF–Schwarzschild transition map and Jacobian, metric pullback identity, and the exterior overlap transition |
-| `GeneralRelativity.KruskalSzekeres.partialChart`, `GeneralRelativity.KruskalSzekeres.partialChart_isSmooth`, `GeneralRelativity.KruskalSzekeres.horizonPoint_mem_partialChartDomain` | partial-chart packaging of the Kruskal–Szekeres metric outside the singularity, with the horizon in its domain, with a smoothness certificate |
-| `GeneralRelativity.KruskalSzekeres.metric`, `metricInv`, `metricTensor`, `horizonTensor`, `horizonTensor_g_00`, `horizonTensor_g_11`, `horizonTensor_ginv_00`, `horizonTensor_ginv_11` | Kruskal–Szekeres metric and inverse, with a finite nonzero conformal factor across the horizon |
-| `GeneralRelativity.ChartSpacetime` | chart-level spacetime interface with a metric field |
-| `GeneralRelativity.ChartSpacetime.christoffel`, `riemann`, `einstein` | chart connection and curvature from the coordinate metric |
-| `GeneralRelativity.minkowskiChart` | Minkowski spacetime as a chart-level instance |
-| `GeneralRelativity.minkowskiChart_einstein_zero` | Minkowski chart has vanishing Einstein tensor |
-| `GeneralRelativity.ChartSpacetime.normSq`, `IsTimelike`, `IsNull`, `IsSpacelike` | chart-level causal classification of tangent vectors |
-| `GeneralRelativity.CausalCharacter`, `ChartSpacetime.causalCharacter` | three-valued causal character with classification lemmas |
-| `GeneralRelativity.ChartSpacetime.covariantDerivVector` | coordinate covariant derivative of a vector field |
-| `GeneralRelativity.minkowskiChart_covariantDerivVector_const` | constant fields are parallel in the Minkowski chart |
-| `GeneralRelativity.ChartSpacetime.christoffel_symm` | chart connection is torsion-free |
-| `GeneralRelativity.ChartSpacetime.metricCovariantDeriv` | coordinate covariant derivative of the metric |
-| `GeneralRelativity.ChartSpacetime.IsLeviCivita` | chart-level torsion-free and metric-compatible certificate |
-| `GeneralRelativity.minkowskiChart_isLeviCivita` | Minkowski chart satisfies the certificate |
-| `GeneralRelativity.ChartSpacetime.causalCharacter_cases` | every vector has one of the three causal characters |
-| `GeneralRelativity.minkowskiChart_timelike_time`, `minkowskiChart_spacelike_space` | Minkowski timelike and spacelike examples |
-| `GeneralRelativity.lightlikeVector`, `minkowskiChart_null_lightlike` | explicit null vector in the Minkowski chart |
-| `GeneralRelativity.ChartSpacetime.spatialMetric` | induced spatial metric on the `t = 0` chart slice |
-| `GeneralRelativity.ChartInitialData` | chart ADM data bundled with the vacuum constraints |
-| `GeneralRelativity.minkowskiChartInitialData` | flat vacuum chart initial data |
-| `GeneralRelativity.minkowskiChartInitialData_metric` | induced spatial metric equals the flat ADM metric |
-| `GeneralRelativity.ChartInitialData.ham_zero`, `mom_zero`, `isVacuumData` | constraint projections from chart ADM data |
-| `GeneralRelativity.spacetimeSlice`, `spacetimeSlice_injective` | injective `t = 0` chart slice |
-| `GeneralRelativity.contDiff_spacetimeSlice` | the slice embedding is smooth |
-| `GeneralRelativity.ChartSpacetime.IsSmooth` | smooth chart metric components |
-| `GeneralRelativity.ChartSpacetime.spatialMetricField` | induced spatial metric as a field on the slice |
-| `GeneralRelativity.ChartSpacetime.spatialMetricField_zero` | the field restricts to the slice metric |
-| `GeneralRelativity.ChartSpacetime.spatialMetricField_contDiff` | smooth metrics restrict to smooth spatial metrics |
-| `GeneralRelativity.ChartInitialData.Regular` | chart-level regularity package for initial data |
-| `GeneralRelativity.ConstraintResidual` | packaged Hamiltonian and momentum residuals |
-| `GeneralRelativity.ChartInitialData.constraintResidual_eq_zero` | chart vacuum data have zero constraint residual |
-| `GeneralRelativity.spatialRiemannTensorOf`, `extrinsicDerivativeOf`, `ChartInitialData.ofDerivedData`, `minkowskiChartInitialDataDerived` | derived 3D Riemann tensor and momentum derivative, with flat/constant and Minkowski checks |
-| `GeneralRelativity.spatialRiemannTensorOfConstMetric`, `spatialRiemannTensorOfConstMetric_eq_flat` | constant bundled metric derives flat `R3` without hand inverse hypotheses |
-| `GeneralRelativity.warpedSpatialMetric`, `warpedSpatialRiemann`, `spatialRiemannTensorOf_warped_nonconstant` | nonconstant warped metric validates derived curvature with `R0101 = -1` |
-| `GeneralRelativity.ChartInitialData.ofFields` | field-level chart data with `R3` and `dK` computed from metric/inverse and `K` |
-| `GeneralRelativity.ChartInitialData.ofChartData`, `differentiableAt_christoffel_of_contDiffAt_two` | arbitrary metric-field chart data with inverse relation and Christoffel symmetry derived |
-| `GeneralRelativity.ManifoldSpacetime`, `ManifoldInitialData`, `minkowskiManifoldInitialData` | global-chart manifold packaging of the derived chart data |
-| `GeneralRelativity.ManifoldTransition`, `ManifoldTransition.coordinateMetric_eq`, `coordinateInverseMetric_eq`, `spatialMetric_eq`, `spatialMetricField_eq` | isometric chart transition preserving coordinate metric, inverse metric and induced spatial metric |
-| `GeneralRelativity.ManifoldInitialData.IsInduced`, `ManifoldInitialData.IsCompatible` | induced manifold data agree across chart transitions, with reflexivity, symmetry and transitivity |
-| `GeneralRelativity.ManifoldInitialData.ham_zero`, `mom_zero`, `isVacuumData` | direct wrapper access to the Hamiltonian, momentum and vacuum-constraint facts |
-| `GeneralRelativity.Schwarzschild.manifold`, `Schwarzschild.manifoldInitialData`, `Schwarzschild.manifoldInitialData_isInduced` | exterior Schwarzschild global-chart manifold with curved time-symmetric manifold initial data |
-| `GeneralRelativity.SmoothChartSpacetime`, `GeneralRelativity.SmoothChartSpacetime.chartedSpace`, `GeneralRelativity.minkowskiSmoothChart` | Mathlib `ChartedSpace` bridge on chart homeomorphisms |
-| `GeneralRelativity.ChartSpacetime.IsCauchySurface`, `GeneralRelativity.ChartSpacetime.IsGloballyHyperbolic`, `GeneralRelativity.minkowskiChart_globallyHyperbolic` | chart-level Cauchy surface and Minkowski global hyperbolicity |
-| `GeneralRelativity.ChartSpacetime.Isometry.isGloballyHyperbolic_iff`, `GeneralRelativity.InitialData.minkowskiManifold_globallyHyperbolic` | global hyperbolicity is preserved by chart isometries and holds for Minkowski at manifold-interface scope |
-| `GeneralRelativity.Bianchi.second_bianchi`, `contracted_bianchi`, `covDiv_einstein_eq_zero` | general second and contracted Bianchi identities, `∇·G = 0` |
-| `GeneralRelativity.Bianchi.riemann_bianchi`, `riemann_lower_bianchi`, `riemann_lower_pair_symm` | coordinate first Bianchi identity, lowered Bianchi identity and pair symmetry |
-| `GeneralRelativity.sobolev_embedding_1D`, `trace_estimate_1D` | 1D `H¹` Sobolev embedding and boundary trace inequality |
-| `GeneralRelativity.sobolevH1NormSq3D`, `l2_le_sobolevH1_3D`, `grad_le_sobolevH1_3D` | 3D closed-box `H¹` norm and coercivity |
-| `GeneralRelativity.hamiltonianConstraintOf`, `momentumConstraintOf` | derived 3D spatial curvature and nonlinear ADM constraints |
-| `GeneralRelativity.spatialLaplacian3D`, `planeWave3D_wave_equation` | scoped 3D linear wave existence model |
-| `GeneralRelativity.planeWave3D_cauchy_data` | the model has the prescribed Cauchy data |
-| `GeneralRelativity.directionalWave3D_wave_equation`, `spatialLaplacian3D_add` | directional plane waves and superposition |
-| `GeneralRelativity.harmonicGaugeCond`, `minkowski_harmonicGauge` | nonlinear harmonic gauge condition |
-| `GeneralRelativity.ReducedCauchyProblem`, `ReducedLocalExistenceCertificate` | M3 interface, inhabited at linearized-box and FLRW scope |
-| `GeneralRelativity.linearizedBox_reducedLocalExistence`, `flrw_reducedLocalExistence` | concrete M3 reduced-existence certificates |
-| `GeneralRelativity.GaugeRecoveryProblem`, `GaugeRecoveryCertificate` | M4 interface, inhabited at linearized-box and FLRW scope |
-| `GeneralRelativity.linearizedBox_gaugeRecovery`, `flrw_gaugeRecovery` | concrete M4 gauge-recovery certificates |
-| `GeneralRelativity.DevelopmentInterface`, `MaximalDevelopmentCertificate` | M5 interface, inhabited at abstract-Zorn and open-domain scope |
-| `GeneralRelativity.MaximalDevelopment.chartDevelopmentInterface`, `ChartMaximalDevelopmentCertificate` | chart-level M5 interface using `ChartSpacetime.IsIsometric` for uniqueness |
-| `GeneralRelativity.ChartSpacetime.Isometry`, `ChartSpacetime.Embedding` | chart-level isometry and embedding API, with identity, inverse and composition lemmas |
-| `GeneralRelativity.intervalMaximalDevelopmentCertificate` | zero-hypothesis open-domain maximal-development certificate |
-| `GeneralRelativity.ExplicitDevelopmentObligations`, `ExplicitDevelopmentCertificate` | M6 interface, inhabited via `explicitSolutions_certificate` |
-| `GeneralRelativity.explicitSolutions_certificate` | Schwarzschild, Schwarzschild–de Sitter, Kerr and FLRW recovery |
-| `GeneralRelativity.ChartSpacetime.IsChartDevelopment`, `minkowskiChart_explicit_development` | Minkowski chart-development cross-check |
-| `GeneralRelativity.minkowskiChartInitialData_regular`, `_constraintResidual_eq_zero` | regular Minkowski data with zero residual |
-| `Linearized.linEinstein_lorenz_gauge` | in Lorenz gauge the linearized Einstein tensor is `−½ □ h̄` |
-| `Linearized.ttWave_linEinstein_zero` | transverse–traceless gravitational waves solve the linearized vacuum equations |
-| `Linearized.newtonianPerturb_poisson_iff` | the Newtonian limit is Poisson's equation `∇²Φ = 4πρ` |
-| `GravitationalConstant` | dimension `L³ M⁻¹ T⁻²`, CODATA 2022 SI value, and natural units with `c = G = k_B = 1` |
-
-The 3D wave theorem is a linear constant-coefficient model, not a field-equation
-existence theorem. The M3–M6 results are scoped: linearized-box and nonlinear
-FLRW reduced existence, constraint propagation and full Einstein recovery
-for any spatial curvature, abstract Zorn/open-domain maximality, and
-explicit-solution/initial-slice checks. Development existence for arbitrary
-data under the full Choquet–Bruhat–Geroch theorem is neither claimed nor
-axiomatised; `InitialData` is a predicate on a slice.
-
-### Modified and alternative theories
-
-`GeneralRelativity.Modified` contains machine-checked developments of sixteen
-theories usually discussed as replacements or extensions of general relativity,
-from structural laws to field-equation reductions:
-
-| Module | Content |
-| --- | --- |
-| `BransDicke`, `FRGravity` | PPN parameters, `ω → ∞` GR limit, coupling bounds, Starobinsky potential and mass, the `f(R)` trace equation |
-| `ChameleonScreening` | density-dependent mass, shrinking Compton range, thin-shell suppression of the fifth force |
-| `Galileon`, `Ostrogradsky` | total-derivative structure; degenerate Hessian and the ghost Hamiltonian |
-| `MOND`, `MOG`, `TeVeS`, `Nordstrom` | deep-MOND flat rotation, bounded MOG enhancement, TeVeS disformal metric with explicit inverse, Nordström's `S = −6□φ/φ³` and Einstein–Fokker equivalence |
-| `PPN` | Will–Nordtvedt `γ, β, …`, light deflection, Shapiro delay, perihelion precession, Nordtvedt parameter, Cassini bound |
-| `EinsteinAether`, `MassiveGravity` | spin-2/1/0 mode speeds and GW170817 luminality; Fierz–Pauli mass terms, vDVZ ratios, dRGT potential |
-| `KaluzaKlein` | 5D metric, Kaluza miracle `R⁵ = R⁴ − ¼F²`, 4D Einstein–Maxwell equations |
-| `Lovelock`, `EinsteinCartan`, `Teleparallel` | Gauss–Bonnet variation vanishing for `n ≤ 4`; contorsion and spin-torsion; Weitzenböck torsion and `R = −T + B` for flat FLRW |
-
-The depth varies by theory and is stated per module: Einstein–Cartan,
-teleparallel, Kaluza–Klein, Lovelock, Einstein–Aether, massive gravity, PPN,
-Brans–Dicke/f(R) and chameleon screening have their field equations or exact
-reductions proved; MOND, MOG and TeVeS remain structural; the Galileon result is
-one-dimensional. Empirical strengths and weaknesses are *not* theorems and are
-not claimed as such. The full bibliography is [`docs/references.bib`](docs/references.bib), and
-each Physlib module cites its sources under `iv. References`.
-
-## Vulkan tensor pass
-
-The shader takes any metric given as an analytic function of `(t, r, θ, φ)`,
-differentiates it by central differences, and computes
-
-`Γ^k_{ij}` → `∂Γ` → `R^ρ_{σμν}` → `Ric_{σν} = R^ρ_{σρν}` → `R = g^{μν}Ric_{μν}` →
-`G_{μν} = Ric_{μν} − ½ R g_{μν}`,
-
-writing 70 doubles per lattice point to an SSBO — the metric, Ricci, `R`, `G`,
-the Kretschmann scalar, the electric part in the orthonormal frame and four
-Riemann components. The inverse metric is a cofactor 4×4 inverse, so
-non-diagonal metrics are handled; Kerr exercises that path.
-
-Measured on an AMD RX 570 (RADV POLARIS10, Vulkan 1.4.354), 108 points, double
-precision with `h = 1e-4`:
-
-| Case | check | measured |
-| --- | --- | --- |
-| Minkowski | `max\|Ric\|`, `max\|R\|`, `max\|G\|` | exact zeros |
-| Schwarzschild `M = 1` | `max\|Ric\|` | `1.83e-7` |
-| Schwarzschild | Kretschmann vs `48M²/r⁶` | `1.11e-7` relative |
-| Schwarzschild–de Sitter `Λ = 0.1` | `max\|Ric − Λg\|` | `6.94e-7` |
-| Schwarzschild–de Sitter | `K` vs `48M²/r⁶ + 8Λ²/3` | `1.91e-7` relative |
-| Kerr `a = 0.5` | vacuum `max\|Ric\|`, `max\|G\|` | `2.10e-7`, `1.42e-7` |
-| Kerr `a = 0.5` | Kretschmann vs the closed form | `1.71e-7` relative |
-| Kerr `a = 0.5` | `max\|∇_a G^{ab}\|` (contracted Bianchi) | `5.04e-9` |
-| Reissner–Nordström `Q = 0.5` | `max\|G − 8πT\|`, `max\|R\|` | `1.09e-7`, `2.41e-8` |
-| Reissner–Nordström `Q = 0.5` | Kretschmann vs the closed form | `1.17e-7` relative |
-| Reissner–Nordström `Q = 0.5` | `max\|∇_a G^{ab}\|` (contracted Bianchi) | `6.83e-5` |
-| FLRW `a = 1 + Ht + t²`, `k = 0.3` | `Ric`, `R`, `G` vs the closed forms | `1.27e-6` |
-| Interior Schwarzschild `Rc = 5`, `Ra = 4` | `G` vs `8π diag(ρ,p,p,p)` | `8.90e-8` |
-| Schwarzschild `M = 2`, `r ∈ [5, 5.75]` | `max\|Ric\|`, Kretschmann | `1.93e-7`, `1.05e-7` |
-| Schwarzschild–de Sitter `Λ = −0.05` | `max\|Ric − Λg\|`, Kretschmann | `1.83e-7`, `7.51e-8` |
-
-The Minkowski zeros are exact (a constant metric differentiates to zero). The
-Schwarzschild residual is central-difference noise, not curvature: `|Ric|` is
-four orders of magnitude below the curvature scale `M/r³ ≈ 0.04`. The de Sitter,
-Kerr, charged, FLRW and interior-sphere cases are the controls — they have
-genuinely nonzero curvature (or, for Kerr, non-diagonal components), recovered
-to the same noise level, so the vacuum test is not vacuous.
-
-The host also checks closed forms proved in Physlib: the Weyl electric part
-against `diag(0, −2k, k, k)` at `k = M/r³` (`2.6e-9`, and `1.4e-8` with the
-trace added back for `Λ = 0.1`), the four Schwarzschild–de Sitter Riemann
-components, the frame Ricci tensor against `Λη`, the Kerr and
-Reissner–Nordström field equations, and their Kretschmann scalars — the last
-contracts the full Riemann tensor instead of only its trace. This is a numerical sanity check on the same
-objects the Lean side defines; it is not a proof, and finite differences say
-nothing about the analytic solution.
-
-## Build and run
-
-Lean (first build fetches Physlib at the pinned revision and its transitive Mathlib):
+## Building and checking
 
 ```sh
-cd gravitation
-lake exe cache get          # Mathlib oleans
-lake build                  # kernel checks Gravitation and the Physlib modules
+cd gravitation && lake exe cache get && lake build
 ```
 
-Vulkan:
+The build uses no `sorry`, no `axiom` and no `True`-valued fields; the axiom
+audit, the declaration census and the build-silence check are run by
+`scripts/audit_axioms.sh`, `scripts/check_census.sh` and
+`scripts/check_messages.sh`. The per-declaration audit is in
+[`Proof-Status.md`](Proof-Status.md), regenerated by
+`scripts/proof_status.sh`, and the survey that motivates the scope is
+[`STATUS.md`](STATUS.md).
 
-```sh
-cd gravitation/vulkan
-make
-./gr_vulkan shaders/tensor.comp.spv
-```
-
-Requires `glslc` (shaderc), `libvulkan`, an ICD and a device with
-`shaderFloat64`; exits nonzero if a case exceeds tolerance. CI runs it on the
-lavapipe software driver, so the check needs no GPU runner. `torchvulkan` is not
-needed — the pipeline is a native compute shader with no PyTorch dependency.
-
-## Axiom policy
-
-The development may use only axioms that the base libraries already assume. In
-practice that is `propext`, `Classical.choice` and `Quot.sound` — the three
-axioms Mathlib and Physlib are built on. Neither this repository nor the audited
-Physlib subtree declares an `axiom`, `constant` or `opaque`, and there is no
-`sorry`, `admit`, `native_decide` or `Lean.trustCompiler`.
-
-The check is automated over both surfaces — the local `Gravitation` module and
-the vendored `gravity` tree:
-
-```sh
-scripts/audit_axioms.sh
-```
-
-It fails on any forbidden declaration, generates `#print axioms` for every
-declaration (1689 at this revision, 1043 theorem-like) and rejects any axiom outside
-`{propext, Classical.choice, Quot.sound}`. The audit runs in CI on every push and
-pull request (`.github/workflows/axioms.yml`).
-
-## Silent build
-
-`lake build` prints no messages — no errors and no warnings. The rule is
-enforced:
-
-```sh
-scripts/check_messages.sh
-```
-
-exits nonzero if the build emits anything, and CI runs it after `lake build`.
-
-## Proof status
-
-Every declaration is audited against the base axiom set. The per-declaration
-table — name, file, axioms, status — lives in
-[Proof-Status.md](Proof-Status.md); `scripts/proof_status.sh` generates it and
-CI fails if it is out of date.
-
-## Bibliography
-
-[`docs/references.bib`](docs/references.bib) collects the literature behind the
-development: the standard texts (Wald; Misner–Thorne–Wheeler; Chandrasekhar),
-the original solution papers (Schwarzschild, Reissner, Nordström, Friedmann,
-Kerr, Kottler), the initial-value and linearized-gravity references, and the
-modified-gravity literature. Lean modules cite entries as `[ref: key]` in their
-own references section.
+The numerical pass builds with `make` in `gravitation/vulkan` and runs as
+`./gr_vulkan shaders/tensor.comp.spv`; it needs an ICD and a device with
+double-precision support, and exits nonzero if a case exceeds its tolerance.
+[`gravitation/vulkan/README.md`](gravitation/vulkan/README.md) records the
+checks, both device columns, and which case each account quotes.
 
 ## Licence
 

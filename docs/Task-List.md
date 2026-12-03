@@ -86,7 +86,7 @@ matter does, and a name that no longer exists is a claim that no longer holds.
 
 | Id | Missing | Closing statement |
 | --- | --- | --- |
-| T20 | The declaration inventory | The tables in `README.md` and `STATUS.md` name only declarations the built library contains, checked mechanically against the audit name list rather than by eye |
+| T20 | The declaration inventory | The declaration tables that remain in `STATUS.md` and the pass README name only declarations the built library contains, checked mechanically against the audit name list rather than by eye |
 
 ## 6. Order
 
