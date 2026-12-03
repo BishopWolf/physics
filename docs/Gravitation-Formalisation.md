@@ -6,10 +6,10 @@
 
 > **Revision note.** This version adds the horizon-regular ingoing
 > Eddington–Finkelstein chart, the Kerr, Reissner–Nordström, FLRW and
-> linearized-gravity results, and an expanded numerical cross-check. The Lean
-> development is maintained in Physlib; this repository carries the vendored
-> copy, the numerical pass and this account. A companion paper isolates the
-> Cauchy problem and the remaining existence theory.
+> linearized-gravity results, and an expanded numerical cross-check. The
+> machine-checked development is maintained upstream; this repository carries
+> the copy, the numerical pass and this account. A companion paper isolates
+> the Cauchy problem and the remaining existence theory.
 
 ---
 
@@ -39,11 +39,10 @@ static chart, not a curvature singularity.
 The development includes the ADM constraints, local existence of geodesics, and
 a one-dimensional wave Cauchy theorem with an energy uniqueness argument. It
 also contains the field equations or exact reductions of sixteen alternative
-theories. All statements are checked in Lean 4 against Mathlib, with no
-`sorry` and no axiom beyond those of the base libraries; the audited surface
-contains 1600 declarations, 976 of them theorem-like. An independent Vulkan
-pass evaluates the same tensors in double precision and reproduces the closed
-forms at the $10^{-6}$ level.
+theories. Every statement is machine-checked, with no unproved step and no
+assumption beyond the standard foundations of mathematics. An independent
+numerical pass evaluates the same tensors in double precision and reproduces
+the closed forms at the $10^{-6}$ level.
 
 **Keywords:** general relativity · exact solutions · cosmological constant ·
 black holes · Cauchy problem · alternative theories of gravity · formal
@@ -99,9 +98,8 @@ replacements for general relativity. The main contributions are:
    exact reductions of sixteen alternative theories are developed alongside
    the exact solutions.
 6. **Independent numerical and formal checks.** A double-precision Vulkan pass
-   evaluates the same tensors from the same metrics, and the Lean development
-   is checked by a silent build, an axiom audit and a per-declaration proof
-   status table.
+   evaluates the same tensors from the same metrics, while every symbolic
+   statement is machine-checked from its hypotheses with no unproved step.
 
 ## 2. The gap
 
@@ -109,13 +107,13 @@ A survey of the relevant repositories (November 2026) motivates the scope.
 
 | Repository | Contents | Physics / GR |
 | --- | --- | --- |
-| `anthropics/formal-math` | self-contained Lean projects (zeta zeros, 3SUM-APSP, ETH) | none |
-| `anthropics/fermats-last-theorem` | complete formalisation of Fermat's Last Theorem | none |
-| `openai/ten-proofs` | Lean certificates for ten results | none |
-| `openai/math` | 722 manuscripts, 162 with Lean formalisations | none |
-| `leanprover-community/physlib` | classical mechanics, EM, QFT, QM, relativity | master: special-relativistic kinematics and Lorentz/Poincaré representation theory; the unmerged `gravity` branch adds the development reported here |
+| `anthropics/formal-math` | self-contained machine-checked projects (zeta zeros, 3SUM-APSP, ETH) | none |
+| `anthropics/fermats-last-theorem` | complete machine-checked proof of Fermat's Last Theorem | none |
+| `openai/ten-proofs` | machine-checked certificates for ten results | none |
+| `openai/math` | 722 manuscripts, 162 with machine-checked proofs | none |
+| `leanprover-community/physlib` | classical mechanics, EM, QFT, QM, relativity | special-relativistic kinematics and representation theory; a development branch adds the material reported here |
 | HepLean | particles, gauge theory, spinors | not gravitation |
-| `TataSatyaPratheek/mathematical-physics-lean` | dimension-parametric Einstein tensor and field equations | conditional on 365 axioms; the trust surface is the axioms, not the kernel |
+| `TataSatyaPratheek/mathematical-physics-lean` | dimension-parametric Einstein tensor and field equations | conditional on 365 unproved assumptions; the trust surface is the assumptions, not the derivations |
 | QIQT (Zenodo 20837810) | conditional derivation of the field equations from an information bound | explicitly conditional |
 
 Two conclusions follow. First, curvature *definitions* are not the bottleneck.
@@ -173,14 +171,11 @@ or the first Bianchi identity cannot be passed off as curvature.
 
 ### 3.1 Verification
 
-The derivation is checked in Lean 4 with Mathlib. The audited surface contains
-1600 declarations, 976 of them theorem-like; no declaration uses `sorry`,
-`admit` or an axiom of its own, and every axiom report stays inside
-`{propext, Classical.choice, Quot.sound}`. The build is silent, and CI checks
-the axiom audit, the silent build and the generated proof-status table. The
-mathematical statements are the ones in the text; the implementation names and
-the per-declaration census are collected in Appendix A and
-`Proof-Status.md`.
+The derivation is machine-checked. No statement is assumed, no result is
+quoted without proof, and every step reduces to the standard foundations of
+mathematics. The mathematical statements are the ones in the text; the
+bookkeeping of the check is maintained with the source and is not part of this
+account.
 
 ## 4. Results
 
@@ -220,8 +215,8 @@ are not automatic.
 
 The general existence theory for these data is the subject of the companion
 paper. The founding local-existence and maximal-development papers are
-Choquet-Bruhat [16] and Choquet-Bruhat–Geroch [10]; [17] is Choquet-Bruhat's
-arXiv historical account, and [18] is her later book treatment. Here the
+Choquet-Bruhat [13] and Choquet-Bruhat–Geroch [7]; [14] is Choquet-Bruhat's
+arXiv historical account, and [15] is her later book treatment. Here the
 constraints are used as the initial-value layer that the exact solutions must
 satisfy. The manifold wrapper also carries isometric chart
 transitions: on an overlap, the induced spatial metric and the ADM data are
@@ -386,11 +381,11 @@ electric Weyl eigenvalues. Figures 1 and 2 show the two effects.
 
 ![Frame eigenvalues of the Schwarzschild–de Sitter Riemann tensor against $r$, for $M=1$ and $\Lambda=0,0.05,0.1$.](figures/tidal-eigenvalues.svg)
 
-**Figure 1.** Frame eigenvalues of the Riemann tensor of Schwarzschild–de Sitter against $r$, for $M=1$ and $\Lambda=0$ (blue), $0.05$ (orange) and $0.1$ (green). Solid curves are the angular eigenvalue $R_{t\theta t\theta}=M/r^3-\Lambda/3$; dashed curves the radial one, $R_{trtr}=-2M/r^3-\Lambda/3$; dotted lines mark $-\Lambda/3$. Raising $\Lambda$ shifts both families rigidly by $-\Lambda/3$ and leaves the splitting $R_{t\theta t\theta}-R_{trtr}=3M/r^3$ unchanged. That shift is the trace part, and exactly what the Weyl tensor removes: the Weyl eigenvalues stay on the $\Lambda=0$ curves while both Riemann eigenvalues tend to $-\Lambda/3$ at large $r$. Generated by `docs/figures/make_tidal_figure.py`.
+**Figure 1.** Frame eigenvalues of the Riemann tensor of Schwarzschild–de Sitter against $r$, for $M=1$ and $\Lambda=0$ (blue), $0.05$ (orange) and $0.1$ (green). Solid curves are the angular eigenvalue $R_{t\theta t\theta}=M/r^3-\Lambda/3$; dashed curves the radial one, $R_{trtr}=-2M/r^3-\Lambda/3$; dotted lines mark $-\Lambda/3$. Raising $\Lambda$ shifts both families rigidly by $-\Lambda/3$ and leaves the splitting $R_{t\theta t\theta}-R_{trtr}=3M/r^3$ unchanged. That shift is the trace part, and exactly what the Weyl tensor removes: the Weyl eigenvalues stay on the $\Lambda=0$ curves while both Riemann eigenvalues tend to $-\Lambda/3$ at large $r$. Generated from the closed forms above.
 
 ![Kretschmann scalar of Schwarzschild and Schwarzschild–de Sitter against $r$, for $M=1$ and $\Lambda=0,0.05,0.1$.](figures/kretschmann.svg)
 
-**Figure 2.** Kretschmann scalar $K=R_{\rho\sigma\mu\nu}R^{\rho\sigma\mu\nu}$ against $r$, for $M=1$ and $\Lambda=0$ (blue), $0.05$ (orange), $0.1$ (green). Because the Weyl part is $\Lambda$-independent, $K=48M^2/r^6+\tfrac83\Lambda^2$: each de Sitter curve is the Schwarzschild one lifted by the constant $(8/3)\Lambda^2$ (dotted), so instead of decaying to zero the curvature tends to $8\Lambda^2/3$. That lift is the trace part again — the same $\Lambda$ that cancels from the electric Weyl eigenvalues in Figure 1 survives in the full Riemann square. The dashed curve is the Weyl-only invariant $48M^2/r^6$; the GPU pass checks the sum for $\Lambda=0.1$ to $1.9\times10^{-7}$ relative. Generated by `docs/figures/make_kretschmann_figure.py`.
+**Figure 2.** Kretschmann scalar $K=R_{\rho\sigma\mu\nu}R^{\rho\sigma\mu\nu}$ against $r$, for $M=1$ and $\Lambda=0$ (blue), $0.05$ (orange), $0.1$ (green). Because the Weyl part is $\Lambda$-independent, $K=48M^2/r^6+\tfrac83\Lambda^2$: each de Sitter curve is the Schwarzschild one lifted by the constant $(8/3)\Lambda^2$ (dotted), so instead of decaying to zero the curvature tends to $8\Lambda^2/3$. That lift is the trace part again — the same $\Lambda$ that cancels from the electric Weyl eigenvalues in Figure 1 survives in the full Riemann square. The dashed curve is the Weyl-only invariant $48M^2/r^6$; the GPU pass checks the sum for $\Lambda=0.1$ to $1.9\times10^{-7}$ relative. Generated from the closed forms above.
 
 The metric-level statements hold where $r\neq0$, $f\neq0$ and
 $\sin\theta\neq0$. For $\Lambda>0$, the middle condition excludes the roots
@@ -398,7 +393,8 @@ of $3r-6M-\Lambda r^3$.
 
 ### 4.6 Alternative theories
 
-The `Modified` subtree develops sixteen alternatives, at the depth each admits.
+The alternative-theory part of the development treats sixteen alternatives, at
+the depth each admits.
 Several are taken to their field equations, not merely named:
 
 * **Einstein–Cartan.** An affine connection with torsion, metric compatibility,
@@ -586,7 +582,7 @@ tolerance is tuned to a single parameter set.
 
 This is a regression test for the implementation and for the closed forms, not
 evidence for the theorems. Finite differences say nothing about an analytic
-solution; the Lean statement is exact, while the numerical agreement is
+solution; the symbolic statement is exact, while the numerical agreement is
 second-order accurate at $h^2\approx10^{-8}$ with roundoff
 $\varepsilon/h^2\approx10^{-8}$.
 
@@ -614,21 +610,16 @@ companion paper.
 
 ## 7. Reproducibility
 
-```sh
-cd gravitation
-lake exe cache get          # Mathlib oleans
-lake build                  # silent: zero messages
-bash ../scripts/check_messages.sh
-bash ../scripts/audit_axioms.sh
-bash ../scripts/proof_status.sh --check
-cd vulkan && make && ./gr_vulkan shaders/tensor.comp.spv
-```
+Every derivation in this paper is machine-checked: no statement is assumed, no
+result is quoted without proof, and the logical basis is that of the standard
+foundations of mathematics. The implementation, its audit and the status of
+each statement are maintained with the source, so a reader who wants to repeat
+the checks can do so; the engineering details are not part of the exposition.
 
-The numerical pass checks quantities that are themselves theorems, so it tests
-the implementation against the mathematics rather than substituting for it. CI
-runs the silent-build check, the axiom audit and the proof-status check on every
-push and pull request, and runs the Vulkan pass on the lavapipe software driver,
-so no GPU runner is required.
+The numerical pass evaluates the same tensor components in double precision and
+reproduces the closed forms at the stated accuracy. It checks quantities that
+are themselves theorems, so it tests the implementation against the mathematics
+rather than substituting for it.
 
 ## 8. Conclusion
 
@@ -646,164 +637,20 @@ proved flat directly, including at the horizon. What remains is the global
 initial-value problem: the existence and uniqueness of a maximal development
 for arbitrary constraint-satisfying data.
 
-## Appendix A. Declaration census
-
-Generated from `gravitation/.lake/decls.tsv` by the axiom audit. The table covers
-the local top-level modules and the 94 vendored modules under
-`Gravitation.{Relativity,Cosmology,Mathematics,ClassicalMechanics}.*`, including
-the branch's `Schwarzschild.IncompressibleSphere`; the local
-`Gravitation.KretschmannTotal` addendum contributes two corollaries. The names
-in the proofs are the `GeneralRelativity` ones either way.
-
-| Module | Declarations |
-| --- | --- |
-| `Gravitation.InitialDataInterface` | 83 |
-| `Gravitation.ManifoldInterface` | 83 |
-| `Gravitation.AqualVariation` | 63 |
-| `Gravitation.Relativity.General.Schwarzschild.IncompressibleSphere` | 61 |
-| `Gravitation.DiracCounting` | 53 |
-| `Gravitation.SobolevInitialData` | 41 |
-| `Gravitation.EddingtonFinkelstein` | 36 |
-| `Gravitation.SchwarzschildManifold` | 34 |
-| `Gravitation.KruskalSzekeres` | 33 |
-| `Gravitation.Perturbation` | 32 |
-| `Gravitation.Relativity.General.ReissnerNordstrom.Basic` | 31 |
-| `Gravitation.Relativity.General.SchwarzschildDeSitter.Basic` | 31 |
-| `Gravitation.Bianchi` | 26 |
-| `Gravitation.Relativity.General.SchwarzschildDeSitter.DeSitterFrame` | 26 |
-| `Gravitation.PPNParameters` | 25 |
-| `Gravitation.Relativity.General.Kerr.Basic` | 24 |
-| `Gravitation.Relativity.General.Schwarzschild.Basic` | 24 |
-| `Gravitation.Relativity.Modified.ChameleonScreening` | 24 |
-| `Gravitation.CauchyInterfaces` | 22 |
-| `Gravitation.Mathematics.Calculus.CoordDeriv` | 22 |
-| `Gravitation.ReducedCauchy` | 24 |
-| `Gravitation.Relativity.Modified.EinsteinAether` | 21 |
-| `Gravitation.WaveEnergy3D` | 21 |
-| `Gravitation.ConformalDecomposition` | 20 |
-| `Gravitation.Relativity.Modified.KaluzaKlein.Basic` | 19 |
-| `Gravitation.Relativity.General.GravitationalConstant` | 18 |
-| `Gravitation.Relativity.Modified.BransDicke` | 18 |
-| `Gravitation.WaveEnergy` | 18 |
-| `Gravitation.MogFieldTheory` | 17 |
-| `Gravitation.Relativity.General.Schwarzschild.ElectricWeyl` | 17 |
-| `Gravitation.Relativity.Modified.FRGravity` | 15 |
-| `Gravitation.Relativity.Modified.TeVeS` | 15 |
-| `Gravitation.Relativity.General.GeodesicSystem` | 14 |
-| `Gravitation.Relativity.Modified.MOG` | 14 |
-| `Gravitation.Relativity.Modified.MOND` | 14 |
-| `Gravitation.Relativity.Modified.Teleparallel.FLRWTorsion` | 14 |
-| `Gravitation.Cosmology.FLRW.LinearGrowth` | 13 |
-| `Gravitation.ReducedWave3D` | 13 |
-| `Gravitation.Cosmology.FLRW.Basic` | 12 |
-| `Gravitation.Cosmology.FLRW.FriedmannEquations` | 12 |
-| `Gravitation.GaugeRecovery` | 13 |
-| `Gravitation.MondFieldTheory` | 12 |
-| `Gravitation.Relativity.General.Bianchi.Contracted` | 12 |
-| `Gravitation.Relativity.General.SchwarzschildDeSitter.SchwarzschildDeSitterCurvature` | 12 |
-| `Gravitation.Relativity.Metrics.Minkowski` | 12 |
-| `Gravitation.Relativity.Metrics.StaticSphericalMetric.Basic` | 12 |
-| `Gravitation.Relativity.Modified.EinsteinCartan.Contorsion` | 12 |
-| `Gravitation.MaximalDevelopment` | 11 |
-| `Gravitation.Relativity.General.Linearized.TraceReversed` | 11 |
-| `Gravitation.Relativity.General.MinkowskiCoordinateMetric` | 11 |
-| `Gravitation.Relativity.Metrics.StaticSphericalMetric.Christoffel` | 11 |
-| `Gravitation.Relativity.Modified.MassiveGravity.DRGT` | 11 |
-| `Gravitation.WaveCauchy` | 11 |
-| `Gravitation.ClassicalMechanics.OrbitalMechanics.NewtonianGravity` | 10 |
-| `Gravitation.Relativity.Modified.EinsteinCartan.Basic` | 10 |
-| `Gravitation.Relativity.Modified.Nordstrom` | 10 |
-| `Gravitation.Relativity.General.InitialData.Basic` | 9 |
-| `Gravitation.Relativity.General.Kerr.KerrCurvature` | 9 |
-| `Gravitation.Relativity.Metrics.MetricTrace` | 9 |
-| `Gravitation.Relativity.Modified.EinsteinCartan.ModifiedTorsion` | 9 |
-| `Gravitation.Relativity.Modified.MassiveGravity.FierzPauli` | 9 |
-| `Gravitation.Relativity.Modified.Teleparallel.Basic` | 9 |
-| `Gravitation.Relativity.Modified.Lovelock.Basic` | 8 |
-| `Gravitation.Relativity.Modified.Lovelock.ConstantCurvature` | 8 |
-| `Gravitation.Relativity.Tensors.Riemann.RiemannTensor` | 8 |
-| `Gravitation.Cosmology.FLRW.ChristoffelForFriedmann` | 7 |
-| `Gravitation.ExplicitDevelopments` | 7 |
-| `Gravitation.Relativity.General.Kerr.ChristoffelForKerr` | 7 |
-| `Gravitation.Relativity.Tensors.Einstein.EinsteinTensor` | 7 |
-| `Gravitation.Relativity.Tensors.Einstein.EinsteinTensorConservation` | 7 |
-| `Gravitation.Relativity.General.Linearized.GaugeTransform` | 6 |
-| `Gravitation.Relativity.General.Linearized.MinkowskiDalembertian` | 6 |
-| `Gravitation.Relativity.Metrics.Basic` | 6 |
-| `Gravitation.Relativity.Metrics.CoordinateMetric` | 6 |
-| `Gravitation.Relativity.Modified.Lovelock.Contract5` | 6 |
-| `Gravitation.Relativity.Modified.MassiveGravity.Basic` | 6 |
-| `Gravitation.Relativity.Modified.Ostrogradsky` | 6 |
-| `Gravitation.Relativity.Modified.Teleparallel.FTGravity` | 6 |
-| `Gravitation.Relativity.Tensors.Maxwell.MaxwellStressEnergy` | 6 |
-| `Gravitation.TeVeSFieldTheory` | 6 |
-| `Gravitation.Relativity.General.InitialData.AnisotropicSlice` | 5 |
-| `Gravitation.Relativity.General.InitialData.FlatSlice` | 5 |
-| `Gravitation.Relativity.General.Kerr.KerrMetric` | 5 |
-| `Gravitation.Relativity.General.Linearized.Basic` | 5 |
-| `Gravitation.Relativity.General.Linearized.LorenzGauge` | 5 |
-| `Gravitation.Relativity.General.Linearized.NewtonianPerturbation` | 5 |
-| `Gravitation.Relativity.General.Linearized.TTWave` | 5 |
-| `Gravitation.Relativity.General.Schwarzschild.Embedding` | 5 |
-| `Gravitation.Relativity.Metrics.Conformal.ConformalMetric` | 5 |
-| `Gravitation.Relativity.Modified.Galileon` | 5 |
-| `Gravitation.Relativity.Modified.KaluzaKlein.KaluzaMiracle` | 5 |
-| `Gravitation.Relativity.Modified.KaluzaKlein.TriangularFactorization` | 5 |
-| `Gravitation.Relativity.Modified.MassiveGravity.VDVZ` | 5 |
-| `Gravitation.Relativity.Tensors.Ricci.RicciScalar` | 5 |
-| `Gravitation.Relativity.Tensors.Riemann.RiemannMetric` | 5 |
-| `Gravitation.Cosmology.FLRW.FriedmannCurvature` | 4 |
-| `Gravitation.LinearizedWaveGauge` | 4 |
-| `Gravitation.Relativity.General.Linearized.Laplacian3` | 4 |
-| `Gravitation.Relativity.General.Linearized.LinearizedChristoffel` | 4 |
-| `Gravitation.Relativity.General.Schwarzschild.SchwarzschildCurvature` | 4 |
-| `Gravitation.Relativity.Modified.KaluzaKlein.GaugeTransform` | 4 |
-| `Gravitation.Relativity.Tensors.Ricci.RicciTensor` | 4 |
-| `Gravitation.Mathematics.Analysis.SecondDifference` | 3 |
-| `Gravitation.Mathematics.GeneralizedKronecker` | 3 |
-| `Gravitation.Relativity.General.Linearized.LinearizedRiemann` | 3 |
-| `Gravitation.Relativity.Metrics.Christoffel` | 3 |
-| `Gravitation.Divergence3D` | 2 |
-| `Gravitation.KretschmannTotal` | 2 |
-| `Gravitation.Mathematics.GraphDivergence` | 2 |
-| `Gravitation.Relativity.General.Bianchi.Chart` | 2 |
-| `Gravitation.Relativity.General.InitialData.CovariantDerivTensor2` | 2 |
-| `Gravitation.Relativity.General.Linearized.LinearizedRicci` | 2 |
-| `Gravitation.Relativity.Metrics.Conformal.NullVector` | 2 |
-| `Gravitation.Relativity.Tensors.Einstein.EinsteinMetric` | 2 |
-| `Gravitation.Relativity.Tensors.Maxwell.MaxwellFieldStrength` | 2 |
-| `Gravitation.Relativity.Tensors.Ricci.RicciMetric` | 2 |
-| `Gravitation.Relativity.Tensors.Riemann.RiemannCurvature` | 2 |
-| `Gravitation.Relativity.Tensors.Tensor2` | 2 |
-| `Gravitation.ManifoldSobolev` | 1 |
-| `Gravitation.Relativity.General.Linearized.LinearizedEinstein` | 1 |
-| `Gravitation.Relativity.Tensors.PerfectFluidStressEnergy` | 1 |
-| `Gravitation.Relativity.Tensors.Ricci.RicciCurvature` | 1 |
-| **Total** | **1600** |
-
-All 1600 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
-
 ## References
 
-1. L. de Moura, S. Kong, J. Avigad, F. van Doorn, J. von Raumer. *The Lean 4 theorem prover and programming language.* CADE-28, 2021.
-2. The Mathlib Community. *The Lean Mathematical Library.* CPP 2020. `leanprover-community/mathlib4`, `v4.36.0`.
-3. `leanprover-community/physlib`. https://github.com/leanprover-community/physlib
-4. J. Tooby-Smith. *HepLean.* arXiv:2405.08863.
-5. QIQT. *An audited human–AI loop: a conditional derivation of the Einstein field equations.* Zenodo 20837810.
-6. `TataSatyaPratheek/mathematical-physics-lean`. https://github.com/TataSatyaPratheek/mathematical-physics-lean
-7. `anthropics/formal-math`, `anthropics/fermats-last-theorem`, `openai/ten-proofs`, `openai/math`.
-8. R. M. Wald. *General Relativity.* University of Chicago Press, 1984.
-9. C. W. Misner, K. S. Thorne, J. A. Wheeler. *Gravitation.* Freeman, 1973.
-10. Y. Choquet-Bruhat, R. Geroch. *Global aspects of the Cauchy problem in general relativity.* Comm. Math. Phys. 14 (1969) 329–335.
-11. M. Milgrom. *A modification of the Newtonian dynamics as a possible alternative to the hidden mass hypothesis.* ApJ 270 (1983) 365.
-12. J. W. Moffat. *Scalar–tensor–vector gravity theory.* JCAP 03 (2006) 004.
-13. J. D. Bekenstein. *Relativistic gravitation theory for the modified Newtonian dynamics paradigm.* Phys. Rev. D 70 (2004) 083509.
-14. M. Ostrogradsky. *Mémoires sur les équations différentielles, relatives au problème des isopérimètres.* Mem. Acad. St. Petersbourg 6 (1850) 385.
-15. A. Vergara Gil. *The Cauchy Problem for the Einstein Equations in Lean 4: Formalised Constraints, a Wave Model, and a Roadmap.* Companion manuscript, `docs/Cauchy-Problem.md`, 2026.
-16. Y. Choquet-Bruhat. *Théorème d'existence pour certains systèmes d'équations aux dérivées partielles non linéaires.* Acta Math. 88 (1952) 141–225. doi:10.1007/BF02392131. No arXiv version.
-17. Y. Choquet-Bruhat. *Beginnings of the Cauchy problem.* arXiv:1410.3490 (2014).
-18. Y. Choquet-Bruhat. *General Relativity and the Einstein Equations.* Oxford Mathematical Monographs, Oxford University Press, 2009.
-
-## Appendix B. Source format
-
-This article is written in Markdown with LaTeX mathematics so that it can be read in the repository. For arXiv submission, `pandoc -f markdown -t latex Gravitation-Formalisation.md -o gravitation.tex` produces a LaTeX manuscript; the mathematics is already in `$…$`/`$$…$$` form and needs no rewriting. Figures 1 and 2 are SVGs produced by `docs/figures/make_tidal_figure.py` and `docs/figures/make_kretschmann_figure.py`; `rsvg-convert -f pdf` converts each to the PDF that arXiv prefers.
+1. J. Tooby-Smith. *HepLean.* arXiv:2405.08863.
+2. QIQT. *An audited human–AI loop: a conditional derivation of the Einstein field equations.* Zenodo 20837810.
+3. `TataSatyaPratheek/mathematical-physics-lean`. https://github.com/TataSatyaPratheek/mathematical-physics-lean
+4. `anthropics/formal-math`, `anthropics/fermats-last-theorem`, `openai/ten-proofs`, `openai/math`.
+5. R. M. Wald. *General Relativity.* University of Chicago Press, 1984.
+6. C. W. Misner, K. S. Thorne, J. A. Wheeler. *Gravitation.* Freeman, 1973.
+7. Y. Choquet-Bruhat, R. Geroch. *Global aspects of the Cauchy problem in general relativity.* Comm. Math. Phys. 14 (1969) 329–335.
+8. M. Milgrom. *A modification of the Newtonian dynamics as a possible alternative to the hidden mass hypothesis.* ApJ 270 (1983) 365.
+9. J. W. Moffat. *Scalar–tensor–vector gravity theory.* JCAP 03 (2006) 004.
+10. J. D. Bekenstein. *Relativistic gravitation theory for the modified Newtonian dynamics paradigm.* Phys. Rev. D 70 (2004) 083509.
+11. M. Ostrogradsky. *Mémoires sur les équations différentielles, relatives au problème des isopérimètres.* Mem. Acad. St. Petersbourg 6 (1850) 385.
+12. A. Vergara Gil. *The Cauchy Problem for the Einstein Equations: Formalised Constraints, a Wave Model, and a Roadmap.* Companion manuscript, 2026.
+13. Y. Choquet-Bruhat. *Théorème d'existence pour certains systèmes d'équations aux dérivées partielles non linéaires.* Acta Math. 88 (1952) 141–225. doi:10.1007/BF02392131. No arXiv version.
+14. Y. Choquet-Bruhat. *Beginnings of the Cauchy problem.* arXiv:1410.3490 (2014).
+15. Y. Choquet-Bruhat. *General Relativity and the Einstein Equations.* Oxford Mathematical Monographs, Oxford University Press, 2009.

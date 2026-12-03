@@ -10,9 +10,9 @@
 > Reissner–Nordström, FLRW and the interior sphere — have the curvature and
 > satisfy the field equations claimed for them. This paper isolates the other
 > half of the subject: the initial-value problem. It records what is already
-> formalised, states the Choquet–Bruhat–Geroch theorem precisely, and sets out
-> the layers that are still missing. It does **not** claim a formalisation of
-> that theorem.
+> established, states the Choquet–Bruhat–Geroch theorem precisely, and sets out
+> the layers that are still missing. It does **not** claim a proof of that
+> theorem.
 
 ---
 
@@ -21,20 +21,20 @@
 The initial-value formulation of general relativity rests on two independent
 layers: the ADM constraint equations on a Cauchy slice, and local
 well-posedness of the evolution equations. This paper reports the first layer
-as formalised in Lean 4 — the Hamiltonian and momentum constraints, their
-moment-of-time-symmetry and maximal-slicing reductions, flat vacuum data, and a
-non-vacuum data set showing that the constraints are not automatic — together
-with local existence and uniqueness for the geodesic Cauchy problem via
-Picard–Lindelöf.
+as established in a machine-checked development — the Hamiltonian and momentum
+constraints, their moment-of-time-symmetry and maximal-slicing reductions, flat
+vacuum data, and a non-vacuum data set showing that the constraints are not
+automatic — together with local existence and uniqueness for the geodesic Cauchy
+problem via Picard–Lindelöf.
 
-It then formalises a genuine PDE Cauchy theorem: the d'Alembert formula solves
+It then establishes a genuine PDE Cauchy theorem: the d'Alembert formula solves
 the one-dimensional wave equation with prescribed initial position and
 velocity, including the proof that $\partial_t^2u=\partial_x^2u$. This is a
 linear model, not the Einstein equations. The energy method gives zero-data
 uniqueness on a closed interval and, by applying it to the difference of two
 solutions, general-data uniqueness under explicit regularity and boundary
 hypotheses. A three-dimensional box version, including energy conservation and
-uniqueness for the constant-coefficient wave equation, is also formalised.
+uniqueness for the constant-coefficient wave equation, is also established.
 
 The paper states the Choquet–Bruhat–Geroch theorem, which produces the unique
 maximal globally hyperbolic development of arbitrary constraint-satisfying
@@ -43,8 +43,6 @@ the present pointwise framework. The missing layers are identified and ordered
 into a concrete roadmap: manifold Lorentzian geometry, Sobolev and elliptic
 theory for the constraints, quasilinear hyperbolic existence in a suitable
 gauge, and gauge/constraint propagation together with geometric maximality.
-The Cauchy-programme modules contribute 359 of the 1600 audited declarations
-in Paper I's development.
 
 **Keywords:** general relativity · Cauchy problem · ADM constraints ·
 Choquet–Bruhat–Geroch · wave equation · energy method · formal verification
@@ -70,9 +68,9 @@ The division is also honest about dependencies. The constraint layer is
 pointwise: it checks the constraint *expressions* once the metric, its spatial
 curvature and the derivative of the extrinsic curvature are supplied. It does
 not construct a manifold, derive the spatial curvature from the metric, or
-solve the constraints. The geodesic layer proves local existence in a Banach
-chart. Neither is a substitute for the PDE layer, and this paper does not
-present them as one.
+solve the constraints. The geodesic layer proves local existence on a
+coordinate domain. Neither is a substitute for the PDE layer, and this paper
+does not present them as one.
 
 ## 2. Initial data and the constraint equations
 
@@ -104,7 +102,7 @@ $K=\mathrm{diag}(1,1,0)$ has $H=2$. The constraints are therefore not
 automatic, and the non-vacuum example is included precisely to make that point.
 
 The development checks these equations once $h$, $K$, ${}^{3}R$ and the
-derivative of $K$ are supplied. A chart layer computes the spatial Riemann
+derivative of $K$ are supplied. A coordinate layer computes the spatial Riemann
 tensor from a metric field and the derivative of $K$ from the extrinsic
 curvature field, and rebuilds the Minkowski data end to end. A nonconstant
 warped metric,
@@ -114,16 +112,16 @@ $$
 gives $R_{0101}=-1$, so the derived curvature is not merely the flat
 constant case. At the field level, the construction leaves the metric
 regularity, Christoffel and vacuum-constraint hypotheses explicit. The result
-is a global-chart wrapping with isometric chart-transition compatibility, not
+is a global coordinate wrapping with isometric transition compatibility, not
 arbitrary multi-chart gluing.
 
 Two restrictions matter for what follows. First, ${}^{3}R$ remains an input to
-the constraint check: the module verifies the constraint equation rather than
-constructing ${}^{3}R$ intrinsically on a manifold. Second, $h$ and $K$ are
-matrix fields in a chart, not geometric tensors on an arbitrary 3-manifold.
-The development therefore formalises the *algebra* of the constraints, which
-is exactly what a pointwise development can do, and stops short of the
-geometric data a Cauchy theorem needs.
+the constraint check: the development verifies the constraint equation rather
+than constructing ${}^{3}R$ intrinsically on a manifold. Second, $h$ and $K$
+are matrix fields in a coordinate system, not geometric tensors on an arbitrary
+3-manifold. The development therefore establishes the *algebra* of the
+constraints, which is exactly what a pointwise account can do, and stops short
+of the geometric data a Cauchy theorem needs.
 
 ## 3. The geodesic Cauchy problem
 
@@ -151,9 +149,9 @@ space the solution is the straight line
 $x^\mu(\lambda)=x^\mu_0+\lambda v^\mu_0$.
 
 This is local existence for test particles. It is stated for a Christoffel
-field on a Banach space, not for a connection on a manifold, and it proves no
-global continuation or maximal-interval theorem. It is the natural ODE shadow
-of the initial-value problem, not the field-equation Cauchy problem.
+field on a coordinate domain, not for a connection on a manifold, and it proves
+no global continuation or maximal-interval theorem. It is the natural ODE
+shadow of the initial-value problem, not the field-equation Cauchy problem.
 
 ## 4. A PDE Cauchy theorem: the wave equation
 
@@ -237,14 +235,14 @@ standard smooth form.
 > hyperbolic developments and unique up to isometry.
 
 The local existence and uniqueness half is Choquet-Bruhat's theorem [4],
-developed in her book [10] and recounted in the arXiv historical account [11];
+developed in her book [8] and recounted in the arXiv historical account [9];
 the maximal-development and uniqueness half is the Choquet–Bruhat–Geroch paper
 [1], with a Zorn-free construction by Sbierski [2]. Survey treatments are
-Rendall [3] and Chruściel [9]. The two founding papers [1,4] predate arXiv and
+Rendall [3] and Chruściel [7]. The two founding papers [1,4] predate arXiv and
 have no arXiv version.
 
-This theorem is **not** stated in Lean anywhere in this repository, is not
-axiomatised, and is not a hidden hypothesis of any theorem in Paper I. It is
+This theorem is **not** established anywhere in the present development, is not
+assumed, and is not a hidden hypothesis of any result in Paper I. It is
 recorded here as the target, with its hypotheses and conclusion, so that the
 distance to it is visible.
 
@@ -254,46 +252,45 @@ Four layers separate the present pointwise development from the theorem above.
 
 1. **Manifold and Lorentzian geometry.** A Cauchy development needs a smooth
    3-manifold $\Sigma$, a Lorentzian 4-manifold $M$, an embedding, an
-   induced metric, an extrinsic curvature and isometries. The present
-   $MetricTensor$ is a matrix with a proved inverse at a point. The chart
-   layer derives the spatial Riemann tensor and the momentum derivative from
-   component fields and reconstructs the Minkowski data, but it does not
-   construct an intrinsic manifold curvature or an arbitrary atlas. The
-   horizon-regular Eddington–Finkelstein metric and inverse are available at
-   chart level, including at $r=2M$, and its coordinate Ricci tensor is proved
-   flat directly there, but they are not a Cauchy development.
-   The only proved chart gluing is the Eddington–Finkelstein–Schwarzschild
-   exterior overlap, via a metric pullback identity. Mathlib has smooth manifolds, but this
-   repository has no pseudo-Riemannian layer, manifold Levi-Civita connection
-   or causality theory.
+   induced metric, an extrinsic curvature and isometries. The present metric is
+   a matrix with a proved inverse at a point. The coordinate layer derives the
+   spatial Riemann tensor and the momentum derivative from component fields and
+   reconstructs the Minkowski data, but it does not construct an intrinsic
+   manifold curvature or an arbitrary atlas. The horizon-regular
+   Eddington–Finkelstein metric and inverse are available at coordinate level,
+   including at $r=2M$, and its coordinate Ricci tensor is proved flat directly
+   there, but they are not a Cauchy development. The only proved coordinate
+   gluing is the Eddington–Finkelstein–Schwarzschild exterior overlap, via a
+   metric pullback identity. Smooth-manifold theory is available, but there is
+   no pseudo-Riemannian layer, no manifold Levi-Civita connection and no
+   causality theory.
 2. **Sobolev spaces and the constraint problem.** The theorem is usually stated
-   for Sobolev data $H^s$ with $s$ large, or for smooth data. Mathlib's
-   Sobolev module works on $\mathbb{R}^n$, not on manifolds, and the
-   repository has no elliptic theory for solving the constraints. The present
-   module checks the constraints; it does not solve them. The formalised
-   examples are a 1D $H^1$ embedding and trace estimate, a 3D box $H^1$
-   norm, the Brill–Lindquist harmonic conformal factor on
-   $\mathbb{R}^3\setminus\{0\}$, a curved Schwarzschild–de Sitter slice with
-   ${}^{3}R=2\Lambda$, and flat FLRW data. General elliptic constraint solving
-   on an arbitrary 3-manifold remains outside.
+   for Sobolev data $H^s$ with $s$ large, or for smooth data. Available Sobolev
+   theory works on $\mathbb{R}^n$, not on manifolds, and there is no elliptic
+   theory for solving the constraints. The present development checks the
+   constraints; it does not solve them. The established examples are a 1D $H^1$
+   embedding and trace estimate, a 3D box $H^1$ norm, the Brill–Lindquist
+   harmonic conformal factor on $\mathbb{R}^3\setminus\{0\}$, a curved
+   Schwarzschild–de Sitter slice with ${}^{3}R=2\Lambda$, and flat FLRW data.
+   General elliptic constraint solving on an arbitrary 3-manifold remains
+   outside.
 3. **Quasilinear hyperbolic existence.** In harmonic or wave gauge the vacuum
    Einstein equations become a quasilinear symmetric hyperbolic system. Local
-   existence for that system is the analytic core of [4]. No Mathlib or
-   dependency PDE theorem supplies it. The surveyed Lean PDE projects are
-   elliptic or Navier–Stokes formalisations; the 2026 Navier–Stokes blow-up
-   certificates (OpenAI's, and the Alpöge–Buckmaster development) treat a
-   parabolic system and prove finite-time breakdown, not local well-posedness of
-   the quasilinear hyperbolic Einstein system, so they do not supply this layer.
-   The linear wave theorem of §4 is a constant-coefficient model, not this
-   layer.
+   existence for that system is the analytic core of [4]. No available PDE
+   theorem supplies it. The surveyed machine-checked PDE projects are elliptic
+   or Navier–Stokes formalisations; the 2026 Navier–Stokes blow-up certificates
+   treat a parabolic system and prove finite-time breakdown, not local
+   well-posedness of the quasilinear hyperbolic Einstein system, so they do not
+   supply this layer. The linear wave theorem of §4 is a constant-coefficient
+   model, not this layer.
 4. **Gauge and constraint propagation, then maximality.** One must show that a
    reduced solution satisfies the gauge condition and the full Einstein
    equations, that the constraints propagate, and that developments patch to a
    maximal one. Propagation uses the contracted Bianchi identity, which is
-   proved in the general chart framework. Maximality needs the Zorn argument of
-   [1] or the construction of [2]. The chart-level isometry and embedding API
-   exists, but geometric four-dimensional Lorentzian patching and isometric
-   amalgamation remain open.
+   proved in the general coordinate framework. Maximality needs the Zorn
+   argument of [1] or the construction of [2]. The coordinate-level isometry
+   and embedding theory exists, but geometric four-dimensional Lorentzian
+   patching and isometric amalgamation remain open.
 
 Layers 1, 3 and 4 are this paper's goal: the full Choquet–Bruhat–Geroch
 theorem. Layer 2 is the subject of a separate paper on elliptic constraint
@@ -307,30 +304,32 @@ The layers above suggest an order in which the work can be made checkable.
 | Milestone | Physics content | Current status |
 | --- | --- | --- |
 | M0 | Linear 3D wave model on a box: energy, conservation, zero-energy, zero-data and general-data uniqueness | **Done** for the constant-coefficient wave equation on a closed box, under explicit regularity and Dirichlet data |
-| M0.5 | Linearized Einstein equations in wave gauge | **Interface** for wave-gauge perturbations with $\Box\bar h=0$, including a TT plane-wave instance; not a manifold derivation |
-| M1 | Smooth manifolds, Lorentzian metrics, Levi-Civita connection, curvature, causality, Bianchi | **Done at chart/global-chart scope**, including a horizon-regular Eddington–Finkelstein metric and inverse with direct Ricci flatness at the horizon, a Kruskal–Szekeres chart with a certified nondegenerate metric across the horizon, and isometric chart transitions preserving the induced metric and initial data, including a proved Eddington–Finkelstein–Schwarzschild exterior overlap; arbitrary multi-chart gluing and geometric patching remain outside |
-| M2 | Manifold Sobolev spaces $H^s$, trace and embedding estimates, constraint data | **Done at 1D/3D-box Sobolev and curved-slice scope**: chart regularity, derived spatial curvature and momentum derivative, Minkowski and exterior Schwarzschild manifold-level instances, Brill–Lindquist conformal factor, Schwarzschild–de Sitter slice, flat FLRW data; general elliptic solving remains outside |
-| M3 | Harmonic/wave gauge and the reduced quasilinear hyperbolic system | **Done at linearized 3D box and nonlinear flat-FLRW scope**: directional plane waves, superposition, harmonic gauge condition, linearized-box existence, and the FLRW reduced Einstein ODE; full $H^s(\mathbb{R}^3)$ quasilinear existence remains outside |
+| M0.5 | Linearized Einstein equations in wave gauge | **Interface** for wave-gauge perturbations with $\Box\bar h=0$, including a transverse–traceless plane-wave instance; not a manifold derivation |
+| M1 | Smooth manifolds, Lorentzian metrics, Levi-Civita connection, curvature, causality, Bianchi | **Done at coordinate and global-coordinate scope**, including a horizon-regular Eddington–Finkelstein metric and inverse with direct Ricci flatness at the horizon, a Kruskal–Szekeres chart with a certified nondegenerate metric across the horizon, and isometric coordinate transitions preserving the induced metric and initial data, including a proved Eddington–Finkelstein–Schwarzschild exterior overlap; arbitrary multi-chart gluing and geometric patching remain outside |
+| M2 | Manifold Sobolev spaces $H^s$, trace and embedding estimates, constraint data | **Done at 1D/3D-box Sobolev and curved-slice scope**: coordinate regularity, derived spatial curvature and momentum derivative, Minkowski and exterior Schwarzschild manifold-level instances, Brill–Lindquist conformal factor, Schwarzschild–de Sitter slice, flat FLRW data; general elliptic solving remains outside |
+| M3 | Harmonic/wave gauge and the reduced quasilinear hyperbolic system | **Done at linearized 3D box and nonlinear flat-FLRW scope**: directional plane waves, superposition, harmonic gauge condition, linearized-box existence, arbitrary smooth profiles along a direction, and the FLRW reduced Einstein evolution equation; full $H^s(\mathbb{R}^3)$ quasilinear existence remains outside |
 | M4 | Gauge recovery and constraint propagation | **Done at linearized 3D box and nonlinear flat-FLRW scope**: Bianchi constraint-propagation split, linearized gauge recovery, and FLRW propagation recovering the full Einstein equation; non-symmetric nonlinear 4D $H^s$ propagation remains outside |
-| M5 | Maximal development | **Done at abstract Zorn and 1D open-domain scope**: maximal existence and amalgamation uniqueness for an ordered development system; geometric 4D Lorentzian patching remains outside |
+| M5 | Maximal development | **Done at abstract and 1D open-domain scope**: maximal existence and amalgamation uniqueness for an ordered development system, with isometry invariance of the development relation; geometric 4D Lorentzian patching remains outside |
 | M6 | Cross-checks against explicit solutions | **Done at explicit coordinate and $t=0$ slice scope**: Schwarzschild, Schwarzschild–de Sitter, Kerr and FLRW satisfy the 4D field equations and agree with their initial slices |
 
 M0 is complete for the linear constant-coefficient wave model; it is a model
 result, not an Einstein theorem. M0.5 is a coordinate-level interface for the
 linearized wave-gauge equations, not a proof of the manifold-level reduction.
-M1 is complete at chart/global-chart scope: coordinate Christoffel, Riemann,
+M1 is complete at coordinate scope: coordinate Christoffel, Riemann,
 Ricci, scalar and Einstein tensors, timelike/null/spacelike classification,
-covariant derivatives, torsion-freeness, metric compatibility, a chart Cauchy
-surface, Minkowski global hyperbolicity, and the general second and contracted
-Bianchi identities. The EF chart is a concrete instance with direct Ricci
-flatness, including at the horizon. Isometric chart transitions are checked,
-including compatibility of induced initial data and the
+covariant derivatives, torsion-freeness, metric compatibility, a coordinate
+Cauchy surface, Minkowski global hyperbolicity, the general second and
+contracted Bianchi identities, and the invariance of causal structure,
+global hyperbolicity and the induced slice metric under isometric coordinate
+changes. The Eddington–Finkelstein chart is a concrete instance with direct
+Ricci flatness, including at the horizon. Isometric coordinate transitions are
+checked, including compatibility of induced initial data and the
 Eddington–Finkelstein–Schwarzschild exterior overlap; arbitrary multi-chart
 gluing remains open. M2 is complete
 at 1D/3D-box Sobolev and curved-slice scope, but general elliptic constraint
 solving on arbitrary 3-manifolds is open. M3 and M4 are complete at
 linearized-box and nonlinear-FLRW scope; the non-symmetric nonlinear 4D
-$H^s$ problem is open. M5 is complete at abstract Zorn and 1D open-domain
+$H^s$ problem is open. M5 is complete at abstract and 1D open-domain
 scope, while geometric Lorentzian patching remains open. M6 is complete at
 explicit coordinate and $t=0$ slice scope.
 
@@ -347,24 +346,24 @@ second fundamental forms are $(h,K)$ and whose metric satisfies the Einstein
 equations; among all such developments there is one that is maximal under
 isometric embedding, and it is unique up to isometry.
 
-No part of that statement exists in Lean today. The repository proves
-chart-level curvature identities, explicit solutions and model equations, but
-it has neither a manifold-level globally hyperbolic spacetime nor a
-manifold-level development, so even the conclusion of the theorem cannot be
-written down yet. This subsection fixes the decomposition and the order in
-which the missing layers should be built, so that each one has a checkable
-acceptance criterion rather than a vague target.
+No part of that statement is established today. The development proves
+curvature identities, explicit solutions and model equations, but it has
+neither a manifold-level globally hyperbolic spacetime nor a manifold-level
+development, so even the conclusion of the theorem cannot be written down yet.
+This subsection fixes the decomposition and the order in which the missing
+layers should be built, so that each one has a checkable acceptance criterion
+rather than a vague target.
 
-### 7.2 Decomposition into formalisation layers
+### 7.2 Decomposition into layers
 
 | Layer | What it must provide | What exists today | Acceptance criterion |
 | --- | --- | --- | --- |
-| C1. Manifold Lorentzian geometry | Smooth atlas, Lorentzian metric, time and causal orientation, Cauchy surface and global hyperbolicity, isometry of spacetimes, restriction of a development to a chart | M1 at chart/global-chart scope: `ChartSpacetime`, coordinate curvature, chart Cauchy surface, Minkowski global hyperbolicity, isometric chart transitions | A `GloballyHyperbolic` predicate on manifold spacetimes, isometry laws, and a theorem that every chart of a globally hyperbolic spacetime is a `ChartSpacetime` with a Cauchy surface |
-| C2. Analysis on the slice | $H^s(\Sigma)$ as a Banach space with chart-invariant norm, trace and embedding theorems, constraint operator and its solvability as an input hypothesis | M2 at 1D/3D-box and curved-slice scope: `sobolev_embedding_1D`, `trace_estimate_1D`, `sobolevH1NormSq3D`, derived ADM constraints, explicit slices | $H^s$ spaces with the trace/embedding bounds for $s>5/2$, and an interface `ConstraintData` packaging a solution of the constraints; general elliptic solving stays a cited input |
-| C3. Reduced local existence | Wave-gauge reduction of the Einstein equations and local existence/uniqueness for the quasilinear reduced system at $H^s$, $s>5/2$ | M3 at linearized 3D box and nonlinear flat-FLRW scope: box reduced existence, `flrw_development_of_constraint_data` for arbitrary constraint-satisfying `(a₀, v₀)`, and same-gauge uniqueness `flrw_reduced_unique` | A theorem producing, for arbitrary smooth constraint data on a ball, a reduced solution on a neighbourhood of the slice, unique among reduced solutions with the same data |
-| C4. Gauge recovery and propagation | A reduced solution satisfies the wave gauge and the full Einstein equations, and the constraints propagate, at the regularity of C3 | M4 at linearized-box and FLRW scope: `linearizedBox_gaugeRecovery`, `flrw_full_einstein_of_reduced`, Bianchi constraint split; `flrw_development_of_constraint_data` composes C3 with this recovery | A theorem turning the C3 solution into a development of the given data, with no symmetry assumption |
-| C5. Patching and maximality | Geometric amalgamation of developments along isometric boundaries, and the Zorn argument producing a maximal one, unique up to isometry | M5 at abstract Zorn and 1D open-domain scope: `OrderedDevelopmentSystem`, `MaximalDevelopmentCertificate`, interval instance | An amalgamation theorem for developments of the same data and a maximal development theorem whose uniqueness is isometry of spacetimes |
-| C6. Statement and composition | The CBG theorem itself, with exactly the C1–C5 results as hypotheses and no additional assumptions | interfaces only (`ReducedCauchyProblem`, `GaugeRecoveryCertificate`, `DevelopmentInterface`, `MaximalDevelopmentCertificate`) | `theorem choquetBruhatGeroch` whose statement is §7.1 and whose proof is the composition of C1–C5 |
+| C1. Manifold Lorentzian geometry | Smooth atlas, Lorentzian metric, time and causal orientation, Cauchy surface and global hyperbolicity, isometry of spacetimes, restriction of a development to a coordinate chart | M1 at coordinate and global-coordinate scope: coordinate spacetimes, coordinate curvature, coordinate Cauchy surface, Minkowski global hyperbolicity, isometric coordinate transitions, isometry invariance of causal structure and of the induced slice metric | A globally hyperbolic predicate on manifold spacetimes, isometry laws, and a theorem that every coordinate chart of a globally hyperbolic spacetime induces a coordinate spacetime with a Cauchy surface |
+| C2. Analysis on the slice | $H^s(\Sigma)$ as a Banach space with chart-invariant norm, trace and embedding theorems, constraint operator and its solvability as an input hypothesis | M2 at 1D/3D-box and curved-slice scope: one-dimensional embedding and trace estimates, a three-dimensional box norm, derived ADM constraints, explicit slices | $H^s$ spaces with the trace/embedding bounds for $s>5/2$, and an interface packaging a solution of the constraints; general elliptic solving stays a cited input |
+| C3. Reduced local existence | Wave-gauge reduction of the Einstein equations and local existence/uniqueness for the quasilinear reduced system at $H^s$, $s>5/2$ | M3 at linearized 3D box and nonlinear flat-FLRW scope: linearized box reduced existence, arbitrary smooth profiles along a direction, flat-FLRW reduced existence for arbitrary constraint-satisfying initial scale factor and expansion rate, and same-gauge uniqueness for flat FLRW | A theorem producing, for arbitrary smooth constraint data on a ball, a reduced solution on a neighbourhood of the slice, unique among reduced solutions with the same data |
+| C4. Gauge recovery and propagation | A reduced solution satisfies the wave gauge and the full Einstein equations, and the constraints propagate, at the regularity of C3 | M4 at linearized-box and FLRW scope: linearized gauge recovery, full Einstein recovery for flat FLRW from the reduced evolution equation, the Bianchi constraint split, and the composition producing a flat-FLRW development of arbitrary constraint-satisfying data | A theorem turning the C3 solution into a development of the given data, with no symmetry assumption |
+| C5. Patching and maximality | Geometric amalgamation of developments along isometric boundaries, and the Zorn argument producing a maximal one, unique up to isometry | M5 at abstract and 1D open-domain scope: maximal existence and amalgamation uniqueness for an ordered development system, isometry invariance of the development relation, and an interval instance | An amalgamation theorem for developments of the same data and a maximal development theorem whose uniqueness is isometry of spacetimes |
+| C6. Statement and composition | The Choquet–Bruhat–Geroch theorem itself, with exactly the C1–C5 results as hypotheses and no additional assumptions | interfaces only | A theorem whose statement is §7.1 and whose proof is the composition of C1–C5 |
 
 ### 7.3 Ordering
 
@@ -372,8 +371,8 @@ The dependencies force the following order; C1 and C2 are independent and can
 be built in parallel, everything else is sequential.
 
 1. **C1 and C2 first.** C3 needs both a manifold-level slice with a Cauchy
-   surface and $H^s$ data on it. Neither can be replaced by its chart-level or
-   box-level shadow, because C4 and C5 quantify over developments rather than
+   surface and $H^s$ data on it. Neither can be replaced by its coordinate-level
+   or box-level shadow, because C4 and C5 quantify over developments rather than
    over solutions in a fixed chart.
 2. **C3 before C4.** Gauge recovery is a statement about the solution C3
    produces; without local existence there is nothing to recover.
@@ -384,7 +383,7 @@ be built in parallel, everything else is sequential.
    clause of §7.1.
 5. **C6 last, and only when each earlier layer has met its acceptance
    criterion.** Until then the honest statement is the conditional one already
-   in `Gravitation/MaximalDevelopment.lean`, which is an interface over
+   recorded in the maximal-development interface, which is a statement over
    hypotheses, not the theorem.
 
 ### 7.4 Nearest target
@@ -396,26 +395,27 @@ maximality problem of C5, and is the first layer whose statement is meaningful
 without any of the later ones. The acceptance criterion is a theorem
 constructing a development from smooth constraint data on a ball, with
 uniqueness among reduced solutions in the same gauge. The flat-FLRW instance of
-that composition is now machine-checked: `flrw_development_of_constraint_data`
-takes an initial scale factor `a₀ ≠ 0` and expansion rate `v₀` satisfying the
-Hamiltonian constraint `3 v₀² = Λ a₀²`, and returns a radius `δ > 0` and a
-scale factor on `Ioo (-δ) δ` which solves the reduced evolution equation and,
-by constraint propagation, the full 4D Einstein equations at every regular
-chart point. Uniqueness in the same gauge is the companion statement
-`flrw_reduced_unique`: two phase-space curves solving the reduced ODE on a
-common interval, staying in the safe ball around the shared initial point and
-agreeing there at `t = 0`, coincide. What the criterion still requires is the
-non-symmetric case. The $H^s$ version, the general gauge-recovery step and
-maximality then follow in the order above.
+that composition is now machine-checked: given an initial scale factor
+$a_0\neq0$ and expansion rate $v_0$ satisfying the Hamiltonian constraint
+$3v_0^2=\Lambda a_0^2$, there is a radius $\delta>0$ and a scale factor on
+$(-\delta,\delta)$ with $a(0)=a_0$ and $a'(0)=v_0$ which solves the reduced
+evolution equation $2aa''+(a')^2=\Lambda a^2$ and, by constraint propagation,
+the full four-dimensional Einstein equations at every regular chart point.
+Uniqueness in the same gauge is the companion statement: two phase-space
+curves solving the reduced equation on a common interval, staying in the same
+safe neighbourhood of the shared initial point and agreeing there at $t=0$,
+coincide. What the criterion still requires is the non-symmetric case. The
+$H^s$ version, the general gauge-recovery step and maximality then follow in the
+order above.
 
 ## 8. Relation to Paper I
 
-The development audited in Paper I has 1600 declarations. It contains the
-constraint, geodesic, wave, energy, uniqueness, chart, Bianchi, Sobolev,
+The development in Paper I contains the
+constraint, geodesic, wave, energy, uniqueness, coordinate, Bianchi, Sobolev,
 reduced-Cauchy, gauge-recovery, maximal-development and explicit-development
 layers discussed here, together with the solution theory, the alternative
-theories, the axiom audit and the numerical pass. This paper's formal
-contribution is 359 declarations. The remainder of Paper I is the written
+theories and the numerical pass. The Cauchy-problem layers are this paper's
+contribution to that development. The remainder of Paper I is the written
 account of the exact solutions.
 
 The two papers share a boundary. Paper I proves that explicit metrics solve
@@ -428,41 +428,35 @@ take for granted when they exhibit a solution.
 
 ## 9. Reproducibility and trust
 
-The build is silent, no declaration uses `sorry`, `admit` or an axiom of its
-own, and every axiom report stays inside
-$\{\mathrm{propext},\mathrm{Classical.choice},\mathrm{Quot.sound}\}$. The
-axiom audit covers 1600 declarations, 976 of them theorem-like, and the
-generated proof-status table is checked against the audit. The commands are:
+The development is machine-checked: every statement is proved from its
+hypotheses, no step is assumed, no result is quoted without proof, and the
+logical basis is that of the standard foundations of mathematics. An
+independent numerical pass evaluates the same tensors in double precision and
+reproduces the closed forms to the stated accuracy. The per-statement status and
+the engineering details of the check are maintained with the source and are not
+part of this account.
 
-```sh
-cd gravitation
-lake build
-bash ../scripts/check_messages.sh
-bash ../scripts/audit_axioms.sh
-bash ../scripts/proof_status.sh --check
-```
-
-The formal names and the per-declaration status are in `Proof-Status.md`; the
-mathematical content is the content of this paper.
+The mathematical content is the content of this paper; the numerical pass is a
+cross-check, not a substitute for proof.
 
 ## 10. What is not claimed
 
-- No formalisation of the Choquet–Bruhat–Geroch theorem.
+- No proof of the Choquet–Bruhat–Geroch theorem.
 - No local existence theorem for the non-symmetric four-dimensional
-  quasilinear Einstein equations in $H^s(\mathbb{R}^3)$. The formalised
+  quasilinear Einstein equations in $H^s(\mathbb{R}^3)$. The established
   existence results are the linearized 3D wave-gauge box, the nonlinear flat
-  FLRW reduced ODE, and the flat-FLRW development of arbitrary
-  constraint-satisfying `(a₀, v₀)` obtained by composing the two; the general
+  FLRW reduced equation, and the flat-FLRW development of arbitrary
+  constraint-satisfying initial data obtained by composing the two; the general
   1952 Choquet–Bruhat theorem without symmetry remains open.
 - No solution of the constraint equations on arbitrary 3-manifolds, and no
-  manifold $H^s$ Sobolev theory. The formalised results are the 1D $H^1$
+  manifold $H^s$ Sobolev theory. The established results are the 1D $H^1$
   embedding and trace inequality, the 3D closed-box $H^1$ norm, derived 3D
   curvature and nonlinear ADM constraints, the Brill–Lindquist conformal
   factor, the curved Schwarzschild–de Sitter slice, and flat FLRW data.
 - No global existence or maximal-interval theorem for geodesics.
 - No arbitrary multi-chart manifold gluing or general curved global
-  hyperbolicity. The formalised M1 layer is chart-level.
-- No global uniqueness theorem for the wave Cauchy problem. The formalised
+  hyperbolicity. The established M1 layer is coordinate-level.
+- No global uniqueness theorem for the wave Cauchy problem. The established
   results are zero-data uniqueness on a closed interval and general-data
   uniqueness for solutions with the same Cauchy and boundary data, both under
   explicit regularity.
@@ -471,12 +465,13 @@ mathematical content is the content of this paper.
   equations.
 - The linearized wave-gauge layer is a coordinate-level interface, not a
   manifold-level derivation of the linearized Einstein equations.
-- M1–M6 have kernel-checked instances only at the scopes stated in §7.
+- M1–M6 have machine-checked instances only at the scopes stated in §7.
   Arbitrary multi-chart 3-manifold gluing, general elliptic constraint solving,
   full non-symmetric $H^s(\mathbb{R}^3)$ quasilinear hyperbolic local
   existence, and geometric 4D Lorentzian patching remain open.
-- No axiom, `sorry`, or cited theorem smuggled in as a hypothesis. The CBG
-  statement in §5 is prose with references; it is not a Lean declaration.
+- No unproved assumption and no cited theorem is smuggled in as a hypothesis.
+  The statement of §5 is prose with references; it is not proved in the
+  development.
 
 ## References
 
@@ -485,9 +480,7 @@ mathematical content is the content of this paper.
 3. A. D. Rendall. *Theorems on existence and global dynamics for the Einstein equations.* Living Rev. Relativ. 8 (2005) 6. arXiv:gr-qc/0505133.
 4. Y. Choquet-Bruhat. *Théorème d'existence pour certains systèmes d'équations aux dérivées partielles non linéaires.* Acta Math. 88 (1952) 141–225. doi:10.1007/BF02392131. No arXiv version.
 5. R. M. Wald. *General Relativity.* University of Chicago Press, 1984.
-6. A. Vergara Gil. *A Machine-Checked Solution Theory of General Relativity and Its Alternatives.* `docs/Gravitation-Formalisation.md`, 2026.
-7. The Mathlib Community. *The Lean Mathematical Library.* CPP 2020. `leanprover-community/mathlib4`, `v4.36.0`.
-8. `leanprover-community/physlib`. https://github.com/leanprover-community/physlib
-9. P. T. Chruściel. *Cauchy problems for the Einstein equations: an introduction.* Lecture notes, 2018. https://homepage.univie.ac.at/piotr.chrusciel/teaching/Cauchy/Roscoff.pdf
-10. Y. Choquet-Bruhat. *General Relativity and the Einstein Equations.* Oxford Mathematical Monographs, Oxford University Press, 2009.
-11. Y. Choquet-Bruhat. *Beginnings of the Cauchy problem.* arXiv:1410.3490 (2014).
+6. A. Vergara Gil. *A Machine-Checked Solution Theory of General Relativity and Its Alternatives.* Companion manuscript, 2026.
+7. P. T. Chruściel. *Cauchy problems for the Einstein equations: an introduction.* Lecture notes, 2018. https://homepage.univie.ac.at/piotr.chrusciel/teaching/Cauchy/Roscoff.pdf
+8. Y. Choquet-Bruhat. *General Relativity and the Einstein Equations.* Oxford Mathematical Monographs, Oxford University Press, 2009.
+9. Y. Choquet-Bruhat. *Beginnings of the Cauchy problem.* arXiv:1410.3490 (2014).

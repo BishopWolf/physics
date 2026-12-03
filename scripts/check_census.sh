@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks that the declaration census in docs/Gravitation-Formalisation.md
+# Checks that the declaration census in docs/Formalisation-Census.md
 # matches the axiom audit's per-module counts.
 #
 # Usage: scripts/check_census.sh
@@ -10,7 +10,7 @@ export LC_ALL=C
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PROJ="$ROOT/gravitation"
 DECLS="$PROJ/.lake/decls.tsv"
-PAGE="$ROOT/docs/Gravitation-Formalisation.md"
+PAGE="$ROOT/docs/Formalisation-Census.md"
 
 if [ ! -s "$DECLS" ]; then
   echo "== extracting declaration data =="
