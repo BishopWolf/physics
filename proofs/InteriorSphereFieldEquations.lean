@@ -1098,4 +1098,191 @@ lemma ricci_phph (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
   field_simp
   ring_nf
 
+
+/-- `Γ^φ_{rφ} = 1/r` does not depend on `θ`, so its `θ`-derivative vanishes. -/
+lemma deriv_christoffel_ph_rph_th (Rc Ra t r θ φ : ℝ) (hr : r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) :
+    deriv (fun s : ℝ => christoffel Rc Ra t r s φ 3 1 3) θ = 0 := by
+  have hopen : IsOpen {y : ℝ | Real.sin y ≠ 0} :=
+    isOpen_ne.preimage Real.continuous_sin
+  have he : (fun s : ℝ => christoffel Rc Ra t r s φ 3 1 3) =ᶠ[nhds θ] fun s => 1 / r := by
+    filter_upwards [hopen.mem_nhds hsin] with s hs
+    rw [christoffel_ph_rph Rc Ra t r s φ hr hs]
+  rw [he.deriv_eq]
+  simp
+
+/-- The component `(0, 1)` of the Ricci tensor vanishes: the interior is
+spherically symmetric and static, so the source is diagonal. -/
+lemma ricci_tr (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) :
+    ricci Rc Ra t r θ φ 0 1 = 0 := by
+  simp [ricci, Fin.sum_univ_four, christoffelDeriv,
+    christoffel_r_tt, christoffel_t_tr', christoffel_t_rt', christoffel_r_rr,
+    christoffel_r_thth, christoffel_th_rth, christoffel_th_thr, christoffel_r_phph,
+    christoffel_th_phph, christoffel_ph_rph, christoffel_ph_phr, christoffel_ph_thph,
+    christoffel_ph_phth, christoffel_th_thph, christoffel_ph_phph,
+    christoffel_ph_thth, christoffel_t_tt,
+    christoffel_t_tht, christoffel_r_thr, christoffel_t_thth, christoffel_th_thth,
+    christoffel_0_02, christoffel_0_03, christoffel_1_10, christoffel_1_12, christoffel_1_13,
+    christoffel_2_20, christoffel_3_30, christoffel_0_21, christoffel_0_23, christoffel_1_20,
+    christoffel_1_23, christoffel_3_20, christoffel_3_21, christoffel_2_00, christoffel_3_00,
+    christoffel_1_01, christoffel_1_02, christoffel_1_03, christoffel_2_01, christoffel_2_02,
+    christoffel_2_03, christoffel_3_01, christoffel_3_02, christoffel_3_03, christoffel_0_11,
+    christoffel_2_11, christoffel_3_11, christoffel_2_10, christoffel_0_12, christoffel_3_10,
+    christoffel_0_13, christoffel_3_12, christoffel_2_13, christoffel_0_33, christoffel_0_30,
+    christoffel_0_31, christoffel_0_32, christoffel_1_30, christoffel_1_31, christoffel_1_32,
+    christoffel_2_30, christoffel_2_31, christoffel_2_32, deriv_sq_lapseCoeff,
+    deriv_neg_sq_lapseCoeff, deriv_metric_rr, deriv_metric_thth, deriv_metric_phph,
+    deriv_metric_phph_th, deriv_christoffel_r_thth, deriv_christoffel_th_rth,
+    deriv_christoffel_th_phph_th, deriv_cos_div_sin, deriv_christoffel_ph_thph,
+    deriv_christoffel_r_tt', deriv_christoffel_r_tt, deriv_christoffel_t_rt,
+    deriv_christoffel_r_rr, deriv_christoffel_ph_rph, deriv_mul_lapseSq,
+    deriv_christoffel_ph_rph_th, hRc, hr, h, hA, hsin] <;> ring
+
+/-- The component `(0, 2)` of the Ricci tensor vanishes: the interior is
+spherically symmetric and static, so the source is diagonal. -/
+lemma ricci_tth (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) :
+    ricci Rc Ra t r θ φ 0 2 = 0 := by
+  simp [ricci, Fin.sum_univ_four, christoffelDeriv,
+    christoffel_r_tt, christoffel_t_tr', christoffel_t_rt', christoffel_r_rr,
+    christoffel_r_thth, christoffel_th_rth, christoffel_th_thr, christoffel_r_phph,
+    christoffel_th_phph, christoffel_ph_rph, christoffel_ph_phr, christoffel_ph_thph,
+    christoffel_ph_phth, christoffel_th_thph, christoffel_ph_phph,
+    christoffel_ph_thth, christoffel_t_tt,
+    christoffel_t_tht, christoffel_r_thr, christoffel_t_thth, christoffel_th_thth,
+    christoffel_0_02, christoffel_0_03, christoffel_1_10, christoffel_1_12, christoffel_1_13,
+    christoffel_2_20, christoffel_3_30, christoffel_0_21, christoffel_0_23, christoffel_1_20,
+    christoffel_1_23, christoffel_3_20, christoffel_3_21, christoffel_2_00, christoffel_3_00,
+    christoffel_1_01, christoffel_1_02, christoffel_1_03, christoffel_2_01, christoffel_2_02,
+    christoffel_2_03, christoffel_3_01, christoffel_3_02, christoffel_3_03, christoffel_0_11,
+    christoffel_2_11, christoffel_3_11, christoffel_2_10, christoffel_0_12, christoffel_3_10,
+    christoffel_0_13, christoffel_3_12, christoffel_2_13, christoffel_0_33, christoffel_0_30,
+    christoffel_0_31, christoffel_0_32, christoffel_1_30, christoffel_1_31, christoffel_1_32,
+    christoffel_2_30, christoffel_2_31, christoffel_2_32, deriv_sq_lapseCoeff,
+    deriv_neg_sq_lapseCoeff, deriv_metric_rr, deriv_metric_thth, deriv_metric_phph,
+    deriv_metric_phph_th, deriv_christoffel_r_thth, deriv_christoffel_th_rth,
+    deriv_christoffel_th_phph_th, deriv_cos_div_sin, deriv_christoffel_ph_thph,
+    deriv_christoffel_r_tt', deriv_christoffel_r_tt, deriv_christoffel_t_rt,
+    deriv_christoffel_r_rr, deriv_christoffel_ph_rph, deriv_mul_lapseSq,
+    deriv_christoffel_ph_rph_th, hRc, hr, h, hA, hsin] <;> ring
+
+/-- The component `(0, 3)` of the Ricci tensor vanishes: the interior is
+spherically symmetric and static, so the source is diagonal. -/
+lemma ricci_tph (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) :
+    ricci Rc Ra t r θ φ 0 3 = 0 := by
+  simp [ricci, Fin.sum_univ_four, christoffelDeriv,
+    christoffel_r_tt, christoffel_t_tr', christoffel_t_rt', christoffel_r_rr,
+    christoffel_r_thth, christoffel_th_rth, christoffel_th_thr, christoffel_r_phph,
+    christoffel_th_phph, christoffel_ph_rph, christoffel_ph_phr, christoffel_ph_thph,
+    christoffel_ph_phth, christoffel_th_thph, christoffel_ph_phph,
+    christoffel_ph_thth, christoffel_t_tt,
+    christoffel_t_tht, christoffel_r_thr, christoffel_t_thth, christoffel_th_thth,
+    christoffel_0_02, christoffel_0_03, christoffel_1_10, christoffel_1_12, christoffel_1_13,
+    christoffel_2_20, christoffel_3_30, christoffel_0_21, christoffel_0_23, christoffel_1_20,
+    christoffel_1_23, christoffel_3_20, christoffel_3_21, christoffel_2_00, christoffel_3_00,
+    christoffel_1_01, christoffel_1_02, christoffel_1_03, christoffel_2_01, christoffel_2_02,
+    christoffel_2_03, christoffel_3_01, christoffel_3_02, christoffel_3_03, christoffel_0_11,
+    christoffel_2_11, christoffel_3_11, christoffel_2_10, christoffel_0_12, christoffel_3_10,
+    christoffel_0_13, christoffel_3_12, christoffel_2_13, christoffel_0_33, christoffel_0_30,
+    christoffel_0_31, christoffel_0_32, christoffel_1_30, christoffel_1_31, christoffel_1_32,
+    christoffel_2_30, christoffel_2_31, christoffel_2_32, deriv_sq_lapseCoeff,
+    deriv_neg_sq_lapseCoeff, deriv_metric_rr, deriv_metric_thth, deriv_metric_phph,
+    deriv_metric_phph_th, deriv_christoffel_r_thth, deriv_christoffel_th_rth,
+    deriv_christoffel_th_phph_th, deriv_cos_div_sin, deriv_christoffel_ph_thph,
+    deriv_christoffel_r_tt', deriv_christoffel_r_tt, deriv_christoffel_t_rt,
+    deriv_christoffel_r_rr, deriv_christoffel_ph_rph, deriv_mul_lapseSq,
+    deriv_christoffel_ph_rph_th, hRc, hr, h, hA, hsin] <;> ring
+
+/-- The component `(1, 2)` of the Ricci tensor vanishes: the interior is
+spherically symmetric and static, so the source is diagonal. -/
+lemma ricci_rth (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) :
+    ricci Rc Ra t r θ φ 1 2 = 0 := by
+  simp [ricci, Fin.sum_univ_four, christoffelDeriv,
+    christoffel_r_tt, christoffel_t_tr', christoffel_t_rt', christoffel_r_rr,
+    christoffel_r_thth, christoffel_th_rth, christoffel_th_thr, christoffel_r_phph,
+    christoffel_th_phph, christoffel_ph_rph, christoffel_ph_phr, christoffel_ph_thph,
+    christoffel_ph_phth, christoffel_th_thph, christoffel_ph_phph,
+    christoffel_ph_thth, christoffel_t_tt,
+    christoffel_t_tht, christoffel_r_thr, christoffel_t_thth, christoffel_th_thth,
+    christoffel_0_02, christoffel_0_03, christoffel_1_10, christoffel_1_12, christoffel_1_13,
+    christoffel_2_20, christoffel_3_30, christoffel_0_21, christoffel_0_23, christoffel_1_20,
+    christoffel_1_23, christoffel_3_20, christoffel_3_21, christoffel_2_00, christoffel_3_00,
+    christoffel_1_01, christoffel_1_02, christoffel_1_03, christoffel_2_01, christoffel_2_02,
+    christoffel_2_03, christoffel_3_01, christoffel_3_02, christoffel_3_03, christoffel_0_11,
+    christoffel_2_11, christoffel_3_11, christoffel_2_10, christoffel_0_12, christoffel_3_10,
+    christoffel_0_13, christoffel_3_12, christoffel_2_13, christoffel_0_33, christoffel_0_30,
+    christoffel_0_31, christoffel_0_32, christoffel_1_30, christoffel_1_31, christoffel_1_32,
+    christoffel_2_30, christoffel_2_31, christoffel_2_32, deriv_sq_lapseCoeff,
+    deriv_neg_sq_lapseCoeff, deriv_metric_rr, deriv_metric_thth, deriv_metric_phph,
+    deriv_metric_phph_th, deriv_christoffel_r_thth, deriv_christoffel_th_rth,
+    deriv_christoffel_th_phph_th, deriv_cos_div_sin, deriv_christoffel_ph_thph,
+    deriv_christoffel_r_tt', deriv_christoffel_r_tt, deriv_christoffel_t_rt,
+    deriv_christoffel_r_rr, deriv_christoffel_ph_rph, deriv_mul_lapseSq,
+    deriv_christoffel_ph_rph_th, hRc, hr, h, hA, hsin] <;> ring
+
+/-- The component `(1, 3)` of the Ricci tensor vanishes: the interior is
+spherically symmetric and static, so the source is diagonal. -/
+lemma ricci_rph (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) :
+    ricci Rc Ra t r θ φ 1 3 = 0 := by
+  simp [ricci, Fin.sum_univ_four, christoffelDeriv,
+    christoffel_r_tt, christoffel_t_tr', christoffel_t_rt', christoffel_r_rr,
+    christoffel_r_thth, christoffel_th_rth, christoffel_th_thr, christoffel_r_phph,
+    christoffel_th_phph, christoffel_ph_rph, christoffel_ph_phr, christoffel_ph_thph,
+    christoffel_ph_phth, christoffel_th_thph, christoffel_ph_phph,
+    christoffel_ph_thth, christoffel_t_tt,
+    christoffel_t_tht, christoffel_r_thr, christoffel_t_thth, christoffel_th_thth,
+    christoffel_0_02, christoffel_0_03, christoffel_1_10, christoffel_1_12, christoffel_1_13,
+    christoffel_2_20, christoffel_3_30, christoffel_0_21, christoffel_0_23, christoffel_1_20,
+    christoffel_1_23, christoffel_3_20, christoffel_3_21, christoffel_2_00, christoffel_3_00,
+    christoffel_1_01, christoffel_1_02, christoffel_1_03, christoffel_2_01, christoffel_2_02,
+    christoffel_2_03, christoffel_3_01, christoffel_3_02, christoffel_3_03, christoffel_0_11,
+    christoffel_2_11, christoffel_3_11, christoffel_2_10, christoffel_0_12, christoffel_3_10,
+    christoffel_0_13, christoffel_3_12, christoffel_2_13, christoffel_0_33, christoffel_0_30,
+    christoffel_0_31, christoffel_0_32, christoffel_1_30, christoffel_1_31, christoffel_1_32,
+    christoffel_2_30, christoffel_2_31, christoffel_2_32, deriv_sq_lapseCoeff,
+    deriv_neg_sq_lapseCoeff, deriv_metric_rr, deriv_metric_thth, deriv_metric_phph,
+    deriv_metric_phph_th, deriv_christoffel_r_thth, deriv_christoffel_th_rth,
+    deriv_christoffel_th_phph_th, deriv_cos_div_sin, deriv_christoffel_ph_thph,
+    deriv_christoffel_r_tt', deriv_christoffel_r_tt, deriv_christoffel_t_rt,
+    deriv_christoffel_r_rr, deriv_christoffel_ph_rph, deriv_mul_lapseSq,
+    deriv_christoffel_ph_rph_th, hRc, hr, h, hA, hsin] <;> ring
+
+/-- The component `(2, 3)` of the Ricci tensor vanishes: the interior is
+spherically symmetric and static, so the source is diagonal. -/
+lemma ricci_thph (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) :
+    ricci Rc Ra t r θ φ 2 3 = 0 := by
+  simp [ricci, Fin.sum_univ_four, christoffelDeriv,
+    christoffel_r_tt, christoffel_t_tr', christoffel_t_rt', christoffel_r_rr,
+    christoffel_r_thth, christoffel_th_rth, christoffel_th_thr, christoffel_r_phph,
+    christoffel_th_phph, christoffel_ph_rph, christoffel_ph_phr, christoffel_ph_thph,
+    christoffel_ph_phth, christoffel_th_thph, christoffel_ph_phph,
+    christoffel_ph_thth, christoffel_t_tt,
+    christoffel_t_tht, christoffel_r_thr, christoffel_t_thth, christoffel_th_thth,
+    christoffel_0_02, christoffel_0_03, christoffel_1_10, christoffel_1_12, christoffel_1_13,
+    christoffel_2_20, christoffel_3_30, christoffel_0_21, christoffel_0_23, christoffel_1_20,
+    christoffel_1_23, christoffel_3_20, christoffel_3_21, christoffel_2_00, christoffel_3_00,
+    christoffel_1_01, christoffel_1_02, christoffel_1_03, christoffel_2_01, christoffel_2_02,
+    christoffel_2_03, christoffel_3_01, christoffel_3_02, christoffel_3_03, christoffel_0_11,
+    christoffel_2_11, christoffel_3_11, christoffel_2_10, christoffel_0_12, christoffel_3_10,
+    christoffel_0_13, christoffel_3_12, christoffel_2_13, christoffel_0_33, christoffel_0_30,
+    christoffel_0_31, christoffel_0_32, christoffel_1_30, christoffel_1_31, christoffel_1_32,
+    christoffel_2_30, christoffel_2_31, christoffel_2_32, deriv_sq_lapseCoeff,
+    deriv_neg_sq_lapseCoeff, deriv_metric_rr, deriv_metric_thth, deriv_metric_phph,
+    deriv_metric_phph_th, deriv_christoffel_r_thth, deriv_christoffel_th_rth,
+    deriv_christoffel_th_phph_th, deriv_cos_div_sin, deriv_christoffel_ph_thph,
+    deriv_christoffel_r_tt', deriv_christoffel_r_tt, deriv_christoffel_t_rt,
+    deriv_christoffel_r_rr, deriv_christoffel_ph_rph, deriv_mul_lapseSq,
+    deriv_christoffel_ph_rph_th, hRc, hr, h, hA, hsin] <;> ring
+
 end
