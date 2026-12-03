@@ -36,11 +36,16 @@ the numerical pass checks against the Einstein tensor of the four-dimensional me
 - `kasnerSpatialMetric`, `kasnerSpatialMetricInv`, `kasnerExtrinsicAt` : the Bianchi I
   metric, its inverse and the extrinsic curvature along the Kasner flow.
 - `kasner_trace_flow` : the trace of the extrinsic curvature is `-1/(1+t)`.
+- `kasnerMixedExtrinsic` : the mixed components `K^i_j = -p_i/(1+t) δ^i_j`.
+- `kasner_metric_flow`, `kasner_mixed_flow` : the Kasner development obeys
+  `∂ₜh_{ij} = -2K_{ij}` and `∂ₜK^i_j = (tr K) K^i_j`.
+- `kasner_mixed_sq_flow` : the shear invariant is `K^i_j K^j_i = 1/(1+t)²`.
 
 ## iii. Table of contents
 
 - A. Anisotropic constraint data
 - B. The Kasner flow
+- C. Flow of the development
 
 ## iv. References
 
@@ -173,6 +178,196 @@ lemma kasner_trace_flow (K : KasnerExponents) (t : ℝ) (ht : 0 < 1 + t) :
       = -((K.p 0 + K.p 1 + K.p 2) * (1 + t)⁻¹) := by ring
   rw [hfac, K.sum_eq_one]
   ring
+/-!
+## C. Flow of the development
+
+Along the Kasner development the spatial metric and the extrinsic curvature move the way the
+vacuum ADM equations say they must: the metric shears against twice the extrinsic curvature
+and the mixed extrinsic curvature is parallel transported by its own trace.  The shear
+invariant is the square of the expansion, `K^i_j K^j_i = 1/(1+t)²`, so the anisotropy never
+dilutes the expansion rate of the Kasner epoch.
+-/
+
+/-- The mixed components `K^i_j = h^{ik} K_{kj}` of the Kasner extrinsic curvature, namely
+`K^i_j = -p_i/(1+t) δ^i_j`. -/
+noncomputable def kasnerMixedExtrinsic (K : KasnerExponents) (t : ℝ) : Tensor2 3 :=
+  fun i j => if i = j then -(K.p i) * (1 + t)⁻¹ else 0
+
+/-- The diagonal mixed component `K^i_i = -p_i/(1+t)`. -/
+lemma kasnerMixedExtrinsic_diag (K : KasnerExponents) (t : ℝ) (i : Fin 3) :
+    kasnerMixedExtrinsic K t i i = -(K.p i) * (1 + t)⁻¹ := by
+  simp [kasnerMixedExtrinsic]
+
+/-- The diagonal covariant component `K_{ii} = -p_i (1+t)^{2p_i-1}`. -/
+lemma kasnerExtrinsicAt_diag (K : KasnerExponents) (t : ℝ) (i : Fin 3) :
+    kasnerExtrinsicAt K t i i = -(K.p i) * (1 + t) ^ (2 * K.p i - 1) := by
+  simp only [kasnerExtrinsicAt]
+  split_ifs with h
+  · rw [kasnerScale_sub_half]
+  · exact absurd trivial h
+
+/-- The mixed components are the metric contraction of the covariant extrinsic curvature. -/
+lemma kasnerMixedExtrinsic_contract (K : KasnerExponents) (t : ℝ) (ht : 0 < 1 + t)
+    (i j : Fin 3) :
+    kasnerMixedExtrinsic K t i j
+      = ∑ k : Fin 3, kasnerSpatialMetricInv K t i k * kasnerExtrinsicAt K t k j := by
+  by_cases hij : i = j
+  · subst hij
+    have hsum : (∑ k : Fin 3, kasnerSpatialMetricInv K t i k * kasnerExtrinsicAt K t k i)
+        = kasnerSpatialMetricInv K t i i * kasnerExtrinsicAt K t i i := by
+      refine Finset.sum_eq_single i ?_ ?_
+      · intro k _ hki
+        simp [kasnerSpatialMetricInv, kasnerExtrinsicAt, Ne.symm hki]
+      · intro hi
+        exact absurd (Finset.mem_univ i) hi
+    rw [hsum, kasner_diag_inv_extr K t ht i]
+    have hhalf : kasnerScale (-(1 / 2 : ℝ)) t = (1 + t)⁻¹ := by
+      simp only [kasnerScale]
+      rw [show (2 : ℝ) * -(1 / 2 : ℝ) = -1 by ring, Real.rpow_neg_one]
+    rw [kasnerMixedExtrinsic_diag, hhalf]
+  · have hzero :
+        (∑ k : Fin 3, kasnerSpatialMetricInv K t i k * kasnerExtrinsicAt K t k j) = 0 := by
+      refine Finset.sum_eq_zero (fun k _ => ?_)
+      by_cases hik : i = k
+      · subst hik
+        simp [kasnerSpatialMetricInv, kasnerExtrinsicAt, hij]
+      · simp [kasnerSpatialMetricInv, hik]
+    rw [hzero]
+    simp [kasnerMixedExtrinsic, hij]
+
+/-- The expansion of the Kasner development is `tr K = -1/(1+t)`. -/
+lemma kasner_trace_mixed (K : KasnerExponents) (t : ℝ) :
+    (∑ i : Fin 3, kasnerMixedExtrinsic K t i i) = -(1 / (1 + t)) := by
+  have hhalf : (1 + t)⁻¹ = 1 / (1 + t) := by ring
+  rw [Fin.sum_univ_three, kasnerMixedExtrinsic_diag, kasnerMixedExtrinsic_diag,
+    kasnerMixedExtrinsic_diag, hhalf]
+  have hfac : -(K.p 0) * (1 / (1 + t)) + -(K.p 1) * (1 / (1 + t))
+      + -(K.p 2) * (1 / (1 + t))
+      = -((K.p 0 + K.p 1 + K.p 2) * (1 / (1 + t))) := by ring
+  rw [hfac, K.sum_eq_one]
+  ring
+
+/-- The derivative of a Kasner scale factor: `∂ₜ(1+t)^{2p} = 2p (1+t)^{2p-1}`. -/
+lemma kasnerScale_hasDerivAt (p : ℝ) (t : ℝ) (ht : 0 < 1 + t) :
+    HasDerivAt (fun s : ℝ => kasnerScale p s) (2 * p * (1 + t) ^ (2 * p - 1)) t := by
+  have hbase : HasDerivAt (fun s : ℝ => 1 + s) 1 t := by
+    simpa [add_comm] using (hasDerivAt_id t).const_add (1 : ℝ)
+  have h := hbase.rpow_const (p := 2 * p) (Or.inl (ne_of_gt ht))
+  simpa [kasnerScale] using h
+
+/-- The derivative of the inverse scale `(1+t)⁻¹`. -/
+lemma kasner_inv_hasDerivAt (t : ℝ) (ht : 0 < 1 + t) :
+    HasDerivAt (fun s : ℝ => (1 + s)⁻¹) (-((1 + t)⁻¹ * (1 + t)⁻¹)) t := by
+  have hbase : HasDerivAt (fun s : ℝ => 1 + s) 1 t := by
+    simpa [add_comm] using (hasDerivAt_id t).const_add (1 : ℝ)
+  have hinv := hbase.inv (ne_of_gt ht)
+  have hval : -1 / (1 + t) ^ 2 = -((1 + t)⁻¹ * (1 + t)⁻¹) := by
+    rw [div_eq_mul_inv, pow_two, mul_inv]
+    ring
+  rw [hval] at hinv
+  exact hinv
+
+/-- Coordinate derivative of the Kasner spatial metric. -/
+lemma kasnerSpatialMetric_hasDerivAt (K : KasnerExponents) (t : ℝ) (ht : 0 < 1 + t)
+    (i j : Fin 3) :
+    HasDerivAt (fun s : ℝ => kasnerSpatialMetric K s i j)
+      (if i = j then 2 * K.p i * (1 + t) ^ (2 * K.p i - 1) else 0) t := by
+  by_cases hij : i = j
+  · subst hij
+    have hfun : (fun s : ℝ => kasnerSpatialMetric K s i i)
+        = fun s => kasnerScale (K.p i) s := by
+      funext s
+      simp [kasnerSpatialMetric]
+    rw [hfun]
+    simpa using kasnerScale_hasDerivAt (K.p i) t ht
+  · have hfun : (fun s : ℝ => kasnerSpatialMetric K s i j) = fun _ => (0 : ℝ) := by
+      funext s
+      simp [kasnerSpatialMetric, hij]
+    rw [hfun]
+    simpa [hij] using hasDerivAt_const (x := t) (c := (0 : ℝ))
+
+/-- **The metric flows against the extrinsic curvature.**  Along the Kasner development
+`∂ₜ h_{ij} = -2 K_{ij}`, the metric half of the vacuum ADM equations. -/
+lemma kasner_metric_flow (K : KasnerExponents) (t : ℝ) (ht : 0 < 1 + t) (i j : Fin 3) :
+    HasDerivAt (fun s : ℝ => kasnerSpatialMetric K s i j)
+      (-2 * kasnerExtrinsicAt K t i j) t := by
+  by_cases hij : i = j
+  · subst hij
+    have hfun : (fun s : ℝ => kasnerSpatialMetric K s i i)
+        = fun s => kasnerScale (K.p i) s := by
+      funext s
+      simp [kasnerSpatialMetric]
+    rw [hfun, kasnerExtrinsicAt_diag]
+    have hval : -2 * (-(K.p i) * (1 + t) ^ (2 * K.p i - 1))
+        = 2 * K.p i * (1 + t) ^ (2 * K.p i - 1) := by ring
+    rw [hval]
+    exact kasnerScale_hasDerivAt (K.p i) t ht
+  · have hfun : (fun s : ℝ => kasnerSpatialMetric K s i j) = fun _ => (0 : ℝ) := by
+      funext s
+      simp [kasnerSpatialMetric, hij]
+    have hval : (-2 : ℝ) * kasnerExtrinsicAt K t i j = 0 := by
+      simp [kasnerExtrinsicAt, hij]
+    rw [hfun, hval]
+    simpa using hasDerivAt_const (x := t) (c := (0 : ℝ))
+
+/-- Coordinate derivative of the mixed extrinsic curvature. -/
+lemma kasner_mixed_hasDerivAt (K : KasnerExponents) (t : ℝ) (ht : 0 < 1 + t)
+    (i j : Fin 3) :
+    HasDerivAt (fun s : ℝ => kasnerMixedExtrinsic K s i j)
+      ((∑ k : Fin 3, kasnerMixedExtrinsic K t k k) * kasnerMixedExtrinsic K t i j) t := by
+  by_cases hij : i = j
+  · subst hij
+    have hfun : (fun s : ℝ => kasnerMixedExtrinsic K s i i)
+        = fun s => -(K.p i) * (1 + s)⁻¹ := by
+      funext s
+      simp [kasnerMixedExtrinsic]
+    rw [hfun, kasner_trace_mixed K t, kasnerMixedExtrinsic_diag K t i]
+    have hval : -(1 / (1 + t)) * (-(K.p i) * (1 + t)⁻¹)
+        = -(K.p i) * -((1 + t)⁻¹ * (1 + t)⁻¹) := by ring
+    rw [hval]
+    exact (kasner_inv_hasDerivAt t ht).const_mul (-(K.p i))
+  · have hfun : (fun s : ℝ => kasnerMixedExtrinsic K s i j) = fun _ => (0 : ℝ) := by
+      funext s
+      simp [kasnerMixedExtrinsic, hij]
+    have hval :
+        (∑ k : Fin 3, kasnerMixedExtrinsic K t k k) * kasnerMixedExtrinsic K t i j = 0 := by
+      simp [kasnerMixedExtrinsic, hij]
+    rw [hfun, hval]
+    simpa using hasDerivAt_const (x := t) (c := (0 : ℝ))
+
+/-- **The mixed extrinsic curvature flows along its own trace.**  Along the Kasner
+development `∂ₜ K^i_j = (tr K) K^i_j`, the extrinsic half of the vacuum ADM equations. -/
+lemma kasner_mixed_flow (K : KasnerExponents) (t : ℝ) (ht : 0 < 1 + t) (i j : Fin 3) :
+    HasDerivAt (fun s : ℝ => kasnerMixedExtrinsic K s i j)
+      ((-(1 / (1 + t))) * kasnerMixedExtrinsic K t i j) t := by
+  rw [← kasner_trace_mixed K t]
+  exact kasner_mixed_hasDerivAt K t ht i j
+
+/-- Each mixed component squares to `p_i²` times the inverse scale squared. -/
+lemma kasnerMixedExtrinsic_sq_diag (K : KasnerExponents) (t : ℝ) (i j : Fin 3) :
+    kasnerMixedExtrinsic K t i j * kasnerMixedExtrinsic K t j i
+      = if i = j then K.p i ^ 2 * ((1 + t)⁻¹ * (1 + t)⁻¹) else 0 := by
+  by_cases hij : i = j
+  · subst hij
+    have h : kasnerMixedExtrinsic K t i i * kasnerMixedExtrinsic K t i i
+        = K.p i ^ 2 * ((1 + t)⁻¹ * (1 + t)⁻¹) := by
+      rw [kasnerMixedExtrinsic_diag]
+      ring
+    simpa using h
+  · simp [kasnerMixedExtrinsic, hij]
+
+/-- **The shear invariant equals the squared expansion.**  The Kasner development has
+`K^i_j K^j_i = 1/(1+t)²`, which is `(tr K)²`: the anisotropy never changes the rate at
+which the invariants of the extrinsic curvature decay. -/
+lemma kasner_mixed_sq_flow (K : KasnerExponents) (t : ℝ) :
+    (∑ i : Fin 3, ∑ j : Fin 3, kasnerMixedExtrinsic K t i j * kasnerMixedExtrinsic K t j i)
+      = (1 + t)⁻¹ * (1 + t)⁻¹ := by
+  have hsq : K.p 0 ^ 2 + K.p 1 ^ 2 + K.p 2 ^ 2 = 1 := K.sq_sum_eq_one
+  have hkey : K.p 0 ^ 2 * ((1 + t)⁻¹ * (1 + t)⁻¹) + K.p 1 ^ 2 * ((1 + t)⁻¹ * (1 + t)⁻¹)
+      + K.p 2 ^ 2 * ((1 + t)⁻¹ * (1 + t)⁻¹)
+      = (K.p 0 ^ 2 + K.p 1 ^ 2 + K.p 2 ^ 2) * ((1 + t)⁻¹ * (1 + t)⁻¹) := by ring
+  simp [kasnerMixedExtrinsic_sq_diag, Fin.sum_univ_three]
+  rw [hkey, hsq, one_mul]
 
 
 end GeneralRelativity.InitialData
