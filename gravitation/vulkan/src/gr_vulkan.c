@@ -451,6 +451,7 @@ int main(int argc, char **argv)
         double maxKerrK = 0.0, maxRnK = 0.0, maxDivG = 0.0;
         double maxBdev = 0.0, maxRnFrame = 0.0;
         double maxKerrW = 0.0, maxKerrB = 0.0, maxKerrOrtho = 0.0;
+        double maxKerrP2 = 0.0;
         const double PI = 3.14159265358979323846;
         const double kTol = 1e-6;
         const double eTol = 1e-6;
@@ -585,6 +586,35 @@ int main(int argc, char **argv)
             if (cases[c].id == 3) {
                 const double *E = o + 50;
                 const double *Bw = o + 79;
+                // The Weyl scalar of Kerr in this frame is
+                //   Psi_2 = -M/(r - i a cos theta)^3,
+                // and the frame components are E = diag(0, 2Re, -Re, -Re) and
+                // B = diag(0, -2Im, Im, Im); at a = 0 this is the Schwarzschild
+                // electric part diag(0, -2M/r^3, M/r^3, M/r^3) with B = 0.
+                int    k1 = (int)((p / (uint32_t)G[0]) % (uint32_t)G[1]);
+                int    k2 = (int)((p / ((uint32_t)G[0] * (uint32_t)G[1]))
+                                  % (uint32_t)G[2]);
+                double rk = (double)P.lo[1] + (double)k1 * (double)P.stepv[1];
+                double tk = (double)P.lo[2] + (double)k2 * (double)P.stepv[2];
+                double Mk = (double)cases[c].M;
+                double ak = (double)cases[c].Lambda;
+                double zr = rk;
+                double zi = -ak * cos(tk);
+                double x2 = zr * zr - zi * zi, y2 = 2.0 * zr * zi;
+                double x3 = x2 * zr - y2 * zi, y3 = x2 * zi + y2 * zr;
+                double den = x3 * x3 + y3 * y3;
+                double pRe = -Mk * x3 / den;
+                double pIm = Mk * y3 / den;
+                double e2[16] = {0};
+                e2[5] = 2.0 * pRe; e2[10] = -pRe; e2[15] = -pRe;
+                double b2[16] = {0};
+                b2[5] = -2.0 * pIm; b2[10] = pIm; b2[15] = pIm;
+                for (int i = 0; i < 16; ++i) {
+                    double d1 = fabs(E[i] - e2[i]);
+                    double d2 = fabs(Bw[i] - b2[i]);
+                    if (d1 > maxKerrP2) maxKerrP2 = d1;
+                    if (d2 > maxKerrP2) maxKerrP2 = d2;
+                }
                 double eta[16] = {0};
                 eta[0] = -1.0; eta[5] = 1.0; eta[10] = 1.0; eta[15] = 1.0;
                 double ee = 0.0, bb = 0.0;
@@ -1007,6 +1037,7 @@ int main(int argc, char **argv)
         if (cases[c].id != 3 && maxBdev > eTol) bad = 1;
         if (cases[c].id == 4 && maxRnFrame > eTol) bad = 1;
         if (cases[c].id == 3 && (maxKerrW > 1e-5 || maxKerrOrtho > eTol)) bad = 1;
+        if (cases[c].id == 3 && maxKerrP2 > 1e-5) bad = 1;
         if (cases[c].id == 3 && maxKerrB < 1e-3) bad = 1;
         if (bad) failures++;
         const char *verdict = bad ? "FAIL" : "ok";
@@ -1084,6 +1115,8 @@ int main(int argc, char **argv)
                    maxKerrW, maxKerrW <= 1e-5 ? "ok" : "FAIL");
             printf("        rotating magnetic part max|B_ab| = %.3e  (must exceed 1e-03)  [%s]\n",
                    maxKerrB, maxKerrB >= 1e-3 ? "ok" : "FAIL");
+            printf("        frame Weyl vs Psi_2 = -M/(r - i a cos theta)^3: |E - diag(0,2Re,-Re,-Re)|, |B - diag(0,-2Im,Im,Im)| = %.3e  (tol 1e-05)  [%s]\n",
+                   maxKerrP2, maxKerrP2 <= 1e-5 ? "ok" : "FAIL");
         }
         if (cases[c].id == 4) {
             printf("        Kretschmann |K - 48M^2/r^6 + 96MQ^2/r^7 - 56Q^4/r^8| rel = %.3e  (tol %.0e)  [%s]\n",

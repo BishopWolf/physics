@@ -72,8 +72,11 @@ Maxwell stress tensor of the charge; on every metric but Kerr the magnetic part
 `B_ab` is checked to vanish, which is what static and spherically symmetric (or
 conformally flat) data require. For case 3 the emitted frame is checked to be
 orthonormal, the magnetic part to be nonzero (the rotation has a gravitomagnetic
-Weyl part), and the type-D identity `E·E − B·B = C_abcd C^abcd / 8`, which ties
-the frame Weyl tensor to the coordinate Kretschmann scalar. For cases 1 and 2 it also
+Weyl part), the type-D identity `E·E − B·B = C_abcd C^abcd / 8`, which ties
+the frame Weyl tensor to the coordinate Kretschmann scalar, and both Weyl parts
+against the closed form of the Weyl scalar, `Ψ₂ = −M/(r − i a cos θ)³`, which
+gives `E = diag(0, 2Re Ψ₂, −Re Ψ₂, −Re Ψ₂)` and
+`B = diag(0, −2Im Ψ₂, Im Ψ₂, Im Ψ₂)`. For cases 1 and 2 it also
 checks the Kretschmann scalar against `48M²/r⁶` (`kretschmann_scalar`) — and,
 for case 2, the lifted invariant `48M²/r⁶ + 8Λ²/3` (`kretschmann_sds`) — the Weyl
 electric part against `diag(0, −2k, k, k)` with `k = M/r³` after adding back the
