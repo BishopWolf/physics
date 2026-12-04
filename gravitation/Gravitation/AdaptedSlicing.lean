@@ -43,6 +43,9 @@ decomposition that the evolution equations of a slicing need.
 * `spatialChristoffel`, `adaptedChristoffel_spatial` : the spatial components of
   the four-dimensional symbols are the symbols of the spatial metric, which is
   the connection-level content of the Gauss relation.
+* `adaptedChristoffel_spatial_0_spatial` : `Γ^k_{tj} = ½ h^{km}∂_t h_{jm}`.
+* `spatialRiemann`, `spatialRicci` : the curvature of the spatial metric, from
+  which the Gauss relation and the evolution equation for `K` are stated.
 
 ## iii. Table of contents
 
@@ -50,6 +53,7 @@ decomposition that the evolution equations of a slicing need.
 * B. The time components of the connection
 * C. The extrinsic curvature of the slice
 * D. The intrinsic connection of the slice
+* E. The spatial curvature of a slice
 
 ## iv. References
 
@@ -201,5 +205,46 @@ lemma adaptedChristoffel_spatial (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → �
   simp only [adaptedChristoffel, adaptedPairing, spatialChristoffel, adaptedMetric,
     adaptedMetricAt, Fin.sum_univ_succ, Fin.cases_zero, Fin.cases_succ, hcol, hblk]
   simp
+/-- The mixed symbol with one time index is half the time derivative of the spatial
+metric contracted with the spatial inverse: `Γ^k_{tj} = ½ h^{km} ∂_t h_{jm}`.  This
+is minus `K^k_j`, the shift of the connection into the normal direction. -/
+lemma adaptedChristoffel_spatial_0_spatial (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : Fin 4 → Fin 4 → ℝ) (hinv : Fin 3 → Fin 3 → ℝ)
+    (hcol : ∀ l : Fin 4, ginv l 0 = 0)
+    (hblk : ∀ i j : Fin 3, ginv (Fin.succ i) (Fin.succ j) = hinv i j)
+    (x : Fin 4 → ℝ) (k j : Fin 3) :
+    adaptedChristoffel (adaptedMetric h) (adaptedPairing ginv) x (Fin.succ k) 0 (Fin.succ j)
+      = (1 / 2) * ∑ m, hinv k m * chartDeriv 0 (fun y => h y j m) x := by
+  simp only [adaptedChristoffel, adaptedPairing, adaptedMetric, adaptedMetricAt,
+    Fin.sum_univ_succ, Fin.cases_zero, Fin.cases_succ, hcol, hblk]
+  simp [chartDeriv, deriv_const]
+
+/-!
+
+### The spatial curvature of a slice
+
+-/
+
+/-- The Riemann tensor of the spatial metric, built from its symbols:
+`³R^k_{l μν} = ∂_μ ³Γ^k_{νl} - ∂_ν ³Γ^k_{μl} + ³Γ^k_{μλ}³Γ^λ_{νl}
+- ³Γ^k_{νλ}³Γ^λ_{μl}`. -/
+noncomputable def spatialRiemann (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : Fin 3 → Fin 3 → ℝ) (x : Fin 4 → ℝ) (k l μ ν : Fin 3) : ℝ :=
+  chartDeriv (Fin.succ μ) (fun y => spatialChristoffel h hinv y k ν l) x
+    - chartDeriv (Fin.succ ν) (fun y => spatialChristoffel h hinv y k μ l) x
+    + ∑ lam, spatialChristoffel h hinv x k μ lam * spatialChristoffel h hinv x lam ν l
+    - ∑ lam, spatialChristoffel h hinv x k ν lam * spatialChristoffel h hinv x lam μ l
+
+/-- The Ricci tensor of the spatial metric: `³R_{lν} = ³R^k_{l k ν}`. -/
+noncomputable def spatialRicci (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : Fin 3 → Fin 3 → ℝ) (x : Fin 4 → ℝ) (l ν : Fin 3) : ℝ :=
+  ∑ k, spatialRiemann h hinv x k l k ν
+
+/-- The spatial Riemann tensor is antisymmetric in its last two indices. -/
+lemma spatialRiemann_antisymm (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : Fin 3 → Fin 3 → ℝ) (x : Fin 4 → ℝ) (k l μ ν : Fin 3) :
+    spatialRiemann h hinv x k l μ ν = -spatialRiemann h hinv x k l ν μ := by
+  simp only [spatialRiemann]
+  ring
 
 end GeneralRelativity

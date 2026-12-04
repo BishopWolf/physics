@@ -29,6 +29,10 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.extrinsicCurvature_eq` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.spatialChristoffel` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.adaptedChristoffel_spatial` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.adaptedChristoffel_spatial_0_spatial` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.spatialRiemann` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.spatialRicci` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.spatialRiemann_antisymm` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.Modified.AqualFreeFunction` | `Gravitation/AqualVariation.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.Modified.aqualLagrangianDensity1D` | `Gravitation/AqualVariation.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.Modified.aqualMomentumDensity` | `Gravitation/AqualVariation.lean` | propext, Classical.choice, Quot.sound | proved |
