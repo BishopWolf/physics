@@ -6,6 +6,7 @@ Authors: Alex Vergara Gil
 
 module
 
+public import Gravitation.Relativity.Metrics.Christoffel
 public import Gravitation.SobolevInitialData
 
 /-!
@@ -29,6 +30,11 @@ derivatives of `f` and `h`; `sphericalMetricDeriv_eq` identifies the table with
 the actual coordinate derivative of the metric under `HasDerivAt` hypotheses, so
 the nine nonvanishing symbols below are those of the metric itself.
 
+Section D closes the loop: the table is identified with the Christoffel symbol
+that the library's general coordinate operator produces from the metric and its
+inverse, so the closed form is proved to be the connection of the metric rather
+than only a table of the right shape.
+
 Every solution treated in the library is an instance: the constant-density
 interior of `Gravitation.InteriorSphereConnection` is the case `f = A²`,
 `h = 1 - r²/Rc²`, and the exterior is `f = h = 1 - 2M/r`.
@@ -51,6 +57,8 @@ reciprocal, `g_tt = -A²` while `g_rr = 1/a`.
   `_r_phph`, `_th_phph`, `_ph_rph`, `_ph_thph` : the nine nonvanishing symbols.
 * `sphericalChristoffel_symm` : the interchange of the lower indices.
 * `sphericalChristoffel_eq_zero` : every other symbol vanishes.
+* `sphericalChristoffel_eq_christoffel` : the table is the Levi-Civita connection
+  of the metric, as computed by the general coordinate operator.
 
 ## iii. Table of contents
 
@@ -61,6 +69,7 @@ reciprocal, `g_tt = -A²` while `g_rr = 1/a`.
   - C.2. The nine nonvanishing values
   - C.3. The symmetry of the lower indices
   - C.4. The symbols that vanish
+- D. Agreement with the general Christoffel operator
 
 ## iv. References
 
@@ -258,5 +267,31 @@ lemma sphericalChristoffel_eq_zero (f h : ℝ → ℝ) (f' h' r θ : ℝ) {i j k
     sphericalChristoffel f h f' h' r θ i j k = 0 := by
   fin_cases i <;> fin_cases j <;> fin_cases k <;>
     simp_all [sphericalChristoffel, sphericalMetricDeriv, sphericalMetricInv]
+
+/-! ## D. Agreement with the general Christoffel operator -/
+
+/-- The closed-form table is the Levi-Civita connection of the metric: it agrees
+with the Christoffel symbol that the library's general coordinate operator builds
+from `sphericalMetric` and `sphericalMetricInv`. -/
+lemma sphericalChristoffel_eq_christoffel (f h : ℝ → ℝ) (f' h' : ℝ) (x : Fin 4 → ℝ)
+    (hf : HasDerivAt f f' (x 1)) (hh : HasDerivAt h h' (x 1))
+    (hh0 : h (x 1) ≠ 0) (hr : x 1 ≠ 0) (hsin : Real.sin (x 2) ≠ 0) (k i j : Fin 4) :
+    GeneralRelativity.Metrics.christoffel
+        (fun y => sphericalMetric f h (y 0) (y 1) (y 2) (y 3))
+        (fun y => sphericalMetricInv f h (y 0) (y 1) (y 2) (y 3)) x k i j
+      = sphericalChristoffel f h f' h' (x 1) (x 2) k i j := by
+  have hdiag : ∀ l : Fin 4, l ≠ k →
+      sphericalMetricInv f h (x 0) (x 1) (x 2) (x 3) k l = 0 := by
+    intro l hl
+    fin_cases k <;> fin_cases l <;> simp_all [sphericalMetricInv]
+  have hderiv : deriv (fun s : ℝ => (h s)⁻¹) (x 1) = -h' / h (x 1) ^ 2 :=
+    (hh.inv hh0).deriv
+  rw [GeneralRelativity.Metrics.christoffel_diag _ _ x k i j hdiag]
+  fin_cases k <;> fin_cases i <;> fin_cases j <;>
+    simp [sphericalChristoffel, sphericalMetricDeriv, sphericalMetricInv, sphericalMetric,
+      CoordinateCurvature.coordDeriv_eq_deriv_update, hf.deriv, hh.deriv,
+      hderiv, one_div, Fin.sum_univ_four, pow_ne_zero 2 hh0] <;>
+    field_simp [hh0, hr, hsin]
+  all_goals simp
 
 end GeneralRelativity.InitialData

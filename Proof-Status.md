@@ -1876,6 +1876,7 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.InitialData.sphericalMetricDeriv_symm` | `Gravitation/SphericallySymmetricConnection.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.sphericalChristoffel_symm` | `Gravitation/SphericallySymmetricConnection.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.sphericalChristoffel_eq_zero` | `Gravitation/SphericallySymmetricConnection.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.InitialData.sphericalChristoffel_eq_christoffel` | `Gravitation/SphericallySymmetricConnection.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.tevesActionDensity` | `Gravitation/TeVeSFieldTheory.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.tevesScalarResidual` | `Gravitation/TeVeSFieldTheory.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.tevesScalarResidual_eq_zero_iff` | `Gravitation/TeVeSFieldTheory.lean` | propext, Classical.choice, Quot.sound | proved |
