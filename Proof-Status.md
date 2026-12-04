@@ -17,6 +17,8 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | --- | --- | --- | --- |
 | `GeneralRelativity.adaptedMetricAt` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.adaptedMetric` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.IsSpatialInverse` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.adaptedMetric_inverse` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.withCoord` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.chartDeriv` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.chartDeriv_const` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
@@ -66,6 +68,15 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.adaptedRicci_0_spatial` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.momentum_constraint` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.extrinsicCurvatureTrace_evolution` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.spatialScalar` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.adaptedScalar` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.extrinsicCurvatureTraceDerivSpatial` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.adaptedScalar_block` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.sum_hinv_extrinsicCurvature` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.sum_hinv_extrinsicCurvature_sq` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.sum_hinv_extrinsicCurvature_sq_mul` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.sum_hinv_adaptedRicci_spatial` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.adaptedScalar_eq` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.Modified.AqualFreeFunction` | `Gravitation/AqualVariation.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.Modified.aqualLagrangianDensity1D` | `Gravitation/AqualVariation.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.Modified.aqualMomentumDensity` | `Gravitation/AqualVariation.lean` | propext, Classical.choice, Quot.sound | proved |

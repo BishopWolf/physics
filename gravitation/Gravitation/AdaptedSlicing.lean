@@ -79,6 +79,12 @@ the slicing, `∂_t h_{ij} = -2K_{ij}` and
   differentiability of `h` is asked for.
 * `momentum_constraint`, `extrinsicCurvatureTrace_evolution` : in vacuum
   `D_j K^j{}_i = D_i K` and `∂_t K = K_{ij}K^{ij}`.
+* `IsSpatialInverse`, `adaptedMetric_inverse` : the supplied inverse field is the
+  pointwise inverse of the adapted metric.
+* `spatialScalar`, `adaptedScalar`, `extrinsicCurvatureTraceDerivSpatial`,
+  `adaptedScalar_eq` : the scalar curvature of the slicing,
+  `⁴R = ³R + (tr K)² - K_{ij}K^{ij} - ∂_t K - h^{ij}∂_t K_{ij}`, both derivatives
+  of the trace being taken termwise.
 
 ## iii. Table of contents
 
@@ -90,6 +96,7 @@ the slicing, `∂_t h_{ij} = -2K_{ij}` and
 * F. The four-dimensional curvature of the slicing
 * G. The Ricci tensor of the slicing and the evolution equations
 * H. The mixed and time-time components of the Ricci tensor
+* I. The scalar curvature of the slicing
 
 ## iv. References
 
@@ -119,6 +126,37 @@ shift vanishes, and the spatial part is `h`. -/
 noncomputable def adaptedMetric (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) :
     (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ :=
   fun p => adaptedMetricAt h p
+
+/-- A field `hinv` is a pointwise inverse of the spatial metric `h`:
+`∑_m h^{im} h_{mj} = δ^i_j` at every chart point. -/
+def IsSpatialInverse (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) : Prop :=
+  ∀ (y : Fin 4 → ℝ) (i j : Fin 3), ∑ m, hinv y i m * h y m j = if i = j then 1 else 0
+
+/-- The supplied inverse field is the inverse of the adapted metric: the block
+`(-1, 0, 0, h^{ij})` contracts with the metric to the Kronecker delta. -/
+lemma adaptedMetric_inverse (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hcol : ∀ (y : Fin 4 → ℝ) (i : Fin 3), ginv y (Fin.succ i) 0 = 0)
+    (hblk : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), ginv y (Fin.succ i) (Fin.succ j) = hinv y i j)
+    (h00 : ∀ y : Fin 4 → ℝ, ginv y 0 0 = -1)
+    (h0 : ∀ (y : Fin 4 → ℝ) (l : Fin 4), l ≠ 0 → ginv y 0 l = 0)
+    (hinv_inv : IsSpatialInverse h hinv) (y : Fin 4 → ℝ) (μ ρ : Fin 4) :
+    ∑ ν, ginv y μ ν * adaptedMetric h y ν ρ = if μ = ρ then 1 else 0 := by
+  revert ρ
+  refine Fin.cases ?_ ?_ μ
+  · intro ρ
+    refine Fin.cases ?_ ?_ ρ
+    · simp [adaptedMetric, adaptedMetricAt, h00 y, Fin.sum_univ_succ]
+    · intro j
+      have hne : ¬ (0 : Fin 4) = Fin.succ j := fun h => Fin.succ_ne_zero j h.symm
+      simp [adaptedMetric, adaptedMetricAt, h00 y, h0 y, Fin.sum_univ_succ, hne]
+  · intro i ρ
+    refine Fin.cases ?_ ?_ ρ
+    · simp [adaptedMetric, adaptedMetricAt, hcol y, Fin.sum_univ_succ, Fin.succ_ne_zero]
+    · intro j
+      simp [adaptedMetric, adaptedMetricAt, hcol y, hblk y, Fin.sum_univ_succ,
+        Fin.succ_inj, hinv_inv y i j]
 
 /-- The chart point with the coordinate `i` set to `s`. -/
 noncomputable def withCoord (x : Fin 4 → ℝ) (i : Fin 4) (s : ℝ) : Fin 4 → ℝ :=
@@ -237,7 +275,7 @@ connection-level part of the Gauss relation; the curvature itself follows once
 the spatial Riemann tensor is built from these symbols. -/
 lemma adaptedChristoffel_spatial (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
     (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
-    (hcol : ∀ (y : Fin 4 → ℝ) (l : Fin 4), ginv y l 0 = 0)
+    (hcol : ∀ (y : Fin 4 → ℝ) (i : Fin 3), ginv y (Fin.succ i) 0 = 0)
     (hblk : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), ginv y (Fin.succ i) (Fin.succ j) = hinv y i j)
     (x : Fin 4 → ℝ) (k i j : Fin 3) :
     adaptedChristoffel (adaptedMetric h) ginv x
@@ -251,7 +289,7 @@ metric contracted with the spatial inverse: `Γ^k_{tj} = ½ h^{km} ∂_t h_{jm}`
 is minus `K^k_j`, the shift of the connection into the normal direction. -/
 lemma adaptedChristoffel_spatial_0_spatial (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
     (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
-    (hcol : ∀ (y : Fin 4 → ℝ) (l : Fin 4), ginv y l 0 = 0)
+    (hcol : ∀ (y : Fin 4 → ℝ) (i : Fin 3), ginv y (Fin.succ i) 0 = 0)
     (hblk : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), ginv y (Fin.succ i) (Fin.succ j) = hinv y i j)
     (x : Fin 4 → ℝ) (k j : Fin 3) :
     adaptedChristoffel (adaptedMetric h) ginv x (Fin.succ k) 0 (Fin.succ j)
@@ -307,7 +345,7 @@ noncomputable def adaptedRiemann (g : (Fin 4 → ℝ) → Fin 4 → Fin 4 → �
 derivative of the symbol of the spatial metric. -/
 lemma chartDeriv_adaptedChristoffel_spatial (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
     (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
-    (hcol : ∀ (y : Fin 4 → ℝ) (l : Fin 4), ginv y l 0 = 0)
+    (hcol : ∀ (y : Fin 4 → ℝ) (i : Fin 3), ginv y (Fin.succ i) 0 = 0)
     (hblk : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), ginv y (Fin.succ i) (Fin.succ j) = hinv y i j)
     (x : Fin 4 → ℝ) (dir a b c : Fin 3) :
     chartDeriv (Fin.succ dir)
@@ -364,7 +402,7 @@ index last is minus the extrinsic curvature with its first index raised:
 `Γ^i_{k0} = -K^i{}_k`. -/
 lemma adaptedChristoffel_spatial_spatial_0 (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
     (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
-    (hcol : ∀ (y : Fin 4 → ℝ) (l : Fin 4), ginv y l 0 = 0)
+    (hcol : ∀ (y : Fin 4 → ℝ) (i : Fin 3), ginv y (Fin.succ i) 0 = 0)
     (hblk : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), ginv y (Fin.succ i) (Fin.succ j) = hinv y i j)
     (h00 : ∀ y : Fin 4 → ℝ, ginv y 0 0 = -1) (h0 : ∀ (y : Fin 4 → ℝ) (l : Fin 4), l ≠ 0 → ginv y 0 l = 0)
     (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
@@ -392,7 +430,7 @@ the extrinsic curvature,
 `⁴R^i{}_{jkl} = ³R^i{}_{jkl} + K^i{}_k K_{jl} - K^i{}_l K_{jk}`. -/
 lemma adaptedRiemann_spatial (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
     (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
-    (hcol : ∀ (y : Fin 4 → ℝ) (l : Fin 4), ginv y l 0 = 0)
+    (hcol : ∀ (y : Fin 4 → ℝ) (i : Fin 3), ginv y (Fin.succ i) 0 = 0)
     (hblk : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), ginv y (Fin.succ i) (Fin.succ j) = hinv y i j)
     (h00 : ∀ y : Fin 4 → ℝ, ginv y 0 0 = -1) (h0 : ∀ (y : Fin 4 → ℝ) (l : Fin 4), l ≠ 0 → ginv y 0 l = 0)
     (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
@@ -467,7 +505,7 @@ lemma chartDeriv_adaptedChristoffel_0_spatial_spatial (h : (Fin 4 → ℝ) → F
 of the extrinsic curvature, the second the only surviving quadratic term. -/
 lemma adaptedRiemann_0_spatial_0_spatial (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
     (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
-    (hcol : ∀ (y : Fin 4 → ℝ) (l : Fin 4), ginv y l 0 = 0)
+    (hcol : ∀ (y : Fin 4 → ℝ) (i : Fin 3), ginv y (Fin.succ i) 0 = 0)
     (hblk : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), ginv y (Fin.succ i) (Fin.succ j) = hinv y i j)
     (h00 : ∀ y : Fin 4 → ℝ, ginv y 0 0 = -1) (h0 : ∀ (y : Fin 4 → ℝ) (l : Fin 4), l ≠ 0 → ginv y 0 l = 0)
     (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
@@ -548,7 +586,7 @@ quadratic contraction,
 `⁴R_{ij} = ³R_{ij} - ∂_t K_{ij} + K K_{ij} - 2K_{im}K^m{}_j`. -/
 lemma adaptedRicci_spatial (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
     (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
-    (hcol : ∀ (y : Fin 4 → ℝ) (l : Fin 4), ginv y l 0 = 0)
+    (hcol : ∀ (y : Fin 4 → ℝ) (i : Fin 3), ginv y (Fin.succ i) 0 = 0)
     (hblk : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), ginv y (Fin.succ i) (Fin.succ j) = hinv y i j)
     (h00 : ∀ y : Fin 4 → ℝ, ginv y 0 0 = -1) (h0 : ∀ (y : Fin 4 → ℝ) (l : Fin 4), l ≠ 0 → ginv y 0 l = 0)
     (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
@@ -712,7 +750,7 @@ the extrinsic curvature,
 lemma adaptedRiemann_0_spatial_spatial_spatial
     (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
     (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
-    (hcol : ∀ (y : Fin 4 → ℝ) (l : Fin 4), ginv y l 0 = 0)
+    (hcol : ∀ (y : Fin 4 → ℝ) (i : Fin 3), ginv y (Fin.succ i) 0 = 0)
     (hblk : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), ginv y (Fin.succ i) (Fin.succ j) = hinv y i j)
     (h00 : ∀ y : Fin 4 → ℝ, ginv y 0 0 = -1) (h0 : ∀ (y : Fin 4 → ℝ) (l : Fin 4), l ≠ 0 → ginv y 0 l = 0)
     (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
@@ -758,7 +796,7 @@ trace term and the quadratic contraction,
 equation in adapted coordinates with unit lapse and vanishing shift. -/
 lemma extrinsicCurvature_evolution (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
     (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
-    (hcol : ∀ (y : Fin 4 → ℝ) (l : Fin 4), ginv y l 0 = 0)
+    (hcol : ∀ (y : Fin 4 → ℝ) (i : Fin 3), ginv y (Fin.succ i) 0 = 0)
     (hblk : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), ginv y (Fin.succ i) (Fin.succ j) = hinv y i j)
     (h00 : ∀ y : Fin 4 → ℝ, ginv y 0 0 = -1) (h0 : ∀ (y : Fin 4 → ℝ) (l : Fin 4), l ≠ 0 → ginv y 0 l = 0)
     (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
@@ -786,7 +824,7 @@ lemma extrinsicCurvature_evolution (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → 
 curvature: `Γ^k_{0j} = -K^k{}_j`. -/
 lemma adaptedChristoffel_spatial_0_spatial_eq (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
     (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
-    (hcol : ∀ (y : Fin 4 → ℝ) (l : Fin 4), ginv y l 0 = 0)
+    (hcol : ∀ (y : Fin 4 → ℝ) (i : Fin 3), ginv y (Fin.succ i) 0 = 0)
     (hblk : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), ginv y (Fin.succ i) (Fin.succ j) = hinv y i j)
     (h00 : ∀ y : Fin 4 → ℝ, ginv y 0 0 = -1) (h0 : ∀ (y : Fin 4 → ℝ) (l : Fin 4), l ≠ 0 → ginv y 0 l = 0)
     (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
@@ -801,7 +839,7 @@ lemma adaptedChristoffel_spatial_0_spatial_eq (h : (Fin 4 → ℝ) → Fin 3 →
 and `K_{ij}K^{ij} = K^i{}_j K^j{}_i`. -/
 lemma adaptedRicci_0_0 (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
     (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
-    (hcol : ∀ (y : Fin 4 → ℝ) (l : Fin 4), ginv y l 0 = 0)
+    (hcol : ∀ (y : Fin 4 → ℝ) (i : Fin 3), ginv y (Fin.succ i) 0 = 0)
     (hblk : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), ginv y (Fin.succ i) (Fin.succ j) = hinv y i j)
     (h00 : ∀ y : Fin 4 → ℝ, ginv y 0 0 = -1) (h0 : ∀ (y : Fin 4 → ℝ) (l : Fin 4), l ≠ 0 → ginv y 0 l = 0)
     (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
@@ -830,7 +868,7 @@ lemma adaptedRicci_0_0 (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
 `⁴R_{ti} = ∂_i K - D_j K^j{}_i`, with the gradient of the trace taken termwise. -/
 lemma adaptedRicci_0_spatial (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
     (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
-    (hcol : ∀ (y : Fin 4 → ℝ) (l : Fin 4), ginv y l 0 = 0)
+    (hcol : ∀ (y : Fin 4 → ℝ) (i : Fin 3), ginv y (Fin.succ i) 0 = 0)
     (hblk : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), ginv y (Fin.succ i) (Fin.succ j) = hinv y i j)
     (h00 : ∀ y : Fin 4 → ℝ, ginv y 0 0 = -1) (h0 : ∀ (y : Fin 4 → ℝ) (l : Fin 4), l ≠ 0 → ginv y 0 l = 0)
     (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
@@ -892,7 +930,7 @@ lemma adaptedRicci_0_spatial (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
 its trace: `D_j K^j{}_i = D_i K`, the momentum constraint. -/
 lemma momentum_constraint (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
     (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
-    (hcol : ∀ (y : Fin 4 → ℝ) (l : Fin 4), ginv y l 0 = 0)
+    (hcol : ∀ (y : Fin 4 → ℝ) (i : Fin 3), ginv y (Fin.succ i) 0 = 0)
     (hblk : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), ginv y (Fin.succ i) (Fin.succ j) = hinv y i j)
     (h00 : ∀ y : Fin 4 → ℝ, ginv y 0 0 = -1) (h0 : ∀ (y : Fin 4 → ℝ) (l : Fin 4), l ≠ 0 → ginv y 0 l = 0)
     (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
@@ -908,7 +946,7 @@ lemma momentum_constraint (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
 curvature: `∂_t K = K_{ij}K^{ij}`, with the derivative taken termwise. -/
 lemma extrinsicCurvatureTrace_evolution (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
     (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
-    (hcol : ∀ (y : Fin 4 → ℝ) (l : Fin 4), ginv y l 0 = 0)
+    (hcol : ∀ (y : Fin 4 → ℝ) (i : Fin 3), ginv y (Fin.succ i) 0 = 0)
     (hblk : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), ginv y (Fin.succ i) (Fin.succ j) = hinv y i j)
     (h00 : ∀ y : Fin 4 → ℝ, ginv y 0 0 = -1) (h0 : ∀ (y : Fin 4 → ℝ) (l : Fin 4), l ≠ 0 → ginv y 0 l = 0)
     (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
@@ -920,5 +958,171 @@ lemma extrinsicCurvatureTrace_evolution (h : (Fin 4 → ℝ) → Fin 3 → Fin 3
   have hcomp := adaptedRicci_0_0 h ginv hinv hcol hblk h00 h0 hsymm x
   rw [hvac] at hcomp
   linarith
+
+/-!
+
+## I. The scalar curvature of the slicing
+
+-/
+
+/-- The scalar curvature of the spatial metric: `³R = h^{ij} ³R_{ij}`. -/
+noncomputable def spatialScalar (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (x : Fin 4 → ℝ) : ℝ :=
+  ∑ i, ∑ j, hinv x i j * spatialRicci h hinv x i j
+
+/-- The scalar curvature of the adapted metric: `⁴R = g^{μν} ⁴R_{μν}`. -/
+noncomputable def adaptedScalar (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (x : Fin 4 → ℝ) : ℝ :=
+  ∑ μ, ∑ ν, ginv x μ ν * adaptedRicci (adaptedMetric h) ginv x μ ν
+
+/-- The termwise derivative of the lower trace of the extrinsic curvature:
+`∑_{ij} h^{ij} ∂_t K_{ij}`, the derivative staying inside the sums so that no
+differentiability of `h` is assumed. -/
+noncomputable def extrinsicCurvatureTraceDerivSpatial
+    (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (x : Fin 4 → ℝ) : ℝ :=
+  ∑ i, ∑ j, hinv x i j * chartDeriv 0 (fun y => extrinsicCurvature h ginv y i j) x
+
+/-- The block expansion of the scalar curvature: `⁴R = -⁴R_{tt} + ∑_{ij} h^{ij} ⁴R_{ij}`,
+from the block form of the inverse. -/
+lemma adaptedScalar_block (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hcol : ∀ (y : Fin 4 → ℝ) (i : Fin 3), ginv y (Fin.succ i) 0 = 0)
+    (hblk : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), ginv y (Fin.succ i) (Fin.succ j) = hinv y i j)
+    (h00 : ∀ y : Fin 4 → ℝ, ginv y 0 0 = -1)
+    (h0 : ∀ (y : Fin 4 → ℝ) (l : Fin 4), l ≠ 0 → ginv y 0 l = 0)
+    (x : Fin 4 → ℝ) :
+    adaptedScalar h ginv x
+      = -adaptedRicci (adaptedMetric h) ginv x 0 0
+        + ∑ i, ∑ j, hinv x i j
+            * adaptedRicci (adaptedMetric h) ginv x (Fin.succ i) (Fin.succ j) := by
+  have h0s : ∀ m : Fin 3, ginv x 0 (Fin.succ m) = 0 :=
+    fun m => h0 x (Fin.succ m) (Fin.succ_ne_zero m)
+  simp only [adaptedScalar, sum_univ_four_split, h00 x, h0s, hcol x, hblk x,
+    zero_mul, add_zero, Finset.sum_const_zero]
+  ring_nf
+
+/-- The lower trace of the extrinsic curvature is the trace of its mixed form:
+`h^{ij}K_{ij} = K^j{}_j`. -/
+lemma sum_hinv_extrinsicCurvature (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinvsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), hinv y i j = hinv y j i)
+    (x : Fin 4 → ℝ) :
+    ∑ i, ∑ j, hinv x i j * extrinsicCurvature h ginv x i j
+      = ∑ m, extrinsicCurvatureMixed h ginv hinv x m m := by
+  simp only [extrinsicCurvatureMixed]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro j _
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [hinvsymm x i j]
+
+/-- The quadratic contraction with the lower metric is the square of the mixed
+extrinsic curvature: `h^{ij}K_{im}K^m{}_j = K^k{}_mK^m{}_k`. -/
+lemma sum_hinv_extrinsicCurvature_sq (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinvsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), hinv y i j = hinv y j i)
+    (x : Fin 4 → ℝ) :
+    ∑ i, ∑ j, hinv x i j * (∑ m, extrinsicCurvature h ginv x i m
+        * extrinsicCurvatureMixed h ginv hinv x m j)
+      = ∑ k, ∑ m, extrinsicCurvatureMixed h ginv hinv x k m
+          * extrinsicCurvatureMixed h ginv hinv x m k := by
+  have hstep : ∀ j m : Fin 3,
+      ∑ i, hinv x i j * extrinsicCurvature h ginv x i m
+        = extrinsicCurvatureMixed h ginv hinv x j m := by
+    intro j m
+    simp only [extrinsicCurvatureMixed]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [hinvsymm x i j]
+  calc ∑ i, ∑ j, hinv x i j * (∑ m, extrinsicCurvature h ginv x i m
+          * extrinsicCurvatureMixed h ginv hinv x m j)
+      = ∑ j, ∑ m, (∑ i, hinv x i j * extrinsicCurvature h ginv x i m)
+          * extrinsicCurvatureMixed h ginv hinv x m j := by
+        simp only [Finset.mul_sum]
+        rw [Finset.sum_comm]
+        conv_lhs => enter [2, j]; rw [Finset.sum_comm]
+        simp only [← mul_assoc, ← Finset.sum_mul]
+    _ = ∑ j, ∑ m, extrinsicCurvatureMixed h ginv hinv x j m
+          * extrinsicCurvatureMixed h ginv hinv x m j := by
+        simp only [hstep]
+
+/-- The quadratic contraction with a coefficient: `c h^{ij}K_{im}K^m{}_j` is
+`c K^k{}_mK^m{}_k`. -/
+lemma sum_hinv_extrinsicCurvature_sq_mul (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinvsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), hinv y i j = hinv y j i)
+    (x : Fin 4 → ℝ) (c : ℝ) :
+    ∑ i, ∑ j, hinv x i j * (c * ∑ m, extrinsicCurvature h ginv x i m
+        * extrinsicCurvatureMixed h ginv hinv x m j)
+      = c * ∑ k, ∑ m, extrinsicCurvatureMixed h ginv hinv x k m
+          * extrinsicCurvatureMixed h ginv hinv x m k := by
+  rw [← sum_hinv_extrinsicCurvature_sq h ginv hinv hinvsymm x]
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro j _
+  ring
+
+/-- The spatial contraction of the spatial Ricci tensor, in terms of the scalar
+curvature of the slice and the contractions of the extrinsic curvature. -/
+lemma sum_hinv_adaptedRicci_spatial (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hcol : ∀ (y : Fin 4 → ℝ) (i : Fin 3), ginv y (Fin.succ i) 0 = 0)
+    (hblk : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), ginv y (Fin.succ i) (Fin.succ j) = hinv y i j)
+    (h00 : ∀ y : Fin 4 → ℝ, ginv y 0 0 = -1)
+    (h0 : ∀ (y : Fin 4 → ℝ) (l : Fin 4), l ≠ 0 → ginv y 0 l = 0)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (hinvsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), hinv y i j = hinv y j i)
+    (x : Fin 4 → ℝ) :
+    ∑ i, ∑ j, hinv x i j
+        * adaptedRicci (adaptedMetric h) ginv x (Fin.succ i) (Fin.succ j)
+      = spatialScalar h hinv x
+        - extrinsicCurvatureTraceDerivSpatial h ginv hinv x
+        + (∑ m, extrinsicCurvatureMixed h ginv hinv x m m) ^ 2
+        - 2 * ∑ k, ∑ m, extrinsicCurvatureMixed h ginv hinv x k m
+            * extrinsicCurvatureMixed h ginv hinv x m k := by
+  simp only [adaptedRicci_spatial h ginv hinv hcol hblk h00 h0 hsymm hinvsymm,
+    spatialScalar, extrinsicCurvatureTraceDerivSpatial, Finset.sum_sub_distrib,
+    Finset.sum_add_distrib, mul_sub, mul_add, pow_two]
+  have htr : ∑ i, ∑ j, hinv x i j * ((∑ m, extrinsicCurvatureMixed h ginv hinv x m m)
+        * extrinsicCurvature h ginv x i j)
+      = (∑ m, extrinsicCurvatureMixed h ginv hinv x m m)
+        * ∑ i, ∑ j, hinv x i j * extrinsicCurvature h ginv x i j := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+  rw [htr, sum_hinv_extrinsicCurvature h ginv hinv hinvsymm x,
+    sum_hinv_extrinsicCurvature_sq_mul h ginv hinv hinvsymm x 2]
+
+/-- The scalar curvature of the slicing: `⁴R = ³R + (tr K)² - K_{ij}K^{ij}
+- ∂_t K - h^{ij}∂_t K_{ij}`, both derivatives of the trace being taken termwise. -/
+lemma adaptedScalar_eq (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hcol : ∀ (y : Fin 4 → ℝ) (i : Fin 3), ginv y (Fin.succ i) 0 = 0)
+    (hblk : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), ginv y (Fin.succ i) (Fin.succ j) = hinv y i j)
+    (h00 : ∀ y : Fin 4 → ℝ, ginv y 0 0 = -1)
+    (h0 : ∀ (y : Fin 4 → ℝ) (l : Fin 4), l ≠ 0 → ginv y 0 l = 0)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (hinvsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), hinv y i j = hinv y j i)
+    (x : Fin 4 → ℝ) :
+    adaptedScalar h ginv x
+      = spatialScalar h hinv x
+        + (∑ m, extrinsicCurvatureMixed h ginv hinv x m m) ^ 2
+        - ∑ k, ∑ m, extrinsicCurvatureMixed h ginv hinv x k m
+            * extrinsicCurvatureMixed h ginv hinv x m k
+        - extrinsicCurvatureTraceDeriv h ginv hinv 0 x
+        - extrinsicCurvatureTraceDerivSpatial h ginv hinv x := by
+  rw [adaptedScalar_block h ginv hinv hcol hblk h00 h0 x,
+    sum_hinv_adaptedRicci_spatial h ginv hinv hcol hblk h00 h0 hsymm hinvsymm x,
+    adaptedRicci_0_0 h ginv hinv hcol hblk h00 h0 hsymm x]
+  ring
 
 end GeneralRelativity
