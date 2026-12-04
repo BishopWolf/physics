@@ -92,12 +92,16 @@ limitations are themselves closable, and are items here rather than sentences.
 | Id | Missing | Closing statement |
 | --- | --- | --- |
 | T21 | The magnetic Weyl part and the rotating frame curvature | The pass computes the magnetic part of the Weyl tensor, and the frame curvature of Kerr and Reissner–Nordström, not only their coordinate components; today the electric part is checked for the static cases and the frame Ricci only for the diagonal ones |
-| T22 | Removal of the vendored copy | The `gravity` branch merged upstream, `gravitation/vendor/` deleted, the imports restored to `PhyslibAlpha.*`, and the whole check set passing on the merged revision. The Riemann tensor split has merged (upstream `2435b1b5`, PR #2259) and the branch carries it after `f99c9405`; the initial-data, Kerr, linearized and modified-theory subtrees have not |
+| T22 | Removal of the vendored copy | The `gravity` branch merged upstream, `gravitation/vendor/` deleted, the imports restored to `PhyslibAlpha.*`, and the whole check set passing on the merged revision. The Riemann tensor split has merged (upstream `2435b1b5`, PR #2259) and the branch carries it after `f99c9405`; the Ricci tensor and scalar split is open upstream as PR #2282, on a branch taken from `master` rather than from `gravity`, so it is not in the branch while it is under review; the initial-data, Kerr, linearized and modified-theory subtrees have not |
 | T23 | The survey | The counts and claims that `STATUS.md` attributes to other developments rechecked against those repositories, or marked as reported rather than verified |
 
 T22 waits on merges outside this repository: the branch was re-vendored at
 `f99c9405` to pick up the merged Riemann tensor, but removing `vendor/` needs
-the branch-only subtrees merged too. T21 and T23 can be worked on at any time.
+the branch-only subtrees merged too. The Ricci tensor and scalar are the next
+such split: they are developed on a branch taken from `master` (PR #2282), not
+on `gravity`, so neither the branch nor the vendored copy carries them while
+the split is under review. Once it merges, `gravity` merges `master` and this
+copy follows at that merge commit. T21 and T23 can be worked on at any time.
 
 There is no conservation gap on the cosmological side. The solution structure
 carries only the two Friedmann equations, and the continuity equation is derived
