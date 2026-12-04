@@ -92,11 +92,12 @@ limitations are themselves closable, and are items here rather than sentences.
 | Id | Missing | Closing statement |
 | --- | --- | --- |
 | T21 | The magnetic Weyl part and the rotating frame curvature | The pass computes the magnetic part of the Weyl tensor, and the frame curvature of Kerr and Reissner–Nordström, not only their coordinate components; today the electric part is checked for the static cases and the frame Ricci only for the diagonal ones |
-| T22 | Removal of the vendored copy | The `gravity` branch merged upstream, `gravitation/vendor/` deleted, the imports restored to `PhyslibAlpha.*`, and the whole check set passing on the merged revision |
+| T22 | Removal of the vendored copy | The `gravity` branch merged upstream, `gravitation/vendor/` deleted, the imports restored to `PhyslibAlpha.*`, and the whole check set passing on the merged revision. The Riemann tensor split has merged (upstream `2435b1b5`, PR #2259) and the branch carries it after `f99c9405`; the initial-data, Kerr, linearized and modified-theory subtrees have not |
 | T23 | The survey | The counts and claims that `STATUS.md` attributes to other developments rechecked against those repositories, or marked as reported rather than verified |
 
-T22 waits on a merge outside this repository. T21 and T23 can be worked on
-at any time.
+T22 waits on merges outside this repository: the branch was re-vendored at
+`f99c9405` to pick up the merged Riemann tensor, but removing `vendor/` needs
+the branch-only subtrees merged too. T21 and T23 can be worked on at any time.
 
 There is no conservation gap on the cosmological side. The solution structure
 carries only the two Friedmann equations, and the continuity equation is derived

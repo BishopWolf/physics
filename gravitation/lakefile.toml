@@ -10,7 +10,7 @@ allowNonModules = true
 name = "Gravitation"
 globs = ["Gravitation"]
 
-# Temporary home of the unmerged `gravity` branch.  The vendored modules use
+# Vendored copy of the `gravity` branch, which is only partly merged upstream.  The vendored modules use
 # the `Gravitation.Relativity.*`, `Gravitation.Cosmology.*`,
 # `Gravitation.Mathematics.*` and `Gravitation.ClassicalMechanics.*` module
 # paths so they cannot collide with the dependency's `PhyslibAlpha.*` library
@@ -27,12 +27,13 @@ globs = [
   "Gravitation.ClassicalMechanics.+",
 ]
 
-# Physlib provides the base library (units, cosmology) and the already-merged
-# `Schwarzschild.IncompressibleSphere` theorem.  The rest of the general-
-# relativity development is on the unmerged `gravity` branch and is carried in
-# `vendor/` until that branch lands upstream; this revision is Physlib master,
-# the merge base the vendored modules were built against.
+# Physlib provides the base library (units, cosmology), the already-merged
+# `Schwarzschild.IncompressibleSphere` theorem and, since this revision, the
+# merged Riemann tensor split (`Relativity/General/CoordinateMetric/*`,
+# `Relativity/General/Riemann/*`) together with the helpers the vendored
+# coordinate-metric modules import.  The rest of the general-relativity
+# development is still branch-only and is carried in `vendor/`.
 [[require]]
 name = "physlib"
 git = "https://github.com/leanprover-community/physlib.git"
-rev = "0674d615973b4cbc892f1adce0915dc383e94e0d"
+rev = "5fc5dfb14bdeba5dd9862cced5dfc9c93832b061"

@@ -27,6 +27,7 @@ public import Gravitation.Divergence3D
 public import Gravitation.EddingtonFinkelstein
 public import Gravitation.ExplicitDevelopments
 public import Gravitation.GaugeRecovery
+public import Gravitation.InhomogeneousSlices
 public import Gravitation.InitialDataInterface
 public import Gravitation.InteriorSphereConnection
 public import Gravitation.InteriorSphereConservation
@@ -35,6 +36,7 @@ public import Gravitation.InteriorSphereEinstein
 public import Gravitation.InteriorSphereFieldEquations
 public import Gravitation.InteriorSphereMetric
 public import Gravitation.InteriorSphereSpatial
+public import Gravitation.Kasner
 public import Gravitation.KretschmannTotal
 public import Gravitation.KruskalSzekeres
 public import Gravitation.LinearizedWaveGauge
@@ -42,6 +44,7 @@ public import Gravitation.ManifoldInterface
 public import Gravitation.ManifoldSobolev
 public import Gravitation.Mathematics.Analysis.SecondDifference
 public import Gravitation.Mathematics.Calculus.CoordDeriv
+public import Gravitation.Mathematics.Calculus.MatrixDeriv
 public import Gravitation.Mathematics.GeneralizedKronecker
 public import Gravitation.Mathematics.GraphDivergence
 public import Gravitation.MaximalDevelopment
@@ -54,6 +57,11 @@ public import Gravitation.ReducedCauchy
 public import Gravitation.ReducedWave3D
 public import Gravitation.Relativity.General.Bianchi.Chart
 public import Gravitation.Relativity.General.Bianchi.Contracted
+public import Gravitation.Relativity.General.CoordinateMetric.Basic
+public import Gravitation.Relativity.General.CoordinateMetric.Christoffel
+public import Gravitation.Relativity.General.CoordinateMetric.CovariantRiemann
+public import Gravitation.Relativity.General.CoordinateMetric.Riemann
+public import Gravitation.Relativity.General.CoordinateMetric.ToRiemannTensor
 public import Gravitation.Relativity.General.GeodesicSystem
 public import Gravitation.Relativity.General.GravitationalConstant
 public import Gravitation.Relativity.General.InitialData.AnisotropicSlice
@@ -78,6 +86,8 @@ public import Gravitation.Relativity.General.Linearized.TTWave
 public import Gravitation.Relativity.General.Linearized.TraceReversed
 public import Gravitation.Relativity.General.MinkowskiCoordinateMetric
 public import Gravitation.Relativity.General.ReissnerNordstrom.Basic
+public import Gravitation.Relativity.General.Riemann.Basic
+public import Gravitation.Relativity.General.Riemann.OfConnection
 public import Gravitation.Relativity.General.Schwarzschild.Basic
 public import Gravitation.Relativity.General.Schwarzschild.ElectricWeyl
 public import Gravitation.Relativity.General.Schwarzschild.Embedding
@@ -128,6 +138,7 @@ public import Gravitation.Relativity.Tensors.Einstein.EinsteinTensorConservation
 public import Gravitation.Relativity.Tensors.Maxwell.MaxwellFieldStrength
 public import Gravitation.Relativity.Tensors.Maxwell.MaxwellStressEnergy
 public import Gravitation.Relativity.Tensors.PerfectFluidStressEnergy
+public import Gravitation.Relativity.Tensors.Reindexing
 public import Gravitation.Relativity.Tensors.Ricci.RicciCurvature
 public import Gravitation.Relativity.Tensors.Ricci.RicciMetric
 public import Gravitation.Relativity.Tensors.Ricci.RicciScalar
@@ -137,8 +148,6 @@ public import Gravitation.Relativity.Tensors.Riemann.RiemannMetric
 public import Gravitation.Relativity.Tensors.Riemann.RiemannTensor
 public import Gravitation.Relativity.Tensors.Tensor2
 public import Gravitation.SchwarzschildManifold
-public import Gravitation.InhomogeneousSlices
-public import Gravitation.Kasner
 public import Gravitation.SobolevInitialData
 public import Gravitation.SphericallySymmetricConnection
 public import Gravitation.TeVeSFieldTheory

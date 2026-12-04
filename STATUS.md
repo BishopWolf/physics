@@ -80,17 +80,18 @@ listed at the end of this document.
 The general-relativity development lives in Physlib on the `gravity` branch
 (`PhyslibAlpha/Relativity/General` plus the branch-only `Metrics`, `Tensors` and
 `Cosmology` trees, 67 Lean modules on the branch, namespace `GeneralRelativity`),
-which is not yet merged upstream. Since 26 November 2026 the 94 vendored modules
+which is only partly merged upstream. Since 26 November 2026 the 103 vendored modules
 are **vendored** here under `gravitation/vendor/Gravitation/Relativity/{General,
 Metrics,Modified,Tensors}`, `gravitation/vendor/Gravitation/Cosmology/FLRW/` and
 `gravitation/vendor/Gravitation/{Mathematics,ClassicalMechanics}/` (module paths
 `Gravitation.Relativity.*`, `Gravitation.Cosmology.*`, `Gravitation.Mathematics.*`
 and `Gravitation.ClassicalMechanics.*`, namespace `GeneralRelativity` unchanged)
-at branch commit `2aad9037`, while the `physlib` requirement points at merged
-master `0674d615`, the merge base the branch was written against, which supplies
-the base library. `Schwarzschild/IncompressibleSphere` is vendored too, because
+at branch commit `f99c9405` (the branch with upstream `master` merged into it),
+while the `physlib` requirement points at master `5fc5dfb1`, which supplies the
+base library, the Riemann tensor split the branch also now carries and the
+helpers the vendored coordinate-metric modules import. `Schwarzschild/IncompressibleSphere` is vendored too, because
 the branch moved it into the `GeneralRelativity.Schwarzschild` namespace. The
-1689 audited declarations are those sources plus the local
+2034 audited declarations are those sources plus the local
 `Gravitation.Bianchi`, `Gravitation.CauchyInterfaces`, `Gravitation.ConformalDecomposition`,
 `Gravitation.Divergence3D`, `Gravitation.EddingtonFinkelstein`,
 `Gravitation.ExplicitDevelopments`, `Gravitation.GaugeRecovery`,
@@ -149,7 +150,7 @@ branch lands.
 * Axiom policy — no `axiom`, `constant`, `opaque`, `sorry`, `admit` or
   `native_decide` in the audited surface; `scripts/audit_axioms.sh` now covers
   both the local module and the Physlib GR subtree, prints `#print axioms` for
-  all 1689 declarations (1043 theorem-like) and rejects anything outside
+  all 2034 declarations and rejects anything outside
   `{propext, Classical.choice, Quot.sound}`. `Proof-Status.md` is regenerated
   from that audit and CI fails if it is stale.
 * Silent build — `lake build` emits no messages; `scripts/check_messages.sh`

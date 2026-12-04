@@ -26,7 +26,7 @@ driver, so no GPU runner is required.
 ## A. Declaration census
 
 Generated from `gravitation/.lake/decls.tsv` by the axiom audit. The table covers
-the local top-level modules and the 94 vendored modules under
+the local top-level modules and the 103 vendored modules under
 `Gravitation.{Relativity,Cosmology,Mathematics,ClassicalMechanics}.*`, including
 the branch's `Schwarzschild.IncompressibleSphere`; the local
 `Gravitation.KretschmannTotal` addendum contributes two corollaries. The names
@@ -73,7 +73,7 @@ in the proofs are the `GeneralRelativity` ones either way.
 | `Gravitation.Relativity.Modified.MOG` | 14 |
 | `Gravitation.Relativity.Modified.MOND` | 14 |
 | `Gravitation.Relativity.Modified.Teleparallel.FLRWTorsion` | 14 |
-| `Gravitation.Cosmology.FLRW.LinearGrowth` | 13 |
+| `Gravitation.Cosmology.FLRW.LinearGrowth` | 19 |
 | `Gravitation.ReducedWave3D` | 13 |
 | `Gravitation.Cosmology.FLRW.Basic` | 12 |
 | `Gravitation.Cosmology.FLRW.FriedmannEquations` | 12 |
@@ -166,9 +166,18 @@ in the proofs are the `GeneralRelativity` ones either way.
 | `Gravitation.InteriorSphereFieldEquations` | 24 |
 | `Gravitation.InteriorSphereMetric` | 15 |
 | `Gravitation.SphericallySymmetricConnection` | 21 |
-| **Total** | **1918** |
+| `Gravitation.Mathematics.Calculus.MatrixDeriv` | 3 |
+| `Gravitation.Relativity.General.CoordinateMetric.Basic` | 20 |
+| `Gravitation.Relativity.General.CoordinateMetric.Christoffel` | 13 |
+| `Gravitation.Relativity.General.CoordinateMetric.CovariantRiemann` | 14 |
+| `Gravitation.Relativity.General.CoordinateMetric.Riemann` | 13 |
+| `Gravitation.Relativity.General.CoordinateMetric.ToRiemannTensor` | 10 |
+| `Gravitation.Relativity.General.Riemann.Basic` | 24 |
+| `Gravitation.Relativity.General.Riemann.OfConnection` | 11 |
+| `Gravitation.Relativity.Tensors.Reindexing` | 2 |
+| **Total** | **2034** |
 
-All 1918 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
+All 2034 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
 
 ## B. Source format
 

@@ -190,10 +190,10 @@ check_subtree "PhyslibAlpha/Relativity/General" "Gravitation/Relativity/General"
 check_subtree "PhyslibAlpha/Relativity/Metrics" "Gravitation/Relativity/Metrics" all ""
 check_subtree "PhyslibAlpha/Relativity/Modified" "Gravitation/Relativity/Modified" all ""
 check_subtree "PhyslibAlpha/Relativity/Tensors" "Gravitation/Relativity/Tensors" allow \
-  "Tensor2.lean,PerfectFluidStressEnergy.lean,Riemann/RiemannCurvature.lean,Riemann/RiemannMetric.lean,Riemann/RiemannTensor.lean,Ricci/RicciCurvature.lean,Ricci/RicciMetric.lean,Ricci/RicciScalar.lean,Ricci/RicciTensor.lean,Einstein/EinsteinMetric.lean,Einstein/EinsteinTensor.lean,Einstein/EinsteinTensorConservation.lean,Maxwell/MaxwellFieldStrength.lean,Maxwell/MaxwellStressEnergy.lean"
+  "Tensor2.lean,PerfectFluidStressEnergy.lean,Reindexing.lean,Riemann/RiemannCurvature.lean,Riemann/RiemannMetric.lean,Riemann/RiemannTensor.lean,Ricci/RicciCurvature.lean,Ricci/RicciMetric.lean,Ricci/RicciScalar.lean,Ricci/RicciTensor.lean,Einstein/EinsteinMetric.lean,Einstein/EinsteinTensor.lean,Einstein/EinsteinTensorConservation.lean,Maxwell/MaxwellFieldStrength.lean,Maxwell/MaxwellStressEnergy.lean"
 check_subtree "PhyslibAlpha/Cosmology" "Gravitation/Cosmology" all ""
 check_subtree "PhyslibAlpha/Mathematics" "Gravitation/Mathematics" allow \
-  "Analysis/SecondDifference.lean,Calculus/CoordDeriv.lean,GeneralizedKronecker.lean,GraphDivergence.lean"
+  "Analysis/SecondDifference.lean,Calculus/CoordDeriv.lean,Calculus/MatrixDeriv.lean,GeneralizedKronecker.lean,GraphDivergence.lean"
 
 check_subtree "PhyslibAlpha/ClassicalMechanics" "Gravitation/ClassicalMechanics" allow \
   "OrbitalMechanics/NewtonianGravity.lean"
