@@ -91,7 +91,7 @@ limitations are themselves closable, and are items here rather than sentences.
 
 | Id | Missing | Closing statement |
 | --- | --- | --- |
-| T21 | The magnetic Weyl part and the rotating frame curvature | The pass computes the magnetic part of the Weyl tensor, and the frame curvature of Kerr and Reissner–Nordström, not only their coordinate components; today the electric part is checked for the static cases and the frame Ricci only for the diagonal ones |
+| T21 | The magnetic Weyl part and the rotating frame curvature | The pass computes the magnetic part of the Weyl tensor, and the frame curvature of Kerr and Reissner–Nordström, not only their coordinate components; today the electric part is checked for the static cases, the frame Ricci for the diagonal ones including the charged case, and the magnetic part vanishes as the diagonal family requires, but the rotating case still has no orthonormal frame |
 | T22 | Removal of the vendored copy | The `gravity` branch merged upstream, `gravitation/vendor/` deleted, the imports restored to `PhyslibAlpha.*`, and the whole check set passing on the merged revision. The Riemann tensor split has merged (upstream `2435b1b5`, PR #2259) and the branch carries it after `f99c9405`; the Ricci tensor and scalar split is open upstream as PR #2282, on a branch taken from `master` rather than from `gravity`, so it is not in the branch while it is under review; the initial-data, Kerr, linearized and modified-theory subtrees have not |
 | T23 | The survey | The counts and claims that `STATUS.md` attributes to other developments rechecked against those repositories, or marked as reported rather than verified |
 

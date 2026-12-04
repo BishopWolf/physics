@@ -12,13 +12,14 @@
 // Everything is kept in `double`: the derivatives are difference quotients, so
 // single precision would put the noise floor of `K` at the percent level.
 //
-// Output layout, 70 doubles per point:
+// Output layout, 95 doubles per point:
 //   [ 0..15] g_ab     (row major, a*4+b)
 //   [16..31] Ric_ab
 //   [   32] R
 //   [33..48] G_ab
 //   [   49] Kretschmann K
 //   [50..65] E_ab     electric part of the Weyl tensor in the orthonormal frame
+//   [79..94] B_ab     magnetic part of the Weyl tensor in the orthonormal frame
 //   [   66] R^t_rtr          (2M/r^3 + Lambda/3)/f
 //   [   67] R^t_thetatheta   Lambda r^2/3 - M/r
 //   [   68] R^r_thetar       Lambda r^2/3 - M/r
@@ -45,7 +46,7 @@ layout(std430, binding = 0) writeonly buffer Out {
     double data[];
 };
 
-const int STRIDE = 79;
+const int STRIDE = 95;
 
 // GLSL has no double-precision `sin`.  Each lattice line fixes theta to
 // theta0 + delta with tiny |delta|, so expand around float sin/cos at theta0:
@@ -422,6 +423,53 @@ void main()
         }
     }
 
+    // Magnetic part of the Weyl tensor.  The metric is diagonal, so the frame
+    // is e_a = |g_aa|^{-1/2} d_a; the frame Weyl tensor is the frame Riemann
+    // tensor with the Ricci terms removed, and B_ij = 1/2 eps_ikl C_klj0.  For
+    // Kerr the coordinate basis is not orthogonal and this frame does not
+    // exist, so B is left at zero there.
+    double B[16];
+    for (int i = 0; i < 16; ++i) B[i] = 0.0;
+    if (P.metricId != 3) {
+        double sf[4];
+        for (int a = 0; a < 4; ++a) sf[a] = sqrt(dabs(g[5 * a]));
+        double eta[16];
+        for (int i = 0; i < 16; ++i) eta[i] = 0.0;
+        eta[0] = -1.0; eta[5] = 1.0; eta[10] = 1.0; eta[15] = 1.0;
+        double Cf[256];
+        for (int a = 0; a < 4; ++a)
+        for (int b = 0; b < 4; ++b)
+        for (int c = 0; c < 4; ++c)
+        for (int d = 0; d < 4; ++d) {
+            double rabcd = Rlo[64 * a + 16 * b + 4 * c + d]
+                         / (sf[a] * sf[b] * sf[c] * sf[d]);
+            double rab = Ric[4 * a + b] / (sf[a] * sf[b]);
+            double rcd = Ric[4 * c + d] / (sf[c] * sf[d]);
+            double rac = Ric[4 * a + c] / (sf[a] * sf[c]);
+            double rbd = Ric[4 * b + d] / (sf[b] * sf[d]);
+            double rad = Ric[4 * a + d] / (sf[a] * sf[d]);
+            double rbc = Ric[4 * b + c] / (sf[b] * sf[c]);
+            double s = rabcd
+                     + 0.5 * (-eta[4 * a + c] * rbd + eta[4 * a + d] * rbc
+                              + eta[4 * b + c] * rad - eta[4 * b + d] * rac)
+                     + (R / 6.0) * (eta[4 * a + c] * eta[4 * b + d]
+                                  - eta[4 * a + d] * eta[4 * b + c]);
+            Cf[64 * a + 16 * b + 4 * c + d] = s;
+        }
+        for (int i = 1; i <= 3; ++i)
+        for (int j = 1; j <= 3; ++j) {
+            double s = 0.0;
+            for (int k = 1; k <= 3; ++k)
+            for (int l = 1; l <= 3; ++l) {
+                if (k == l || k == i || l == i) continue;
+                // sign of the permutation (i, k, l)
+                double eps = ((k - i) * (l - k) * (l - i) > 0) ? 1.0 : -1.0;
+                s += eps * Cf[64 * k + 16 * l + 4 * j + 0];
+            }
+            B[4 * i + j] = 0.5 * s;
+        }
+    }
+
     uint base = tid * uint(STRIDE);
     for (int i = 0; i < 16; ++i) data[base + uint(i)] = g[i];
     for (int i = 0; i < 16; ++i) data[base + 16u + uint(i)] = Ric[i];
@@ -430,6 +478,7 @@ void main()
         data[base + 33u + uint(i)] = Ric[i] - 0.5 * R * g[i];
     data[base + 49u] = K;
     for (int i = 0; i < 16; ++i) data[base + 50u + uint(i)] = E[i];
+    for (int i = 0; i < 16; ++i) data[base + 79u + uint(i)] = B[i];
     data[base + 66u] = Rup[64 * 0 + 16 * 1 + 4 * 0 + 1];
     data[base + 67u] = Rup[64 * 0 + 16 * 2 + 4 * 0 + 2];
     data[base + 68u] = Rup[64 * 1 + 16 * 2 + 4 * 1 + 2];

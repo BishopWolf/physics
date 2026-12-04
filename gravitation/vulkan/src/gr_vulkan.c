@@ -241,7 +241,7 @@ int main(int argc, char **argv)
     const int G[4]     = {3, 4, 3, 3};
     const uint32_t total = (uint32_t)G[0] * (uint32_t)G[1] * (uint32_t)G[2] *
                            (uint32_t)G[3];
-    const int    STRIDE  = 79;
+    const int    STRIDE  = 95;
     const size_t bufSize = (size_t)total * STRIDE * sizeof(double);
 
     VkApplicationInfo app = {VK_STRUCTURE_TYPE_APPLICATION_INFO};
@@ -449,6 +449,7 @@ int main(int argc, char **argv)
         double maxAdmCurved = 0.0, maxMilne = 0.0, maxKasner = 0.0, maxKasnerFlow = 0.0;
         double maxPlanar = 0.0;
         double maxKerrK = 0.0, maxRnK = 0.0, maxDivG = 0.0;
+        double maxBdev = 0.0, maxRnFrame = 0.0;
         const double PI = 3.14159265358979323846;
         const double kTol = 1e-6;
         const double eTol = 1e-6;
@@ -575,6 +576,39 @@ int main(int argc, char **argv)
                 for (int i = 0; i < 16; ++i) {
                     double dev = fabs(Gm[i] - expect[i]);
                     if (dev > maxMaxwell) maxMaxwell = dev;
+                }
+            }
+
+            // Magnetic part of the Weyl tensor: the orthonormal frame of a
+            // diagonal metric is the normalised coordinate frame, and every
+            // metric here except Kerr is static or spherically symmetric, so
+            // B_ab must vanish.  For Reissner-Nordstrom the frame Ricci tensor
+            // is 8 pi T = diag(Q^2/r^4, -Q^2/r^4, Q^2/r^4, Q^2/r^4), which
+            // extends the frame-Ricci statement from the diagonal static cases
+            // to a charged one.
+            if (cases[c].id != 3) {
+                const double *Bw = o + 79;
+                for (int i = 0; i < 16; ++i) {
+                    double dev = fabs(Bw[i]);
+                    if (dev > maxBdev) maxBdev = dev;
+                }
+            }
+            if (cases[c].id == 4) {
+                int    i1 = (int)((p / (uint32_t)G[0]) % (uint32_t)G[1]);
+                double rr = (double)P.lo[1] + (double)i1 * (double)P.stepv[1];
+                double q2 = (double)cases[c].Lambda * (double)cases[c].Lambda;
+                double r4 = rr * rr * rr * rr;
+                double efr[16] = {0};
+                efr[0]  =  q2 / r4;
+                efr[5]  = -q2 / r4;
+                efr[10] =  q2 / r4;
+                efr[15] =  q2 / r4;
+                for (int a = 0; a < 4; ++a)
+                for (int b = 0; b < 4; ++b) {
+                    double sa  = sqrt(fabs(g[5 * a]));
+                    double sb  = sqrt(fabs(g[5 * b]));
+                    double dev = fabs(ric[4 * a + b] / (sa * sb) - efr[4 * a + b]);
+                    if (dev > maxRnFrame) maxRnFrame = dev;
                 }
             }
 
@@ -950,6 +984,8 @@ int main(int argc, char **argv)
         if (cases[c].id == 10 && maxPlanar > cases[c].tol) bad = 1;
         if (cases[c].id == 6 && maxInterior > cases[c].tol) bad = 1;
         if (cases[c].id <= 2 && maxRicFrame > eTol) bad = 1;
+        if (cases[c].id != 3 && maxBdev > eTol) bad = 1;
+        if (cases[c].id == 4 && maxRnFrame > eTol) bad = 1;
         if (bad) failures++;
         const char *verdict = bad ? "FAIL" : "ok";
 
@@ -1029,6 +1065,12 @@ int main(int argc, char **argv)
             printf("        contracted Bianchi |div_a G^{ab}| = %.3e  (tol %.0e)  [%s]\n",
                    maxDivG, divRnTol, maxDivG <= divRnTol ? "ok" : "FAIL");
         }
+        if (cases[c].id != 3)
+            printf("        Weyl magnetic part |B_ab| = %.3e  (tol %.0e)  [%s]\n",
+                   maxBdev, eTol, maxBdev <= eTol ? "ok" : "FAIL");
+        if (cases[c].id == 4)
+            printf("        frame Ricci |Ric - diag(Q^2/r^4, -Q^2/r^4, Q^2/r^4, Q^2/r^4)| = %.3e  (tol %.0e)  [%s]\n",
+                   maxRnFrame, eTol, maxRnFrame <= eTol ? "ok" : "FAIL");
         printf("\n");
     }
 

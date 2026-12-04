@@ -17,13 +17,17 @@ g_ab  ->  ∂_μ g_ab (central differences)
       ->  Ric_σν = R^ρ_σρν,  R = g^{μν}Ric_μν,  G_μν = Ric_μν − ½ R g_μν
       ->  R_{ρσμν} = g_{ρλ}R^λ_σμν,  K = R_{ρσμν}R^{ρσμν}
       ->  E_ij = R_{t i t j} / √|g_tt g_ii g_tt g_jj|  (unit normal e_t)
+      ->  C_abcd = R_abcd − ½ (η_ac Ric_bd − η_ad Ric_bc + η_bd Ric_ac − η_bc Ric_ad)
+                     + (R/6)(η_ac η_bd − η_ad η_bc),  B_ij = ½ ε_ikl C_klj0
 ```
 
-Output is 79 doubles per point: `g` (16), `Ric` (16), `R` (1), `G` (16),
+Output is 95 doubles per point: `g` (16), `Ric` (16), `R` (1), `G` (16),
 Kretschmann `K` (1), the electric part `E` (16) in the orthonormal frame,
-`R^t_rtr`, `R^t_θtθ`, `R^r_θrθ`, `R^θ_φθφ`, and the extrinsic curvature of
-the time slice `K_ij = −½ ∂_t g_ij` (9, unit lapse, zero shift), all
-row-major. The inverse metric
+`R^t_rtr`, `R^t_θtθ`, `R^r_θrθ`, `R^θ_φθφ`, the extrinsic curvature of the
+time slice `K_ij = −½ ∂_t g_ij` (9, unit lapse, zero shift), and the magnetic
+part `B` (16), all row-major. The orthonormal frame of a diagonal metric is
+the normalised coordinate frame; Kerr's coordinate basis is not orthogonal, so
+`B` is left at zero there rather than being read in the wrong frame. The inverse metric
 comes from a cofactor inverse of the 4×4 metric, so non-diagonal metrics are
 handled; Kerr is the first case that exercises this.
 
@@ -47,7 +51,7 @@ The metric is selected by a push constant (`metricId`), with parameters `massM`,
 ## Host
 
 `src/gr_vulkan.c` creates a compute-only device (prefers a discrete GPU), a
-host-visible SSBO of 79 doubles per point, runs the fourteen cases, and checks the
+host-visible SSBO of 95 doubles per point, runs the fourteen cases, and checks the
 closed forms proved in Physlib, exiting nonzero on failure.
 
 For the FLRW cases it also reads off `K_ij = -½ ∂_t g_ij` from the emitted
@@ -59,7 +63,11 @@ of the identity), so it is noted rather than measured.
 
 For cases 0–2 it checks `max|Ric|` (cases 0, 1) or `max|Ric − Λg|` (case 2) and
 the frame Ricci tensor against `Λ diag(−1,1,1,1)`
-(`SchwarzschildDeSitterSpacetime.frameRicciTensor_eq`). For cases 1 and 2 it also
+(`SchwarzschildDeSitterSpacetime.frameRicciTensor_eq`). For case 4 the same
+frame statement is checked against `diag(Q²/r⁴, −Q²/r⁴, Q²/r⁴, Q²/r⁴)`, the
+Maxwell stress tensor of the charge; on every diagonal metric the magnetic part
+`B_ab` is checked to vanish, which is what static and spherically symmetric (or
+conformally flat) data require. For cases 1 and 2 it also
 checks the Kretschmann scalar against `48M²/r⁶` (`kretschmann_scalar`) — and,
 for case 2, the lifted invariant `48M²/r⁶ + 8Λ²/3` (`kretschmann_sds`) — the Weyl
 electric part against `diag(0, −2k, k, k)` with `k = M/r³` after adding back the
