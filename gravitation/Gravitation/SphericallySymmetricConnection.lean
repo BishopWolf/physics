@@ -33,6 +33,12 @@ Every solution treated in the library is an instance: the constant-density
 interior of `Gravitation.InteriorSphereConnection` is the case `f = A²`,
 `h = 1 - r²/Rc²`, and the exterior is `f = h = 1 - 2M/r`.
 
+For the Schwarzschild-like case `h = f` the same table is already recorded, and
+identified with the coordinate Christoffel symbols, in
+`Gravitation.Relativity.Metrics.StaticSphericalMetric.Christoffel`. The interior
+is the reason for the independent `h` here: its `g_tt` and `g_rr` are not
+reciprocal, `g_tt = -A²` while `g_rr = 1/a`.
+
 ## ii. Key results
 
 * `sphericalMetric`, `sphericalMetricInv` : the metric and its inverse.
