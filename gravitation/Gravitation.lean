@@ -140,6 +140,7 @@ public import Gravitation.SchwarzschildManifold
 public import Gravitation.InhomogeneousSlices
 public import Gravitation.Kasner
 public import Gravitation.SobolevInitialData
+public import Gravitation.SphericallySymmetricConnection
 public import Gravitation.TeVeSFieldTheory
 public import Gravitation.WaveCauchy
 public import Gravitation.WaveEnergy

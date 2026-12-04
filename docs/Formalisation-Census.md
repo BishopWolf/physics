@@ -165,9 +165,10 @@ in the proofs are the `GeneralRelativity` ones either way.
 | `Gravitation.InteriorSphereConservation` | 34 |
 | `Gravitation.InteriorSphereFieldEquations` | 24 |
 | `Gravitation.InteriorSphereMetric` | 15 |
-| **Total** | **1897** |
+| `Gravitation.SphericallySymmetricConnection` | 20 |
+| **Total** | **1917** |
 
-All 1897 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
+All 1917 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
 
 ## B. Source format
 
