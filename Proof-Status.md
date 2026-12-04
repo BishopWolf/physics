@@ -15,6 +15,18 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 <!-- proof-status:begin -->
 | Declaration | File | Axioms | Status |
 | --- | --- | --- | --- |
+| `GeneralRelativity.adaptedMetricAt` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.adaptedMetric` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.adaptedPairing` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.withCoord` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.chartDeriv` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.adaptedChristoffel` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.adaptedChristoffel_0_0_0` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.adaptedChristoffel_0_0_spatial` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.adaptedChristoffel_0_spatial_0` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.adaptedChristoffel_0_spatial_spatial` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.extrinsicCurvature` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.extrinsicCurvature_eq` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.Modified.AqualFreeFunction` | `Gravitation/AqualVariation.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.Modified.aqualLagrangianDensity1D` | `Gravitation/AqualVariation.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.Modified.aqualMomentumDensity` | `Gravitation/AqualVariation.lean` | propext, Classical.choice, Quot.sound | proved |

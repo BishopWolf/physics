@@ -12,6 +12,7 @@ module
 
 
 
+public import Gravitation.AdaptedSlicing
 public import Gravitation.AqualVariation
 public import Gravitation.Bianchi
 public import Gravitation.CauchyInterfaces
