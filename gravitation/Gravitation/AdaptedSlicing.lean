@@ -6,6 +6,7 @@ Authors: Alex Vergara Gil
 
 module
 
+public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.Ring
@@ -30,6 +31,14 @@ metric and therefore is minus the extrinsic curvature of the slice,
 `K_{ij} = -½ ∂_t h_{ij}`.  These are the first terms of the Gauss–Codazzi
 decomposition that the evolution equations of a slicing need.
 
+The file carries that decomposition through: the four-dimensional Riemann tensor
+is built from the same symbols, the Gauss relation identifies its purely spatial
+components, and the spatial-spatial part of the four-dimensional Ricci tensor is
+written through the spatial Ricci tensor, the extrinsic curvature and its time
+derivative.  Setting those components to zero gives the evolution equations of
+the slicing, `∂_t h_{ij} = -2K_{ij}` and
+`∂_t K_{ij} = ³R_{ij} + K K_{ij} - 2K_{im}K^m{}_j`.
+
 ## ii. Key results
 
 * `adaptedMetric` : the metric of an adapted slicing, with spatial part `h`.
@@ -46,6 +55,15 @@ decomposition that the evolution equations of a slicing need.
 * `adaptedChristoffel_spatial_0_spatial` : `Γ^k_{tj} = ½ h^{km}∂_t h_{jm}`.
 * `spatialRiemann`, `spatialRicci` : the curvature of the spatial metric, from
   which the Gauss relation and the evolution equation for `K` are stated.
+* `adaptedRiemann` : the four-dimensional Riemann tensor of the slicing.
+* `adaptedRiemann_spatial` : the Gauss relation,
+  `⁴R^i{}_{jkl} = ³R^i{}_{jkl} + K^i{}_k K_{jl} - K^i{}_l K_{jk}`.
+* `adaptedRicci`, `adaptedRicci_spatial` : the spatial-spatial part of the
+  four-dimensional Ricci tensor,
+  `⁴R_{ij} = ³R_{ij} - ∂_t K_{ij} + K K_{ij} - 2K_{im}K^m{}_j`.
+* `spatialMetric_evolution`, `extrinsicCurvature_evolution` : the evolution
+  equations `∂_t h_{ij} = -2K_{ij}` and, in vacuum,
+  `∂_t K_{ij} = ³R_{ij} + K K_{ij} - 2K_{im}K^m{}_j`.
 
 ## iii. Table of contents
 
@@ -54,6 +72,8 @@ decomposition that the evolution equations of a slicing need.
 * C. The extrinsic curvature of the slice
 * D. The intrinsic connection of the slice
 * E. The spatial curvature of a slice
+* F. The four-dimensional curvature of the slicing
+* G. The Ricci tensor of the slicing and the evolution equations
 
 ## iv. References
 
@@ -97,6 +117,11 @@ noncomputable def withCoord (x : Fin 4 → ℝ) (i : Fin 4) (s : ℝ) : Fin 4 �
 noncomputable def chartDeriv (i : Fin 4) (f : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ) : ℝ :=
   deriv (fun s => f (withCoord x i s)) (x i)
 
+/-- The chart derivative of a constant vanishes. -/
+lemma chartDeriv_const (i : Fin 4) (c : ℝ) (x : Fin 4 → ℝ) :
+    chartDeriv i (fun _ => c) x = 0 := by
+  simp only [chartDeriv, deriv_const]
+
 /-- The Levi-Civita symbols of a chart metric with the supplied inverse:
 `Γ^k_{ij} = ½ g^{kl} (∂_i g_{jl} + ∂_j g_{il} - ∂_l g_{ij})`. -/
 noncomputable def adaptedChristoffel (g : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ)
@@ -113,8 +138,8 @@ noncomputable def adaptedChristoffel (g : (Fin 4 → ℝ) → Fin 4 → Fin 4 �
 
 /-- The time-time-time symbol vanishes: `Γ^t_{tt} = 0`. -/
 lemma adaptedChristoffel_0_0_0 (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
-    (ginv : Fin 4 → Fin 4 → ℝ) (t x y z : ℝ) :
-    adaptedChristoffel (adaptedMetric h) (adaptedPairing ginv) ![t, x, y, z] 0 0 0
+    (ginv : Fin 4 → Fin 4 → ℝ) (x : Fin 4 → ℝ) :
+    adaptedChristoffel (adaptedMetric h) (adaptedPairing ginv) x 0 0 0
       = 0 := by
   simp [adaptedChristoffel, adaptedPairing, chartDeriv, adaptedMetric, adaptedMetricAt]
 
@@ -122,8 +147,8 @@ lemma adaptedChristoffel_0_0_0 (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
 the shift vanishes in the inverse metric as well. -/
 lemma adaptedChristoffel_0_0_spatial (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
     (ginv : Fin 4 → Fin 4 → ℝ) (h0 : ∀ l : Fin 4, l ≠ 0 → ginv 0 l = 0)
-    (t x y z : ℝ) (i : Fin 3) :
-    adaptedChristoffel (adaptedMetric h) (adaptedPairing ginv) ![t, x, y, z]
+    (x : Fin 4 → ℝ) (i : Fin 3) :
+    adaptedChristoffel (adaptedMetric h) (adaptedPairing ginv) x
         0 0 (Fin.succ i) = 0 := by
   simp [adaptedChristoffel, adaptedPairing, chartDeriv, adaptedMetric, adaptedMetricAt,
     Fin.sum_univ_four, h0, deriv_const]
@@ -131,8 +156,8 @@ lemma adaptedChristoffel_0_0_spatial (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 �
 /-- The symbol with two time indices and a spatial upper index vanishes:
 `Γ^i_{tt} = 0`, so the normal congruence is geodesic. -/
 lemma adaptedChristoffel_0_spatial_0 (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
-    (ginv : Fin 4 → Fin 4 → ℝ) (t x y z : ℝ) (i : Fin 3) :
-    adaptedChristoffel (adaptedMetric h) (adaptedPairing ginv) ![t, x, y, z]
+    (ginv : Fin 4 → Fin 4 → ℝ) (x : Fin 4 → ℝ) (i : Fin 3) :
+    adaptedChristoffel (adaptedMetric h) (adaptedPairing ginv) x
         (Fin.succ i) 0 0 = 0 := by
   simp [adaptedChristoffel, adaptedPairing, chartDeriv, adaptedMetric, adaptedMetricAt]
 
@@ -141,10 +166,10 @@ lemma adaptedChristoffel_0_spatial_0 (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 �
 because the shift vanishes. -/
 lemma adaptedChristoffel_0_spatial_spatial (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
     (ginv : Fin 4 → Fin 4 → ℝ) (h00 : ginv 0 0 = -1) (h0 : ∀ l : Fin 4, l ≠ 0 → ginv 0 l = 0)
-    (t x y z : ℝ) (i j : Fin 3) :
-    adaptedChristoffel (adaptedMetric h) (adaptedPairing ginv) ![t, x, y, z]
+    (x : Fin 4 → ℝ) (i j : Fin 3) :
+    adaptedChristoffel (adaptedMetric h) (adaptedPairing ginv) x
         0 (Fin.succ i) (Fin.succ j)
-      = (1 / 2) * chartDeriv 0 (fun v => h v i j) ![t, x, y, z] := by
+      = (1 / 2) * chartDeriv 0 (fun v => h v i j) x := by
   simp only [adaptedChristoffel, adaptedPairing, chartDeriv, adaptedMetric, adaptedMetricAt,
     Fin.sum_univ_four, Fin.cases_zero, Fin.cases_succ]
   have h1 : ginv 0 1 = 0 := h0 1 (by decide)
@@ -162,17 +187,17 @@ lemma adaptedChristoffel_0_spatial_spatial (h : (Fin 4 → ℝ) → Fin 3 → Fi
 /-- The extrinsic curvature of the slice, read off the connection:
 `K_{ij} = -Γ^t_{ij}`, which is `-½ ∂_t h_{ij}` in adapted coordinates. -/
 noncomputable def extrinsicCurvature (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
-    (ginv : Fin 4 → Fin 4 → ℝ) (t x y z : ℝ) (i j : Fin 3) : ℝ :=
-  -adaptedChristoffel (adaptedMetric h) (adaptedPairing ginv) ![t, x, y, z]
+    (ginv : Fin 4 → Fin 4 → ℝ) (x : Fin 4 → ℝ) (i j : Fin 3) : ℝ :=
+  -adaptedChristoffel (adaptedMetric h) (adaptedPairing ginv) x
     0 (Fin.succ i) (Fin.succ j)
 
 /-- In adapted coordinates the extrinsic curvature is minus half the time derivative
 of the spatial metric: `K_{ij} = -½ ∂_t h_{ij}`. -/
 lemma extrinsicCurvature_eq (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
     (ginv : Fin 4 → Fin 4 → ℝ) (h00 : ginv 0 0 = -1) (h0 : ∀ l : Fin 4, l ≠ 0 → ginv 0 l = 0)
-    (t x y z : ℝ) (i j : Fin 3) :
-    extrinsicCurvature h ginv t x y z i j
-      = -(1 / 2) * chartDeriv 0 (fun v => h v i j) ![t, x, y, z] := by
+    (x : Fin 4 → ℝ) (i j : Fin 3) :
+    extrinsicCurvature h ginv x i j
+      = -(1 / 2) * chartDeriv 0 (fun v => h v i j) x := by
   rw [extrinsicCurvature, adaptedChristoffel_0_spatial_spatial h ginv h00 h0]
   ring
 /-!
@@ -246,5 +271,324 @@ lemma spatialRiemann_antisymm (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
     spatialRiemann h hinv x k l μ ν = -spatialRiemann h hinv x k l ν μ := by
   simp only [spatialRiemann]
   ring
+
+/-!
+
+## F. The four-dimensional curvature of the slicing
+
+-/
+
+/-- The Riemann tensor of the adapted metric, built from its symbols:
+`⁴R^k{}_{lμν} = ∂_μ Γ^k_{νl} - ∂_ν Γ^k_{μl} + Γ^k_{μλ}Γ^λ_{νl} - Γ^k_{νλ}Γ^λ_{μl}`. -/
+noncomputable def adaptedRiemann (g : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ)
+    (ginv : Fin 4 → Fin 4 → ℝ) (x : Fin 4 → ℝ) (k l μ ν : Fin 4) : ℝ :=
+  chartDeriv μ (fun y => adaptedChristoffel g ginv y k ν l) x
+    - chartDeriv ν (fun y => adaptedChristoffel g ginv y k μ l) x
+    + ∑ lam, adaptedChristoffel g ginv x k μ lam * adaptedChristoffel g ginv x lam ν l
+    - ∑ lam, adaptedChristoffel g ginv x k ν lam * adaptedChristoffel g ginv x lam μ l
+
+/-- A chart derivative of a symbol whose four indices are spatial is the chart
+derivative of the symbol of the spatial metric. -/
+lemma chartDeriv_adaptedChristoffel_spatial (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : Fin 4 → Fin 4 → ℝ) (hinv : Fin 3 → Fin 3 → ℝ)
+    (hcol : ∀ l : Fin 4, ginv l 0 = 0)
+    (hblk : ∀ i j : Fin 3, ginv (Fin.succ i) (Fin.succ j) = hinv i j)
+    (x : Fin 4 → ℝ) (dir a b c : Fin 3) :
+    chartDeriv (Fin.succ dir)
+        (fun y => adaptedChristoffel (adaptedMetric h) (adaptedPairing ginv) y
+          (Fin.succ a) (Fin.succ b) (Fin.succ c)) x
+      = chartDeriv (Fin.succ dir) (fun y => spatialChristoffel h hinv y a b c) x := by
+  simp only [chartDeriv]
+  congr 1
+  funext s
+  exact adaptedChristoffel_spatial h ginv hinv hcol hblk _ a b c
+
+/-- A chart derivative commutes with negation. -/
+lemma chartDeriv_neg (i : Fin 4) (f : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ) :
+    chartDeriv i (fun y => -f y) x = -chartDeriv i f x := by
+  simp only [chartDeriv]
+  exact deriv.neg
+
+/-- A sum over `Fin 4` splits into its first term and the sum of the last three,
+keeping the remaining sum over `Fin 3` untouched. -/
+lemma sum_univ_four_split {M : Type*} [AddCommMonoid M] (f : Fin 4 → M) :
+    ∑ l, f l = f 0 + ∑ m : Fin 3, f (Fin.succ m) :=
+  Fin.sum_univ_succ f
+
+/-- The extrinsic curvature of a symmetric spatial metric is symmetric. -/
+lemma extrinsicCurvature_comm (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : Fin 4 → Fin 4 → ℝ) (h00 : ginv 0 0 = -1)
+    (h0 : ∀ l : Fin 4, l ≠ 0 → ginv 0 l = 0)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (x : Fin 4 → ℝ) (i j : Fin 3) :
+    extrinsicCurvature h ginv x i j = extrinsicCurvature h ginv x j i := by
+  rw [extrinsicCurvature_eq h ginv h00 h0, extrinsicCurvature_eq h ginv h00 h0]
+  have hderiv : chartDeriv 0 (fun v => h v i j) x = chartDeriv 0 (fun v => h v j i) x := by
+    simp only [chartDeriv]
+    congr 1
+    funext s
+    exact hsymm _ i j
+  rw [hderiv]
+
+/-- The extrinsic curvature with its first index raised: `K^i{}_j = h^{ik}K_{kj}`. -/
+noncomputable def extrinsicCurvatureMixed (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : Fin 4 → Fin 4 → ℝ) (hinv : Fin 3 → Fin 3 → ℝ)
+    (x : Fin 4 → ℝ) (i j : Fin 3) : ℝ :=
+  ∑ m, hinv i m * extrinsicCurvature h ginv x m j
+
+/-- A weighted sum whose summand carries a factor `-½` is `-½` times the weighted
+sum. -/
+lemma sum_mul_neg_half {ι : Type*} [Fintype ι] (w f : ι → ℝ) :
+    ∑ m, w m * (-(1 / 2) * f m) = -(1 / 2) * ∑ m, w m * f m := by
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl (fun m _ => by ring)
+
+/-- The symbol with one spatial index up, one spatial index down and the time
+index last is minus the extrinsic curvature with its first index raised:
+`Γ^i_{k0} = -K^i{}_k`. -/
+lemma adaptedChristoffel_spatial_spatial_0 (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : Fin 4 → Fin 4 → ℝ) (hinv : Fin 3 → Fin 3 → ℝ)
+    (hcol : ∀ l : Fin 4, ginv l 0 = 0)
+    (hblk : ∀ i j : Fin 3, ginv (Fin.succ i) (Fin.succ j) = hinv i j)
+    (h00 : ginv 0 0 = -1) (h0 : ∀ l : Fin 4, l ≠ 0 → ginv 0 l = 0)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (x : Fin 4 → ℝ) (a k : Fin 3) :
+    adaptedChristoffel (adaptedMetric h) (adaptedPairing ginv) x
+        (Fin.succ a) (Fin.succ k) 0
+      = -extrinsicCurvatureMixed h ginv hinv x a k := by
+  simp only [adaptedChristoffel, adaptedPairing, adaptedMetric, adaptedMetricAt,
+    chartDeriv, sum_univ_four_split, Fin.cases_zero, Fin.cases_succ, deriv_const,
+    extrinsicCurvatureMixed, extrinsicCurvature_eq h ginv h00 h0, hcol, hblk,
+    zero_mul, zero_add, sub_zero]
+  have hs : ∀ m : Fin 3, hinv a m * deriv (fun s => h (withCoord x 0 s) k m) (x 0)
+      = hinv a m * deriv (fun s => h (withCoord x 0 s) m k) (x 0) := by
+    intro m
+    congr 1
+    congr 1
+    funext s
+    exact hsymm _ k m
+  rw [Finset.sum_congr rfl (fun m _ => hs m), sum_mul_neg_half]
+  ring
+
+/-- The Gauss relation: a component of the four-dimensional Riemann tensor that is
+spatial in all four indices is the spatial Riemann tensor plus a quadratic term in
+the extrinsic curvature,
+`⁴R^i{}_{jkl} = ³R^i{}_{jkl} + K^i{}_k K_{jl} - K^i{}_l K_{jk}`. -/
+lemma adaptedRiemann_spatial (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : Fin 4 → Fin 4 → ℝ) (hinv : Fin 3 → Fin 3 → ℝ)
+    (hcol : ∀ l : Fin 4, ginv l 0 = 0)
+    (hblk : ∀ i j : Fin 3, ginv (Fin.succ i) (Fin.succ j) = hinv i j)
+    (h00 : ginv 0 0 = -1) (h0 : ∀ l : Fin 4, l ≠ 0 → ginv 0 l = 0)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (x : Fin 4 → ℝ) (a b k l : Fin 3) :
+    adaptedRiemann (adaptedMetric h) (adaptedPairing ginv) x
+        (Fin.succ a) (Fin.succ b) (Fin.succ k) (Fin.succ l)
+      = spatialRiemann h hinv x a b k l
+        + extrinsicCurvatureMixed h ginv hinv x a k * extrinsicCurvature h ginv x b l
+        - extrinsicCurvatureMixed h ginv hinv x a l * extrinsicCurvature h ginv x b k := by
+  simp only [adaptedRiemann, spatialRiemann, chartDeriv, sum_univ_four_split,
+    adaptedChristoffel_spatial h ginv hinv hcol hblk,
+    adaptedChristoffel_0_spatial_spatial h ginv h00 h0,
+    adaptedChristoffel_spatial_spatial_0 h ginv hinv hcol hblk h00 h0 hsymm,
+    extrinsicCurvatureMixed, extrinsicCurvature_eq h ginv h00 h0, sum_mul_neg_half]
+  have hs : deriv (fun s => h (withCoord x 0 s) l b) (x 0)
+      = deriv (fun s => h (withCoord x 0 s) b l) (x 0) := by
+    congr 1
+    funext s
+    exact hsymm _ l b
+  have hs2 : deriv (fun s => h (withCoord x 0 s) k b) (x 0)
+      = deriv (fun s => h (withCoord x 0 s) b k) (x 0) := by
+    congr 1
+    funext s
+    exact hsymm _ k b
+  rw [hs, hs2]
+  ring
+
+/-- The Riemann tensor of the adapted metric is antisymmetric in its last two
+indices. -/
+lemma adaptedRiemann_antisymm (g : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ)
+    (ginv : Fin 4 → Fin 4 → ℝ) (x : Fin 4 → ℝ) (k l μ ν : Fin 4) :
+    adaptedRiemann g ginv x k l μ ν = -adaptedRiemann g ginv x k l ν μ := by
+  simp only [adaptedRiemann]
+  ring
+
+/-!
+
+## G. The Ricci tensor of the slicing and the evolution equations
+
+-/
+
+/-- The Ricci tensor of the adapted metric: `⁴R_{ij} = ⁴R^k{}_{ikj}`. -/
+noncomputable def adaptedRicci (g : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ)
+    (ginv : Fin 4 → Fin 4 → ℝ) (x : Fin 4 → ℝ) (i j : Fin 4) : ℝ :=
+  ∑ k, adaptedRiemann g ginv x k i k j
+
+/-- The spatial metric evolves by minus twice the extrinsic curvature:
+`∂_t h_{ij} = -2K_{ij}`. -/
+lemma spatialMetric_evolution (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : Fin 4 → Fin 4 → ℝ) (h00 : ginv 0 0 = -1)
+    (h0 : ∀ l : Fin 4, l ≠ 0 → ginv 0 l = 0) (x : Fin 4 → ℝ) (i j : Fin 3) :
+    chartDeriv 0 (fun y => h y i j) x = -2 * extrinsicCurvature h ginv x i j := by
+  rw [extrinsicCurvature_eq h ginv h00 h0]
+  ring
+
+/-- The time derivative of the mixed symbol is minus the time derivative of the
+extrinsic curvature: `∂_t Γ^t_{ij} = -∂_t K_{ij}`. -/
+lemma chartDeriv_adaptedChristoffel_0_spatial_spatial (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : Fin 4 → Fin 4 → ℝ) (x : Fin 4 → ℝ) (i j : Fin 3) :
+    chartDeriv 0
+        (fun y => adaptedChristoffel (adaptedMetric h) (adaptedPairing ginv) y
+          0 (Fin.succ i) (Fin.succ j)) x
+      = -chartDeriv 0 (fun y => extrinsicCurvature h ginv y i j) x := by
+  have hker : (fun y => extrinsicCurvature h ginv y i j)
+      = fun y => -adaptedChristoffel (adaptedMetric h) (adaptedPairing ginv) y
+          0 (Fin.succ i) (Fin.succ j) := rfl
+  rw [hker, chartDeriv_neg]
+  ring
+
+/-- The time-time component of the four-dimensional Riemann tensor:
+`⁴R^t{}_{itj} = -∂_t K_{ji} - K_{jm}K^m{}_i`.  The first term is the time derivative
+of the extrinsic curvature, the second the only surviving quadratic term. -/
+lemma adaptedRiemann_0_spatial_0_spatial (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : Fin 4 → Fin 4 → ℝ) (hinv : Fin 3 → Fin 3 → ℝ)
+    (hcol : ∀ l : Fin 4, ginv l 0 = 0)
+    (hblk : ∀ i j : Fin 3, ginv (Fin.succ i) (Fin.succ j) = hinv i j)
+    (h00 : ginv 0 0 = -1) (h0 : ∀ l : Fin 4, l ≠ 0 → ginv 0 l = 0)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (x : Fin 4 → ℝ) (i j : Fin 3) :
+    adaptedRiemann (adaptedMetric h) (adaptedPairing ginv) x 0 (Fin.succ i) 0 (Fin.succ j)
+      = -chartDeriv 0 (fun y => extrinsicCurvature h ginv y j i) x
+        - ∑ m, extrinsicCurvature h ginv x j m * extrinsicCurvatureMixed h ginv hinv x m i := by
+  simp only [adaptedRiemann]
+  rw [chartDeriv_adaptedChristoffel_0_spatial_spatial h ginv]
+  have h2 : chartDeriv (Fin.succ j)
+      (fun y => adaptedChristoffel (adaptedMetric h) (adaptedPairing ginv) y
+        0 0 (Fin.succ i)) x = 0 := by
+    have hz : (fun y => adaptedChristoffel (adaptedMetric h) (adaptedPairing ginv) y
+        0 0 (Fin.succ i)) = fun _ => 0 := by
+      funext y
+      exact adaptedChristoffel_0_0_spatial h ginv h0 y i
+    rw [hz, chartDeriv_const]
+  have h3 : ∑ lam : Fin 4,
+      adaptedChristoffel (adaptedMetric h) (adaptedPairing ginv) x 0 0 lam
+        * adaptedChristoffel (adaptedMetric h) (adaptedPairing ginv) x lam
+          (Fin.succ j) (Fin.succ i) = 0 := by
+    rw [sum_univ_four_split]
+    simp [adaptedChristoffel_0_0_0, adaptedChristoffel_0_0_spatial h ginv h0]
+  rw [h2, h3]
+  simp only [sub_zero]
+  have h4 : ∑ lam : Fin 4,
+      adaptedChristoffel (adaptedMetric h) (adaptedPairing ginv) x 0 (Fin.succ j) lam
+        * adaptedChristoffel (adaptedMetric h) (adaptedPairing ginv) x lam 0
+          (Fin.succ i)
+      = ∑ m, extrinsicCurvature h ginv x j m * extrinsicCurvatureMixed h ginv hinv x m i := by
+    rw [sum_univ_four_split]
+    simp only [adaptedChristoffel_0_0_spatial h ginv h0, mul_zero,
+      adaptedChristoffel_0_spatial_spatial h ginv h00 h0,
+      adaptedChristoffel_spatial_0_spatial h ginv hinv hcol hblk,
+      extrinsicCurvatureMixed, extrinsicCurvature_eq h ginv h00 h0, zero_add]
+    have hsym : ∀ k : Fin 3, chartDeriv 0 (fun y => h y i k) x
+        = chartDeriv 0 (fun y => h y k i) x := by
+      intro k
+      simp only [chartDeriv]
+      congr 1
+      funext s
+      exact hsymm _ i k
+    rw [Finset.sum_congr rfl (fun m _ => by
+      rw [Finset.sum_congr rfl (fun k _ => by rw [hsym k])])]
+    apply Finset.sum_congr rfl
+    intro m _
+    rw [sum_mul_neg_half]
+    ring
+  rw [h4]
+  ring
+
+/-- The two contractions of the extrinsic curvature with its mixed form coincide:
+`K_{jm}K^m{}_i = K_{im}K^m{}_j`, because the spatial metric, its inverse and the
+extrinsic curvature are symmetric. -/
+lemma extrinsicCurvature_contract_swap (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : Fin 4 → Fin 4 → ℝ) (hinv : Fin 3 → Fin 3 → ℝ)
+    (h00 : ginv 0 0 = -1) (h0 : ∀ l : Fin 4, l ≠ 0 → ginv 0 l = 0)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (hinvsymm : ∀ i j : Fin 3, hinv i j = hinv j i)
+    (x : Fin 4 → ℝ) (i j : Fin 3) :
+    ∑ m, extrinsicCurvature h ginv x j m * extrinsicCurvatureMixed h ginv hinv x m i
+      = ∑ m, extrinsicCurvature h ginv x i m * extrinsicCurvatureMixed h ginv hinv x m j := by
+  have hK : ∀ a b : Fin 3, extrinsicCurvature h ginv x a b = extrinsicCurvature h ginv x b a :=
+    fun a b => extrinsicCurvature_comm h ginv h00 h0 hsymm x a b
+  simp only [extrinsicCurvatureMixed, Finset.mul_sum]
+  conv_rhs => rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro m _
+  apply Finset.sum_congr rfl
+  intro k _
+  rw [hinvsymm k m, hK i k, hK m j]
+  ring
+
+/-- The Gauss–Codazzi decomposition of the four-dimensional Ricci tensor in adapted
+coordinates: the components spatial in both indices are the spatial Ricci tensor
+minus the time derivative of the extrinsic curvature, plus the trace term and the
+quadratic contraction,
+`⁴R_{ij} = ³R_{ij} - ∂_t K_{ij} + K K_{ij} - 2K_{im}K^m{}_j`. -/
+lemma adaptedRicci_spatial (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : Fin 4 → Fin 4 → ℝ) (hinv : Fin 3 → Fin 3 → ℝ)
+    (hcol : ∀ l : Fin 4, ginv l 0 = 0)
+    (hblk : ∀ i j : Fin 3, ginv (Fin.succ i) (Fin.succ j) = hinv i j)
+    (h00 : ginv 0 0 = -1) (h0 : ∀ l : Fin 4, l ≠ 0 → ginv 0 l = 0)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (hinvsymm : ∀ i j : Fin 3, hinv i j = hinv j i)
+    (x : Fin 4 → ℝ) (i j : Fin 3) :
+    adaptedRicci (adaptedMetric h) (adaptedPairing ginv) x (Fin.succ i) (Fin.succ j)
+      = spatialRicci h hinv x i j
+        - chartDeriv 0 (fun y => extrinsicCurvature h ginv y i j) x
+        + (∑ m, extrinsicCurvatureMixed h ginv hinv x m m)
+            * extrinsicCurvature h ginv x i j
+        - 2 * ∑ m,
+            extrinsicCurvature h ginv x i m * extrinsicCurvatureMixed h ginv hinv x m j := by
+  have hdt : chartDeriv 0 (fun y => extrinsicCurvature h ginv y j i) x
+      = chartDeriv 0 (fun y => extrinsicCurvature h ginv y i j) x := by
+    simp only [chartDeriv]
+    congr 1
+    funext s
+    exact extrinsicCurvature_comm h ginv h00 h0 hsymm _ j i
+  simp only [adaptedRicci]
+  rw [sum_univ_four_split]
+  rw [adaptedRiemann_0_spatial_0_spatial h ginv hinv hcol hblk h00 h0 hsymm]
+  simp only [adaptedRiemann_spatial h ginv hinv hcol hblk h00 h0 hsymm]
+  rw [hdt, spatialRicci]
+  rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_mul]
+  have hC : ∑ k : Fin 3,
+        extrinsicCurvatureMixed h ginv hinv x k j * extrinsicCurvature h ginv x i k
+      = ∑ k : Fin 3,
+        extrinsicCurvature h ginv x i k * extrinsicCurvatureMixed h ginv hinv x k j := by
+    apply Finset.sum_congr rfl
+    intro k _
+    ring
+  rw [hC, extrinsicCurvature_contract_swap h ginv hinv h00 h0 hsymm hinvsymm x i j]
+  ring
+
+/-- In vacuum the extrinsic curvature evolves by the spatial Ricci tensor plus the
+trace term and the quadratic contraction,
+`∂_t K_{ij} = ³R_{ij} + K K_{ij} - 2K_{im}K^m{}_j`, the spatial-spatial Einstein
+equation in adapted coordinates with unit lapse and vanishing shift. -/
+lemma extrinsicCurvature_evolution (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : Fin 4 → Fin 4 → ℝ) (hinv : Fin 3 → Fin 3 → ℝ)
+    (hcol : ∀ l : Fin 4, ginv l 0 = 0)
+    (hblk : ∀ i j : Fin 3, ginv (Fin.succ i) (Fin.succ j) = hinv i j)
+    (h00 : ginv 0 0 = -1) (h0 : ∀ l : Fin 4, l ≠ 0 → ginv 0 l = 0)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (hinvsymm : ∀ i j : Fin 3, hinv i j = hinv j i)
+    (x : Fin 4 → ℝ) (i j : Fin 3)
+    (hvac : adaptedRicci (adaptedMetric h) (adaptedPairing ginv) x
+      (Fin.succ i) (Fin.succ j) = 0) :
+    chartDeriv 0 (fun y => extrinsicCurvature h ginv y i j) x
+      = spatialRicci h hinv x i j
+        + (∑ m, extrinsicCurvatureMixed h ginv hinv x m m)
+            * extrinsicCurvature h ginv x i j
+        - 2 * ∑ m,
+            extrinsicCurvature h ginv x i m * extrinsicCurvatureMixed h ginv hinv x m j := by
+  have hdec := adaptedRicci_spatial h ginv hinv hcol hblk h00 h0 hsymm hinvsymm x i j
+  rw [hvac] at hdec
+  linarith
 
 end GeneralRelativity
