@@ -37,7 +37,12 @@ stress-energy tensor is raised with the inverse metric and its coordinate
 divergence built from the connection, and `∇_μ T^{μν}` is proved to vanish at
 all four components: the radial one is hydrostatic balance again, the time one
 is the absence of time dependence, and the two angular ones cancel between the
-`θ`-derivative of `g^{φφ}` and the `Γ^φ_{θθ}` term.
+`θ`-derivative of `g^{φφ}` and the `Γ^φ_{θθ}` term. The Einstein tensor is
+raised with the same inverse metric and satisfies `G^{ij} = 8πT^{ij}` at all
+sixteen index pairs; because that identity holds on a neighbourhood of a regular
+point rather than merely at it, the divergence of `G` inherits the vanishing of
+the divergence of `T`, so the contracted Bianchi identity `∇_μ G^{μν} = 0` is
+proved for the interior rather than assumed.
 
 ## A. The metric
 
@@ -1136,6 +1141,30 @@ lemma deriv_christoffel_ph_rph_th (Rc Ra t r θ φ : ℝ) (hr : r ≠ 0)
   rw [he.deriv_eq]
   simp
 
+/-- `Γᵗᵣₜ = A'/A` does not depend on `θ` either, so its `θ`-derivative vanishes. -/
+lemma deriv_christoffel_t_rt_th (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0) :
+    deriv (fun s : ℝ => christoffel Rc Ra t r s φ 0 1 0) θ = 0 := by
+  have he : (fun s : ℝ => christoffel Rc Ra t r s φ 0 1 0)
+      =ᶠ[nhds θ] fun _ => r / (2 * Rc ^ 2 * Real.sqrt (lapseSq Rc r)
+          * lapseCoeff Rc Ra r) := by
+    filter_upwards with s
+    rw [christoffel_symm Rc Ra t r s φ 0 1 0,
+      christoffel_t_tr Rc Ra t r s φ hRc h hA]
+  rw [he.deriv_eq]
+  simp
+
+/-- `Γφθφ = cot θ` carries no `r`, so its `r`-derivative vanishes. -/
+lemma deriv_christoffel_ph_thph_r (Rc Ra t r θ φ : ℝ) (hr : r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) :
+    deriv (fun s : ℝ => christoffel Rc Ra t s θ φ 3 2 3) r = 0 := by
+  have he : (fun s : ℝ => christoffel Rc Ra t s θ φ 3 2 3)
+      =ᶠ[nhds r] fun _ => Real.cos θ / Real.sin θ := by
+    filter_upwards [isOpen_ne.mem_nhds hr] with s hs
+    rw [christoffel_ph_thph Rc Ra t s θ φ hs hsin]
+  rw [he.deriv_eq]
+  simp
+
 /-- The component `(0, 1)` of the Ricci tensor vanishes: the interior is
 spherically symmetric and static, so the source is diagonal. -/
 lemma ricci_tr (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
@@ -1309,6 +1338,52 @@ lemma ricci_thph (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
     deriv_christoffel_r_tt', deriv_christoffel_r_tt, deriv_christoffel_t_rt,
     deriv_christoffel_r_rr, deriv_christoffel_ph_rph, deriv_mul_lapseSq,
     deriv_christoffel_ph_rph_th, hRc, hr, h, hA, hsin] <;> try ring
+
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+/-- Off the diagonal the Ricci tensor vanishes: the interior is static and
+spherically symmetric, so every mixed component cancels, in either order. -/
+lemma ricci_eq_zero (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) {i j : Fin 4} (hij : i ≠ j) :
+    ricci Rc Ra t r θ φ i j = 0 := by
+  fin_cases i <;> fin_cases j <;>
+    first
+      | exact absurd rfl hij
+      | (simp [ricci, Fin.sum_univ_four, christoffelDeriv,
+    christoffel_symm, deriv_christoffel_ph_rph_th,
+      deriv_christoffel_ph_thph_r,
+    deriv_christoffel_t_rt_th, christoffel_0_02,
+    christoffel_0_03, christoffel_0_11,
+    christoffel_0_12, christoffel_0_13,
+    christoffel_0_21, christoffel_0_23,
+    christoffel_0_30, christoffel_0_31,
+    christoffel_0_32, christoffel_0_33,
+    christoffel_1_01, christoffel_1_02,
+    christoffel_1_03, christoffel_1_10,
+    christoffel_1_12, christoffel_1_13,
+    christoffel_1_20, christoffel_1_23,
+    christoffel_1_30, christoffel_1_31,
+    christoffel_1_32, christoffel_2_00,
+    christoffel_2_01, christoffel_2_02,
+    christoffel_2_03, christoffel_2_10,
+    christoffel_2_11, christoffel_2_13,
+    christoffel_2_20, christoffel_2_30,
+    christoffel_2_31, christoffel_2_32,
+    christoffel_3_00, christoffel_3_01,
+    christoffel_3_02, christoffel_3_03,
+    christoffel_3_10, christoffel_3_11,
+    christoffel_3_12, christoffel_3_20,
+    christoffel_3_21, christoffel_3_30,
+    christoffel_ph_phph, christoffel_ph_rph,
+    christoffel_ph_thph, christoffel_ph_thth,
+    christoffel_r_phph, christoffel_r_rr,
+    christoffel_r_thr, christoffel_r_thth,
+    christoffel_r_tt, christoffel_t_tht,
+    christoffel_t_thth, christoffel_t_tr,
+    christoffel_t_tt, christoffel_th_phph,
+    christoffel_th_rth, christoffel_th_thph,
+    christoffel_th_thth, hRc, hr, h, hA, hsin] <;> ring)
 
 /-! ### B.10. The Einstein tensor -/
 
@@ -1757,7 +1832,7 @@ lemma interiorPressure_centre (Rc Ra : ℝ) (hRc : 0 < Rc)
   simp only [interiorPressure, interiorDensity, h1, Real.sqrt_one]
   field_simp [Real.pi_ne_zero, hA0]
 
-/-! ### B.14. The inverse metric entries and covariant conservation -/
+/-! ### B.14. The inverse metric entries -/
 
 /-- `g^{tt} = -1/A²`. -/
 lemma interiorMetricInv_tt (Rc Ra t r θ φ : ℝ) :
@@ -1785,7 +1860,7 @@ lemma interiorMetricInv_eq_zero (Rc Ra t r θ φ : ℝ) {i j : Fin 4} (h : i ≠
     interiorMetricInv Rc Ra t r θ φ i j = 0 := by
   fin_cases i <;> fin_cases j <;> simp_all [interiorMetricInv]
 
-/-! ## A. The tensor with upper indices -/
+/-! ## C. The stress-energy tensor with upper indices -/
 
 /-- The four-velocity of the fluid at rest with an upper index: `u^t = 1/A`,
 because `u_t = -A` and `g^{tt} = -1/A²`. -/
@@ -1809,7 +1884,7 @@ noncomputable def stressEnergyUp (Rc Ra t r θ φ : ℝ) (i j : Fin 4) : ℝ :=
       * velocityUp Rc Ra r i * velocityUp Rc Ra r j
     + interiorPressure Rc Ra r * interiorMetricInv Rc Ra t r θ φ i j
 
-/-! ## B. Its components -/
+/-! ### C.1. Its components -/
 
 /-- `T^{tt} = ρ/A²`. -/
 lemma stressEnergyUp_tt (Rc Ra t r θ φ : ℝ)
@@ -1855,5 +1930,585 @@ lemma stressEnergyUp_eq_zero (Rc Ra t r θ φ : ℝ) {i j : Fin 4}
   · simp [velocityUp, hi]
 
 
+
+open scoped BigOperators
+
+-- The divergence lemmas below were ported from the library, where the simp
+-- sets are wider than each step needs; the same applies here.
+set_option linter.unusedSimpArgs false
+
+/-! ## D. The coordinate derivative -/
+
+/-- The derivative of a field on the chart in the direction of the coordinate
+`μ`: the derivative of the single-variable slice `s ↦ f (update x μ s)` at
+`x μ`. -/
+noncomputable def coordDeriv (μ : Fin 4) (f : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ) : ℝ :=
+  deriv (fun s : ℝ => f (Function.update x μ s)) (x μ)
+
+/-- The slice `s ↦ update x μ s` is continuous in `s`. -/
+lemma continuous_update_coord (μ : Fin 4) (x : Fin 4 → ℝ) :
+    Continuous (Function.update x μ) := by
+  rw [continuous_pi_iff]
+  intro k
+  by_cases hk : k = μ
+  · subst hk
+    have hid : (fun a : ℝ => Function.update x k a k) = id := by
+      funext a
+      simp [Function.update]
+    rw [hid]
+    exact continuous_id
+  · have hconst : (fun a : ℝ => Function.update x μ a k) = fun _ => x k := by
+      funext a
+      simp [Function.update, hk]
+    rw [hconst]
+    exact continuous_const
+
+/-- A coordinate derivative of a constant slice vanishes. -/
+lemma coordDeriv_const_slice (μ : Fin 4) {f : (Fin 4 → ℝ) → ℝ} {x : Fin 4 → ℝ} (c : ℝ)
+    (h : ∀ s, f (Function.update x μ s) = c) : coordDeriv μ f x = 0 := by
+  unfold coordDeriv
+  rw [funext h]
+  simp
+
+/-- The coordinate derivative is the derivative of the slice. -/
+lemma coordDeriv_of_hasDerivAt (μ : Fin 4) {f : (Fin 4 → ℝ) → ℝ} {x : Fin 4 → ℝ} {d : ℝ}
+    (h : HasDerivAt (fun s : ℝ => f (Function.update x μ s)) d (x μ)) :
+    coordDeriv μ f x = d := by
+  unfold coordDeriv
+  exact h.deriv
+
+/-- The coordinate derivative is linear in a constant factor. -/
+lemma coordDeriv_const_mul (μ : Fin 4) (c : ℝ) (f : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ) :
+    coordDeriv μ (fun y => c * f y) x = c * coordDeriv μ f x := by
+  unfold coordDeriv
+  rw [deriv_const_mul_field]
+
+/-- The coordinate derivative only sees a neighbourhood of the point. -/
+lemma coordDeriv_congr_nhds (μ : Fin 4) {f g : (Fin 4 → ℝ) → ℝ} (x : Fin 4 → ℝ)
+    (hfg : f =ᶠ[nhds x] g) : coordDeriv μ f x = coordDeriv μ g x := by
+  have htend : Filter.Tendsto (Function.update x μ) (nhds (x μ)) (nhds x) := by
+    simpa [Function.update_eq_self] using (continuous_update_coord μ x).tendsto (x μ)
+  have hslice : (fun s : ℝ => f (Function.update x μ s)) =ᶠ[nhds (x μ)]
+      fun s : ℝ => g (Function.update x μ s) :=
+    hfg.comp_tendsto htend
+  unfold coordDeriv
+  exact hslice.deriv_eq
+
+/-! ## E. The coordinate divergence -/
+
+/-- The raised stress-energy tensor as a field on the coordinate chart. -/
+noncomputable def stressEnergyUpChart (Rc Ra : ℝ) (x : Fin 4 → ℝ)
+    (i j : Fin 4) : ℝ :=
+  stressEnergyUp Rc Ra (x 0) (x 1) (x 2) (x 3) i j
+
+/-- The coordinate divergence `∇_μ T^{μν}` of a tensor field with a given
+connection, `∂_μ T^{μν} + Γ^μ_{μλ} T^{λν} + Γ^ν_{μλ} T^{μλ}`, with the partial
+derivatives taken with `coordDeriv`. -/
+noncomputable def chartDivergence (Γ : Fin 4 → Fin 4 → Fin 4 → ℝ)
+    (T : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (x : Fin 4 → ℝ) (ν : Fin 4) : ℝ :=
+  (∑ μ : Fin 4, coordDeriv μ (fun y => T y μ ν) x)
+    + (∑ μ : Fin 4, ∑ k : Fin 4, Γ μ μ k * T x k ν)
+    + (∑ μ : Fin 4, ∑ k : Fin 4, Γ ν μ k * T x μ k)
+
+/-- The divergence is linear in the tensor field. -/
+lemma chartDivergence_const_mul (Γ : Fin 4 → Fin 4 → Fin 4 → ℝ)
+    (T : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (x : Fin 4 → ℝ) (ν : Fin 4) (c : ℝ) :
+    chartDivergence Γ (fun y i j => c * T y i j) x ν
+      = c * chartDivergence Γ T x ν := by
+  simp only [chartDivergence, coordDeriv_const_mul, mul_add,
+    Finset.mul_sum, Finset.sum_mul, mul_assoc, mul_comm, mul_left_comm]
+
+/-- The coordinate divergence of the raised stress-energy tensor. -/
+noncomputable def stressEnergyDivergence (Rc Ra : ℝ) (x : Fin 4 → ℝ) (ν : Fin 4) : ℝ :=
+  chartDivergence (fun i j k => christoffel Rc Ra (x 0) (x 1) (x 2) (x 3) i j k)
+    (fun y i j => stressEnergyUpChart Rc Ra y i j) x ν
+
+/-- A field that vanishes identically has zero coordinate derivative. -/
+lemma coordDeriv_of_forall_zero {f : (Fin 4 → ℝ) → ℝ} {x : Fin 4 → ℝ} {μ : Fin 4}
+    (h : ∀ y, f y = 0) : coordDeriv μ f x = 0 :=
+  coordDeriv_const_slice μ 0 fun _ => h _
+
+/-- A field that does not depend on the coordinate has zero coordinate derivative. -/
+lemma coordDeriv_of_const_slice {f : (Fin 4 → ℝ) → ℝ} {x : Fin 4 → ℝ} {μ : Fin 4}
+    (h : ∀ s, f (Function.update x μ s) = f x) : coordDeriv μ f x = 0 :=
+  coordDeriv_const_slice μ (f x) h
+
+/-- Because the tensor is diagonal, the second Christoffel sum collapses to a
+single term. -/
+lemma sum_christoffel_mul (Rc Ra : ℝ) (x : Fin 4 → ℝ) (ν : Fin 4) :
+    (∑ μ : Fin 4, ∑ k : Fin 4,
+        christoffel Rc Ra (x 0) (x 1) (x 2) (x 3) μ μ k
+          * stressEnergyUpChart Rc Ra x k ν)
+      = (∑ μ : Fin 4, christoffel Rc Ra (x 0) (x 1) (x 2) (x 3) μ μ ν)
+          * stressEnergyUpChart Rc Ra x ν ν := by
+  rw [Finset.sum_mul]
+  refine Finset.sum_congr rfl fun μ _ => ?_
+  have h := Finset.sum_eq_single (s := Finset.univ) (f := fun k : Fin 4 =>
+      christoffel Rc Ra (x 0) (x 1) (x 2) (x 3) μ μ k
+        * stressEnergyUpChart Rc Ra x k ν) ν ?_ ?_
+  · rw [h]
+  · intro k _ hk
+    simp only [stressEnergyUpChart]
+    rw [stressEnergyUp_eq_zero Rc Ra (x 0) (x 1) (x 2) (x 3) hk, mul_zero]
+  · intro hmem
+    exact absurd (Finset.mem_univ ν) hmem
+
+/-- Because the tensor is diagonal, the third Christoffel sum collapses to one
+term per index. -/
+lemma sum_christoffel_mul_diag (Rc Ra : ℝ) (x : Fin 4 → ℝ) (ν : Fin 4) :
+    (∑ μ : Fin 4, ∑ k : Fin 4,
+        christoffel Rc Ra (x 0) (x 1) (x 2) (x 3) ν μ k
+          * stressEnergyUpChart Rc Ra x μ k)
+      = ∑ μ : Fin 4, christoffel Rc Ra (x 0) (x 1) (x 2) (x 3) ν μ μ
+          * stressEnergyUpChart Rc Ra x μ μ := by
+  refine Finset.sum_congr rfl fun μ _ => ?_
+  refine Finset.sum_eq_single (s := Finset.univ) (f := fun k : Fin 4 =>
+    christoffel Rc Ra (x 0) (x 1) (x 2) (x 3) ν μ k
+      * stressEnergyUpChart Rc Ra x μ k) μ ?_ ?_
+  · intro k _ hk
+    simp only [stressEnergyUpChart]
+    rw [stressEnergyUp_eq_zero Rc Ra (x 0) (x 1) (x 2) (x 3) (Ne.symm hk),
+      mul_zero]
+  · intro hmem
+    exact absurd (Finset.mem_univ μ) hmem
+
+/-- The divergence with the two Christoffel sums collapsed against the diagonal
+tensor. -/
+lemma stressEnergyDivergence_eq (Rc Ra : ℝ) (x : Fin 4 → ℝ) (ν : Fin 4) :
+    stressEnergyDivergence Rc Ra x ν
+      = (∑ μ : Fin 4, coordDeriv μ
+            (fun y => stressEnergyUpChart Rc Ra y μ ν) x)
+        + (∑ μ : Fin 4, christoffel Rc Ra (x 0) (x 1) (x 2) (x 3) μ μ ν)
+            * stressEnergyUpChart Rc Ra x ν ν
+        + ∑ μ : Fin 4, christoffel Rc Ra (x 0) (x 1) (x 2) (x 3) ν μ μ
+            * stressEnergyUpChart Rc Ra x μ μ := by
+  rw [stressEnergyDivergence, chartDivergence, sum_christoffel_mul,
+    sum_christoffel_mul_diag]
+
+/-- The time component of the divergence vanishes: the fluid is static. -/
+lemma stressEnergyDivergence_zero_t (Rc Ra : ℝ) (x : Fin 4 → ℝ) :
+    stressEnergyDivergence Rc Ra x 0 = 0 := by
+  rw [stressEnergyDivergence_eq]
+  simp [Fin.sum_univ_four, christoffel_t_tt,
+    christoffel_1_10, christoffel_2_20,
+    christoffel_3_30, christoffel_0_11,
+    christoffel_t_thth, christoffel_0_33,
+    stressEnergyUpChart, stressEnergyUp,
+    velocityUp, interiorMetricInv,
+    coordDeriv_of_forall_zero, coordDeriv_of_const_slice, Function.update]
+
+/-- The `θ` component of the divergence vanishes: the `cot θ` of `Γ^φ_{φθ}` is
+cancelled by `Γ^θ_{φφ}`. -/
+lemma stressEnergyDivergence_zero_th (Rc Ra : ℝ) (x : Fin 4 → ℝ) (hr : x 1 ≠ 0)
+    (hsin : Real.sin (x 2) ≠ 0) :
+    stressEnergyDivergence Rc Ra x 2 = 0 := by
+  rw [stressEnergyDivergence_eq]
+  simp only [Fin.sum_univ_four]
+  simp [christoffel_t_tt, christoffel_0_02,
+    christoffel_1_12, christoffel_th_thth,
+    christoffel_ph_phth, christoffel_2_00,
+    christoffel_2_11, christoffel_th_phph,
+    stressEnergyUpChart, stressEnergyUp,
+    velocityUp, interiorMetricInv,
+    coordDeriv_of_forall_zero, coordDeriv_of_const_slice, Function.update,
+    hr, hsin]
+  field_simp [hr, hsin]
+  ring
+
+/-- The `φ` component of the divergence vanishes: nothing depends on `φ` and
+`Γ^φ_{θθ}` vanishes. -/
+lemma stressEnergyDivergence_zero_ph (Rc Ra : ℝ) (x : Fin 4 → ℝ) :
+    stressEnergyDivergence Rc Ra x 3 = 0 := by
+  rw [stressEnergyDivergence_eq]
+  simp only [Fin.sum_univ_four]
+  simp [christoffel_0_03, christoffel_1_13,
+    christoffel_th_thph, christoffel_ph_phph,
+    christoffel_3_00, christoffel_3_11,
+    christoffel_ph_thth,
+    stressEnergyUpChart, stressEnergyUp,
+    velocityUp, interiorMetricInv,
+    coordDeriv_of_forall_zero, coordDeriv_of_const_slice, Function.update]
+
+/-- The radial component of the divergence vanishes: this is hydrostatic
+equilibrium, `p' + (ρ + p) A'/A = 0`, written in the index-free form. -/
+lemma stressEnergyDivergence_zero_r (Rc Ra : ℝ) (x : Fin 4 → ℝ) (hRc : Rc ≠ 0)
+    (hr : x 1 ≠ 0) (hsin : Real.sin (x 2) ≠ 0) (h : 0 < lapseSq Rc (x 1))
+    (hA : lapseCoeff Rc Ra (x 1) ≠ 0) :
+    stressEnergyDivergence Rc Ra x 1 = 0 := by
+  have ha : Real.sqrt (lapseSq Rc (x 1))
+      * Real.sqrt (lapseSq Rc (x 1)) = lapseSq Rc (x 1) :=
+    Real.mul_self_sqrt (le_of_lt h)
+  have hslice : (fun s : ℝ =>
+        stressEnergyUpChart Rc Ra (Function.update x 1 s) 1 1)
+      = fun s : ℝ => interiorPressure Rc Ra s * (1 - s ^ 2 / Rc ^ 2) := by
+    funext s
+    simp [stressEnergyUpChart, stressEnergyUp,
+      velocityUp, interiorMetricInv, Function.update]
+  have hsq : HasDerivAt (fun s : ℝ => 1 - s ^ 2 / Rc ^ 2) (-(2 * x 1) / Rc ^ 2) (x 1) := by
+    have h1 : HasDerivAt (fun s : ℝ => s ^ 2) (2 * (x 1) ^ 1) (x 1) := hasDerivAt_pow 2 (x 1)
+    have h2 : HasDerivAt (fun s : ℝ => s ^ 2 / Rc ^ 2) (2 * (x 1) ^ 1 / Rc ^ 2) (x 1) :=
+      h1.div_const (Rc ^ 2)
+    have h3 : HasDerivAt (fun s : ℝ => 1 - s ^ 2 / Rc ^ 2)
+        (0 - 2 * (x 1) ^ 1 / Rc ^ 2) (x 1) :=
+      (hasDerivAt_const (c := (1 : ℝ)) (x := x 1)).sub h2
+    convert h3 using 1
+    ring
+  have hprod : HasDerivAt
+      (fun s : ℝ => interiorPressure Rc Ra s * (1 - s ^ 2 / Rc ^ 2))
+      (-(interiorDensity Rc + interiorPressure Rc Ra (x 1))
+          * lapseCoeffPrime Rc (x 1)
+          / lapseCoeff Rc Ra (x 1) * (1 - (x 1) ^ 2 / Rc ^ 2)
+        + interiorPressure Rc Ra (x 1) * (-(2 * x 1) / Rc ^ 2)) (x 1) :=
+    (hasDerivAt_interiorPressure Rc Ra (x 1) hRc hr h hA).mul hsq
+  have hcoord : coordDeriv 1
+      (fun y => stressEnergyUpChart Rc Ra y 1 1) x
+      = -(interiorDensity Rc + interiorPressure Rc Ra (x 1))
+          * lapseCoeffPrime Rc (x 1)
+          / lapseCoeff Rc Ra (x 1) * (1 - (x 1) ^ 2 / Rc ^ 2)
+        + interiorPressure Rc Ra (x 1) * (-(2 * x 1) / Rc ^ 2) := by
+    refine coordDeriv_of_hasDerivAt 1 ?_
+    exact hslice.symm ▸ hprod
+  have hd0 : coordDeriv 0
+      (fun y => stressEnergyUpChart Rc Ra y 0 1) x = 0 :=
+    coordDeriv_of_forall_zero fun y => by
+      simp only [stressEnergyUpChart]
+      exact stressEnergyUp_eq_zero Rc Ra (y 0) (y 1) (y 2) (y 3)
+        (by decide : (0 : Fin 4) ≠ 1)
+  have hd2 : coordDeriv 2
+      (fun y => stressEnergyUpChart Rc Ra y 2 1) x = 0 :=
+    coordDeriv_of_forall_zero fun y => by
+      simp only [stressEnergyUpChart]
+      exact stressEnergyUp_eq_zero Rc Ra (y 0) (y 1) (y 2) (y 3)
+        (by decide : (2 : Fin 4) ≠ 1)
+  have hd3 : coordDeriv 3
+      (fun y => stressEnergyUpChart Rc Ra y 3 1) x = 0 :=
+    coordDeriv_of_forall_zero fun y => by
+      simp only [stressEnergyUpChart]
+      exact stressEnergyUp_eq_zero Rc Ra (y 0) (y 1) (y 2) (y 3)
+        (by decide : (3 : Fin 4) ≠ 1)
+  rw [stressEnergyDivergence_eq, Fin.sum_univ_four, Fin.sum_univ_four, Fin.sum_univ_four]
+  rw [hcoord, hd0, hd2, hd3]
+  simp only [stressEnergyUpChart]
+  rw [stressEnergyUp_tt Rc Ra (x 0) (x 1) (x 2) (x 3) hA,
+    stressEnergyUp_rr, stressEnergyUp_thth,
+    stressEnergyUp_phph]
+  rw [christoffel_t_tr Rc Ra (x 0) (x 1) (x 2) (x 3) hRc h hA,
+    christoffel_r_rr Rc Ra (x 0) (x 1) (x 2) (x 3) hRc h,
+    christoffel_th_thr Rc Ra (x 0) (x 1) (x 2) (x 3) hr,
+    christoffel_ph_phr Rc Ra (x 0) (x 1) (x 2) (x 3) hr hsin,
+    christoffel_r_tt Rc Ra (x 0) (x 1) (x 2) (x 3) hRc h,
+    christoffel_r_thth Rc Ra (x 0) (x 1) (x 2) (x 3),
+    christoffel_r_phph Rc Ra (x 0) (x 1) (x 2) (x 3)]
+  have hpos : 0 < 1 - (x 1) ^ 2 / Rc ^ 2 := by
+    simpa [lapseSq] using h
+  have ha' : Real.sqrt (1 - (x 1) ^ 2 / Rc ^ 2)
+      * Real.sqrt (1 - (x 1) ^ 2 / Rc ^ 2) = 1 - (x 1) ^ 2 / Rc ^ 2 := by
+    simpa [lapseSq] using ha
+  simp only [interiorPressure, interiorDensity, lapseSq,
+    lapseCoeffPrime]
+  set t := Real.sqrt (1 - (x 1) ^ 2 / Rc ^ 2) with ht
+  have ht2 : t ^ 2 = 1 - (x 1) ^ 2 / Rc ^ 2 := by
+    rw [pow_two]
+    exact ha'
+  have ht0 : t ≠ 0 := by
+    have htpos : 0 < t := by
+      rw [ht]
+      exact Real.sqrt_pos.2 hpos
+    exact ne_of_gt htpos
+  have hRc2 : 0 < Rc ^ 2 := by simpa [pow_two] using mul_self_pos.mpr hRc
+  have hx2 : (x 1) ^ 2 < Rc ^ 2 := by
+    have hlt : (x 1) ^ 2 / Rc ^ 2 < 1 := by linarith [hpos]
+    exact (div_lt_one hRc2).1 hlt
+  have hR2 : Rc ^ 2 - (x 1) ^ 2 ≠ 0 := by nlinarith [hx2]
+  have hR2' : -(x 1) ^ 2 + Rc ^ 2 ≠ 0 := by
+    simpa [sub_eq_add_neg, add_comm] using hR2
+  field_simp [Real.pi_ne_zero, hRc, hr, hA, hsin, hpos, ht0, hR2, hR2']
+  ring_nf
+
+/-- The divergence of the interior stress-energy tensor vanishes at every
+component: `∇_μ T^{μν} = 0`. Only the radial component carries content, and
+there it is hydrostatic equilibrium. -/
+lemma stressEnergyDivergence_eq_zero (Rc Ra : ℝ) (x : Fin 4 → ℝ) (ν : Fin 4)
+    (hRc : Rc ≠ 0) (hr : x 1 ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
+    (h : 0 < lapseSq Rc (x 1))
+    (hA : lapseCoeff Rc Ra (x 1) ≠ 0) :
+    stressEnergyDivergence Rc Ra x ν = 0 := by
+  fin_cases ν
+  · exact stressEnergyDivergence_zero_t Rc Ra x
+  · exact stressEnergyDivergence_zero_r Rc Ra x hRc hr hsin h hA
+  · exact stressEnergyDivergence_zero_th Rc Ra x hr hsin
+  · exact stressEnergyDivergence_zero_ph Rc Ra x
+
+/-! ## F. The metric entries and the mixed components of the Einstein tensor
+
+The entries of `interiorMetric`, entry by entry, and the off-diagonal ones
+vanish. These are what the Einstein tensor and its raised form need. -/
+
+/-- `g_tt = -A²`. -/
+lemma interiorMetric_tt (Rc Ra t r θ φ : ℝ) :
+    interiorMetric Rc Ra t r θ φ 0 0
+      = -((lapseCoeff Rc Ra r) ^ 2) := by
+  simp [interiorMetric]
+
+/-- `g_rr = (1 - r²/Rc²)⁻¹`. -/
+lemma interiorMetric_rr (Rc Ra t r θ φ : ℝ) :
+    interiorMetric Rc Ra t r θ φ 1 1 = (1 - r ^ 2 / Rc ^ 2)⁻¹ := by
+  simp [interiorMetric]
+
+/-- `g_θθ = r²`. -/
+lemma interiorMetric_thth (Rc Ra t r θ φ : ℝ) :
+    interiorMetric Rc Ra t r θ φ 2 2 = r ^ 2 := by
+  simp [interiorMetric]
+
+/-- `g_φφ = r² sin²θ`. -/
+lemma interiorMetric_phph (Rc Ra t r θ φ : ℝ) :
+    interiorMetric Rc Ra t r θ φ 3 3 = r ^ 2 * Real.sin θ ^ 2 := by
+  simp [interiorMetric]
+
+/-- The metric is diagonal. -/
+lemma interiorMetric_eq_zero (Rc Ra t r θ φ : ℝ) {i j : Fin 4} (h : i ≠ j) :
+    interiorMetric Rc Ra t r θ φ i j = 0 := by
+  fin_cases i <;> fin_cases j <;> simp_all [interiorMetric]
+
+/-- The Einstein tensor is diagonal: off the diagonal both the Ricci tensor and
+the metric vanish, so the field equations have no mixed component. -/
+lemma einstein_eq_zero (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) {i j : Fin 4} (hij : i ≠ j) :
+    einstein Rc Ra t r θ φ i j = 0 := by
+  simp only [einstein,
+    ricci_eq_zero Rc Ra t r θ φ hRc hr h hA hsin hij,
+    interiorMetric_eq_zero Rc Ra t r θ φ hij, mul_zero, zero_mul, sub_zero]
+
+/-! ## G. The Einstein tensor with upper indices -/
+
+/-- The Einstein tensor with both indices raised,
+`G^{ij} = g^{iα} g^{jβ} G_{αβ}`. -/
+noncomputable def einsteinUp (Rc Ra t r θ φ : ℝ) (i j : Fin 4) : ℝ :=
+  ∑ α : Fin 4, ∑ β : Fin 4,
+    interiorMetricInv Rc Ra t r θ φ i α * interiorMetricInv Rc Ra t r θ φ j β
+      * einstein Rc Ra t r θ φ α β
+
+/-- With the inverse metric diagonal, the raised tensor on the diagonal is the
+square of the inverse entry times the lower component. -/
+lemma einsteinUp_diag (Rc Ra t r θ φ : ℝ) (i : Fin 4) :
+    einsteinUp Rc Ra t r θ φ i i
+      = interiorMetricInv Rc Ra t r θ φ i i * interiorMetricInv Rc Ra t r θ φ i i
+          * einstein Rc Ra t r θ φ i i := by
+  rw [einsteinUp]
+  rw [show (∑ α : Fin 4, ∑ β : Fin 4,
+        interiorMetricInv Rc Ra t r θ φ i α * interiorMetricInv Rc Ra t r θ φ i β
+          * einstein Rc Ra t r θ φ α β)
+      = ∑ β : Fin 4, interiorMetricInv Rc Ra t r θ φ i i
+          * interiorMetricInv Rc Ra t r θ φ i β
+          * einstein Rc Ra t r θ φ i β from by
+    refine Finset.sum_eq_single i ?_ ?_
+    · intro α _ hα
+      refine Finset.sum_eq_zero fun β _ => ?_
+      rw [interiorMetricInv_eq_zero Rc Ra t r θ φ (Ne.symm hα)]
+      ring
+    · intro hmem
+      exact absurd (Finset.mem_univ i) hmem]
+  rw [show (∑ β : Fin 4, interiorMetricInv Rc Ra t r θ φ i i
+        * interiorMetricInv Rc Ra t r θ φ i β * einstein Rc Ra t r θ φ i β)
+      = interiorMetricInv Rc Ra t r θ φ i i * interiorMetricInv Rc Ra t r θ φ i i
+          * einstein Rc Ra t r θ φ i i from by
+    refine Finset.sum_eq_single i ?_ ?_
+    · intro β _ hβ
+      rw [interiorMetricInv_eq_zero Rc Ra t r θ φ (Ne.symm hβ), mul_zero, zero_mul]
+    · intro hmem
+      exact absurd (Finset.mem_univ i) hmem]
+
+/-- Off the diagonal the raised Einstein tensor vanishes, as it must: the metric
+and the Einstein tensor are both diagonal. -/
+lemma einsteinUp_eq_zero (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) {i j : Fin 4} (hij : i ≠ j) :
+    einsteinUp Rc Ra t r θ φ i j = 0 := by
+  rw [einsteinUp]
+  refine Finset.sum_eq_zero fun α _ => Finset.sum_eq_zero fun β _ => ?_
+  by_cases hα : α = i
+  · by_cases hβ : β = j
+    · subst hα
+      subst hβ
+      rw [einstein_eq_zero Rc Ra t r θ φ hRc hr h hA hsin hij, mul_zero]
+    · rw [interiorMetricInv_eq_zero Rc Ra t r θ φ (Ne.symm hβ), mul_zero, zero_mul]
+  · rw [interiorMetricInv_eq_zero Rc Ra t r θ φ (Ne.symm hα)]
+    ring
+
+/-- `G^{tt} = 3/(A² R_c²)`: the raised time-time component of the field
+equations. -/
+lemma einsteinUp_tt (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) :
+    einsteinUp Rc Ra t r θ φ 0 0
+      = 8 * Real.pi * stressEnergyUp Rc Ra t r θ φ 0 0 := by
+  rw [einsteinUp_diag, interiorMetricInv_tt,
+    einstein_tt Rc Ra t r θ φ hRc hr h hA hsin,
+    stressEnergyUp_tt Rc Ra t r θ φ hA, interiorDensity]
+  field_simp [Real.pi_ne_zero, hRc, hr, hA, hsin]
+
+/-- `G^{rr} = 8πp a`: the raised radial component of the field equations. -/
+lemma einsteinUp_rr (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) :
+    einsteinUp Rc Ra t r θ φ 1 1
+      = 8 * Real.pi * stressEnergyUp Rc Ra t r θ φ 1 1 := by
+  rw [einsteinUp_diag, interiorMetricInv_rr,
+    einstein_rr Rc Ra t r θ φ hRc hr h hA hsin,
+    stressEnergyUp_rr, interiorPressure]
+  simp only [lapseSq]
+  field_simp [Real.pi_ne_zero, hRc, hr, hA, hsin]
+
+/-- `G^{θθ} = 8πp/r²`: the raised angular component of the field equations. -/
+lemma einsteinUp_thth (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) :
+    einsteinUp Rc Ra t r θ φ 2 2
+      = 8 * Real.pi * stressEnergyUp Rc Ra t r θ φ 2 2 := by
+  rw [einsteinUp_diag, interiorMetricInv_thth,
+    einstein_thth Rc Ra t r θ φ hRc hr h hA hsin,
+    stressEnergyUp_thth, interiorPressure]
+  field_simp [Real.pi_ne_zero, hRc, hr, hA, hsin]
+
+/-- `G^{φφ} = 8πp/(r² sin²θ)`: the second raised angular component. -/
+lemma einsteinUp_phph (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) :
+    einsteinUp Rc Ra t r θ φ 3 3
+      = 8 * Real.pi * stressEnergyUp Rc Ra t r θ φ 3 3 := by
+  rw [einsteinUp_diag, interiorMetricInv_phph,
+    einstein_phph Rc Ra t r θ φ hRc hr h hA hsin,
+    stressEnergyUp_phph, interiorPressure]
+  field_simp [Real.pi_ne_zero, hRc, hr, hA, hsin]
+
+/-- The field equations with both indices raised: `G^{ij} = 8π T^{ij}`, at all
+sixteen index pairs. -/
+lemma einsteinUp_eq (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < lapseSq Rc r) (hA : lapseCoeff Rc Ra r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) (i j : Fin 4) :
+    einsteinUp Rc Ra t r θ φ i j
+      = 8 * Real.pi * stressEnergyUp Rc Ra t r θ φ i j := by
+  fin_cases i <;> fin_cases j
+  · exact einsteinUp_tt Rc Ra t r θ φ hRc hr h hA hsin
+  · rw [einsteinUp_eq_zero Rc Ra t r θ φ hRc hr h hA hsin (by decide),
+      stressEnergyUp_eq_zero Rc Ra t r θ φ (by decide), mul_zero]
+  · rw [einsteinUp_eq_zero Rc Ra t r θ φ hRc hr h hA hsin (by decide),
+      stressEnergyUp_eq_zero Rc Ra t r θ φ (by decide), mul_zero]
+  · rw [einsteinUp_eq_zero Rc Ra t r θ φ hRc hr h hA hsin (by decide),
+      stressEnergyUp_eq_zero Rc Ra t r θ φ (by decide), mul_zero]
+  · rw [einsteinUp_eq_zero Rc Ra t r θ φ hRc hr h hA hsin (by decide),
+      stressEnergyUp_eq_zero Rc Ra t r θ φ (by decide), mul_zero]
+  · exact einsteinUp_rr Rc Ra t r θ φ hRc hr h hA hsin
+  · rw [einsteinUp_eq_zero Rc Ra t r θ φ hRc hr h hA hsin (by decide),
+      stressEnergyUp_eq_zero Rc Ra t r θ φ (by decide), mul_zero]
+  · rw [einsteinUp_eq_zero Rc Ra t r θ φ hRc hr h hA hsin (by decide),
+      stressEnergyUp_eq_zero Rc Ra t r θ φ (by decide), mul_zero]
+  · rw [einsteinUp_eq_zero Rc Ra t r θ φ hRc hr h hA hsin (by decide),
+      stressEnergyUp_eq_zero Rc Ra t r θ φ (by decide), mul_zero]
+  · rw [einsteinUp_eq_zero Rc Ra t r θ φ hRc hr h hA hsin (by decide),
+      stressEnergyUp_eq_zero Rc Ra t r θ φ (by decide), mul_zero]
+  · exact einsteinUp_thth Rc Ra t r θ φ hRc hr h hA hsin
+  · rw [einsteinUp_eq_zero Rc Ra t r θ φ hRc hr h hA hsin (by decide),
+      stressEnergyUp_eq_zero Rc Ra t r θ φ (by decide), mul_zero]
+  · rw [einsteinUp_eq_zero Rc Ra t r θ φ hRc hr h hA hsin (by decide),
+      stressEnergyUp_eq_zero Rc Ra t r θ φ (by decide), mul_zero]
+  · rw [einsteinUp_eq_zero Rc Ra t r θ φ hRc hr h hA hsin (by decide),
+      stressEnergyUp_eq_zero Rc Ra t r θ φ (by decide), mul_zero]
+  · rw [einsteinUp_eq_zero Rc Ra t r θ φ hRc hr h hA hsin (by decide),
+      stressEnergyUp_eq_zero Rc Ra t r θ φ (by decide), mul_zero]
+  · exact einsteinUp_phph Rc Ra t r θ φ hRc hr h hA hsin
+
+/-! ## H. The contracted Bianchi identity -/
+
+/-- The raised Einstein tensor as a field on the coordinate chart. -/
+noncomputable def einsteinUpChart (Rc Ra : ℝ) (x : Fin 4 → ℝ) (i j : Fin 4) : ℝ :=
+  einsteinUp Rc Ra (x 0) (x 1) (x 2) (x 3) i j
+
+/-- Near a regular point the raised Einstein tensor is `8π` times the raised
+stress-energy tensor. This is the pointwise field equation read as an identity of
+fields, which is what the divergence needs. -/
+lemma einsteinUpChart_eventuallyEq (Rc Ra : ℝ) (x : Fin 4 → ℝ)
+    (hRc : Rc ≠ 0) (hr : x 1 ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
+    (h : 0 < lapseSq Rc (x 1))
+    (hA : lapseCoeff Rc Ra (x 1) ≠ 0) (i j : Fin 4) :
+    (fun y : Fin 4 → ℝ => einsteinUpChart Rc Ra y i j)
+      =ᶠ[nhds x] fun y => 8 * Real.pi * stressEnergyUpChart Rc Ra y i j := by
+  have hy1 : ∀ᶠ y : Fin 4 → ℝ in nhds x, y 1 ≠ 0 :=
+    (isOpen_ne.preimage (continuous_apply 1)).mem_nhds hr
+  have hysin : ∀ᶠ y : Fin 4 → ℝ in nhds x, Real.sin (y 2) ≠ 0 :=
+    (isOpen_ne.preimage (Real.continuous_sin.comp (continuous_apply 2))).mem_nhds hsin
+  have hAcont : Continuous fun s : ℝ => lapseCoeff Rc Ra s := by
+    unfold lapseCoeff
+    fun_prop
+  have hyA : ∀ᶠ y : Fin 4 → ℝ in nhds x,
+      lapseCoeff Rc Ra (y 1) ≠ 0 :=
+    (isOpen_ne.preimage (hAcont.comp (continuous_apply 1))).mem_nhds hA
+  have hlapseCont : Continuous fun s : ℝ => lapseSq Rc s := by
+    unfold lapseSq
+    fun_prop
+  have hypos : ∀ᶠ y : Fin 4 → ℝ in nhds x, 0 < lapseSq Rc (y 1) :=
+    (isOpen_lt continuous_const (hlapseCont.comp (continuous_apply 1))).mem_nhds h
+  filter_upwards [hy1, hysin, hyA, hypos] with y h1 h2 h3 h4
+  simp only [einsteinUpChart]
+  exact einsteinUp_eq Rc Ra (y 0) (y 1) (y 2) (y 3) hRc h1 h4 h3 h2 i j
+
+/-- The contracted Bianchi identity for the interior, `∇_μ G^{μν} = 0`. The
+Einstein tensor equals `8π` times the stress-energy tensor near the point, and
+that divergence vanishes, so this one does too. -/
+lemma bianchi (Rc Ra : ℝ) (x : Fin 4 → ℝ) (ν : Fin 4)
+    (hRc : Rc ≠ 0) (hr : x 1 ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
+    (h : 0 < lapseSq Rc (x 1))
+    (hA : lapseCoeff Rc Ra (x 1) ≠ 0) :
+    chartDivergence (fun i j k => christoffel Rc Ra (x 0) (x 1) (x 2) (x 3) i j k)
+      (fun y i j => einsteinUpChart Rc Ra y i j) x ν = 0 := by
+  have hx : ∀ i j, einsteinUpChart Rc Ra x i j
+      = 8 * Real.pi * stressEnergyUpChart Rc Ra x i j := fun i j =>
+    einsteinUp_eq Rc Ra (x 0) (x 1) (x 2) (x 3) hRc hr h hA hsin i j
+  have hd : ∀ μ : Fin 4, coordDeriv μ
+      (fun y => einsteinUpChart Rc Ra y μ ν) x
+      = 8 * Real.pi * coordDeriv μ
+        (fun y => stressEnergyUpChart Rc Ra y μ ν) x := by
+    intro μ
+    rw [coordDeriv_congr_nhds μ x
+      (einsteinUpChart_eventuallyEq Rc Ra x hRc hr hsin h hA μ ν),
+      coordDeriv_const_mul]
+  have h1 : (∑ μ : Fin 4, coordDeriv μ
+        (fun y => einsteinUpChart Rc Ra y μ ν) x)
+      = 8 * Real.pi * ∑ μ : Fin 4, coordDeriv μ
+        (fun y => stressEnergyUpChart Rc Ra y μ ν) x := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun μ _ => hd μ
+  have h2 : (∑ μ : Fin 4, ∑ k : Fin 4,
+        christoffel Rc Ra (x 0) (x 1) (x 2) (x 3) μ μ k
+          * einsteinUpChart Rc Ra x k ν)
+      = 8 * Real.pi * ∑ μ : Fin 4, ∑ k : Fin 4,
+        christoffel Rc Ra (x 0) (x 1) (x 2) (x 3) μ μ k
+          * stressEnergyUpChart Rc Ra x k ν := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun μ _ => ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [hx k ν]
+    ring
+  have h3 : (∑ μ : Fin 4, ∑ k : Fin 4,
+        christoffel Rc Ra (x 0) (x 1) (x 2) (x 3) ν μ k
+          * einsteinUpChart Rc Ra x μ k)
+      = 8 * Real.pi * ∑ μ : Fin 4, ∑ k : Fin 4,
+        christoffel Rc Ra (x 0) (x 1) (x 2) (x 3) ν μ k
+          * stressEnergyUpChart Rc Ra x μ k := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun μ _ => ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [hx μ k]
+    ring
+  have hgoal : chartDivergence
+      (fun i j k => christoffel Rc Ra (x 0) (x 1) (x 2) (x 3) i j k)
+      (fun y i j => einsteinUpChart Rc Ra y i j) x ν
+      = 8 * Real.pi * stressEnergyDivergence Rc Ra x ν := by
+    rw [chartDivergence, h1, h2, h3, stressEnergyDivergence, chartDivergence]
+    ring
+  rw [hgoal, stressEnergyDivergence_eq_zero Rc Ra x ν hRc hr hsin h hA, mul_zero]
 
 end
