@@ -8,6 +8,7 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.Ring
 
@@ -85,6 +86,12 @@ the slicing, `∂_t h_{ij} = -2K_{ij}` and
   `adaptedScalar_eq` : the scalar curvature of the slicing,
   `⁴R = ³R + (tr K)² - K_{ij}K^{ij} - ∂_t K - h^{ij}∂_t K_{ij}`, both derivatives
   of the trace being taken termwise.
+* `adaptedScalar_eq_deriv` : the same identity with a single derivative of the
+  trace, `⁴R = ³R + (tr K)² + K_{ij}K^{ij} - 2∂_t K`, once `h` and its inverse
+  are differentiable along the time direction.
+* `flatFLRWSpatial`, `flatFLRWMetricInv`, `flatFLRW_adaptedMetric_inverse`,
+  `flatFLRW_adaptedScalar_eq` : the flat FLRW slicing `h = a(t)² δ` as a
+  non-vacuous instance of the block form and of the scalar identity.
 
 ## iii. Table of contents
 
@@ -97,6 +104,7 @@ the slicing, `∂_t h_{ij} = -2K_{ij}` and
 * G. The Ricci tensor of the slicing and the evolution equations
 * H. The mixed and time-time components of the Ricci tensor
 * I. The scalar curvature of the slicing
+* J. Example: a flat FLRW slicing
 
 ## iv. References
 
@@ -165,6 +173,11 @@ noncomputable def withCoord (x : Fin 4 → ℝ) (i : Fin 4) (s : ℝ) : Fin 4 �
 /-- The coordinate derivative in the direction `i`, at the chart point `x`. -/
 noncomputable def chartDeriv (i : Fin 4) (f : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ) : ℝ :=
   deriv (fun s => f (withCoord x i s)) (x i)
+
+/-- Setting the coordinate `i` of `x` to its own value returns `x`. -/
+lemma withCoord_self (x : Fin 4 → ℝ) (i : Fin 4) : withCoord x i (x i) = x := by
+  funext k
+  by_cases hk : k = i <;> simp [withCoord, hk]
 
 /-- The chart derivative of a constant vanishes. -/
 lemma chartDeriv_const (i : Fin 4) (c : ℝ) (x : Fin 4 → ℝ) :
@@ -1124,5 +1137,349 @@ lemma adaptedScalar_eq (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
     sum_hinv_adaptedRicci_spatial h ginv hinv hcol hblk h00 h0 hsymm hinvsymm x,
     adaptedRicci_0_0 h ginv hinv hcol hblk h00 h0 hsymm x]
   ring
+
+/-- The derivative of the inverse spatial metric along the time direction:
+`∑_m ∂_t h^{im} h_{mj} = 2K^i{}_j`, obtained by differentiating
+`∑_m h^{im}h_{mj} = δ^i_j`. -/
+lemma chartDeriv_hinv_mul (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (h00 : ∀ y : Fin 4 → ℝ, ginv y 0 0 = -1)
+    (h0 : ∀ (y : Fin 4 → ℝ) (l : Fin 4), l ≠ 0 → ginv y 0 l = 0)
+    (hinv_inv : IsSpatialInverse h hinv) (x : Fin 4 → ℝ)
+    (hdiff : ∀ i j : Fin 3,
+      DifferentiableAt ℝ (fun s => h (withCoord x 0 s) i j) (x 0))
+    (hinvdiff : ∀ i j : Fin 3,
+      DifferentiableAt ℝ (fun s => hinv (withCoord x 0 s) i j) (x 0))
+    (i j : Fin 3) :
+    ∑ m, chartDeriv 0 (fun y => hinv y i m) x * h x m j
+      = 2 * extrinsicCurvatureMixed h ginv hinv x i j := by
+  have hconst : (fun s : ℝ => ∑ m, hinv (withCoord x 0 s) i m
+        * h (withCoord x 0 s) m j) = fun _ => if i = j then 1 else 0 := by
+    funext s
+    exact hinv_inv (withCoord x 0 s) i j
+  have hsum : deriv (fun s => ∑ m, hinv (withCoord x 0 s) i m
+        * h (withCoord x 0 s) m j) (x 0)
+      = ∑ m, (chartDeriv 0 (fun y => hinv y i m) x * h x m j
+          + hinv x i m * chartDeriv 0 (fun y => h y m j) x) := by
+    rw [deriv_fun_sum]
+    · apply Finset.sum_congr rfl
+      intro m _
+      change deriv ((fun s => hinv (withCoord x 0 s) i m)
+        * (fun s => h (withCoord x 0 s) m j)) (x 0) = _
+      rw [deriv_mul (hinvdiff i m) (hdiff m j)]
+      simp only [withCoord_self]
+      rfl
+    · intro m _
+      change DifferentiableAt ℝ ((fun s => hinv (withCoord x 0 s) i m)
+        * (fun s => h (withCoord x 0 s) m j)) (x 0)
+      exact DifferentiableAt.mul (hinvdiff i m) (hdiff m j)
+  have hzero : (∑ m, (chartDeriv 0 (fun y => hinv y i m) x * h x m j
+        + hinv x i m * chartDeriv 0 (fun y => h y m j) x)) = 0 := by
+    rw [← hsum, hconst]
+    simp
+  have hd : ∀ m : Fin 3,
+      chartDeriv 0 (fun y => h y m j) x = -2 * extrinsicCurvature h ginv x m j := by
+    intro m
+    have heq := extrinsicCurvature_eq h ginv h00 h0 x m j
+    linarith
+  have hneg : (∑ m, hinv x i m * (-2 * extrinsicCurvature h ginv x m j))
+      = -2 * extrinsicCurvatureMixed h ginv hinv x i j := by
+    rw [extrinsicCurvatureMixed]
+    rw [show (∑ m, hinv x i m * (-2 * extrinsicCurvature h ginv x m j))
+        = ∑ m, -2 * (hinv x i m * extrinsicCurvature h ginv x m j) by
+      apply Finset.sum_congr rfl
+      intro m _
+      ring]
+    rw [← Finset.mul_sum]
+  simp only [hd] at hzero
+  rw [Finset.sum_add_distrib, hneg] at hzero
+  linarith
+
+/-- The lower extrinsic curvature as the spatial metric contracted with the mixed
+form: `K_{aj} = h_{ab}K^b{}_j`. -/
+lemma extrinsicCurvature_eq_sum_hinv (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (hinvsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), hinv y i j = hinv y j i)
+    (hinv_inv : IsSpatialInverse h hinv)
+    (x : Fin 4 → ℝ) (a j : Fin 3) :
+    extrinsicCurvature h ginv x a j
+      = ∑ b, h x a b * extrinsicCurvatureMixed h ginv hinv x b j := by
+  simp only [extrinsicCurvatureMixed]
+  simp only [Finset.mul_sum]
+  rw [Finset.sum_comm]
+  have hinner : ∀ c : Fin 3, ∑ b, h x a b * hinv x b c = if a = c then 1 else 0 := by
+    intro c
+    calc ∑ b, h x a b * hinv x b c
+        = ∑ b, hinv x c b * h x b a := by
+          apply Finset.sum_congr rfl
+          intro b _
+          rw [hsymm x a b, hinvsymm x b c]
+          ring
+      _ = if c = a then 1 else 0 := hinv_inv x c a
+      _ = if a = c then 1 else 0 := by
+          by_cases hac : a = c <;> simp [hac, eq_comm]
+  have hfac : ∀ c : Fin 3,
+      ∑ b, h x a b * (hinv x b c * extrinsicCurvature h ginv x c j)
+        = (if a = c then 1 else 0) * extrinsicCurvature h ginv x c j := by
+    intro c
+    rw [← hinner c, Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro b _
+    ring
+  simp only [hfac]
+  rw [Finset.sum_eq_single a]
+  · simp
+  · intro c _ hc
+    simp [show a ≠ c from fun h => hc h.symm]
+  · intro hmem
+    exact absurd (Finset.mem_univ a) hmem
+
+/-- The termwise derivative of the mixed trace, decomposed into the derivative of
+the inverse metric and the derivative of the lower extrinsic curvature. -/
+lemma traceDeriv_eq_sums (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (x : Fin 4 → ℝ)
+    (hinvdiff : ∀ i j : Fin 3,
+      DifferentiableAt ℝ (fun s => hinv (withCoord x 0 s) i j) (x 0))
+    (hKdiff : ∀ a j : Fin 3,
+      DifferentiableAt ℝ (fun s => extrinsicCurvature h ginv (withCoord x 0 s) a j) (x 0)) :
+    extrinsicCurvatureTraceDeriv h ginv hinv 0 x
+      = ∑ j, ∑ a, (chartDeriv 0 (fun y => hinv y j a) x
+            * extrinsicCurvature h ginv x a j
+          + hinv x j a * chartDeriv 0 (fun y => extrinsicCurvature h ginv y a j) x) := by
+  simp only [extrinsicCurvatureTraceDeriv, chartDeriv]
+  apply Finset.sum_congr rfl
+  intro j _
+  have hunfold : (fun s => extrinsicCurvatureMixed h ginv hinv (withCoord x 0 s) j j)
+      = fun s => ∑ a, hinv (withCoord x 0 s) j a
+          * extrinsicCurvature h ginv (withCoord x 0 s) a j := rfl
+  rw [hunfold, deriv_fun_sum]
+  · apply Finset.sum_congr rfl
+    intro a _
+    change deriv ((fun s => hinv (withCoord x 0 s) j a)
+      * (fun s => extrinsicCurvature h ginv (withCoord x 0 s) a j)) (x 0) = _
+    rw [deriv_mul (hinvdiff j a) (hKdiff a j)]
+    simp only [withCoord_self]
+  · intro a _
+    change DifferentiableAt ℝ ((fun s => hinv (withCoord x 0 s) j a)
+      * (fun s => extrinsicCurvature h ginv (withCoord x 0 s) a j)) (x 0)
+    exact DifferentiableAt.mul (hinvdiff j a) (hKdiff a j)
+
+/-- The derivative of the inverse metric contracted with the extrinsic curvature
+is twice the square of its mixed form: `h^{ja}∂_t K_{aj}` summed is `2K^a{}_bK^b{}_a`. -/
+lemma sum_chartDeriv_hinv_contract (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (h00 : ∀ y : Fin 4 → ℝ, ginv y 0 0 = -1)
+    (h0 : ∀ (y : Fin 4 → ℝ) (l : Fin 4), l ≠ 0 → ginv y 0 l = 0)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (hinvsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), hinv y i j = hinv y j i)
+    (hinv_inv : IsSpatialInverse h hinv) (x : Fin 4 → ℝ)
+    (hdiff : ∀ i j : Fin 3,
+      DifferentiableAt ℝ (fun s => h (withCoord x 0 s) i j) (x 0))
+    (hinvdiff : ∀ i j : Fin 3,
+      DifferentiableAt ℝ (fun s => hinv (withCoord x 0 s) i j) (x 0)) :
+    ∑ j, ∑ a, chartDeriv 0 (fun y => hinv y j a) x
+        * extrinsicCurvature h ginv x a j
+      = 2 * ∑ k, ∑ m, extrinsicCurvatureMixed h ginv hinv x k m
+          * extrinsicCurvatureMixed h ginv hinv x m k := by
+  calc ∑ j, ∑ a, chartDeriv 0 (fun y => hinv y j a) x
+          * extrinsicCurvature h ginv x a j
+      = ∑ j, ∑ a, chartDeriv 0 (fun y => hinv y j a) x
+          * (∑ b, h x a b * extrinsicCurvatureMixed h ginv hinv x b j) := by
+        simp only [extrinsicCurvature_eq_sum_hinv h ginv hinv hsymm hinvsymm hinv_inv x]
+    _ = ∑ j, ∑ b, (∑ a, chartDeriv 0 (fun y => hinv y j a) x * h x a b)
+          * extrinsicCurvatureMixed h ginv hinv x b j := by
+        simp only [Finset.mul_sum]
+        conv_lhs => enter [2, j]; rw [Finset.sum_comm]
+        simp only [← mul_assoc, ← Finset.sum_mul]
+    _ = ∑ j, ∑ b, (2 * extrinsicCurvatureMixed h ginv hinv x j b)
+          * extrinsicCurvatureMixed h ginv hinv x b j := by
+        simp only [chartDeriv_hinv_mul h ginv hinv h00 h0 hinv_inv x hdiff hinvdiff]
+    _ = 2 * ∑ k, ∑ m, extrinsicCurvatureMixed h ginv hinv x k m
+          * extrinsicCurvatureMixed h ginv hinv x m k := by
+        rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro j _
+        rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro b _
+        ring
+
+/-- The difference of the two termwise trace derivatives is twice the square of
+the extrinsic curvature. -/
+lemma traceDeriv_sub_spatial (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (h00 : ∀ y : Fin 4 → ℝ, ginv y 0 0 = -1)
+    (h0 : ∀ (y : Fin 4 → ℝ) (l : Fin 4), l ≠ 0 → ginv y 0 l = 0)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (hinvsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), hinv y i j = hinv y j i)
+    (hinv_inv : IsSpatialInverse h hinv) (x : Fin 4 → ℝ)
+    (hdiff : ∀ i j : Fin 3,
+      DifferentiableAt ℝ (fun s => h (withCoord x 0 s) i j) (x 0))
+    (hinvdiff : ∀ i j : Fin 3,
+      DifferentiableAt ℝ (fun s => hinv (withCoord x 0 s) i j) (x 0))
+    (hKdiff : ∀ a j : Fin 3,
+      DifferentiableAt ℝ (fun s => extrinsicCurvature h ginv (withCoord x 0 s) a j) (x 0)) :
+    extrinsicCurvatureTraceDeriv h ginv hinv 0 x
+        - extrinsicCurvatureTraceDerivSpatial h ginv hinv x
+      = 2 * ∑ k, ∑ m, extrinsicCurvatureMixed h ginv hinv x k m
+          * extrinsicCurvatureMixed h ginv hinv x m k := by
+  rw [traceDeriv_eq_sums h ginv hinv x hinvdiff hKdiff]
+  have hDD : extrinsicCurvatureTraceDerivSpatial h ginv hinv x
+      = ∑ j, ∑ a, hinv x j a
+          * chartDeriv 0 (fun y => extrinsicCurvature h ginv y a j) x := by
+    rw [extrinsicCurvatureTraceDerivSpatial]
+    apply Finset.sum_congr rfl
+    intro j _
+    apply Finset.sum_congr rfl
+    intro a _
+    rw [chartDeriv_extrinsicCurvature_comm h ginv h00 h0 hsymm 0 x a j]
+  rw [hDD]
+  simp only [Finset.sum_add_distrib]
+  rw [sum_chartDeriv_hinv_contract h ginv hinv h00 h0 hsymm hinvsymm hinv_inv
+    x hdiff hinvdiff]
+  ring
+
+/-- The scalar curvature of the slicing with a single derivative of the trace:
+`⁴R = ³R + (tr K)² + K_{ij}K^{ij} - 2∂_t K`, once `h` and its inverse are
+differentiable along the time direction. -/
+lemma adaptedScalar_eq_deriv (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hcol : ∀ (y : Fin 4 → ℝ) (i : Fin 3), ginv y (Fin.succ i) 0 = 0)
+    (hblk : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), ginv y (Fin.succ i) (Fin.succ j) = hinv y i j)
+    (h00 : ∀ y : Fin 4 → ℝ, ginv y 0 0 = -1)
+    (h0 : ∀ (y : Fin 4 → ℝ) (l : Fin 4), l ≠ 0 → ginv y 0 l = 0)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (hinvsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), hinv y i j = hinv y j i)
+    (hinv_inv : IsSpatialInverse h hinv) (x : Fin 4 → ℝ)
+    (hdiff : ∀ i j : Fin 3,
+      DifferentiableAt ℝ (fun s => h (withCoord x 0 s) i j) (x 0))
+    (hinvdiff : ∀ i j : Fin 3,
+      DifferentiableAt ℝ (fun s => hinv (withCoord x 0 s) i j) (x 0))
+    (hKdiff : ∀ a j : Fin 3,
+      DifferentiableAt ℝ (fun s => extrinsicCurvature h ginv (withCoord x 0 s) a j) (x 0)) :
+    adaptedScalar h ginv x
+      = spatialScalar h hinv x
+        + (∑ m, extrinsicCurvatureMixed h ginv hinv x m m) ^ 2
+        + ∑ k, ∑ m, extrinsicCurvatureMixed h ginv hinv x k m
+            * extrinsicCurvatureMixed h ginv hinv x m k
+        - 2 * extrinsicCurvatureTraceDeriv h ginv hinv 0 x := by
+  have hcomp := adaptedScalar_eq h ginv hinv hcol hblk h00 h0 hsymm hinvsymm x
+  have htr := traceDeriv_sub_spatial h ginv hinv h00 h0 hsymm hinvsymm hinv_inv
+    x hdiff hinvdiff hKdiff
+  linarith
+
+/-!
+
+## J. Example: a flat FLRW slicing
+
+The flat Friedmann–Lemaître–Robertson–Walker metric in comoving Cartesian
+coordinates, `ds² = -dt² + a(t)²(dx² + dy² + dz²)`, is an adapted slicing with
+`h_{ij} = a(t)² δ_{ij}`.  Its inverse block and the scalar identity hold whenever
+the scale factor does not vanish, so the hypotheses of the decomposition are
+together satisfiable and the block form is not vacuous.
+
+-/
+
+/-- The spatial metric of a flat FLRW slicing: `h_{ij} = a(t)² δ_{ij}`. -/
+noncomputable def flatFLRWSpatial (a : ℝ → ℝ) (x : Fin 4 → ℝ) (i j : Fin 3) : ℝ :=
+  if i = j then (a (x 0)) ^ 2 else 0
+
+/-- The inverse spatial metric of a flat FLRW slicing: `h^{ij} = a(t)⁻² δ^{ij}`. -/
+noncomputable def flatFLRWInv (a : ℝ → ℝ) (x : Fin 4 → ℝ) (i j : Fin 3) : ℝ :=
+  if i = j then ((a (x 0)) ^ 2)⁻¹ else 0
+
+/-- The inverse of the adapted metric of a flat FLRW slicing:
+`diag(-1, a(t)⁻², a(t)⁻², a(t)⁻²)`. -/
+noncomputable def flatFLRWMetricInv (a : ℝ → ℝ) (x : Fin 4 → ℝ) (μ ν : Fin 4) : ℝ :=
+  if μ = ν then (if μ = 0 then -1 else ((a (x 0)) ^ 2)⁻¹) else 0
+
+/-- The flat FLRW spatial metric is symmetric. -/
+lemma flatFLRWSpatial_symm (a : ℝ → ℝ) (x : Fin 4 → ℝ) (i j : Fin 3) :
+    flatFLRWSpatial a x i j = flatFLRWSpatial a x j i := by
+  by_cases h : i = j
+  · simp [flatFLRWSpatial, h]
+  · have h' : ¬ j = i := fun hh => h hh.symm
+    simp [flatFLRWSpatial, h, h']
+
+/-- The inverse flat FLRW spatial metric is symmetric. -/
+lemma flatFLRWInv_symm (a : ℝ → ℝ) (x : Fin 4 → ℝ) (i j : Fin 3) :
+    flatFLRWInv a x i j = flatFLRWInv a x j i := by
+  by_cases h : i = j
+  · simp [flatFLRWInv, h]
+  · have h' : ¬ j = i := fun hh => h hh.symm
+    simp [flatFLRWInv, h, h']
+
+/-- The flat FLRW spatial metric and its inverse are pointwise inverse, as soon
+as the scale factor never vanishes. -/
+lemma flatFLRW_isSpatialInverse (a : ℝ → ℝ) (ha : ∀ t : ℝ, a t ≠ 0) :
+    IsSpatialInverse (flatFLRWSpatial a) (flatFLRWInv a) := by
+  intro x i j
+  have hterm : flatFLRWInv a x i i * flatFLRWSpatial a x i j = if i = j then 1 else 0 := by
+    by_cases hij : i = j
+    · subst j
+      simp only [flatFLRWInv, flatFLRWSpatial]
+      exact inv_mul_cancel₀ (pow_ne_zero 2 (ha (x 0)))
+    · simp [flatFLRWInv, flatFLRWSpatial, hij]
+  calc ∑ m, flatFLRWInv a x i m * flatFLRWSpatial a x m j
+      = flatFLRWInv a x i i * flatFLRWSpatial a x i j :=
+        Finset.sum_eq_single i
+          (fun m _ hm => by simp [flatFLRWInv, Ne.symm hm])
+          (fun hi => absurd (Finset.mem_univ i) hi)
+    _ = if i = j then 1 else 0 := hterm
+
+/-- The time-time entry of the flat FLRW inverse metric. -/
+lemma flatFLRWMetricInv_h00 (a : ℝ → ℝ) (x : Fin 4 → ℝ) :
+    flatFLRWMetricInv a x 0 0 = -1 := by
+  simp [flatFLRWMetricInv]
+
+/-- The time row of the flat FLRW inverse metric vanishes off the diagonal. -/
+lemma flatFLRWMetricInv_h0 (a : ℝ → ℝ) (x : Fin 4 → ℝ) {l : Fin 4} (hl : l ≠ 0) :
+    flatFLRWMetricInv a x 0 l = 0 := by
+  simp [flatFLRWMetricInv, show (0 : Fin 4) ≠ l from fun h => hl h.symm]
+
+/-- The spatial rows of the time column of the flat FLRW inverse metric vanish. -/
+lemma flatFLRWMetricInv_col (a : ℝ → ℝ) (x : Fin 4 → ℝ) (i : Fin 3) :
+    flatFLRWMetricInv a x (Fin.succ i) 0 = 0 := by
+  simp [flatFLRWMetricInv, Fin.succ_ne_zero]
+
+/-- The spatial block of the flat FLRW inverse metric is the inverse spatial
+metric. -/
+lemma flatFLRWMetricInv_blk (a : ℝ → ℝ) (x : Fin 4 → ℝ) (i j : Fin 3) :
+    flatFLRWMetricInv a x (Fin.succ i) (Fin.succ j) = flatFLRWInv a x i j := by
+  simp [flatFLRWMetricInv, flatFLRWInv, Fin.succ_inj, Fin.succ_ne_zero]
+
+/-- The flat FLRW inverse metric is the inverse of the adapted metric of the
+slicing. -/
+lemma flatFLRW_adaptedMetric_inverse (a : ℝ → ℝ) (ha : ∀ t : ℝ, a t ≠ 0)
+    (x : Fin 4 → ℝ) (μ ρ : Fin 4) :
+    ∑ ν, flatFLRWMetricInv a x μ ν * adaptedMetric (flatFLRWSpatial a) x ν ρ
+      = if μ = ρ then 1 else 0 :=
+  adaptedMetric_inverse (flatFLRWSpatial a) (flatFLRWMetricInv a) (flatFLRWInv a)
+    (fun x i => flatFLRWMetricInv_col a x i) (fun x i j => flatFLRWMetricInv_blk a x i j)
+    (fun x => flatFLRWMetricInv_h00 a x) (fun x _l hl => flatFLRWMetricInv_h0 a x hl)
+    (flatFLRW_isSpatialInverse a ha) x μ ρ
+
+/-- The scalar curvature identity of the flat FLRW slicing,
+`⁴R = ³R + (tr K)² - K_{ij}K^{ij} - ∂_t K - h^{ij}∂_t K_{ij}`, with both
+derivatives of the trace taken termwise. -/
+lemma flatFLRW_adaptedScalar_eq (a : ℝ → ℝ) (x : Fin 4 → ℝ) :
+    adaptedScalar (flatFLRWSpatial a) (flatFLRWMetricInv a) x
+      = spatialScalar (flatFLRWSpatial a) (flatFLRWInv a) x
+        + (∑ m, extrinsicCurvatureMixed (flatFLRWSpatial a) (flatFLRWMetricInv a)
+            (flatFLRWInv a) x m m) ^ 2
+        - ∑ k, ∑ m, extrinsicCurvatureMixed (flatFLRWSpatial a) (flatFLRWMetricInv a)
+            (flatFLRWInv a) x k m
+            * extrinsicCurvatureMixed (flatFLRWSpatial a) (flatFLRWMetricInv a)
+              (flatFLRWInv a) x m k
+        - extrinsicCurvatureTraceDeriv (flatFLRWSpatial a) (flatFLRWMetricInv a)
+            (flatFLRWInv a) 0 x
+        - extrinsicCurvatureTraceDerivSpatial (flatFLRWSpatial a) (flatFLRWMetricInv a)
+            (flatFLRWInv a) x :=
+  adaptedScalar_eq (flatFLRWSpatial a) (flatFLRWMetricInv a) (flatFLRWInv a)
+    (fun x i => flatFLRWMetricInv_col a x i) (fun x i j => flatFLRWMetricInv_blk a x i j)
+    (fun x => flatFLRWMetricInv_h00 a x) (fun x _l hl => flatFLRWMetricInv_h0 a x hl)
+    (flatFLRWSpatial_symm a) (flatFLRWInv_symm a) x
 
 end GeneralRelativity
