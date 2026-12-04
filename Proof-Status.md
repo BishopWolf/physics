@@ -96,6 +96,17 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.flatFLRWMetricInv_blk` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.flatFLRW_adaptedMetric_inverse` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.flatFLRW_adaptedScalar_eq` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.chartDeriv_succ_timeOnly` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.flatFLRW_chartDeriv_spatial` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.flatFLRW_extrinsicCurvature` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.flatFLRW_spatialChristoffel` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.flatFLRW_spatialScalar` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.flatFLRW_extrinsicCurvatureMixed` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.flatFLRW_extrinsicCurvature_exp` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.flatFLRW_extrinsicCurvatureMixed_exp` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.flatFLRW_traceDeriv_exp` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.flatFLRW_traceDerivSpatial_exp` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.flatFLRW_adaptedScalar_at` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.Modified.AqualFreeFunction` | `Gravitation/AqualVariation.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.Modified.aqualLagrangianDensity1D` | `Gravitation/AqualVariation.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.Modified.aqualMomentumDensity` | `Gravitation/AqualVariation.lean` | propext, Classical.choice, Quot.sound | proved |

@@ -56,7 +56,8 @@ would need `h` to be differentiable, and the identities do not.
 
 The flat FLRW slicing `h_{ij} = a(t)²δ_{ij}` is carried through as an instance:
 its inverse block and the scalar identity hold whenever the scale factor does
-not vanish.
+not vanish, its slices are flat and its extrinsic curvature is `-a a' δ`, and
+with `a(t) = exp t` the scalar curvature at `t = 0` is `12`.
 
 ## A. The metric and its symbols
 
@@ -1432,5 +1433,179 @@ lemma flatFLRW_adaptedScalar_eq (a : ℝ → ℝ) (x : Fin 4 → ℝ) :
     (fun x i => flatFLRWMetricInv_col a x i) (fun x i j => flatFLRWMetricInv_blk a x i j)
     (fun x => flatFLRWMetricInv_h00 a x) (fun x _l hl => flatFLRWMetricInv_h0 a x hl)
     (flatFLRWSpatial_symm a) (flatFLRWInv_symm a) x
+
+/-- A chart derivative in a spatial direction of a function that only depends on
+the time coordinate vanishes. -/
+lemma chartDeriv_succ_timeOnly (f : ℝ → ℝ) (x : Fin 4 → ℝ) (i : Fin 3) :
+    chartDeriv (Fin.succ i) (fun y => f (y 0)) x = 0 := by
+  simp only [chartDeriv]
+  have hconst : (fun s : ℝ => f ((withCoord x (Fin.succ i) s) 0)) = fun _ => f (x 0) := by
+    funext s
+    simp [withCoord, (Fin.succ_ne_zero i).symm]
+  rw [hconst, deriv_const]
+
+/-- The time derivative of the flat FLRW spatial metric: `∂_t h_{ij} = 2a a' δ_{ij}`. -/
+lemma flatFLRW_chartDeriv_spatial (a : ℝ → ℝ) (x : Fin 4 → ℝ)
+    (ha : DifferentiableAt ℝ a (x 0)) (i j : Fin 3) :
+    chartDeriv 0 (fun y => flatFLRWSpatial a y i j) x
+      = 2 * a (x 0) * deriv a (x 0) * (if i = j then 1 else 0) := by
+  have hsq : HasDerivAt (fun s : ℝ => (a s) ^ 2) (2 * a (x 0) * deriv a (x 0)) (x 0) := by
+    have hm : HasDerivAt (fun s : ℝ => a s * a s) (2 * a (x 0) * deriv a (x 0)) (x 0) := by
+      have h0 := ha.hasDerivAt
+      have hm := h0.mul h0
+      have hval : deriv a (x 0) * a (x 0) + a (x 0) * deriv a (x 0)
+          = 2 * a (x 0) * deriv a (x 0) := by ring
+      rw [hval] at hm
+      exact hm
+    simpa [pow_two] using hm
+  have hval : (fun s : ℝ => flatFLRWSpatial a (withCoord x 0 s) i j)
+      = fun s => if i = j then (a s) ^ 2 else 0 := by
+    funext s
+    simp [flatFLRWSpatial, withCoord]
+  simp only [chartDeriv]
+  rw [hval]
+  by_cases hij : i = j
+  · simp only [hij, ite_true]
+    rw [hsq.deriv]
+    ring
+  · simp [hij]
+
+/-- The extrinsic curvature of the flat FLRW slicing: `K_{ij} = -a a' δ_{ij}`. -/
+lemma flatFLRW_extrinsicCurvature (a : ℝ → ℝ) (x : Fin 4 → ℝ)
+    (ha : DifferentiableAt ℝ a (x 0)) (i j : Fin 3) :
+    extrinsicCurvature (flatFLRWSpatial a) (flatFLRWMetricInv a) x i j
+      = -(a (x 0) * deriv a (x 0)) * (if i = j then 1 else 0) := by
+  rw [extrinsicCurvature_eq _ _ (fun y => flatFLRWMetricInv_h00 a y)
+    (fun y l hl => flatFLRWMetricInv_h0 a y hl) x i j,
+    flatFLRW_chartDeriv_spatial a x ha i j]
+  ring
+
+/-- The flat FLRW slicing has flat slices: every symbol of the spatial metric
+vanishes, because `h` depends only on the time coordinate. -/
+lemma flatFLRW_spatialChristoffel (a : ℝ → ℝ) (x : Fin 4 → ℝ) (k i j : Fin 3) :
+    spatialChristoffel (flatFLRWSpatial a) (flatFLRWInv a) x k i j = 0 := by
+  have h1 : ∀ m : Fin 3,
+      chartDeriv (Fin.succ i) (fun y => flatFLRWSpatial a y j m) x = 0 := by
+    intro m
+    simpa only [flatFLRWSpatial] using
+      chartDeriv_succ_timeOnly (f := fun s => if j = m then (a s) ^ 2 else 0) x i
+  have h2 : ∀ m : Fin 3,
+      chartDeriv (Fin.succ j) (fun y => flatFLRWSpatial a y i m) x = 0 := by
+    intro m
+    simpa only [flatFLRWSpatial] using
+      chartDeriv_succ_timeOnly (f := fun s => if i = m then (a s) ^ 2 else 0) x j
+  have h3 : ∀ m : Fin 3,
+      chartDeriv (Fin.succ m) (fun y => flatFLRWSpatial a y i j) x = 0 := by
+    intro m
+    simpa only [flatFLRWSpatial] using
+      chartDeriv_succ_timeOnly (f := fun s => if i = j then (a s) ^ 2 else 0) x m
+  simp only [spatialChristoffel]
+  simp [h1, h2, h3]
+
+/-- The flat FLRW slicing has no spatial curvature: `³R = 0`. -/
+lemma flatFLRW_spatialScalar (a : ℝ → ℝ) (x : Fin 4 → ℝ) :
+    spatialScalar (flatFLRWSpatial a) (flatFLRWInv a) x = 0 := by
+  simp [spatialScalar, spatialRicci, spatialRiemann, flatFLRW_spatialChristoffel,
+    chartDeriv_const]
+
+/-- The mixed extrinsic curvature of the flat FLRW slicing: `K^i{}_j = -(a'/a) δ^i_j`. -/
+lemma flatFLRW_extrinsicCurvatureMixed (a : ℝ → ℝ) (x : Fin 4 → ℝ)
+    (ha : ∀ t : ℝ, a t ≠ 0) (hda : DifferentiableAt ℝ a (x 0)) (i j : Fin 3) :
+    extrinsicCurvatureMixed (flatFLRWSpatial a) (flatFLRWMetricInv a) (flatFLRWInv a) x i j
+      = -(deriv a (x 0) / a (x 0)) * (if i = j then 1 else 0) := by
+  rw [extrinsicCurvatureMixed, Finset.sum_eq_single i]
+  · rw [show flatFLRWInv a x i i = ((a (x 0)) ^ 2)⁻¹ by simp [flatFLRWInv],
+      flatFLRW_extrinsicCurvature a x hda i j]
+    by_cases hij : i = j
+    · simp only [hij, ite_true]
+      field_simp [ha (x 0)]
+    · simp [hij]
+  · intro m _ hm
+    simp [flatFLRWInv, Ne.symm hm]
+  · intro hi
+    exact absurd (Finset.mem_univ i) hi
+
+/-- The extrinsic curvature of the flat FLRW slicing with `a(t) = exp t`. -/
+lemma flatFLRW_extrinsicCurvature_exp (x : Fin 4 → ℝ) (i j : Fin 3) :
+    extrinsicCurvature (flatFLRWSpatial Real.exp) (flatFLRWMetricInv Real.exp) x i j
+      = -((Real.exp (x 0)) ^ 2) * (if i = j then 1 else 0) := by
+  rw [flatFLRW_extrinsicCurvature _ x (by fun_prop) i j]
+  by_cases hij : i = j <;> simp [hij, Real.deriv_exp, pow_two]
+
+/-- The mixed extrinsic curvature of the flat FLRW slicing with `a(t) = exp t`. -/
+lemma flatFLRW_extrinsicCurvatureMixed_exp (x : Fin 4 → ℝ) (i j : Fin 3) :
+    extrinsicCurvatureMixed (flatFLRWSpatial Real.exp) (flatFLRWMetricInv Real.exp)
+      (flatFLRWInv Real.exp) x i j = -(if i = j then 1 else 0) := by
+  rw [flatFLRW_extrinsicCurvatureMixed _ x (fun t => Real.exp_ne_zero t) (by fun_prop) i j]
+  by_cases hij : i = j <;> simp [hij, Real.deriv_exp]
+
+/-- The termwise derivative of the trace of the extrinsic curvature for
+`a(t) = exp t` vanishes: `tr K = -3` is constant. -/
+lemma flatFLRW_traceDeriv_exp (x : Fin 4 → ℝ) :
+    extrinsicCurvatureTraceDeriv (flatFLRWSpatial Real.exp) (flatFLRWMetricInv Real.exp)
+      (flatFLRWInv Real.exp) 0 x = 0 := by
+  have hterm : ∀ j : Fin 3,
+      chartDeriv 0 (fun y => extrinsicCurvatureMixed (flatFLRWSpatial Real.exp)
+        (flatFLRWMetricInv Real.exp) (flatFLRWInv Real.exp) y j j) x = 0 := by
+    intro j
+    have hfun : (fun y => extrinsicCurvatureMixed (flatFLRWSpatial Real.exp)
+        (flatFLRWMetricInv Real.exp) (flatFLRWInv Real.exp) y j j) = fun _ => (-1 : ℝ) := by
+      funext y
+      rw [flatFLRW_extrinsicCurvatureMixed_exp y j j]
+      simp
+    rw [hfun, chartDeriv_const]
+  simp only [extrinsicCurvatureTraceDeriv]
+  simp [hterm]
+
+/-- The termwise derivative of the lower trace of the extrinsic curvature for
+`a(t) = exp t`, at `t = 0`: `h^{ij}∂_t K_{ij} = -6`. -/
+lemma flatFLRW_traceDerivSpatial_exp (x : Fin 4 → ℝ) (hx : x 0 = 0) :
+    extrinsicCurvatureTraceDerivSpatial (flatFLRWSpatial Real.exp)
+      (flatFLRWMetricInv Real.exp) (flatFLRWInv Real.exp) x = -6 := by
+  have hinv : ∀ i j : Fin 3, flatFLRWInv Real.exp x i j = if i = j then 1 else 0 := by
+    intro i j
+    simp [flatFLRWInv, hx]
+  have hK : ∀ i j : Fin 3,
+      chartDeriv 0 (fun y => extrinsicCurvature (flatFLRWSpatial Real.exp)
+        (flatFLRWMetricInv Real.exp) y i j) x = -(2 * (if i = j then 1 else 0)) := by
+    intro i j
+    have hfun : (fun y => extrinsicCurvature (flatFLRWSpatial Real.exp)
+        (flatFLRWMetricInv Real.exp) y i j)
+        = fun y => -((Real.exp (y 0)) ^ 2) * (if i = j then 1 else 0) := by
+      funext y
+      rw [flatFLRW_extrinsicCurvature_exp y i j]
+    rw [hfun, chartDeriv]
+    have hcomp : (fun s : ℝ => -((Real.exp ((withCoord x 0 s) 0)) ^ 2)
+        * (if i = j then 1 else 0))
+        = fun s => -((Real.exp s) ^ 2) * (if i = j then 1 else 0) := by
+      funext s
+      simp [withCoord]
+    rw [hcomp, hx]
+    by_cases hij : i = j <;> simp [hij, Real.deriv_exp]
+  simp only [extrinsicCurvatureTraceDerivSpatial]
+  simp [hinv, hK]
+  norm_num
+
+/-- The scalar curvature of the flat FLRW slicing with `a(t) = exp t` at `t = 0`
+is `12`, the value `6(2H² + H')` of a flat Friedmann model there. -/
+lemma flatFLRW_adaptedScalar_at (x : Fin 4 → ℝ) (hx : x 0 = 0) :
+    adaptedScalar (flatFLRWSpatial Real.exp) (flatFLRWMetricInv Real.exp) x = 12 := by
+  rw [flatFLRW_adaptedScalar_eq, flatFLRW_spatialScalar]
+  have hK : ∀ k m : Fin 3,
+      extrinsicCurvatureMixed (flatFLRWSpatial Real.exp) (flatFLRWMetricInv Real.exp)
+        (flatFLRWInv Real.exp) x k m = -(if k = m then 1 else 0) := by
+    intro k m
+    rw [flatFLRW_extrinsicCurvatureMixed_exp x k m]
+  have htr : (∑ m, extrinsicCurvatureMixed (flatFLRWSpatial Real.exp)
+      (flatFLRWMetricInv Real.exp) (flatFLRWInv Real.exp) x m m) = -3 := by
+    simp [hK]
+  have hKK : (∑ k, ∑ m,
+      extrinsicCurvatureMixed (flatFLRWSpatial Real.exp) (flatFLRWMetricInv Real.exp)
+        (flatFLRWInv Real.exp) x k m
+      * extrinsicCurvatureMixed (flatFLRWSpatial Real.exp) (flatFLRWMetricInv Real.exp)
+        (flatFLRWInv Real.exp) x m k) = 3 := by
+    simp [hK, Finset.sum_ite_eq']
+  rw [htr, hKK, flatFLRW_traceDeriv_exp x, flatFLRW_traceDerivSpatial_exp x hx]
+  norm_num
 
 end GeneralRelativity
