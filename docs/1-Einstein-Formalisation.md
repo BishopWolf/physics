@@ -352,12 +352,17 @@ and its coordinate divergence built from the connection, and
 $\nabla_\mu T^{\mu\nu}=0$ is proved at all four components: the radial one is
 the same hydrostatic balance, the time one is the absence of time dependence,
 and the two angular ones cancel between the $\theta$-derivative of $g^{\varphi\varphi}$
-and $\Gamma^\varphi{}_{\theta\theta}$.
+and $\Gamma^\varphi{}_{\theta\theta}$. The same inverse metric raises the Einstein
+tensor, and $G^{ij}=8\pi T^{ij}$ holds at all sixteen index pairs. Since that
+identity is one of fields near a regular point and not just of values there, the
+divergence of $G$ can be taken from the divergence of $T$, so the contracted
+Bianchi identity $\nabla_\mu G^{\mu\nu}=0$ is a theorem for the interior rather
+than an assumption — the contrast with the FLRW branch noted in Section 6.
 What is not formalised is the converse direction: that this is the *only*
 static, spherically symmetric perfect-fluid solution of constant density, that
 is, the derivation of the metric from the field equations. The whole computation
 now exists twice, as the self-contained file in `proofs/` and as the library
-modules `Gravitation.InteriorSphere{Connection,Curvature,Einstein,FieldEquations}`.
+modules `Gravitation.InteriorSphere{Connection,Curvature,Einstein,FieldEquations,Conservation}`.
 The pass evaluates the interior Einstein tensor and reproduces the closed form
 to $8.9\times10^{-8}$, which checks the implementation, not the derivation.
 

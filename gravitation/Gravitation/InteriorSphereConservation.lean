@@ -11,7 +11,7 @@ public import Gravitation.InteriorSphereFieldEquations
 
 /-!
 
-# Conservation of the interior stress-energy tensor
+# Conservation of the interior stress-energy tensor and the Bianchi identity
 
 ## i. Overview
 
@@ -27,6 +27,12 @@ that nothing depends on `t`, the two angular components cancel between the
 `sin θ` derivative of `g^{φφ}` and the `Γ^φ_{θθ}` term, and the radial component
 is hydrostatic equilibrium multiplied by the inverse metric.
 
+The same machinery raises the Einstein tensor. Because the field equations hold
+component by component, `G^{ij} = 8π T^{ij}` is an identity of fields near a
+regular point, not merely a pointwise one, and the divergence of the Einstein
+tensor inherits the vanishing of the divergence of the stress-energy tensor:
+the contracted Bianchi identity `∇_μ G^{μν} = 0` holds for the interior.
+
 ## ii. Key results
 
 * `interiorSphereVelocityUp`, `interiorSphereStressEnergyUp` : the fluid with a
@@ -36,6 +42,11 @@ is hydrostatic equilibrium multiplied by the inverse metric.
 * `interiorSphereDivergence` : `∇_μ T^{μν}`.
 * `interiorSphereDivergence_zero_t`, `_r`, `_th`, `_ph` : its four components.
 * `interiorSphereDivergence_eq_zero` : it vanishes at every `ν`.
+* `interiorSphereEinsteinUp`, `interiorSphereEinsteinUpChart` : the Einstein
+  tensor with both indices raised, as a component and as a field.
+* `interiorSphereEinsteinUp_tt`, `_rr`, `_thth`, `_phph`, `interiorSphereEinsteinUp_eq` :
+  the raised field equations `G^{ij} = 8π T^{ij}` at all sixteen index pairs.
+* `interiorSphereBianchi` : `∇_μ G^{μν} = 0`.
 
 ## iii. Table of contents
 
@@ -43,6 +54,8 @@ is hydrostatic equilibrium multiplied by the inverse metric.
 - B. Its components
 - C. The coordinate divergence
 - D. Conservation
+- E. The Einstein tensor with upper indices
+- F. The contracted Bianchi identity
 
 ## iv. References
 
@@ -376,5 +389,236 @@ lemma interiorSphereDivergence_eq_zero (Rc Ra : ℝ) (x : Fin 4 → ℝ) (ν : F
   · exact interiorSphereDivergence_zero_r Rc Ra x hRc hr hsin h hA
   · exact interiorSphereDivergence_zero_th Rc Ra x hr hsin
   · exact interiorSphereDivergence_zero_ph Rc Ra x
+
+/-! ## E. The Einstein tensor with upper indices -/
+
+/-- The Einstein tensor with both indices raised,
+`G^{ij} = g^{iα} g^{jβ} G_{αβ}`. -/
+noncomputable def interiorSphereEinsteinUp (Rc Ra t r θ φ : ℝ) (i j : Fin 4) : ℝ :=
+  ∑ α : Fin 4, ∑ β : Fin 4,
+    interiorSphereMetricInv Rc Ra t r θ φ i α * interiorSphereMetricInv Rc Ra t r θ φ j β
+      * interiorSphereEinstein Rc Ra t r θ φ α β
+
+/-- With the inverse metric diagonal, the raised tensor on the diagonal is the
+square of the inverse entry times the lower component. -/
+lemma interiorSphereEinsteinUp_diag (Rc Ra t r θ φ : ℝ) (i : Fin 4) :
+    interiorSphereEinsteinUp Rc Ra t r θ φ i i
+      = interiorSphereMetricInv Rc Ra t r θ φ i i * interiorSphereMetricInv Rc Ra t r θ φ i i
+          * interiorSphereEinstein Rc Ra t r θ φ i i := by
+  rw [interiorSphereEinsteinUp]
+  rw [show (∑ α : Fin 4, ∑ β : Fin 4,
+        interiorSphereMetricInv Rc Ra t r θ φ i α * interiorSphereMetricInv Rc Ra t r θ φ i β
+          * interiorSphereEinstein Rc Ra t r θ φ α β)
+      = ∑ β : Fin 4, interiorSphereMetricInv Rc Ra t r θ φ i i
+          * interiorSphereMetricInv Rc Ra t r θ φ i β
+          * interiorSphereEinstein Rc Ra t r θ φ i β from by
+    refine Finset.sum_eq_single i ?_ ?_
+    · intro α _ hα
+      refine Finset.sum_eq_zero fun β _ => ?_
+      rw [interiorSphereMetricInv_eq_zero Rc Ra t r θ φ (Ne.symm hα)]
+      ring
+    · intro hmem
+      exact absurd (Finset.mem_univ i) hmem]
+  rw [show (∑ β : Fin 4, interiorSphereMetricInv Rc Ra t r θ φ i i
+        * interiorSphereMetricInv Rc Ra t r θ φ i β * interiorSphereEinstein Rc Ra t r θ φ i β)
+      = interiorSphereMetricInv Rc Ra t r θ φ i i * interiorSphereMetricInv Rc Ra t r θ φ i i
+          * interiorSphereEinstein Rc Ra t r θ φ i i from by
+    refine Finset.sum_eq_single i ?_ ?_
+    · intro β _ hβ
+      rw [interiorSphereMetricInv_eq_zero Rc Ra t r θ φ (Ne.symm hβ), mul_zero, zero_mul]
+    · intro hmem
+      exact absurd (Finset.mem_univ i) hmem]
+
+/-- Off the diagonal the raised Einstein tensor vanishes, as it must: the metric
+and the Einstein tensor are both diagonal. -/
+lemma interiorSphereEinsteinUp_eq_zero (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < interiorSphereLapse Rc r) (hA : interiorSphereLapseCoefficient Rc Ra r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) {i j : Fin 4} (hij : i ≠ j) :
+    interiorSphereEinsteinUp Rc Ra t r θ φ i j = 0 := by
+  rw [interiorSphereEinsteinUp]
+  refine Finset.sum_eq_zero fun α _ => Finset.sum_eq_zero fun β _ => ?_
+  by_cases hα : α = i
+  · by_cases hβ : β = j
+    · subst hα
+      subst hβ
+      rw [interiorSphereEinstein_eq_zero Rc Ra t r θ φ hRc hr h hA hsin hij, mul_zero]
+    · rw [interiorSphereMetricInv_eq_zero Rc Ra t r θ φ (Ne.symm hβ), mul_zero, zero_mul]
+  · rw [interiorSphereMetricInv_eq_zero Rc Ra t r θ φ (Ne.symm hα)]
+    ring
+
+/-- `G^{tt} = 3/(A² R_c²)`: the raised time-time component of the field
+equations. -/
+lemma interiorSphereEinsteinUp_tt (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < interiorSphereLapse Rc r) (hA : interiorSphereLapseCoefficient Rc Ra r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) :
+    interiorSphereEinsteinUp Rc Ra t r θ φ 0 0
+      = 8 * Real.pi * interiorSphereStressEnergyUp Rc Ra t r θ φ 0 0 := by
+  rw [interiorSphereEinsteinUp_diag, interiorSphereMetricInv_tt,
+    interiorSphereEinstein_tt Rc Ra t r θ φ hRc hr h hA hsin,
+    interiorSphereStressEnergyUp_tt Rc Ra t r θ φ hA, interiorSphereDensity]
+  field_simp [Real.pi_ne_zero, hRc, hr, hA, hsin]
+
+/-- `G^{rr} = 8πp a`: the raised radial component of the field equations. -/
+lemma interiorSphereEinsteinUp_rr (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < interiorSphereLapse Rc r) (hA : interiorSphereLapseCoefficient Rc Ra r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) :
+    interiorSphereEinsteinUp Rc Ra t r θ φ 1 1
+      = 8 * Real.pi * interiorSphereStressEnergyUp Rc Ra t r θ φ 1 1 := by
+  rw [interiorSphereEinsteinUp_diag, interiorSphereMetricInv_rr,
+    interiorSphereEinstein_rr Rc Ra t r θ φ hRc hr h hA hsin,
+    interiorSphereStressEnergyUp_rr, interiorSpherePressure]
+  simp only [interiorSphereLapse]
+  field_simp [Real.pi_ne_zero, hRc, hr, hA, hsin]
+
+/-- `G^{θθ} = 8πp/r²`: the raised angular component of the field equations. -/
+lemma interiorSphereEinsteinUp_thth (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < interiorSphereLapse Rc r) (hA : interiorSphereLapseCoefficient Rc Ra r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) :
+    interiorSphereEinsteinUp Rc Ra t r θ φ 2 2
+      = 8 * Real.pi * interiorSphereStressEnergyUp Rc Ra t r θ φ 2 2 := by
+  rw [interiorSphereEinsteinUp_diag, interiorSphereMetricInv_thth,
+    interiorSphereEinstein_thth Rc Ra t r θ φ hRc hr h hA hsin,
+    interiorSphereStressEnergyUp_thth, interiorSpherePressure]
+  field_simp [Real.pi_ne_zero, hRc, hr, hA, hsin]
+
+/-- `G^{φφ} = 8πp/(r² sin²θ)`: the second raised angular component. -/
+lemma interiorSphereEinsteinUp_phph (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < interiorSphereLapse Rc r) (hA : interiorSphereLapseCoefficient Rc Ra r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) :
+    interiorSphereEinsteinUp Rc Ra t r θ φ 3 3
+      = 8 * Real.pi * interiorSphereStressEnergyUp Rc Ra t r θ φ 3 3 := by
+  rw [interiorSphereEinsteinUp_diag, interiorSphereMetricInv_phph,
+    interiorSphereEinstein_phph Rc Ra t r θ φ hRc hr h hA hsin,
+    interiorSphereStressEnergyUp_phph, interiorSpherePressure]
+  field_simp [Real.pi_ne_zero, hRc, hr, hA, hsin]
+
+/-- The field equations with both indices raised: `G^{ij} = 8π T^{ij}`, at all
+sixteen index pairs. -/
+lemma interiorSphereEinsteinUp_eq (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < interiorSphereLapse Rc r) (hA : interiorSphereLapseCoefficient Rc Ra r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) (i j : Fin 4) :
+    interiorSphereEinsteinUp Rc Ra t r θ φ i j
+      = 8 * Real.pi * interiorSphereStressEnergyUp Rc Ra t r θ φ i j := by
+  fin_cases i <;> fin_cases j
+  · exact interiorSphereEinsteinUp_tt Rc Ra t r θ φ hRc hr h hA hsin
+  · rw [interiorSphereEinsteinUp_eq_zero Rc Ra t r θ φ hRc hr h hA hsin (by decide),
+      interiorSphereStressEnergyUp_eq_zero Rc Ra t r θ φ (by decide), mul_zero]
+  · rw [interiorSphereEinsteinUp_eq_zero Rc Ra t r θ φ hRc hr h hA hsin (by decide),
+      interiorSphereStressEnergyUp_eq_zero Rc Ra t r θ φ (by decide), mul_zero]
+  · rw [interiorSphereEinsteinUp_eq_zero Rc Ra t r θ φ hRc hr h hA hsin (by decide),
+      interiorSphereStressEnergyUp_eq_zero Rc Ra t r θ φ (by decide), mul_zero]
+  · rw [interiorSphereEinsteinUp_eq_zero Rc Ra t r θ φ hRc hr h hA hsin (by decide),
+      interiorSphereStressEnergyUp_eq_zero Rc Ra t r θ φ (by decide), mul_zero]
+  · exact interiorSphereEinsteinUp_rr Rc Ra t r θ φ hRc hr h hA hsin
+  · rw [interiorSphereEinsteinUp_eq_zero Rc Ra t r θ φ hRc hr h hA hsin (by decide),
+      interiorSphereStressEnergyUp_eq_zero Rc Ra t r θ φ (by decide), mul_zero]
+  · rw [interiorSphereEinsteinUp_eq_zero Rc Ra t r θ φ hRc hr h hA hsin (by decide),
+      interiorSphereStressEnergyUp_eq_zero Rc Ra t r θ φ (by decide), mul_zero]
+  · rw [interiorSphereEinsteinUp_eq_zero Rc Ra t r θ φ hRc hr h hA hsin (by decide),
+      interiorSphereStressEnergyUp_eq_zero Rc Ra t r θ φ (by decide), mul_zero]
+  · rw [interiorSphereEinsteinUp_eq_zero Rc Ra t r θ φ hRc hr h hA hsin (by decide),
+      interiorSphereStressEnergyUp_eq_zero Rc Ra t r θ φ (by decide), mul_zero]
+  · exact interiorSphereEinsteinUp_thth Rc Ra t r θ φ hRc hr h hA hsin
+  · rw [interiorSphereEinsteinUp_eq_zero Rc Ra t r θ φ hRc hr h hA hsin (by decide),
+      interiorSphereStressEnergyUp_eq_zero Rc Ra t r θ φ (by decide), mul_zero]
+  · rw [interiorSphereEinsteinUp_eq_zero Rc Ra t r θ φ hRc hr h hA hsin (by decide),
+      interiorSphereStressEnergyUp_eq_zero Rc Ra t r θ φ (by decide), mul_zero]
+  · rw [interiorSphereEinsteinUp_eq_zero Rc Ra t r θ φ hRc hr h hA hsin (by decide),
+      interiorSphereStressEnergyUp_eq_zero Rc Ra t r θ φ (by decide), mul_zero]
+  · rw [interiorSphereEinsteinUp_eq_zero Rc Ra t r θ φ hRc hr h hA hsin (by decide),
+      interiorSphereStressEnergyUp_eq_zero Rc Ra t r θ φ (by decide), mul_zero]
+  · exact interiorSphereEinsteinUp_phph Rc Ra t r θ φ hRc hr h hA hsin
+
+/-! ## F. The contracted Bianchi identity -/
+
+/-- The raised Einstein tensor as a field on the coordinate chart. -/
+noncomputable def interiorSphereEinsteinUpChart (Rc Ra : ℝ) (x : Fin 4 → ℝ) (i j : Fin 4) : ℝ :=
+  interiorSphereEinsteinUp Rc Ra (x 0) (x 1) (x 2) (x 3) i j
+
+/-- Near a regular point the raised Einstein tensor is `8π` times the raised
+stress-energy tensor. This is the pointwise field equation read as an identity of
+fields, which is what the divergence needs. -/
+lemma interiorSphereEinsteinUpChart_eventuallyEq (Rc Ra : ℝ) (x : Fin 4 → ℝ)
+    (hRc : Rc ≠ 0) (hr : x 1 ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
+    (h : 0 < interiorSphereLapse Rc (x 1))
+    (hA : interiorSphereLapseCoefficient Rc Ra (x 1) ≠ 0) (i j : Fin 4) :
+    (fun y : Fin 4 → ℝ => interiorSphereEinsteinUpChart Rc Ra y i j)
+      =ᶠ[nhds x] fun y => 8 * Real.pi * interiorSphereStressEnergyUpChart Rc Ra y i j := by
+  have hy1 : ∀ᶠ y : Fin 4 → ℝ in nhds x, y 1 ≠ 0 :=
+    (isOpen_ne.preimage (continuous_apply 1)).mem_nhds hr
+  have hysin : ∀ᶠ y : Fin 4 → ℝ in nhds x, Real.sin (y 2) ≠ 0 :=
+    (isOpen_ne.preimage (Real.continuous_sin.comp (continuous_apply 2))).mem_nhds hsin
+  have hAcont : Continuous fun s : ℝ => interiorSphereLapseCoefficient Rc Ra s := by
+    unfold interiorSphereLapseCoefficient
+    fun_prop
+  have hyA : ∀ᶠ y : Fin 4 → ℝ in nhds x,
+      interiorSphereLapseCoefficient Rc Ra (y 1) ≠ 0 :=
+    (isOpen_ne.preimage (hAcont.comp (continuous_apply 1))).mem_nhds hA
+  have hlapseCont : Continuous fun s : ℝ => interiorSphereLapse Rc s := by
+    unfold interiorSphereLapse
+    fun_prop
+  have hypos : ∀ᶠ y : Fin 4 → ℝ in nhds x, 0 < interiorSphereLapse Rc (y 1) :=
+    (isOpen_lt continuous_const (hlapseCont.comp (continuous_apply 1))).mem_nhds h
+  filter_upwards [hy1, hysin, hyA, hypos] with y h1 h2 h3 h4
+  simp only [interiorSphereEinsteinUpChart]
+  exact interiorSphereEinsteinUp_eq Rc Ra (y 0) (y 1) (y 2) (y 3) hRc h1 h4 h3 h2 i j
+
+/-- The contracted Bianchi identity for the interior, `∇_μ G^{μν} = 0`. The
+Einstein tensor equals `8π` times the stress-energy tensor near the point, and
+that divergence vanishes, so this one does too. -/
+lemma interiorSphereBianchi (Rc Ra : ℝ) (x : Fin 4 → ℝ) (ν : Fin 4)
+    (hRc : Rc ≠ 0) (hr : x 1 ≠ 0) (hsin : Real.sin (x 2) ≠ 0)
+    (h : 0 < interiorSphereLapse Rc (x 1))
+    (hA : interiorSphereLapseCoefficient Rc Ra (x 1) ≠ 0) :
+    chartDivergence (fun i j k => interiorSphereChristoffel Rc Ra (x 0) (x 1) (x 2) (x 3) i j k)
+      (fun y i j => interiorSphereEinsteinUpChart Rc Ra y i j) x ν = 0 := by
+  have hx : ∀ i j, interiorSphereEinsteinUpChart Rc Ra x i j
+      = 8 * Real.pi * interiorSphereStressEnergyUpChart Rc Ra x i j := fun i j =>
+    interiorSphereEinsteinUp_eq Rc Ra (x 0) (x 1) (x 2) (x 3) hRc hr h hA hsin i j
+  have hd : ∀ μ : Fin 4, CoordinateCurvature.coordDeriv μ
+      (fun y => interiorSphereEinsteinUpChart Rc Ra y μ ν) x
+      = 8 * Real.pi * CoordinateCurvature.coordDeriv μ
+        (fun y => interiorSphereStressEnergyUpChart Rc Ra y μ ν) x := by
+    intro μ
+    rw [CoordinateCurvature.coordDeriv_congr_nhds μ x
+      (interiorSphereEinsteinUpChart_eventuallyEq Rc Ra x hRc hr hsin h hA μ ν),
+      CoordinateCurvature.coordDeriv_const_mul]
+  have h1 : (∑ μ : Fin 4, CoordinateCurvature.coordDeriv μ
+        (fun y => interiorSphereEinsteinUpChart Rc Ra y μ ν) x)
+      = 8 * Real.pi * ∑ μ : Fin 4, CoordinateCurvature.coordDeriv μ
+        (fun y => interiorSphereStressEnergyUpChart Rc Ra y μ ν) x := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun μ _ => hd μ
+  have h2 : (∑ μ : Fin 4, ∑ k : Fin 4,
+        interiorSphereChristoffel Rc Ra (x 0) (x 1) (x 2) (x 3) μ μ k
+          * interiorSphereEinsteinUpChart Rc Ra x k ν)
+      = 8 * Real.pi * ∑ μ : Fin 4, ∑ k : Fin 4,
+        interiorSphereChristoffel Rc Ra (x 0) (x 1) (x 2) (x 3) μ μ k
+          * interiorSphereStressEnergyUpChart Rc Ra x k ν := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun μ _ => ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [hx k ν]
+    ring
+  have h3 : (∑ μ : Fin 4, ∑ k : Fin 4,
+        interiorSphereChristoffel Rc Ra (x 0) (x 1) (x 2) (x 3) ν μ k
+          * interiorSphereEinsteinUpChart Rc Ra x μ k)
+      = 8 * Real.pi * ∑ μ : Fin 4, ∑ k : Fin 4,
+        interiorSphereChristoffel Rc Ra (x 0) (x 1) (x 2) (x 3) ν μ k
+          * interiorSphereStressEnergyUpChart Rc Ra x μ k := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun μ _ => ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [hx μ k]
+    ring
+  have hgoal : chartDivergence
+      (fun i j k => interiorSphereChristoffel Rc Ra (x 0) (x 1) (x 2) (x 3) i j k)
+      (fun y i j => interiorSphereEinsteinUpChart Rc Ra y i j) x ν
+      = 8 * Real.pi * interiorSphereDivergence Rc Ra x ν := by
+    rw [chartDivergence, h1, h2, h3, interiorSphereDivergence, chartDivergence]
+    ring
+  rw [hgoal, interiorSphereDivergence_eq_zero Rc Ra x ν hRc hr hsin h hA, mul_zero]
 
 end GeneralRelativity.InitialData

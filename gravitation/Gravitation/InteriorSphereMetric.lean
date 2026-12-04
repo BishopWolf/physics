@@ -41,6 +41,8 @@ the slice the one in `Gravitation.InteriorSphereSpatial`.
 
 - A. The metric and its inverse
 - B. The inverse relation
+- D. The components of the inverse metric
+- E. The components of the metric
 
 ## iv. References
 
@@ -162,5 +164,36 @@ lemma interiorSphereMetricInv_eq_zero (Rc Ra t r θ φ : ℝ) {i j : Fin 4} (h :
     interiorSphereMetricInv Rc Ra t r θ φ i j = 0 := by
   fin_cases i <;> fin_cases j <;> simp_all [interiorSphereMetricInv]
 
+
+/-! ## E. The components of the metric
+
+The entries of `interiorSphereMetric`, entry by entry, and the off-diagonal ones
+vanish. These are what the Einstein tensor and its raised form need. -/
+
+/-- `g_tt = -A²`. -/
+lemma interiorSphereMetric_tt (Rc Ra t r θ φ : ℝ) :
+    interiorSphereMetric Rc Ra t r θ φ 0 0
+      = -((interiorSphereLapseCoefficient Rc Ra r) ^ 2) := by
+  simp [interiorSphereMetric]
+
+/-- `g_rr = (1 - r²/Rc²)⁻¹`. -/
+lemma interiorSphereMetric_rr (Rc Ra t r θ φ : ℝ) :
+    interiorSphereMetric Rc Ra t r θ φ 1 1 = (1 - r ^ 2 / Rc ^ 2)⁻¹ := by
+  simp [interiorSphereMetric]
+
+/-- `g_θθ = r²`. -/
+lemma interiorSphereMetric_thth (Rc Ra t r θ φ : ℝ) :
+    interiorSphereMetric Rc Ra t r θ φ 2 2 = r ^ 2 := by
+  simp [interiorSphereMetric]
+
+/-- `g_φφ = r² sin²θ`. -/
+lemma interiorSphereMetric_phph (Rc Ra t r θ φ : ℝ) :
+    interiorSphereMetric Rc Ra t r θ φ 3 3 = r ^ 2 * Real.sin θ ^ 2 := by
+  simp [interiorSphereMetric]
+
+/-- The metric is diagonal. -/
+lemma interiorSphereMetric_eq_zero (Rc Ra t r θ φ : ℝ) {i j : Fin 4} (h : i ≠ j) :
+    interiorSphereMetric Rc Ra t r θ φ i j = 0 := by
+  fin_cases i <;> fin_cases j <;> simp_all [interiorSphereMetric]
 
 end GeneralRelativity.InitialData

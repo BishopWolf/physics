@@ -71,6 +71,16 @@ noncomputable def interiorSphereEinstein (Rc Ra t r θ φ : ℝ) (i j : Fin 4) :
   interiorSphereRicci Rc Ra t r θ φ i j
     - 1 / 2 * interiorSphereMetric Rc Ra t r θ φ i j * interiorSphereRicciScalar Rc Ra t r θ φ
 
+/-- The Einstein tensor is diagonal: off the diagonal both the Ricci tensor and
+the metric vanish, so the field equations have no mixed component. -/
+lemma interiorSphereEinstein_eq_zero (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < interiorSphereLapse Rc r) (hA : interiorSphereLapseCoefficient Rc Ra r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) {i j : Fin 4} (hij : i ≠ j) :
+    interiorSphereEinstein Rc Ra t r θ φ i j = 0 := by
+  simp only [interiorSphereEinstein,
+    interiorSphereRicci_eq_zero Rc Ra t r θ φ hRc hr h hA hsin hij,
+    interiorSphereMetric_eq_zero Rc Ra t r θ φ hij, mul_zero, zero_mul, sub_zero]
+
 /-- `R = 6/R_c² - 3√a/(A R_c²)`: the three diagonal components contribute
 `2/R_c²` each, and the radial and angular ones bring `√a/A`. -/
 lemma interiorSphereRicciScalar_eq (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)

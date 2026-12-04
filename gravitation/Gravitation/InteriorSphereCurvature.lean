@@ -79,6 +79,17 @@ lemma deriv_interiorSphereChristoffel_t_rt_th (Rc Ra t r θ φ : ℝ) (hRc : Rc 
   rw [he.deriv_eq]
   simp
 
+/-- `Γφθφ = cot θ` carries no `r`, so its `r`-derivative vanishes. -/
+lemma deriv_interiorSphereChristoffel_ph_thph_r (Rc Ra t r θ φ : ℝ) (hr : r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) :
+    deriv (fun s : ℝ => interiorSphereChristoffel Rc Ra t s θ φ 3 2 3) r = 0 := by
+  have he : (fun s : ℝ => interiorSphereChristoffel Rc Ra t s θ φ 3 2 3)
+      =ᶠ[nhds r] fun _ => Real.cos θ / Real.sin θ := by
+    filter_upwards [isOpen_ne.mem_nhds hr] with s hs
+    rw [interiorSphereChristoffel_ph_thph Rc Ra t s θ φ hs hsin]
+  rw [he.deriv_eq]
+  simp
+
 /-! ## B. The Ricci tensor -/
 
 /-! ### B.1. The contraction -/
@@ -367,6 +378,52 @@ lemma interiorSphereRicci_thph (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r 
     interiorSphereChristoffel_t_tt, interiorSphereChristoffel_th_phph,
     interiorSphereChristoffel_th_rth, interiorSphereChristoffel_th_thph,
     interiorSphereChristoffel_th_thth, hRc, hr, h, hA, hsin] <;> ring
+
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+/-- Off the diagonal the Ricci tensor vanishes: the interior is static and
+spherically symmetric, so every mixed component cancels, in either order. -/
+lemma interiorSphereRicci_eq_zero (Rc Ra t r θ φ : ℝ) (hRc : Rc ≠ 0) (hr : r ≠ 0)
+    (h : 0 < interiorSphereLapse Rc r) (hA : interiorSphereLapseCoefficient Rc Ra r ≠ 0)
+    (hsin : Real.sin θ ≠ 0) {i j : Fin 4} (hij : i ≠ j) :
+    interiorSphereRicci Rc Ra t r θ φ i j = 0 := by
+  fin_cases i <;> fin_cases j <;>
+    first
+      | exact absurd rfl hij
+      | (simp [interiorSphereRicci, Fin.sum_univ_four, interiorSphereChristoffelDeriv,
+    interiorSphereChristoffel_symm, deriv_interiorSphereChristoffel_ph_rph_th,
+      deriv_interiorSphereChristoffel_ph_thph_r,
+    deriv_interiorSphereChristoffel_t_rt_th, interiorSphereChristoffel_0_02,
+    interiorSphereChristoffel_0_03, interiorSphereChristoffel_0_11,
+    interiorSphereChristoffel_0_12, interiorSphereChristoffel_0_13,
+    interiorSphereChristoffel_0_21, interiorSphereChristoffel_0_23,
+    interiorSphereChristoffel_0_30, interiorSphereChristoffel_0_31,
+    interiorSphereChristoffel_0_32, interiorSphereChristoffel_0_33,
+    interiorSphereChristoffel_1_01, interiorSphereChristoffel_1_02,
+    interiorSphereChristoffel_1_03, interiorSphereChristoffel_1_10,
+    interiorSphereChristoffel_1_12, interiorSphereChristoffel_1_13,
+    interiorSphereChristoffel_1_20, interiorSphereChristoffel_1_23,
+    interiorSphereChristoffel_1_30, interiorSphereChristoffel_1_31,
+    interiorSphereChristoffel_1_32, interiorSphereChristoffel_2_00,
+    interiorSphereChristoffel_2_01, interiorSphereChristoffel_2_02,
+    interiorSphereChristoffel_2_03, interiorSphereChristoffel_2_10,
+    interiorSphereChristoffel_2_11, interiorSphereChristoffel_2_13,
+    interiorSphereChristoffel_2_20, interiorSphereChristoffel_2_30,
+    interiorSphereChristoffel_2_31, interiorSphereChristoffel_2_32,
+    interiorSphereChristoffel_3_00, interiorSphereChristoffel_3_01,
+    interiorSphereChristoffel_3_02, interiorSphereChristoffel_3_03,
+    interiorSphereChristoffel_3_10, interiorSphereChristoffel_3_11,
+    interiorSphereChristoffel_3_12, interiorSphereChristoffel_3_20,
+    interiorSphereChristoffel_3_21, interiorSphereChristoffel_3_30,
+    interiorSphereChristoffel_ph_phph, interiorSphereChristoffel_ph_rph,
+    interiorSphereChristoffel_ph_thph, interiorSphereChristoffel_ph_thth,
+    interiorSphereChristoffel_r_phph, interiorSphereChristoffel_r_rr,
+    interiorSphereChristoffel_r_thr, interiorSphereChristoffel_r_thth,
+    interiorSphereChristoffel_r_tt, interiorSphereChristoffel_t_tht,
+    interiorSphereChristoffel_t_thth, interiorSphereChristoffel_t_tr,
+    interiorSphereChristoffel_t_tt, interiorSphereChristoffel_th_phph,
+    interiorSphereChristoffel_th_rth, interiorSphereChristoffel_th_thph,
+    interiorSphereChristoffel_th_thth, hRc, hr, h, hA, hsin] <;> ring)
 
 /-! ## C. The derivatives of the lapse coefficient -/
 
