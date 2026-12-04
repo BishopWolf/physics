@@ -560,6 +560,7 @@ int main(int argc, char **argv)
         double maxKerrP2 = 0.0;
         double maxGauss = 0.0, maxCodazzi = 0.0, maxSpBlock = 0.0;
         double maxMixed = 0.0, maxTT = 0.0, maxAdapted = 0.0;
+        double maxScalar = 0.0;
         const double gcTol = 1e-5;
         const double gh = 1e-4;
         const double PI = 3.14159265358979323846;
@@ -1306,8 +1307,8 @@ int main(int argc, char **argv)
                         }
 
                         // Time-time: R_tt = d_t (trK) - K^a_b K^b_a
+                        double TD = 0.0;
                         {
-                            double dtK = 0.0;
                             for (int j = 0; j < 3; ++j)
                                 for (int m = 0; m < 3; ++m) {
                                     double dhinv = 0.0;
@@ -1315,13 +1316,33 @@ int main(int argc, char **argv)
                                         for (int b = 0; b < 3; ++b)
                                             dhinv -= hiS[j][a] * hiS[m][b]
                                                    * dgh[0][4 * (a + 1) + (b + 1)];
-                                    dtK += dhinv * Kij[m][j]
+                                    TD += dhinv * Kij[m][j]
                                          + hiS[j][m]
                                            * (-ch(dCh[0], 0, m + 1, j + 1));
                                 }
-                            double dev = fabs(ric[0] - (dtK - KK))
-                                       / (1.0 + fabs(dtK) + fabs(KK));
+                            double dev = fabs(ric[0] - (TD - KK))
+                                       / (1.0 + fabs(TD) + fabs(KK));
                             if (dev > maxTT) maxTT = dev;
+                        }
+
+                        // Scalar: R = 3R + (trK)^2 - K_ab K^ba - d_t(trK)
+                        //                    - h^{ij} d_t K_ij, the two trace
+                        // derivatives taken termwise as in the Lean statement.
+                        {
+                            double R3s = 0.0, R4s = -ric[0], DD = 0.0;
+                            for (int i = 0; i < 3; ++i)
+                            for (int j = 0; j < 3; ++j) {
+                                double R3ij = 0.0;
+                                for (int a = 0; a < 3; ++a) R3ij += R3h[a][i][a][j];
+                                R3s += hiS[i][j] * R3ij;
+                                R4s += hiS[i][j] * ric[4 * (i + 1) + (j + 1)];
+                                DD += hiS[i][j] * (-ch(dCh[0], 0, i + 1, j + 1));
+                            }
+                            double rhs = R3s + trK * trK - KK - TD - DD;
+                            double dev = fabs(R4s - rhs)
+                                       / (1.0 + fabs(R4s) + fabs(R3s) + trK * trK
+                                          + fabs(KK) + fabs(TD) + fabs(DD));
+                            if (dev > maxScalar) maxScalar = dev;
                         }
                     }
                 }
@@ -1356,7 +1377,8 @@ int main(int argc, char **argv)
         if ((cases[c].id == 5 || cases[c].id == 7 || cases[c].id == 8 ||
              cases[c].id == 9 || cases[c].id == 10) &&
             (maxAdapted > 1e-6 || maxGauss > gcTol || maxCodazzi > gcTol ||
-             maxSpBlock > gcTol || maxMixed > gcTol || maxTT > gcTol))
+             maxSpBlock > gcTol || maxMixed > gcTol || maxTT > gcTol ||
+             maxScalar > gcTol))
             bad = 1;
         if (cases[c].id <= 2 && maxRicFrame > eTol) bad = 1;
         if (cases[c].id != 3 && maxBdev > eTol) bad = 1;
@@ -1366,11 +1388,12 @@ int main(int argc, char **argv)
         if (cases[c].id == 3 && maxKerrB < 1e-3) bad = 1;
         if (cases[c].id == 5 || cases[c].id == 7 || cases[c].id == 8 ||
             cases[c].id == 9 || cases[c].id == 10)
-            printf("        Gauss-Codazzi |Gauss| = %.2e, |Codazzi| = %.2e, |R_ij| = %.2e, |R_ti| = %.2e, |R_tt| = %.2e  (tol %.0e)  [%s]\n",
-                   maxGauss, maxCodazzi, maxSpBlock, maxMixed, maxTT, gcTol,
+            printf("        Gauss-Codazzi |Gauss| = %.2e, |Codazzi| = %.2e, |R_ij| = %.2e, |R_ti| = %.2e, |R_tt| = %.2e, |R| = %.2e  (tol %.0e)  [%s]\n",
+                   maxGauss, maxCodazzi, maxSpBlock, maxMixed, maxTT, maxScalar, gcTol,
                    (maxAdapted <= 1e-6 && maxGauss <= gcTol
                     && maxCodazzi <= gcTol && maxSpBlock <= gcTol
-                    && maxMixed <= gcTol && maxTT <= gcTol) ? "ok" : "FAIL");
+                    && maxMixed <= gcTol && maxTT <= gcTol
+                    && maxScalar <= gcTol) ? "ok" : "FAIL");
         if (bad) failures++;
         const char *verdict = bad ? "FAIL" : "ok";
 

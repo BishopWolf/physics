@@ -74,12 +74,14 @@ of the emitted fields. It verifies the Gauss relation
 `⁴R^a_bcd = ³R^a_bcd + K^a_c K_bd − K^a_d K_bc`, the Codazzi–Mainardi relation
 `⁴R^t_ijk = −(∇_jK_ik − ∇_kK_ij)`, and the spatial, mixed and time–time
 components `⁴R_ij = ³R_ij − ∂_tK_ij + (trK)K_ij − 2K_im K^m_j`,
-`⁴R_ti = ∂_i(trK) − D_jK^j_i`, `⁴R_tt = ∂_t(trK) − K^a_b K^b_a`. The last three
-compare against the *emitted* Ricci tensor, so they test the shader against the
-decomposition and not the decomposition with itself. The first two are identities
-of one and the same connection, so they hold at roundoff (`≤ 3e-16`); the other
-three are `≤ 6.9e-8` on all five metrics. Residuals are relative to the sum of the
-magnitudes of the terms in the identity, and the tolerance is `1e-5`.
+`⁴R_ti = ∂_i(trK) − D_jK^j_i`, `⁴R_tt = ∂_t(trK) − K^a_b K^b_a`, and the scalar
+identity `⁴R = ³R + (trK)² − K_ab K^ba − ∂_t(trK) − h^{ij}∂_tK_ij`, with the two
+derivatives of the trace taken termwise. The last four compare against the
+*emitted* Ricci tensor, so they test the shader against the decomposition and not
+the decomposition with itself. The first two are identities of one and the same
+connection, so they hold at roundoff (`≤ 3e-16`); the other four are `≤ 6.9e-8` on
+all five metrics. Residuals are relative to the sum of the magnitudes of the terms
+in the identity, and the tolerance is `1e-5`.
 
 For cases 0–2 it checks `max|Ric|` (cases 0, 1) or `max|Ric − Λg|` (case 2) and
 the frame Ricci tensor against `Λ diag(−1,1,1,1)`
@@ -173,7 +175,7 @@ Measured on an AMD RX 570 (RADV POLARIS10, Vulkan 1.4.363) and on lavapipe
 | Schwarzschild `M = 2`, `r ∈ [5, 5.75]` | `max\\|Ric\\|`, `K` | `1.93e-7, 1.05e-7 rel` | `1.91e-7, 1.02e-7 rel` |
 | Schwarzschild–de Sitter `Λ = −0.05` | `max\\|Ric − Λg\\|`, `K` | `1.83e-7, 7.51e-8 rel` | `1.80e-7, 8.56e-8 rel` |
 | Synchronous slices (cases 5, 7, 8, 9, 10) | `\|Gauss\|`, `\|Codazzi\|` | `≤ 3e-16` | — |
-| Synchronous slices (cases 5, 7, 8, 9, 10) | `\|R_ij\|`, `\|R_ti\|`, `\|R_tt\|` against the emitted Ricci | `6.8e-8, 1.5e-8, 1.1e-8` | — |
+| Synchronous slices (cases 5, 7, 8, 9, 10) | `\|R_ij\|`, `\|R_ti\|`, `\|R_tt\|`, `\|R\|` against the emitted Ricci | `6.8e-8, 1.5e-8, 1.1e-8, 2.3e-8` | — |
 
 
 GLSL has no double-precision `sin`, so the metric's `sin²θ` is expanded in
