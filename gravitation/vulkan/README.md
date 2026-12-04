@@ -21,13 +21,16 @@ g_ab  ->  ∂_μ g_ab (central differences)
                      + (R/6)(η_ac η_bd − η_ad η_bc),  B_ij = ½ ε_ikl C_klj0
 ```
 
-Output is 95 doubles per point: `g` (16), `Ric` (16), `R` (1), `G` (16),
-Kretschmann `K` (1), the electric part `E` (16) in the orthonormal frame,
+Output is 96 doubles per point: `g` (16), `Ric` (16), `R` (1), `G` (16),
+Kretschmann `K` (1), the electric part `E_ij = C_0i0j` (16) and the magnetic
+part `B_ij = ½ ε_ikl C_klj0` (16) of the Weyl tensor in the orthonormal frame,
 `R^t_rtr`, `R^t_θtθ`, `R^r_θrθ`, `R^θ_φθφ`, the extrinsic curvature of the
-time slice `K_ij = −½ ∂_t g_ij` (9, unit lapse, zero shift), and the magnetic
-part `B` (16), all row-major. The orthonormal frame of a diagonal metric is
-the normalised coordinate frame; Kerr's coordinate basis is not orthogonal, so
-`B` is left at zero there rather than being read in the wrong frame. The inverse metric
+time slice `K_ij = −½ ∂_t g_ij` (9, unit lapse, zero shift), and the defect of
+the frame from orthonormality (1), all row-major. A diagonal metric uses the
+normalised coordinate frame; Kerr uses the standard frame
+`e_0 = ((r²+a²)∂_t + a∂_φ)/√(ΣΔ)`, `e_1 = √(Δ/Σ)∂_r`, `e_2 = ∂_θ/√Σ`,
+`e_3 = −(a sin²θ ∂_t + ∂_φ)/√(Σ sin²θ)`, because its coordinate basis is not
+orthogonal. The inverse metric
 comes from a cofactor inverse of the 4×4 metric, so non-diagonal metrics are
 handled; Kerr is the first case that exercises this.
 
@@ -65,9 +68,12 @@ For cases 0–2 it checks `max|Ric|` (cases 0, 1) or `max|Ric − Λg|` (case 2)
 the frame Ricci tensor against `Λ diag(−1,1,1,1)`
 (`SchwarzschildDeSitterSpacetime.frameRicciTensor_eq`). For case 4 the same
 frame statement is checked against `diag(Q²/r⁴, −Q²/r⁴, Q²/r⁴, Q²/r⁴)`, the
-Maxwell stress tensor of the charge; on every diagonal metric the magnetic part
+Maxwell stress tensor of the charge; on every metric but Kerr the magnetic part
 `B_ab` is checked to vanish, which is what static and spherically symmetric (or
-conformally flat) data require. For cases 1 and 2 it also
+conformally flat) data require. For case 3 the emitted frame is checked to be
+orthonormal, the magnetic part to be nonzero (the rotation has a gravitomagnetic
+Weyl part), and the type-D identity `E·E − B·B = C_abcd C^abcd / 8`, which ties
+the frame Weyl tensor to the coordinate Kretschmann scalar. For cases 1 and 2 it also
 checks the Kretschmann scalar against `48M²/r⁶` (`kretschmann_scalar`) — and,
 for case 2, the lifted invariant `48M²/r⁶ + 8Λ²/3` (`kretschmann_sds`) — the Weyl
 electric part against `diag(0, −2k, k, k)` with `k = M/r³` after adding back the

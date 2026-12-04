@@ -241,7 +241,7 @@ int main(int argc, char **argv)
     const int G[4]     = {3, 4, 3, 3};
     const uint32_t total = (uint32_t)G[0] * (uint32_t)G[1] * (uint32_t)G[2] *
                            (uint32_t)G[3];
-    const int    STRIDE  = 95;
+    const int    STRIDE  = 96;
     const size_t bufSize = (size_t)total * STRIDE * sizeof(double);
 
     VkApplicationInfo app = {VK_STRUCTURE_TYPE_APPLICATION_INFO};
@@ -450,6 +450,7 @@ int main(int argc, char **argv)
         double maxPlanar = 0.0;
         double maxKerrK = 0.0, maxRnK = 0.0, maxDivG = 0.0;
         double maxBdev = 0.0, maxRnFrame = 0.0;
+        double maxKerrW = 0.0, maxKerrB = 0.0, maxKerrOrtho = 0.0;
         const double PI = 3.14159265358979323846;
         const double kTol = 1e-6;
         const double eTol = 1e-6;
@@ -537,9 +538,9 @@ int main(int argc, char **argv)
                 dev = fabs(o[69] - (2.0 * M / rr + L * r2 / 3.0) * s2);
                 if (dev > maxRtp) maxRtp = dev;
 
-                // Weyl electric part.  In the frame Lambda enters the Riemann
-                // tensor as R_{titj} = C_{titj} - (Lambda/3) delta_ij, so adding
-                // Lambda/3 back leaves the Schwarzschild eigenvalues
+                // Weyl electric part in the orthonormal frame.  Lambda is
+                // trace and is removed by the Weyl projection, so Schwarzschild
+                // and Schwarzschild-de Sitter have the same eigenvalues
                 // diag(0, -2k, k, k) with k = M/r^3.
                 const double *E = o + 50;
                 double kk = M / (r2 * rr);
@@ -548,9 +549,7 @@ int main(int argc, char **argv)
                 wexp[10] = kk;
                 wexp[15] = kk;
                 for (int i = 0; i < 16; ++i) {
-                    double e = E[i];
-                    if (i == 5 || i == 10 || i == 15) e += L / 3.0;
-                    dev = fabs(e - wexp[i]);
+                    dev = fabs(E[i] - wexp[i]);
                     if (dev > maxEdev) maxEdev = dev;
                 }
             }
@@ -577,6 +576,27 @@ int main(int argc, char **argv)
                     double dev = fabs(Gm[i] - expect[i]);
                     if (dev > maxMaxwell) maxMaxwell = dev;
                 }
+            }
+
+            // Kerr in its own orthonormal frame.  The frame must be
+            // orthonormal, the rotating magnetic part must not vanish, and the
+            // type-D identity E_ab E^ab - B_ab B^ab = C_abcd C^abcd / 8 ties the
+            // frame Weyl tensor to the coordinate Kretschmann scalar.
+            if (cases[c].id == 3) {
+                const double *E = o + 50;
+                const double *Bw = o + 79;
+                double eta[16] = {0};
+                eta[0] = -1.0; eta[5] = 1.0; eta[10] = 1.0; eta[15] = 1.0;
+                double ee = 0.0, bb = 0.0;
+                for (int a = 0; a < 4; ++a)
+                for (int b = 0; b < 4; ++b) {
+                    ee += E[4 * a + b] * E[4 * a + b] * eta[4 * a + a] * eta[4 * b + b];
+                    bb += Bw[4 * a + b] * Bw[4 * a + b] * eta[4 * a + a] * eta[4 * b + b];
+                    if (fabs(Bw[4 * a + b]) > maxKerrB) maxKerrB = fabs(Bw[4 * a + b]);
+                }
+                double dev = fabs(ee - bb - o[49] / 8.0);
+                if (dev > maxKerrW) maxKerrW = dev;
+                if (fabs(o[95]) > maxKerrOrtho) maxKerrOrtho = fabs(o[95]);
             }
 
             // Magnetic part of the Weyl tensor: the orthonormal frame of a
@@ -986,6 +1006,8 @@ int main(int argc, char **argv)
         if (cases[c].id <= 2 && maxRicFrame > eTol) bad = 1;
         if (cases[c].id != 3 && maxBdev > eTol) bad = 1;
         if (cases[c].id == 4 && maxRnFrame > eTol) bad = 1;
+        if (cases[c].id == 3 && (maxKerrW > 1e-5 || maxKerrOrtho > eTol)) bad = 1;
+        if (cases[c].id == 3 && maxKerrB < 1e-3) bad = 1;
         if (bad) failures++;
         const char *verdict = bad ? "FAIL" : "ok";
 
@@ -1040,7 +1062,7 @@ int main(int argc, char **argv)
             if (cases[c].id == 2)
                 printf("        Kretschmann |K - 48M^2/r^6 - 8L^2/3| / (48M^2/r^6 + 8L^2/3) = %.3e  (tol %.0e)  [%s]\n",
                        maxKsds, kTol, maxKsds <= kTol ? "ok" : "FAIL");
-            printf("        Weyl electric part |E + L/3 - diag(0,-2k,k,k)| = %.3e  (tol %.0e)  [%s]\n",
+            printf("        Weyl electric part |E - diag(0,-2k,k,k)| = %.3e  (tol %.0e)  [%s]\n",
                    maxEdev, eTol, maxEdev <= eTol ? "ok" : "FAIL");
             printf("        R^t_rtr          |R - (2M/r^3 + L/3)/f| = %.3e  (tol %.0e)  [%s]\n",
                    maxRtr, eTol, maxRtr <= eTol ? "ok" : "FAIL");
@@ -1056,6 +1078,12 @@ int main(int argc, char **argv)
                    maxKerrK, cases[c].tol, maxKerrK <= cases[c].tol ? "ok" : "FAIL");
             printf("        contracted Bianchi |div_a G^{ab}| = %.3e  (tol %.0e)  [%s]\n",
                    maxDivG, divTol, maxDivG <= divTol ? "ok" : "FAIL");
+            printf("        frame orthonormality defect = %.3e  (tol %.0e)  [%s]\n",
+                   maxKerrOrtho, eTol, maxKerrOrtho <= eTol ? "ok" : "FAIL");
+            printf("        type-D |E.E - B.B - K/8| = %.3e  (tol 1e-05)  [%s]\n",
+                   maxKerrW, maxKerrW <= 1e-5 ? "ok" : "FAIL");
+            printf("        rotating magnetic part max|B_ab| = %.3e  (must exceed 1e-03)  [%s]\n",
+                   maxKerrB, maxKerrB >= 1e-3 ? "ok" : "FAIL");
         }
         if (cases[c].id == 4) {
             printf("        Kretschmann |K - 48M^2/r^6 + 96MQ^2/r^7 - 56Q^4/r^8| rel = %.3e  (tol %.0e)  [%s]\n",
