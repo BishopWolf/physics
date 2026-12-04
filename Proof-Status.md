@@ -17,7 +17,6 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | --- | --- | --- | --- |
 | `GeneralRelativity.adaptedMetricAt` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.adaptedMetric` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
-| `GeneralRelativity.adaptedPairing` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.withCoord` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.chartDeriv` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.chartDeriv_const` | `Gravitation/AdaptedSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
