@@ -40,12 +40,16 @@ decomposition that the evolution equations of a slicing need.
 * `adaptedChristoffel_0_spatial_spatial` : `Γ^t_{ij} = ½ ∂_t h_{ij}`.
 * `extrinsicCurvature`, `extrinsicCurvature_eq` : `K_{ij} = -½ ∂_t h_{ij}`, the
   extrinsic curvature of the slice read off the connection.
+* `spatialChristoffel`, `adaptedChristoffel_spatial` : the spatial components of
+  the four-dimensional symbols are the symbols of the spatial metric, which is
+  the connection-level content of the Gauss relation.
 
 ## iii. Table of contents
 
 * A. The metric and its symbols
 * B. The time components of the connection
 * C. The extrinsic curvature of the slice
+* D. The intrinsic connection of the slice
 
 ## iv. References
 
@@ -167,5 +171,35 @@ lemma extrinsicCurvature_eq (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
       = -(1 / 2) * chartDeriv 0 (fun v => h v i j) ![t, x, y, z] := by
   rw [extrinsicCurvature, adaptedChristoffel_0_spatial_spatial h ginv h00 h0]
   ring
+/-!
+
+## D. The intrinsic connection of the slice
+
+-/
+
+/-- The Christoffel symbols of the spatial metric alone:
+`³Γ^k_{ij} = ½ h^{km}(∂_i h_{jm} + ∂_j h_{im} - ∂_m h_{ij})`. -/
+noncomputable def spatialChristoffel (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : Fin 3 → Fin 3 → ℝ) (x : Fin 4 → ℝ) (k i j : Fin 3) : ℝ :=
+  (1 / 2) * ∑ m, hinv k m *
+    (chartDeriv (Fin.succ i) (fun y => h y j m) x
+      + chartDeriv (Fin.succ j) (fun y => h y i m) x
+      - chartDeriv (Fin.succ m) (fun y => h y i j) x)
+
+/-- The spatial components of the four-dimensional symbols are the symbols of the
+spatial metric: `Γ^k_{ij} = ³Γ^k_{ij}` for spatial indices.  This is the
+connection-level part of the Gauss relation; the curvature itself follows once
+the spatial Riemann tensor is built from these symbols. -/
+lemma adaptedChristoffel_spatial (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : Fin 4 → Fin 4 → ℝ) (hinv : Fin 3 → Fin 3 → ℝ)
+    (hcol : ∀ l : Fin 4, ginv l 0 = 0)
+    (hblk : ∀ i j : Fin 3, ginv (Fin.succ i) (Fin.succ j) = hinv i j)
+    (x : Fin 4 → ℝ) (k i j : Fin 3) :
+    adaptedChristoffel (adaptedMetric h) (adaptedPairing ginv) x
+        (Fin.succ k) (Fin.succ i) (Fin.succ j)
+      = spatialChristoffel h hinv x k i j := by
+  simp only [adaptedChristoffel, adaptedPairing, spatialChristoffel, adaptedMetric,
+    adaptedMetricAt, Fin.sum_univ_succ, Fin.cases_zero, Fin.cases_succ, hcol, hblk]
+  simp
 
 end GeneralRelativity
