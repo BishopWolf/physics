@@ -85,7 +85,7 @@ rather than a vague target.
 
 ## 2. Why the present framework cannot state it
 
-The obstruction is not a missing lemma. A Cauchy development quantifies over a
+The obstruction is not a missing technical step. A Cauchy development quantifies over a
 Lorentzian four-manifold, an embedding and an isometry class of developments.
 The present development works with a metric that is a matrix with a proved
 inverse at a point, a coordinate chart, and derivative and contraction

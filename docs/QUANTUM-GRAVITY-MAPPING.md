@@ -32,8 +32,7 @@ than a new force:
   the derivation fixes the Einstein coupling but not `a₀`.
 * Verlinde (2016) argues that baryonic mass displaces dark energy, producing an
   elastic response whose acceleration scale is `cH₀`, reproducing the MOND
-  relation and the baryonic Tully–Fisher law `v⁴ = G M a₀` (the theorem
-  `MOND.flat_rotation` in this repository is the kinematic core of that law).
+  relation and the baryonic Tully–Fisher law `v⁴ = G M a₀` (the flat-rotation statement formalised in this repository is the kinematic core of that law).
 * Milgrom's "modified inertia" variant is likewise kinematical/Unruh-flavoured,
   which is why analogue-gravity and Unruh-effect language appears in that
   literature.
@@ -57,11 +56,11 @@ Two structures are decisive:
 * The disformal relation between `g` and `g̃` is a **bimetric** structure,
   connecting TeVeS to bimetric and massive-gravity constructions.
 
-The Lean module proves the property that makes this reading consistent:
-`TeVeSMetric.lorentzian` — the physical metric stays Lorentzian for every `φ`,
-so the aether/disformal map does not destroy causal structure. It also proves
-`TeVeSMetric.spatial`, the conformal rescaling `e^{−2φ}δ` through which TeVeS
-produces lensing without dark matter.
+The formalisation proves the property that makes this reading consistent: the
+physical metric stays Lorentzian for every `φ`, so the aether/disformal map does
+not destroy causal structure. It also proves that the spatial metric is the
+conformal rescaling `e^{−2φ}δ` through which TeVeS produces lensing without dark
+matter.
 
 Caveat: the original TeVeS is strongly constrained (gravitational-wave speed,
 cluster lensing, CMB); relativistic MOND has since moved to constructions such
@@ -84,10 +83,9 @@ finite-range enhancement is the same ingredient that appears in:
 * string compactifications producing **Kaluza–Klein massive gravitons**, at the
   level of the field content only.
 
-The Lean module proves the structural ceiling that any such single-range
-Yukawa has: `MOGTheory.yukawaEnhancementFactor_bounds` — the enhancement lies
-in `[1, 1 + α]` — and `MOGTheory.yukawaEnhancementFactor_zero`, that it is
-exactly `1` at `r = 0`. This is why MOG needs
+The formalisation proves the structural ceiling that any such single-range
+Yukawa has: the enhancement lies in `[1, 1 + α]`, and it is exactly `1` at
+`r = 0`. This is why MOG needs
 `α` retuned between galaxies and clusters: a single `α` cannot cover a larger
 mass discrepancy.
 
@@ -109,9 +107,8 @@ appears for moduli and for the radion in Kaluza–Klein compactifications. This 
 the cleanest UV completion of any theory in this repository — but it is a
 completion of the *scalar sector*, not a prediction of a particular `ω`.
 
-The Lean theorems pin the phenomenology: `BransDicke.gamma_bounds` (every
-positive `ω` deviates from GR), `BransDicke.cassini_deviation` (the
-`ω > 40000` bound) and `BransDicke.fR_gamma` (`ω = 0` gives `γ = 1/2`).
+The formalisation pins the phenomenology: every positive `ω` deviates from GR,
+the Cassini bound requires `ω > 40000`, and `ω = 0` gives `γ = 1/2`.
 
 ### f(R) → Starobinsky inflation, with both string and LQG contacts
 
@@ -141,10 +138,9 @@ statement that makes the family ghost-free. Galileons are its shift-symmetric
 members; they arise in the DGP braneworld decoupling limit and in the `α'`/DBI
 expansions of string theory.
 
-The Lean module proves the one-dimensional core of the mechanism:
-`Galileon.cubic_total_derivative` (the cubic density is a total derivative) and
-`Galileon.shift_total_derivative` (a shift of the field changes the density by a
-total derivative). Those are the one-dimensional core of the properties that
+The formalisation proves the one-dimensional core of the mechanism: the cubic
+density is a total derivative, and a shift of the field changes the density by a
+total derivative. Those are the one-dimensional core of the properties that
 keep the equations second order and remove the Ostrogradsky ghost; the absence
 of a potential is not formalised.
 
@@ -152,7 +148,7 @@ The empirical weakness is now observational rather than theoretical: GW170817
 (Abbott et al. 2017) requires `|c_gw − c|/c < 10^{-15}`, which for Horndeski forces `G₄` to be
 nearly independent of `X` (and `G₅` constant). That eliminates most
 dark-energy Galileon models, though not the screening mechanism or the
-Early-Dark-Energy variants. Nothing in the Lean development can express that
+Early-Dark-Energy variants. Nothing in the formalisation can express that
 constraint; it is an empirical bound, recorded here as such.
 
 ### Ostrogradsky: why the family boundaries are sharp
@@ -163,7 +159,7 @@ and therefore a ghost (Ostrogradsky 1850). `f(R)` escapes because it is
 Brans–Dicke with `ω = 0`, a healthy scalar; Horndeski escapes by construction.
 This is the reason the three families above are the viable ones and the reason
 higher-order corrections in string theory must come with a UV completion that
-removes the ghost. The Lean development does not formalise Ostrogradsky's
+removes the ghost. The formalisation does not capture Ostrogradsky's
 theorem; it formalises the shift-symmetry and total-derivative structure that
 Horndeski's escape relies on.
 
@@ -206,7 +202,7 @@ need a controlled limit in which the QG candidate produces:
 4. cluster-scale and cosmological behaviour without retuning `α`, `μ` or `a₀`.
 
 None of the four is currently satisfied by any of the three theories from a QG
-starting point. The Lean theorems in the modified-theory modules formalise the
+starting point. The formalisation of the modified theories captures the
 structure that such a derivation would have to reproduce — the flat-rotation
 law, the enhancement bound, the preserved signature — not the derivation itself.
 

@@ -357,12 +357,14 @@ tensor, and $G^{ij}=8\pi T^{ij}$ holds at all sixteen index pairs. Since that
 identity is one of fields near a regular point and not just of values there, the
 divergence of $G$ can be taken from the divergence of $T$, so the contracted
 Bianchi identity $\nabla_\mu G^{\mu\nu}=0$ is a theorem for the interior rather
-than an assumption — the contrast with the FLRW branch noted in Section 6.
+than an assumption, and the cosmological branch derives its own conservation
+statement from the Friedmann equations in the same spirit (Section 6).
 What is not formalised is the converse direction: that this is the *only*
 static, spherically symmetric perfect-fluid solution of constant density, that
 is, the derivation of the metric from the field equations. The whole computation
-now exists twice, as the self-contained file in `proofs/` and as the library
-modules `Gravitation.InteriorSphere{Connection,Curvature,Einstein,FieldEquations,Conservation}`.
+now exists twice: as the self-contained file in `proofs/`, and in the library,
+split into the connection, the curvature, the Einstein tensor, the field
+equations and the conservation argument.
 The pass evaluates the interior Einstein tensor and reproduces the closed form
 to $8.9\times10^{-8}$, which checks the implementation, not the derivation.
 
@@ -413,11 +415,10 @@ tensor. The Einstein equations hold exactly when the Friedmann equations do,
 and the result is bridged to the cosmological FLRW API. Because the
 equivalence is stated for general $k$, it covers every spatial curvature; what
 that curvature does to the initial-value problem is the second account's
-question. One caveat in contrast with the interior sphere: the continuity
-equation $\dot\rho=-3H(\rho+p)$ is a hypothesis of the cosmological solution
-structure (`ContinuityEquation`), not derived there from
-$\nabla_\mu T^{\mu\nu}=0$; for the constant-density interior it is now derived,
-so the two solutions differ in what their conservation statement rests on.
+question. Conservation is not an extra assumption on either side: the continuity
+equation $\dot\rho=-3H(\rho+p)$ follows from the two Friedmann equations, while
+for the constant-density interior it follows from $\nabla_\mu T^{\mu\nu}=0$
+through the Christoffel table.
 
 **Linearized gravity.** Around $g=\eta+h$, the trace-reversed perturbation is
 $\bar h_{\mu\nu}=h_{\mu\nu}-\tfrac12\eta_{\mu\nu}h$. The linearized Riemann,
@@ -522,7 +523,7 @@ The de Sitter case is the control: it has genuinely nonzero Ricci curvature,
 recovered at the same noise level as the vacuum case, so the vacuum test is not
 vacuous. FLRW and the interior sphere are further non-vacuum controls: FLRW
 exercises the expansion terms, and the interior sphere checks the
-constant-density Einstein tensor against the components proved in Lean. The host also forms the frame components
+constant-density Einstein tensor against the components proved in the formalisation. The host also forms the frame components
 $R_{ab}/\sqrt{|g_{aa}g_{bb}|}$ and checks them against
 $\Lambda\,\mathrm{diag}(-1,1,1,1)$, which lands at $2.0\times10^{-8}$ for
 both static cases. It confirms the lifted Kretschmann scalar of Figure 2 to
