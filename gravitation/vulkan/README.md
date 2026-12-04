@@ -81,7 +81,10 @@ derivatives of the trace taken termwise. The last four compare against the
 the decomposition with itself. The first two are identities of one and the same
 connection, so they hold at roundoff (`≤ 3e-16`); the other four are `≤ 6.9e-8` on
 all five metrics. Residuals are relative to the sum of the magnitudes of the terms
-in the identity, and the tolerance is `1e-5`.
+in the identity, and the tolerance is `1e-5`. The identity is stated for an
+adapted slicing (`g_tt = −1`, `g_ti = 0`), so it does not apply to Kerr or
+Reissner–Nordström, whose metrics are not in that form (`g_tφ ≠ 0` for Kerr);
+their scalar curvature is gated through `max|Ric|` and `max|R|` instead.
 
 For cases 0–2 it checks `max|Ric|` (cases 0, 1) or `max|Ric − Λg|` (case 2) and
 the frame Ricci tensor against `Λ diag(−1,1,1,1)`
