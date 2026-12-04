@@ -94,9 +94,17 @@ limitations are themselves closable, and are items here rather than sentences.
 | T21 | The magnetic Weyl part and the rotating frame curvature | The pass computes the magnetic part of the Weyl tensor, and the frame curvature of Kerr and Reissner–Nordström, not only their coordinate components; today the electric part is checked for the static cases and the frame Ricci only for the diagonal ones |
 | T22 | Removal of the vendored copy | The `gravity` branch merged upstream, `gravitation/vendor/` deleted, the imports restored to `PhyslibAlpha.*`, and the whole check set passing on the merged revision |
 | T23 | The survey | The counts and claims that `STATUS.md` attributes to other developments rechecked against those repositories, or marked as reported rather than verified |
+| T25 | Conservation in the cosmological branch | The FLRW side derives $\nabla_\mu T^{\mu\nu}=0$, hence its continuity equation, from the connection as the interior sphere now does, instead of assuming it |
 
 T22 waits on a merge outside this repository. T21 and T23 can be worked on
 at any time.
+
+T25 is a difference in what the two solutions rest on rather than a gap in
+either: `Gravitation.Cosmology.FLRW.LinearGrowth` consumes the continuity
+equation as a field of the cosmological solution structure, which the file then
+uses, while `Gravitation.InteriorSphereConservation` proves
+it from the Christoffel table. The branch can therefore only be as strong as the
+assumption until the derivation is carried over.
 
 ## 6. Order
 
