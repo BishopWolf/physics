@@ -91,7 +91,7 @@ while the `physlib` requirement points at master `5fc5dfb1`, which supplies the
 base library, the Riemann tensor split the branch also now carries and the
 helpers the vendored coordinate-metric modules import. `Schwarzschild/IncompressibleSphere` is vendored too, because
 the branch moved it into the `GeneralRelativity.Schwarzschild` namespace. The
-2034 audited declarations are those sources plus the local
+2086 audited declarations are those sources plus the local
 `Gravitation.Bianchi`, `Gravitation.CauchyInterfaces`, `Gravitation.ConformalDecomposition`,
 `Gravitation.Divergence3D`, `Gravitation.EddingtonFinkelstein`,
 `Gravitation.ExplicitDevelopments`, `Gravitation.GaugeRecovery`,
@@ -150,12 +150,12 @@ branch lands.
 * Axiom policy — no `axiom`, `constant`, `opaque`, `sorry`, `admit` or
   `native_decide` in the audited surface; `scripts/audit_axioms.sh` now covers
   both the local module and the Physlib GR subtree, prints `#print axioms` for
-  all 2034 declarations and rejects anything outside
+  all 2086 declarations and rejects anything outside
   `{propext, Classical.choice, Quot.sound}`. `Proof-Status.md` is regenerated
   from that audit and CI fails if it is stale.
 * Silent build — `lake build` emits no messages; `scripts/check_messages.sh`
   fails if one reappears.
-* Numerical check — the Vulkan tensor pass now covers nine metric cases.
+* Numerical check — the Vulkan tensor pass now covers fourteen metric cases.
   Besides Minkowski, Schwarzschild and Schwarzschild–de Sitter (Kretschmann,
   Weyl part and four Riemann components), it verifies the Kerr vacuum
   (`2.10e-7` on `|Ric|`, `1.42e-7` on `|G|`) and the Kerr Kretschmann scalar
@@ -170,7 +170,15 @@ branch lands.
   it on the lavapipe software driver. The Kerr and Reissner–Nordström cases
   also check the contracted Bianchi identity from second-order lattice
   differences of the emitted Einstein tensor: `5.04e-9` where `G` is roundoff
-  small, and `6.83e-5` on the charged case where `G` is nonzero.
+  small, and `6.83e-5` on the charged case where `G` is nonzero. The
+  synchronous slices — both FLRW curvatures, flat FLRW in Cartesian coordinates,
+  Milne, Kasner and the planar moment of time symmetry — also carry the
+  initial-data checks of the slicing (`K_ij = -½∂_t g_ij` against the closed
+  forms, the trace, the kinetic combination and the Hamiltonian relation) and
+  the decomposition of `Gravitation.AdaptedSlicing`: the Gauss and
+  Codazzi–Mainardi relations at roundoff, `3e-16`, and the spatial, mixed and
+  time–time Ricci components at `6.8e-8`, `1.5e-8` and `1.1e-8` against the
+  emitted Ricci tensor.
 * Vendor drift guard — `scripts/check_vendor_sync.sh` fetches the `gravity`
   branch, fails if its tip has moved from `vendor/REVISION`, and diffs every
   vendored module against the branch after the import rewrite. CI runs it
