@@ -234,6 +234,112 @@ static int invert4(const double m[16], double inv[16])
     return 1;
 }
 
+// One symbol of a connection stored as C[16 k + 4 i + j] = Gamma^k_{ij}.
+static double ch(const double *C, int k, int i, int j)
+{
+    return C[16 * k + 4 * i + j];
+}
+
+// An analytic copy of the synchronous metrics of the shader (ids 0, 5, 7, 8,
+// 9, 10).  The decomposition check below differentiates this copy on the host,
+// so that its residuals are limited by the difference step and not by the
+// lattice.  Returns 0 for a metric that is not synchronous.
+static int metric_host(int id, double mm, double lc, const double x[4], double g[16])
+{
+    for (int i = 0; i < 16; ++i) g[i] = 0.0;
+    double t  = x[0];
+    double rr = x[1];
+    double sth = sin(x[2]);
+    double s2 = sth * sth;
+    if (id == 0) {
+        g[0] = -1.0; g[5] = 1.0; g[10] = 1.0; g[15] = 1.0;
+        return 1;
+    }
+    if (id == 5) {
+        double a = 1.0 + mm * t + t * t;
+        double k = lc;
+        g[0]  = -1.0;
+        g[5]  = a * a / (1.0 - k * rr * rr);
+        g[10] = a * a * rr * rr;
+        g[15] = a * a * rr * rr * s2;
+        return 1;
+    }
+    if (id == 7) {
+        double a = 1.0 + mm * t + t * t;
+        g[0] = -1.0; g[5] = a * a; g[10] = a * a; g[15] = a * a;
+        return 1;
+    }
+    if (id == 8) {
+        double a = 1.0 + t;
+        g[0]  = -1.0;
+        g[5]  = a * a / (1.0 + rr * rr);
+        g[10] = a * a * rr * rr;
+        g[15] = a * a * rr * rr * s2;
+        return 1;
+    }
+    if (id == 9) {
+        double cb = cbrt(1.0 + t);
+        g[0] = -1.0;
+        g[5] = 1.0 / (cb * cb);
+        g[10] = cb * cb * cb * cb;
+        g[15] = cb * cb * cb * cb;
+        return 1;
+    }
+    if (id == 10) {
+        double w = 1.0 + rr;
+        double s4 = w * w * w * w;
+        g[0] = -1.0; g[5] = s4; g[10] = s4; g[15] = s4;
+        return 1;
+    }
+    return 0;
+}
+
+// The Levi-Civita symbols of a metric and its chart derivatives.
+static void christoffel_from(const double g[16], const double dg[4][16],
+                             double C[64])
+{
+    double gi[16];
+    if (!invert4(g, gi)) {
+        for (int k = 0; k < 64; ++k) C[k] = 0.0;
+        return;
+    }
+    for (int k = 0; k < 4; ++k)
+    for (int i = 0; i < 4; ++i)
+    for (int j = 0; j < 4; ++j) {
+        double sum = 0.0;
+        for (int l = 0; l < 4; ++l)
+            sum += gi[4 * k + l] * (dg[i][4 * j + l] + dg[j][4 * i + l]
+                                    - dg[l][4 * i + j]);
+        C[16 * k + 4 * i + j] = 0.5 * sum;
+    }
+}
+
+static void dmetric_host(int id, double mm, double lc, const double x[4],
+                         double h, double dg[4][16])
+{
+    for (int mu = 0; mu < 4; ++mu) {
+        double xp[4] = {x[0], x[1], x[2], x[3]};
+        double xm[4] = {x[0], x[1], x[2], x[3]};
+        xp[mu] += h;
+        xm[mu] -= h;
+        double gp[16], gm[16];
+        metric_host(id, mm, lc, xp, gp);
+        metric_host(id, mm, lc, xm, gm);
+        for (int ab = 0; ab < 16; ++ab)
+            dg[mu][ab] = (gp[ab] - gm[ab]) / (2.0 * h);
+    }
+}
+
+static int christoffel_host(int id, double mm, double lc, const double x[4],
+                            double h, double C[64])
+{
+    double g[16], dg[4][16];
+    if (!metric_host(id, mm, lc, x, g)) return 0;
+    dmetric_host(id, mm, lc, x, h, dg);
+    christoffel_from(g, dg, C);
+    return 1;
+}
+
 int main(int argc, char **argv)
 {
     const char *spv = (argc > 1) ? argv[1] : "shaders/tensor.comp.spv";
@@ -452,6 +558,10 @@ int main(int argc, char **argv)
         double maxBdev = 0.0, maxRnFrame = 0.0;
         double maxKerrW = 0.0, maxKerrB = 0.0, maxKerrOrtho = 0.0;
         double maxKerrP2 = 0.0;
+        double maxGauss = 0.0, maxCodazzi = 0.0, maxSpBlock = 0.0;
+        double maxMixed = 0.0, maxTT = 0.0, maxAdapted = 0.0;
+        const double gcTol = 1e-5;
+        const double gh = 1e-4;
         const double PI = 3.14159265358979323846;
         const double kTol = 1e-6;
         const double eTol = 1e-6;
@@ -1006,6 +1116,216 @@ int main(int argc, char **argv)
                     if (dev > maxInterior) maxInterior = dev;
                 }
             }
+
+            // The Gauss-Codazzi decomposition proved in
+            // Gravitation.AdaptedSlicing, for the synchronous cases (unit lapse,
+            // vanishing shift).  The connection, the four-dimensional Riemann
+            // tensor and the extrinsic curvature are rebuilt from an analytic
+            // copy of the metric with the shader's 1e-4 central differences, so
+            // the residuals are at roundoff; the Ricci components on the left of
+            // the last three identities are the emitted ones, so those compare
+            // the shader against the decomposition.
+            if (cases[c].id == 5 || cases[c].id == 7 || cases[c].id == 8 ||
+                cases[c].id == 9 || cases[c].id == 10) {
+                int j0 = (int)(p % (uint32_t)G[0]);
+                int j1 = (int)((p / (uint32_t)G[0]) % (uint32_t)G[1]);
+                int j2 = (int)((p / ((uint32_t)G[0] * (uint32_t)G[1]))
+                               % (uint32_t)G[2]);
+                int j3 = (int)(p / ((uint32_t)G[0] * (uint32_t)G[1]
+                                    * (uint32_t)G[2]));
+                double xh[4];
+                xh[0] = (double)P.lo[0] + j0 * (double)P.stepv[0];
+                xh[1] = (double)P.lo[1] + j1 * (double)P.stepv[1];
+                xh[2] = (double)P.lo[2] + j2 * (double)P.stepv[2];
+                xh[3] = (double)P.lo[3] + j3 * (double)P.stepv[3];
+                double mh = (double)cases[c].M, lh = (double)cases[c].Lambda;
+                double gh0[16], ghi[16], dgh[4][16], Ch[64], dCh[4][64];
+                if (metric_host(cases[c].id, mh, lh, xh, gh0)
+                    && invert4(gh0, ghi)) {
+                    dmetric_host(cases[c].id, mh, lh, xh, gh, dgh);
+                    christoffel_from(gh0, dgh, Ch);
+                    int okh = 1;
+                    for (int mu = 0; mu < 4 && okh; ++mu) {
+                        double xp[4] = {xh[0], xh[1], xh[2], xh[3]};
+                        double xm[4] = {xh[0], xh[1], xh[2], xh[3]};
+                        xp[mu] += gh;
+                        xm[mu] -= gh;
+                        double Cp[64], Cm[64];
+                        okh = christoffel_host(cases[c].id, mh, lh, xp, gh, Cp)
+                           && christoffel_host(cases[c].id, mh, lh, xm, gh, Cm);
+                        for (int k = 0; k < 64; ++k)
+                            dCh[mu][k] = (Cp[k] - Cm[k]) / (2.0 * gh);
+                    }
+                    if (okh) {
+                        double adev = fabs(gh0[0] + 1.0);
+                        for (int i = 1; i < 4; ++i)
+                            adev = fmax(adev, fabs(gh0[i]));
+                        if (adev > maxAdapted) maxAdapted = adev;
+
+                        double hiS[3][3], Kij[3][3], Kmx[3][3];
+                        for (int i = 0; i < 3; ++i)
+                            for (int j = 0; j < 3; ++j) {
+                                hiS[i][j] = ghi[4 * (i + 1) + (j + 1)];
+                                Kij[i][j] = -0.5 * dgh[0][4 * (i + 1) + (j + 1)];
+                            }
+                        for (int i = 0; i < 3; ++i)
+                            for (int j = 0; j < 3; ++j) {
+                                double sum = 0.0;
+                                for (int m = 0; m < 3; ++m)
+                                    sum += hiS[i][m] * Kij[m][j];
+                                Kmx[i][j] = sum;
+                            }
+                        double trK = 0.0;
+                        for (int i = 0; i < 3; ++i) trK += Kmx[i][i];
+                        double KK = 0.0;
+                        for (int a = 0; a < 3; ++a)
+                            for (int b = 0; b < 3; ++b)
+                                KK += Kmx[a][b] * Kmx[b][a];
+
+                        double R4h[4][4][4][4];
+                        for (int rho = 0; rho < 4; ++rho)
+                        for (int sig = 0; sig < 4; ++sig)
+                        for (int mu = 0; mu < 4; ++mu)
+                        for (int nu = 0; nu < 4; ++nu) {
+                            double sum = ch(dCh[mu], rho, nu, sig)
+                                       - ch(dCh[nu], rho, mu, sig);
+                            for (int l = 0; l < 4; ++l)
+                                sum += ch(Ch, rho, mu, l) * ch(Ch, l, nu, sig)
+                                     - ch(Ch, rho, nu, l) * ch(Ch, l, mu, sig);
+                            R4h[rho][sig][mu][nu] = sum;
+                        }
+                        double R3h[3][3][3][3];
+                        for (int a = 0; a < 3; ++a)
+                        for (int b = 0; b < 3; ++b)
+                        for (int cc2 = 0; cc2 < 3; ++cc2)
+                        for (int dd = 0; dd < 3; ++dd) {
+                            double sum = ch(dCh[cc2 + 1], a + 1, dd + 1, b + 1)
+                                       - ch(dCh[dd + 1], a + 1, cc2 + 1, b + 1);
+                            for (int e = 0; e < 3; ++e)
+                                sum += ch(Ch, a + 1, cc2 + 1, e + 1)
+                                         * ch(Ch, e + 1, dd + 1, b + 1)
+                                     - ch(Ch, a + 1, dd + 1, e + 1)
+                                         * ch(Ch, e + 1, cc2 + 1, b + 1);
+                            R3h[a][b][cc2][dd] = sum;
+                        }
+
+                        // Gauss: R^a_{bcd} = 3R^a_{bcd} + K^a_c K_bd - K^a_d K_bc
+                        for (int a = 0; a < 3; ++a)
+                        for (int b = 0; b < 3; ++b)
+                        for (int cc2 = 0; cc2 < 3; ++cc2)
+                        for (int dd = 0; dd < 3; ++dd) {
+                            double lhs = 0.0;
+                            for (int m = 0; m < 4; ++m)
+                                for (int n = 0; n < 4; ++n)
+                                    lhs += ghi[4 * (a + 1) + m] * gh0[4 * m + n]
+                                         * R4h[n][b + 1][cc2 + 1][dd + 1];
+                            double rhs = R3h[a][b][cc2][dd]
+                                       + Kmx[a][cc2] * Kij[b][dd]
+                                       - Kmx[a][dd] * Kij[b][cc2];
+                            double sc = fabs(lhs) + fabs(R3h[a][b][cc2][dd])
+                                      + fabs(Kmx[a][cc2] * Kij[b][dd])
+                                      + fabs(Kmx[a][dd] * Kij[b][cc2]);
+                            double dev = fabs(lhs - rhs) / (1.0 + sc);
+                            if (dev > maxGauss) maxGauss = dev;
+                        }
+
+                        // Codazzi-Mainardi: R^t_ijk = -(D_j K_ik - D_k K_ij)
+                        for (int i = 0; i < 3; ++i)
+                        for (int j = 0; j < 3; ++j)
+                        for (int k = 0; k < 3; ++k) {
+                            double lhs = R4h[0][i + 1][j + 1][k + 1];
+                            double djKik = -ch(dCh[j + 1], 0, i + 1, k + 1);
+                            double dkKij = -ch(dCh[k + 1], 0, i + 1, j + 1);
+                            double cj = 0.0, ck = 0.0;
+                            for (int m = 0; m < 3; ++m) {
+                                cj += ch(Ch, m + 1, j + 1, i + 1) * Kij[m][k]
+                                    + ch(Ch, m + 1, j + 1, k + 1) * Kij[i][m];
+                                ck += ch(Ch, m + 1, k + 1, i + 1) * Kij[m][j]
+                                    + ch(Ch, m + 1, k + 1, j + 1) * Kij[i][m];
+                            }
+                            double rhs = -((djKik - cj) - (dkKij - ck));
+                            double sc = fabs(lhs) + fabs(djKik) + fabs(cj)
+                                      + fabs(dkKij) + fabs(ck);
+                            double dev = fabs(lhs - rhs) / (1.0 + sc);
+                            if (dev > maxCodazzi) maxCodazzi = dev;
+                        }
+
+                        // Spatial block: R_ij = 3R_ij - d_t K_ij + (trK) K_ij
+                        //                        - 2 K_im K^m_j
+                        for (int i = 0; i < 3; ++i)
+                        for (int j = 0; j < 3; ++j) {
+                            double lhs = ric[4 * (i + 1) + (j + 1)];
+                            double R3ij = 0.0;
+                            for (int a = 0; a < 3; ++a) R3ij += R3h[a][i][a][j];
+                            double dtKij = -ch(dCh[0], 0, i + 1, j + 1);
+                            double rhs = R3ij - dtKij + trK * Kij[i][j];
+                            double sc = fabs(lhs) + fabs(R3ij) + fabs(dtKij)
+                                      + fabs(trK * Kij[i][j]);
+                            for (int m = 0; m < 3; ++m) {
+                                rhs -= 2.0 * Kij[i][m] * Kmx[m][j];
+                                sc += 2.0 * fabs(Kij[i][m] * Kmx[m][j]);
+                            }
+                            double dev = fabs(lhs - rhs) / (1.0 + sc);
+                            if (dev > maxSpBlock) maxSpBlock = dev;
+                        }
+
+                        // Mixed: R_ti = d_i (trK) - D_j K^j_i, the gradient of
+                        // the trace taken termwise as in the Lean statement.
+                        for (int i = 0; i < 3; ++i) {
+                            double diK = 0.0;
+                            for (int j = 0; j < 3; ++j)
+                                for (int m = 0; m < 3; ++m) {
+                                    double dhinv = 0.0;
+                                    for (int a = 0; a < 3; ++a)
+                                        for (int b = 0; b < 3; ++b)
+                                            dhinv -= hiS[j][a] * hiS[m][b]
+                                                   * dgh[i + 1][4 * (a + 1)
+                                                                + (b + 1)];
+                                    diK += dhinv * Kij[m][j]
+                                         + hiS[j][m]
+                                           * (-ch(dCh[i + 1], 0, m + 1, j + 1));
+                                }
+                            double div = 0.0;
+                            for (int j = 0; j < 3; ++j)
+                                for (int m = 0; m < 3; ++m) {
+                                    double dhinv = 0.0;
+                                    for (int a = 0; a < 3; ++a)
+                                        for (int b = 0; b < 3; ++b)
+                                            dhinv -= hiS[j][a] * hiS[m][b]
+                                                   * dgh[j + 1][4 * (a + 1)
+                                                                + (b + 1)];
+                                    div += dhinv * Kij[m][i]
+                                         + hiS[j][m]
+                                           * (-ch(dCh[j + 1], 0, m + 1, i + 1))
+                                         + ch(Ch, j + 1, j + 1, m + 1) * Kmx[m][i]
+                                         - ch(Ch, m + 1, j + 1, i + 1) * Kmx[j][m];
+                                }
+                            double dev = fabs(ric[4 * 0 + (i + 1)] - (diK - div))
+                                       / (1.0 + fabs(diK) + fabs(div));
+                            if (dev > maxMixed) maxMixed = dev;
+                        }
+
+                        // Time-time: R_tt = d_t (trK) - K^a_b K^b_a
+                        {
+                            double dtK = 0.0;
+                            for (int j = 0; j < 3; ++j)
+                                for (int m = 0; m < 3; ++m) {
+                                    double dhinv = 0.0;
+                                    for (int a = 0; a < 3; ++a)
+                                        for (int b = 0; b < 3; ++b)
+                                            dhinv -= hiS[j][a] * hiS[m][b]
+                                                   * dgh[0][4 * (a + 1) + (b + 1)];
+                                    dtK += dhinv * Kij[m][j]
+                                         + hiS[j][m]
+                                           * (-ch(dCh[0], 0, m + 1, j + 1));
+                                }
+                            double dev = fabs(ric[0] - (dtK - KK))
+                                       / (1.0 + fabs(dtK) + fabs(KK));
+                            if (dev > maxTT) maxTT = dev;
+                        }
+                    }
+                }
+            }
         }
         vkUnmapMemory(gDev, gMem);
 
@@ -1033,12 +1353,24 @@ int main(int argc, char **argv)
         if (cases[c].id == 9 && maxKasnerFlow > cases[c].tol) bad = 1;
         if (cases[c].id == 10 && maxPlanar > cases[c].tol) bad = 1;
         if (cases[c].id == 6 && maxInterior > cases[c].tol) bad = 1;
+        if ((cases[c].id == 5 || cases[c].id == 7 || cases[c].id == 8 ||
+             cases[c].id == 9 || cases[c].id == 10) &&
+            (maxAdapted > 1e-6 || maxGauss > gcTol || maxCodazzi > gcTol ||
+             maxSpBlock > gcTol || maxMixed > gcTol || maxTT > gcTol))
+            bad = 1;
         if (cases[c].id <= 2 && maxRicFrame > eTol) bad = 1;
         if (cases[c].id != 3 && maxBdev > eTol) bad = 1;
         if (cases[c].id == 4 && maxRnFrame > eTol) bad = 1;
         if (cases[c].id == 3 && (maxKerrW > 1e-5 || maxKerrOrtho > eTol)) bad = 1;
         if (cases[c].id == 3 && maxKerrP2 > 1e-5) bad = 1;
         if (cases[c].id == 3 && maxKerrB < 1e-3) bad = 1;
+        if (cases[c].id == 5 || cases[c].id == 7 || cases[c].id == 8 ||
+            cases[c].id == 9 || cases[c].id == 10)
+            printf("        Gauss-Codazzi |Gauss| = %.2e, |Codazzi| = %.2e, |R_ij| = %.2e, |R_ti| = %.2e, |R_tt| = %.2e  (tol %.0e)  [%s]\n",
+                   maxGauss, maxCodazzi, maxSpBlock, maxMixed, maxTT, gcTol,
+                   (maxAdapted <= 1e-6 && maxGauss <= gcTol
+                    && maxCodazzi <= gcTol && maxSpBlock <= gcTol
+                    && maxMixed <= gcTol && maxTT <= gcTol) ? "ok" : "FAIL");
         if (bad) failures++;
         const char *verdict = bad ? "FAIL" : "ok";
 

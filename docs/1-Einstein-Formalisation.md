@@ -481,6 +481,18 @@ shift, $K_{ij}=-\tfrac12\partial_t g_{ij}$, so that the initial-data
 quantities can be checked in the same pass. The host compares the emitted
 values with the closed forms.
 
+The decomposition of Section 7 is checked in the same pass, on the synchronous
+slices (the two FLRW curvatures, flat FLRW in Cartesian coordinates, Milne,
+Kasner and the planar moment of time symmetry). The host keeps an analytic copy
+of those metrics, differentiates it with the same $h=10^{-4}$ central
+differences, and rebuilds the connection, the four-dimensional Riemann tensor
+and the extrinsic curvature from that copy, so the residual does not inherit the
+lattice step of the emitted fields. It then verifies the Gauss relation, the
+Codazzi–Mainardi relation, and the spatial, mixed and time–time components of
+the Ricci tensor, the last three against the emitted Ricci tensor. The first two
+are identities of one and the same connection and hold at roundoff, $3\times
+10^{-16}$; the other three are at most $6.8\times 10^{-8}$.
+
 Measured on an AMD RX 570 (RADV POLARIS10, Vulkan 1.4.363), 108 lattice points,
 $h=10^{-4}$, tolerance $10^{-6}$ for the four static metrics and $10^{-5}$ for
 the rest. The last column is the case number inside the pass, which is how a row
@@ -507,6 +519,8 @@ is looked up; the pass's own table records the same checks for a second device.
 | Schwarzschild–de Sitter $\Lambda=-0.05$, $\max\lvert Ric-\Lambda g\rvert$ | $1.833\times10^{-7}$ | 2 |
 | Schwarzschild–de Sitter $\Lambda=-0.05$, Kretschmann vs the closed form (relative) | $7.513\times10^{-8}$ | 2 |
 | FLRW $a=1+Ht+t^2$, $k=0.3$, $\max$ deviation of $Ric$, $R$, $G$ from the closed forms | $1.273\times10^{-6}$ | 5 |
+| Synchronous slices, Gauss and Codazzi–Mainardi residuals | $\le 3\times10^{-16}$ | 5, 7, 8, 9, 10 |
+| Synchronous slices, $\lvert R_{ij}\rvert$, $\lvert R_{ti}\rvert$, $\lvert R_{tt}\rvert$ against the emitted Ricci | $6.824\times10^{-8}$, $1.532\times10^{-8}$, $1.064\times10^{-8}$ | 5, 7, 8, 9, 10 |
 | Interior Schwarzschild $Rc=5$, $Ra=4$, $\max\lvert G-8\pi\,\mathrm{diag}(\rho,p,p,p)\rvert$ | $8.895\times10^{-8}$ | 6 |
 
 These values come from the hardware run. The same pass on a software driver

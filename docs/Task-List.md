@@ -53,7 +53,9 @@ extrinsic curvature and its time derivative, and the evolution equations for
 $h_{ij}$ and $K_{ij}$ are proved, with the vacuum momentum constraint and the
 vacuum trace of the evolution equation as corollaries, in
 `Gravitation.AdaptedSlicing` and, self-contained, in
-`proofs/AdaptedSlicingDecomposition.lean`. The two things the item did not claim
+`proofs/AdaptedSlicingDecomposition.lean`; the Vulkan pass checks the same
+identities on the six synchronous metrics of its suite, at $7\times10^{-8}$ or
+better. The two things the item did not claim
 are still open and are not covered by that closure: the scalar curvature of a
 slicing, and the general lapse and shift.
 
