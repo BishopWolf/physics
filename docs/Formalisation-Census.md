@@ -175,10 +175,10 @@ in the proofs are the `GeneralRelativity` ones either way.
 | `Gravitation.Relativity.General.Riemann.Basic` | 24 |
 | `Gravitation.Relativity.General.Riemann.OfConnection` | 11 |
 | `Gravitation.Relativity.Tensors.Reindexing` | 2 |
-| `Gravitation.AdaptedSlicing` | 36 |
-| **Total** | **2070** |
+| `Gravitation.AdaptedSlicing` | 52 |
+| **Total** | **2086** |
 
-All 2070 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
+All 2086 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
 
 ## B. Source format
 
