@@ -421,6 +421,15 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.InitialData.flrw_development_of_constraint_data` | `Gravitation/GaugeRecovery.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.flrwCurved_development_of_constraint_data` | `Gravitation/GaugeRecovery.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.milne_reduced_development` | `Gravitation/GaugeRecovery.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.raisedShift` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.slicedMetricAt` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.slicedMetric` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.slicedInvAt` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.slicedInv` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.sum_raisedShift_mul_h` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.slicedMetric_inverse` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.slicedMetric_adapted` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.slicedInv_adapted` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.planarS` | `Gravitation/InhomogeneousSlices.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.planarSpatialMetric` | `Gravitation/InhomogeneousSlices.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.planarSpatialMetricInv` | `Gravitation/InhomogeneousSlices.lean` | propext, Classical.choice, Quot.sound | proved |

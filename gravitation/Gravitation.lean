@@ -28,6 +28,7 @@ public import Gravitation.Divergence3D
 public import Gravitation.EddingtonFinkelstein
 public import Gravitation.ExplicitDevelopments
 public import Gravitation.GaugeRecovery
+public import Gravitation.GeneralSlicing
 public import Gravitation.InhomogeneousSlices
 public import Gravitation.InitialDataInterface
 public import Gravitation.InteriorSphereConnection

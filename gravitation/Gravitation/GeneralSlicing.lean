@@ -1,0 +1,263 @@
+/-
+Copyright (c) 2026 Alex Vergara Gil.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Alex Vergara Gil
+-/
+
+module
+
+public import Gravitation.AdaptedSlicing
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Ring
+
+/-!
+
+# The metric of a general slicing and its inverse
+
+## i. Overview
+
+A chart is adapted to a slicing when its time coordinate is the parameter of the
+slices, but the lapse need not be one and the shift need not vanish.  In such a
+chart the metric is `g_{tt} = -N² + β_iβ^i`, `g_{ti} = β_i` and `g_{ij} = h_{ij}`,
+where `N` is the lapse, `β` the shift and `h` the induced metric on the slices;
+the index of the shift is raised with the inverse `h^{ij}` of `h`.
+
+This file records that metric and its inverse, `g^{tt} = -1/N²`,
+`g^{ti} = β^i/N²` and `g^{ij} = h^{ij} - β^iβ^j/N²`, and proves that the stated
+field contracts with the metric to the Kronecker delta.  The metric of an adapted
+slicing, with unit lapse and vanishing shift, is the case `N = 1`, `β = 0`; the
+connection, the extrinsic curvature and the curvature decomposition of that case
+are in `Gravitation.AdaptedSlicing`, and their generalisation is not treated here.
+
+## ii. Key results
+
+* `raisedShift` : the shift with its index raised, `β^i = h^{ij}β_j`.
+* `slicedMetricAt`, `slicedMetric` : the metric of a slicing with lapse and shift.
+* `slicedInvAt`, `slicedInv` : its inverse, `g^{tt} = -1/N²`, `g^{ti} = β^i/N²`,
+  `g^{ij} = h^{ij} - β^iβ^j/N²`.
+* `sum_raisedShift_mul_h` : `∑_m β^m h_{mj} = β_j`, the raised shift lowered again.
+* `slicedMetric_inverse` : the inverse field contracts with the metric to the
+  Kronecker delta.
+* `slicedMetric_adapted`, `slicedInv_adapted` : the adapted metric and its inverse
+  are the case `N = 1`, `β = 0`.
+
+## iii. Table of contents
+
+* A. The metric of a slicing
+* B. Its inverse
+* C. The adapted metric as a special case
+
+## iv. References
+
+The lapse and shift form of the metric is in Gourgoulhon, *3+1 Formalism in
+General Relativity*, Section 3.2, and in Wald, *General Relativity*, Section 10.2.
+[ref: Gourgoulhon2012, Wald1984]
+-/
+
+@[expose] public section
+
+namespace GeneralRelativity
+
+/-!
+
+## A. The metric of a slicing
+
+-/
+
+/-- The shift with its index raised by the spatial inverse: `β^i = ∑_j h^{ij}β_j`. -/
+noncomputable def raisedShift (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (p : Fin 4 → ℝ) (i : Fin 3) : ℝ :=
+  ∑ j, hinv p i j * β p j
+
+/-- The metric of a slicing with lapse `N`, shift `β` and induced metric `h`, at the
+chart point `p`: `g_{tt} = -N² + β_iβ^i`, `g_{ti} = β_i` and `g_{ij} = h_{ij}`,
+the shift being raised with `hinv`. -/
+noncomputable def slicedMetricAt (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (p : Fin 4 → ℝ) (μ ν : Fin 4) : ℝ :=
+  Fin.cases
+    (Fin.cases (-(N p * N p) + ∑ i, β p i * raisedShift hinv β p i) (fun j => β p j) ν)
+    (fun i => Fin.cases (β p i) (fun j => h p i j) ν) μ
+
+/-- The metric of a slicing as a field on the chart. -/
+noncomputable def slicedMetric (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ :=
+  fun p => slicedMetricAt N β h hinv p
+
+/-- The inverse of the metric of a slicing: `g^{tt} = -1/N²`, `g^{ti} = β^i/N²`
+and `g^{ij} = h^{ij} - β^iβ^j/N²`, at the chart point `p`. -/
+noncomputable def slicedInvAt (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (p : Fin 4 → ℝ) (μ ν : Fin 4) : ℝ :=
+  Fin.cases
+    (Fin.cases (-1 / (N p * N p)) (fun j => raisedShift hinv β p j / (N p * N p)) ν)
+    (fun i => Fin.cases (raisedShift hinv β p i / (N p * N p))
+      (fun j => hinv p i j
+        - raisedShift hinv β p i * raisedShift hinv β p j / (N p * N p)) ν) μ
+
+/-- The inverse of the metric of a slicing as a field on the chart. -/
+noncomputable def slicedInv (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) :
+    (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ :=
+  fun p => slicedInvAt N β hinv p
+
+/-!
+
+## B. Its inverse
+
+-/
+
+/-- The raised shift contracted with the spatial metric gives back the shift,
+`∑_m β^m h_{mj} = β_j`, once `hinv` is symmetric and inverse to `h`. -/
+lemma sum_raisedShift_mul_h (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ)
+    (hinvsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), hinv y i j = hinv y j i)
+    (hinv_inv : IsSpatialInverse h hinv) (p : Fin 4 → ℝ) (j : Fin 3) :
+    ∑ m, raisedShift hinv β p m * h p m j = β p j := by
+  simp only [raisedShift, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  have hk : ∀ k : Fin 3,
+      ∑ m, hinv p m k * β p k * h p m j = β p k * (∑ m, hinv p k m * h p m j) := by
+    intro k
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl (fun m _ => by rw [hinvsymm p m k]; ring)
+  simp only [hk, hinv_inv p]
+  rw [Finset.sum_eq_single j]
+  · simp
+  · intro k _ hne
+    simp [hne]
+  · intro hj
+    exact absurd (Finset.mem_univ j) hj
+
+/-- The stated inverse field contracts with the metric of a slicing to the Kronecker
+delta: `∑_ν g^{μν}g_{νρ} = δ^μ_ρ` for a nonvanishing lapse. -/
+lemma slicedMetric_inverse (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hN : ∀ p : Fin 4 → ℝ, N p ≠ 0)
+    (hinvsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), hinv y i j = hinv y j i)
+    (hinv_inv : IsSpatialInverse h hinv) (p : Fin 4 → ℝ) (μ ρ : Fin 4) :
+    ∑ ν, slicedInvAt N β hinv p μ ν * slicedMetricAt N β h hinv p ν ρ
+      = if μ = ρ then 1 else 0 := by
+  have hN2 : N p * N p ≠ 0 := mul_ne_zero (hN p) (hN p)
+  have hsq : N p ^ 2 * (N p)⁻¹ ^ 2 = 1 := by
+    rw [← mul_pow, mul_inv_cancel₀ (hN p), one_pow]
+  -- a sum whose summands share the divisor `N²`
+  have hsumdiv : ∀ f : Fin 3 → ℝ,
+      ∑ m, f m / (N p * N p) = (∑ m, f m) / (N p * N p) := by
+    intro f
+    simp only [div_eq_mul_inv, Finset.sum_mul]
+  -- the two directions of the squared shift
+  have hBsq : ∑ m : Fin 3, raisedShift hinv β p m * β p m
+      = ∑ i : Fin 3, β p i * raisedShift hinv β p i :=
+    Finset.sum_congr rfl (fun m _ => mul_comm _ _)
+  revert ρ
+  refine Fin.cases ?_ ?_ μ
+  · intro ρ
+    refine Fin.cases ?_ ?_ ρ
+    · conv_lhs => rw [Fin.sum_univ_succ]
+      simp only [slicedInvAt, slicedMetricAt, Fin.cases_zero, Fin.cases_succ]
+      have hb : ∑ m : Fin 3, raisedShift hinv β p m / (N p * N p) * β p m
+          = (∑ m : Fin 3, raisedShift hinv β p m * β p m) / (N p * N p) := by
+        rw [← hsumdiv (fun m => raisedShift hinv β p m * β p m)]
+        exact Finset.sum_congr rfl (fun m _ => by ring)
+      rw [hb, hBsq]
+      field_simp
+      ring_nf
+      simpa using hsq
+    · intro j
+      conv_lhs => rw [Fin.sum_univ_succ]
+      simp only [slicedInvAt, slicedMetricAt, Fin.cases_zero, Fin.cases_succ]
+      have hj : ∑ m : Fin 3, raisedShift hinv β p m / (N p * N p) * h p m j
+          = β p j / (N p * N p) := by
+        have hshape : ∑ m : Fin 3, raisedShift hinv β p m / (N p * N p) * h p m j
+            = ∑ m : Fin 3, raisedShift hinv β p m * h p m j / (N p * N p) :=
+          Finset.sum_congr rfl (fun m _ => by ring)
+        rw [hshape, hsumdiv (fun m => raisedShift hinv β p m * h p m j),
+          sum_raisedShift_mul_h h hinv β hinvsymm hinv_inv p j]
+      rw [hj]
+      field_simp
+      ring_nf
+      simp [show ¬ ((0 : Fin 4) = Fin.succ j) from
+        fun h => Fin.succ_ne_zero j h.symm]
+  · intro i ρ
+    refine Fin.cases ?_ ?_ ρ
+    · conv_lhs => rw [Fin.sum_univ_succ]
+      simp only [slicedInvAt, slicedMetricAt, Fin.cases_zero, Fin.cases_succ]
+      have hb0 : ∑ m : Fin 3,
+          (hinv p i m - raisedShift hinv β p i * raisedShift hinv β p m
+            / (N p * N p)) * β p m
+          = raisedShift hinv β p i
+            - raisedShift hinv β p i
+              * (∑ m : Fin 3, raisedShift hinv β p m * β p m) / (N p * N p) := by
+        rw [Finset.sum_congr rfl (fun m _ => sub_mul _ _ _), Finset.sum_sub_distrib]
+        have hrs : ∑ m : Fin 3, hinv p i m * β p m = raisedShift hinv β p i := rfl
+        rw [hrs]
+        congr 1
+        have hshape : ∑ m : Fin 3,
+            (raisedShift hinv β p i * raisedShift hinv β p m / (N p * N p)) * β p m
+            = ∑ m : Fin 3, raisedShift hinv β p i
+                * (raisedShift hinv β p m * β p m / (N p * N p)) :=
+          Finset.sum_congr rfl (fun m _ => by ring)
+        rw [hshape, ← Finset.mul_sum,
+          hsumdiv (fun m => raisedShift hinv β p m * β p m)]
+        ring
+      rw [hb0, hBsq]
+      field_simp
+      ring_nf
+      simp [Fin.succ_ne_zero i]
+      rw [mul_assoc, mul_inv_cancel₀ (pow_ne_zero 2 (hN p)), mul_one, sub_self]
+    · intro j
+      conv_lhs => rw [Fin.sum_univ_succ]
+      simp only [slicedInvAt, slicedMetricAt, Fin.cases_zero, Fin.cases_succ]
+      have hbij : ∑ m : Fin 3,
+          (hinv p i m - raisedShift hinv β p i * raisedShift hinv β p m
+            / (N p * N p)) * h p m j
+          = (if i = j then (1 : ℝ) else 0)
+            - raisedShift hinv β p i * β p j / (N p * N p) := by
+        rw [Finset.sum_congr rfl (fun m _ => sub_mul _ _ _), Finset.sum_sub_distrib,
+          hinv_inv p i j]
+        congr 1
+        have hshape : ∑ m : Fin 3,
+            (raisedShift hinv β p i * raisedShift hinv β p m / (N p * N p)) * h p m j
+            = ∑ m : Fin 3, raisedShift hinv β p i
+                * (raisedShift hinv β p m * h p m j / (N p * N p)) :=
+          Finset.sum_congr rfl (fun m _ => by ring)
+        rw [hshape, ← Finset.mul_sum,
+          hsumdiv (fun m => raisedShift hinv β p m * h p m j),
+          sum_raisedShift_mul_h h hinv β hinvsymm hinv_inv p j]
+        ring
+      rw [hbij]
+      field_simp
+      ring_nf
+      simp [Fin.succ_inj]
+
+/-!
+
+## C. The adapted metric as a special case
+
+-/
+
+/-- The metric of an adapted slicing is the case of unit lapse and vanishing shift,
+so the general definition is not vacuous. -/
+lemma slicedMetric_adapted (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) :
+    slicedMetric (fun _ => 1) (fun _ _ => 0) h hinv = adaptedMetric h := by
+  funext p μ ν
+  refine Fin.cases ?_ ?_ μ <;> refine Fin.cases ?_ ?_ ν <;>
+    simp [slicedMetric, slicedMetricAt, adaptedMetric, adaptedMetricAt]
+
+/-- In the case of unit lapse and vanishing shift the inverse of a slicing is the
+block `(-1, 0, 0, h^{ij})`, so the general inverse is not vacuous either. -/
+lemma slicedInv_adapted (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (p : Fin 4 → ℝ) (μ ν : Fin 4) :
+    slicedInv (fun _ => 1) (fun _ _ => 0) hinv p μ ν
+      = Fin.cases (Fin.cases (-1) (fun _ => 0) ν)
+          (fun i => Fin.cases 0 (fun j => hinv p i j) ν) μ := by
+  refine Fin.cases ?_ ?_ μ <;> refine Fin.cases ?_ ?_ ν <;>
+    simp [slicedInv, slicedInvAt, raisedShift]
+
+end GeneralRelativity
