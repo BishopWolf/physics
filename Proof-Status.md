@@ -447,7 +447,9 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.chartDeriv_mul` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.chartDeriv_sum` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.shiftNormSq` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.chartDeriv_slicedMetric_00` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.chartDeriv_shiftNormSq` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.slicedChristoffel_0_0_spatial` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.planarS` | `Gravitation/InhomogeneousSlices.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.planarSpatialMetric` | `Gravitation/InhomogeneousSlices.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.planarSpatialMetricInv` | `Gravitation/InhomogeneousSlices.lean` | propext, Classical.choice, Quot.sound | proved |

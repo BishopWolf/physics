@@ -71,6 +71,9 @@ unit norm.
   chart derivative of a sum, a difference, a pointwise product and a finite sum.
 * `shiftNormSq`, `chartDeriv_shiftNormSq` : the squared shift `β² = β_jβ^j` and its
   chart derivative, the one the time symbols of a general slicing need.
+* `chartDeriv_slicedMetric_00` : `∂_μ g_tt = -2N ∂_μ N + ∂_μ(β²)`.
+* `slicedChristoffel_0_0_spatial` : the time-space symbol
+  `Γ^t_ti = (2N²)⁻¹(2N ∂_i N - ∂_i(β²) + β^m(∂_t h_im + ∂_iβ_m - ∂_mβ_i))`.
 
 ## iii. Table of contents
 
@@ -80,6 +83,7 @@ unit norm.
 * D. The mixed symbol and the extrinsic curvature
 * E. The unit normal of the slices
 * F. Chart derivatives and the derivative of the squared shift
+* G. The time-space symbol
 
 ## iv. References
 
@@ -588,6 +592,25 @@ noncomputable def shiftNormSq (β : (Fin 4 → ℝ) → Fin 3 → ℝ)
     (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (y : Fin 4 → ℝ) : ℝ :=
   ∑ j, β y j * raisedShift hinv β y j
 
+/-- The chart derivative of the time-time component of the metric of a slicing:
+`∂_μ g_tt = -2N ∂_μ N + ∂_μ(β²)`. -/
+lemma chartDeriv_slicedMetric_00 (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (i : Fin 4) (x : Fin 4 → ℝ)
+    (hN : DifferentiableAt ℝ (fun s => N (withCoord x i s)) (x i))
+    (hsh : DifferentiableAt ℝ (fun s => shiftNormSq β hinv (withCoord x i s)) (x i)) :
+    chartDeriv i (fun y => slicedMetric N β h hinv y 0 0) x
+      = -2 * N x * chartDeriv i N x + chartDeriv i (shiftNormSq β hinv) x := by
+  have hfun : (fun y => slicedMetric N β h hinv y 0 0)
+      = fun y => -(N y * N y) + shiftNormSq β hinv y := by
+    funext y
+    simp [slicedMetric, slicedMetricAt, shiftNormSq, Fin.cases_zero]
+  rw [hfun,
+    chartDeriv_add i (fun y => -(N y * N y)) (shiftNormSq β hinv) x
+      ((hN.mul hN).neg) hsh,
+    chartDeriv_neg, chartDeriv_mul i N N x hN hN]
+  ring
+
 /-- The chart derivative of the squared shift, expanded with the product rule. -/
 lemma chartDeriv_shiftNormSq (i : Fin 4) (β : (Fin 4 → ℝ) → Fin 3 → ℝ)
     (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (x : Fin 4 → ℝ)
@@ -620,5 +643,51 @@ lemma chartDeriv_shiftNormSq (i : Fin 4) (β : (Fin 4 → ℝ) → Fin 3 → ℝ
   exact Finset.sum_congr rfl (fun j _ => by
     rw [chartDeriv_mul i (fun y => β y j) (fun y => raisedShift hinv β y j) x
       (hβ j) (hinnerDiff j), hinner j])
+
+/-!
+
+## G. The time-space symbol
+
+-/
+
+/-- The time-space symbols of a slicing with lapse and shift,
+`Γ^t_ti = (2N²)⁻¹(2N ∂_i N - ∂_i(β²) + β^m(∂_t h_im + ∂_iβ_m - ∂_mβ_i))`. -/
+lemma slicedChristoffel_0_0_spatial (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (p : Fin 4 → ℝ) (i : Fin 3)
+    (hN : DifferentiableAt ℝ (fun s => N (withCoord p (Fin.succ i) s)) (p (Fin.succ i)))
+    (hsh : DifferentiableAt ℝ (fun s => shiftNormSq β hinv (withCoord p (Fin.succ i) s))
+      (p (Fin.succ i))) :
+    adaptedChristoffel (slicedMetric N β h hinv) (slicedInv N β hinv) p 0 0 (Fin.succ i)
+      = 1 / (2 * (N p * N p)) *
+          (2 * N p * chartDeriv (Fin.succ i) N p
+            - chartDeriv (Fin.succ i) (shiftNormSq β hinv) p
+            + ∑ m, raisedShift hinv β p m *
+                (chartDeriv 0 (fun y => h y i m) p
+                  + chartDeriv (Fin.succ i) (fun y => β y m) p
+                  - chartDeriv (Fin.succ m) (fun y => β y i) p)) := by
+  simp only [adaptedChristoffel]
+  conv_lhs => rw [Fin.sum_univ_succ]
+  simp only [slicedMetric, slicedMetricAt, slicedInv, slicedInvAt,
+    Fin.cases_zero, Fin.cases_succ]
+  have hfold : (fun y => -(N y * N y) + ∑ j, β y j * raisedShift hinv β y j)
+      = fun y => slicedMetric N β h hinv y 0 0 := by
+    funext y
+    simp [slicedMetric, slicedMetricAt, Fin.cases_zero]
+  rw [hfold, chartDeriv_slicedMetric_00 N β h hinv (Fin.succ i) p hN hsh]
+  field_simp
+  have hS : ∑ m : Fin 3, raisedShift hinv β p m
+        * (chartDeriv 0 (fun y => h y i m) p
+          + chartDeriv (Fin.succ i) (fun y => β y m) p
+          - chartDeriv (Fin.succ m) (fun y => β y i) p) / N p ^ 2
+      = (∑ m : Fin 3, raisedShift hinv β p m
+          * (chartDeriv 0 (fun y => h y i m) p
+            + chartDeriv (Fin.succ i) (fun y => β y m) p
+            - chartDeriv (Fin.succ m) (fun y => β y i) p)) / N p ^ 2 := by
+    simp only [div_eq_mul_inv]
+    rw [Finset.sum_mul]
+  rw [hS]
+  field_simp
+  ring
 
 end GeneralRelativity
