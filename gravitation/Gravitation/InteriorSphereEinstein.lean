@@ -40,7 +40,7 @@ the surface because the lapse coefficient and `√a` agree there.
 
 -/
 
--- The proofs are ported from the self-contained file in `proofs/`, where the
+-- The proofs are ported from the self-contained file in `Solutions/`, where the
 -- same steps need a few more simp lemmas than each one consumes, and where
 -- some components close in `field_simp` and others in the chain after it, so
 -- the combinators are conditional.

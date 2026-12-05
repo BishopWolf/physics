@@ -362,7 +362,7 @@ statement from the Friedmann equations in the same spirit (Section 6).
 What is not formalised is the converse direction: that this is the *only*
 static, spherically symmetric perfect-fluid solution of constant density, that
 is, the derivation of the metric from the field equations. The whole computation
-now exists twice: as the self-contained file in `proofs/`, and in the library,
+now exists twice: as the self-contained file in `Solutions/`, and in the library,
 split into the connection, the curvature, the Einstein tensor, the field
 equations and the conservation argument.
 The pass evaluates the interior Einstein tensor and reproduces the closed form

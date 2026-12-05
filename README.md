@@ -98,6 +98,24 @@ numbered, with the statement that would close it and the work already done
 towards it. The gaps named in the four accounts above are its sections, and the
 theorem is not one item among them but the composition of the first six.
 
+## Layout
+
+The repository follows the layout prove2me uses for a project: definitions,
+statements and proofs sit in three top-level folders, each file named after the
+project and the module it belongs to.
+
+| Folder | Contents |
+| --- | --- |
+| `Definitions/` | The definition bundles published to prove2me, `Def_<Project>_<Module>.lean`, each a self-contained file of definitions with no theorem in it |
+| `Theorems/` | The statements of the open targets on prove2me, `Thm_<Project>_<name>.lean`; empty at present, since a statement of T27–T32 needs the framework it is written against |
+| `Solutions/` | The self-contained proof artefacts, `Sol_<Project>_<name>.lean`, each checked on its own and independent of the library |
+| `gravitation/` | The Lean library, its vendored upstream copy and the Vulkan pass |
+| `docs/`, `scripts/` | The four accounts and the checks |
+
+The library modules under `gravitation/Gravitation/` remain one lake package:
+prove2me uploads such a package as a project folder, and a file per declaration
+would break the build and the import lists the upstream split waits on (T22).
+
 ## Building and checking
 
 ```sh

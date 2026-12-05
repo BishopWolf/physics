@@ -42,7 +42,7 @@ the first two derivatives of the lapse coefficient.
 
 -/
 
--- The proofs below are ported from the self-contained file in `proofs/`, where
+-- The proofs below are ported from the self-contained file in `Solutions/`, where
 -- the same argument needs a few more simp lemmas than each step consumes.
 set_option linter.unusedSimpArgs false
 
