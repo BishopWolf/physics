@@ -183,3 +183,29 @@ one that the present development comes closest to: the frame theory is in
 sphere is in `Gravitation.InteriorSphereCurvature`, and what neither supplies is
 the coordinate Kretschmann scalar of the Schwarzschild chart itself, which is the
 left-hand side T28 asks for.
+
+The coordinate side of T28 has since advanced: the Christoffel table of the chart
+is proved from its own entries in the platform workspace — the thirteen
+nonvanishing symbols $\Gamma^t{}_{tr} = \Gamma^t{}_{rt} = M/(r^2f)$,
+$\Gamma^r{}_{tt} = Mf/r^2$, $\Gamma^r{}_{rr} = -M/(r^2f)$,
+$\Gamma^r{}_{\theta\theta} = -rf$, $\Gamma^r{}_{\varphi\varphi} =
+-rf\sin^2\theta$, $\Gamma^\theta{}_{r\theta} = \Gamma^\theta{}_{\theta r} =
+\Gamma^\varphi{}_{r\varphi} = \Gamma^\varphi{}_{\varphi r} = 1/r$,
+$\Gamma^\theta{}_{\varphi\varphi} = -\sin\theta\cos\theta$ and
+$\Gamma^\varphi{}_{\theta\varphi} = \Gamma^\varphi{}_{\varphi\theta} =
+\cot\theta$, and the rest zero — as a table valid wherever $r \ne 0$, $f \ne 0$
+and $\sin\theta \ne 0$, so what remains is the Riemann components and the
+$4^8$-term contraction.
+
+The same survey fixes what the other five would cost. T29 cannot even be
+mirrored: its preamble imports a definition bundle, efe_geometry, that the
+platform does not carry, so the target is unreachable until that bundle is
+published. T27's right-hand side is zero, by the platform theorem for the
+Boyer–Lindquist Ricci tensor, but its left-hand side is an independent
+coordinate computation of the same tensor in a second implementation, not a
+reuse of that theorem. T31 is the closest of the five to proved material — the
+Gauss and the Codazzi relations are in `Gravitation.AdaptedSlicing` — but the
+target's development is an embedding with a unit normal rather than a slicing
+with unit lapse, so both relations have to be reproved in that form. T32 needs
+the second-order normal-coordinate map, which the framework does not provide.
+T30 is the full conditional theorem and inherits the whole of T1–T5.
