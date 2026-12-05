@@ -435,6 +435,8 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.slicedExtrinsicCurvature_comm` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.slicedExtrinsicCurvature_adapted` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.slicedMetric_adapted` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.slicedChristoffel_0_spatial_spatial_adapted` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.slicedChristoffel_spatial_adapted` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.slicedInv_adapted` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.slicedNormalUp` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.slicedNormalDown` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |

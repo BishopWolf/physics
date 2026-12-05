@@ -47,6 +47,9 @@ unit norm.
   Kronecker delta.
 * `slicedMetric_adapted`, `slicedInv_adapted` : the adapted metric and its inverse
   are the case `N = 1`, `β = 0`.
+* `slicedChristoffel_0_spatial_spatial_adapted`,
+  `slicedChristoffel_spatial_adapted` : in that case the general symbols are the
+  adapted ones, `Γ^t_ij = ½ ∂_t h_ij` and `Γ^k_ij = ³Γ^k_ij`.
 * `slicedChristoffel_0_spatial_spatial` : the mixed symbol
   `Γ^t_ij = (2N²)⁻¹(∂_t h_ij - ∂_iβ_j - ∂_jβ_i
   + β^m(∂_i h_jm + ∂_j h_im - ∂_m h_ij))`.
@@ -419,6 +422,28 @@ lemma slicedMetric_adapted (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
   funext p μ ν
   refine Fin.cases ?_ ?_ μ <;> refine Fin.cases ?_ ?_ ν <;>
     simp [slicedMetric, slicedMetricAt, adaptedMetric, adaptedMetricAt]
+
+/-- In the case of unit lapse and vanishing shift the mixed symbol of the general
+slicing is `½ ∂_t h_ij`, which is the mixed symbol of the adapted slicing. -/
+lemma slicedChristoffel_0_spatial_spatial_adapted
+    (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (p : Fin 4 → ℝ) (i j : Fin 3) :
+    adaptedChristoffel (slicedMetric (fun _ => 1) (fun _ _ => 0) h hinv)
+        (slicedInv (fun _ => 1) (fun _ _ => 0) hinv) p 0 (Fin.succ i) (Fin.succ j)
+      = (1 / 2) * chartDeriv 0 (fun y => h y i j) p := by
+  rw [slicedChristoffel_0_spatial_spatial]
+  simp [raisedShift, chartDeriv]
+
+/-- In the case of unit lapse and vanishing shift the spatial symbols of the general
+slicing are those of the induced metric, `Γ^k_ij = ³Γ^k_ij`, which is the spatial
+symbol of the adapted slicing. -/
+lemma slicedChristoffel_spatial_adapted (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (p : Fin 4 → ℝ) (k i j : Fin 3) :
+    adaptedChristoffel (slicedMetric (fun _ => 1) (fun _ _ => 0) h hinv)
+        (slicedInv (fun _ => 1) (fun _ _ => 0) hinv) p (Fin.succ k) (Fin.succ i) (Fin.succ j)
+      = spatialChristoffel h hinv p k i j := by
+  rw [slicedChristoffel_spatial]
+  simp [raisedShift]
 
 /-- In the case of unit lapse and vanishing shift the inverse of a slicing is the
 block `(-1, 0, 0, h^{ij})`, so the general inverse is not vacuous either. -/
