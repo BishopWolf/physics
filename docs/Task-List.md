@@ -36,7 +36,7 @@ acceptance criterion of the corresponding row of that table.
 
 | Id | Missing | Closing statement | Partial work |
 | --- | --- | --- | --- |
-| T1 | Manifold Lorentzian geometry (C1) | A Lorentzian metric on a smooth manifold with its Levi-Civita connection and curvature; every chart of a globally hyperbolic spacetime inducing a coordinate spacetime with a Cauchy surface | Coordinate and global-coordinate geometry (M1): Christoffel, Riemann, Ricci, scalar and Einstein tensors, causal classification, covariant derivatives, a global-hyperbolicity predicate on manifold spacetimes proved for Minkowski and invariant under isometric transitions, a Cauchy surface carried by that predicate and preserved across transitions, and a Kruskal–Szekeres chart certified across the horizon |
+| T1 | Manifold Lorentzian geometry (C1) | A Lorentzian metric on a smooth manifold with its Levi-Civita connection and curvature; every chart of a globally hyperbolic spacetime inducing a coordinate spacetime with a Cauchy surface | Coordinate and global-coordinate geometry (M1): Christoffel, Riemann, Ricci, scalar and Einstein tensors, causal classification, covariant derivatives, a global-hyperbolicity predicate on manifold spacetimes proved for Minkowski and invariant under isometric transitions, a Cauchy surface carried by that predicate and preserved across transitions, and a Kruskal–Szekeres chart certified across the horizon. The chart-level Minkowski instance is certified on prove2me as the public target `GeneralRelativity.minkowskiCoordinateMetric_riemann` (`Proved`): every component of the coordinate Riemann tensor of the Minkowski metric vanishes — `minkowskiCoordinateMetric_riemann` in the vendored copy — so the flat case is checked at the level of the chart and not only through the manifold predicate |
 | T2 | Analysis on the slice (C2) | $H^s(\Sigma)$ on a manifold with a chart-invariant norm, trace and embedding theorems for $s>5/2$, and a constraint operator whose solvability is an explicit hypothesis | One-dimensional and box Sobolev theory, derived spatial curvature and momentum derivative, Brill–Lindquist and Schwarzschild–de Sitter slices, flat FLRW data (M2), and the conformal-decomposition interface whose solution predicate states both constraint residuals as the hypothesis it receives (the plan's L0) |
 | T3 | Reduced local existence (C3) | The wave-gauge reduction of the full Einstein equations, and local existence with same-gauge uniqueness for the resulting quasilinear symmetric hyperbolic system at $H^s$, $s>5/2$, from arbitrary smooth constraint data on a ball | Linearized box existence with arbitrary smooth profiles and superpositions; the nonlinear isotropic family at every spatial curvature, with same-gauge uniqueness (M3) |
 | T4 | Gauge recovery and constraint propagation (C4) | A reduced solution satisfies the wave gauge and the full field equations, and the constraints propagate, at the regularity of T3 and with no symmetry assumption | Linearized gauge recovery; full recovery for isotropic data at every curvature from the reduced evolution equation; the Bianchi constraint split (M4) |
@@ -120,7 +120,7 @@ limitations are themselves closable, and are items here rather than sentences.
 
 | Id | Missing | Closing statement |
 | --- | --- | --- |
-| T21 | The magnetic Weyl part and the rotating frame curvature | The pass computes the magnetic part of the Weyl tensor, and the frame curvature of Kerr and Reissner–Nordström, not only their coordinate components; today the electric part is checked for the static cases, the frame Ricci for the diagonal ones including the charged case, the magnetic part is emitted in the orthonormal frame and vanishes on the diagonal family, and Kerr carries its own orthonormal frame, with `E·E − B·B = C²/8` and the closed form of `Ψ₂ = −M/(r − i a cos θ)³` checked there |
+| T21 | The magnetic Weyl part and the rotating frame curvature | The pass computes the magnetic part of the Weyl tensor, and the frame curvature of Kerr and Reissner–Nordström, not only their coordinate components; today the electric part is checked for the static cases, the frame Ricci for the diagonal ones including the charged case, the magnetic part is emitted in the orthonormal frame and vanishes on the diagonal family, and Kerr carries its own orthonormal frame, with `E·E − B·B = C²/8` and the closed form of `Ψ₂ = −M/(r − i a cos θ)³` checked there. Four of the coordinate statements behind that arc are certified as public prove2me targets, all `Proved`: Schwarzschild.SchwarzschildSpacetime.ricci_flat_and_kretschmann (Ricci flatness together with $K = 48M^2/r^6$), SchwarzschildDeSitter.SchwarzschildDeSitterSpacetime.ricciTensor_eq ($R_{jk} = \Lambda g_{jk}$ on the regular chart), ReissnerNordstrom.ReissnerNordstromSpacetime.einsteinTensor_eq_maxwell ($G = 8\pi$ times the Maxwell stress-energy) and Kerr.KerrSpacetime.ricciTensor_eq_zero (Ricci flatness in Boyer–Lindquist coordinates). In the vendored copy these are `SchwarzschildCurvature.lean` and `ElectricWeyl.lean` for the Schwarzschild pair (with `Gravitation.KretschmannTotal.kretschmann_scalar_total` for $r = 0$), `SchwarzschildDeSitterCurvature.lean` for `ricciTensor_eq`, `ReissnerNordstrom/Basic.lean` for `einsteinTensor_eq_maxwell` and `Kerr/KerrCurvature.lean` for `ricciTensor_eq_zero` |
 | T22 | Removal of the vendored copy | The `gravity` branch merged upstream, `gravitation/vendor/` deleted, the imports restored to `PhyslibAlpha.*`, and the whole check set passing on the merged revision. The Riemann tensor split has merged (upstream `2435b1b5`, PR #2259) and the branch carries it after `f99c9405`; the Ricci tensor and scalar split is open upstream as PR #2282, on a branch taken from `master` rather than from `gravity`, so it is not in the branch while it is under review; the initial-data, Kerr, linearized and modified-theory subtrees have not |
 | T23 | The survey | The counts and claims that `STATUS.md` attributes to other developments rechecked against those repositories, or marked as reported rather than verified |
 
@@ -155,5 +155,31 @@ withdrawn.
    whenever the accounts they concern are being read; **T22** only after the
    branch merges.
 
-No ordering makes the theorem nearer than it is. The list exists so that the
-distance is a set of statements rather than a sentence.
+No ordering makes the theorem nearer than it is. The list exists so that
+the distance is a set of statements rather than a sentence.
+
+## 7. The open targets on prove2me
+
+The series publishes targets on prove2me, and the platform also carries targets
+written by others whose statements concern our objects. Of those, six are still
+`Open` while every target in our own namespaces (`GeneralRelativity.*`) is
+`Proved`; they are items here because their closing statements are statements we
+would have to prove anyway, and two of them have our definitions on the
+right-hand side. None of them enters the dependency order of Section 6.
+
+| Id | Target on prove2me | Closing statement | Relation to this list |
+| --- | --- | --- | --- |
+| T27 | KerrBL.ricciOf_eq_physlib_boyer_lindquist_ricci | An independent Boyer–Lindquist implementation of Kerr, with its own metric `gKerr M a` and inverse `giKerr M a`, computes the same Ricci tensor as ours: $\operatorname{ricciOf}(g) = (\texttt{KerrSpacetime.mk}\ M\ a).\texttt{toCoordinateMetric.ricciTensor}$ at every regular point | Cross-implementation agreement for the Kerr curvature of T21, which records only our own components |
+| T28 | StrongCosmicCensorship.schwarzschild_interior_coordinate_frame_contraction | On the interior chart $\{0 < r < 2M,\ 0 < \theta < \pi\}$, the coordinate Kretschmann scalar of the Schwarzschild metric equals the frame sum of squares of `SchwarzschildSpacetime.frameRiemann` at $r = x_1$ | The nearest of the six: T21 records the frame value $48M^2/r^6$ and `Gravitation.KretschmannTotal` removes its $r \neq 0$ hypothesis, so what is missing is the coordinate side of the identity |
+| T29 | EinsteinFieldEquations.stress_energy_divergence_free | On a chart with a symmetric nondegenerate $C^4$ metric, $\kappa \neq 0$ and $G + \Lambda g = \kappa T$ everywhere, the coordinate divergence of $T$ vanishes at every point | The general form of the conservation that T8 proves for the constant-density interior from the Christoffel table |
+| T30 | WeakCosmicCensorship.choquet_bruhat_geroch | The Choquet–Bruhat–Geroch statement: every asymptotically flat initial data set has a maximal development, unique up to a smooth isometry fixing the initial slice | The same statement as T6, held by another development with its own initial-data and development predicates |
+| T31 | WeakCosmicCensorship.gauss_codazzi_constraints | Every development of a pair $(h, k)$ satisfies the Hamiltonian and the momentum constraint | The constraint side of T2 and the Gauss–Codazzi content of T26, in a chart-level development predicate rather than a slicing |
+| T32 | EquivalencePrinciple.local_minkowski_first_order | In normal coordinates at a point the metric agrees with the Minkowski metric to first order, with the second-order term carrying the curvature | The chart-level form of the normal-coordinate statement T1 leaves to the manifold layer |
+
+T27 and T28 are the two whose statements name our definitions, and T28 is the
+one that the present development comes closest to: the frame theory is in
+`Gravitation.Schwarzschild` (`frameRiemann`, `kretschmann_scalar`,
+`kretschmann_scalar_total`), the interior curvature of the constant-density
+sphere is in `Gravitation.InteriorSphereCurvature`, and what neither supplies is
+the coordinate Kretschmann scalar of the Schwarzschild chart itself, which is the
+left-hand side T28 asks for.
