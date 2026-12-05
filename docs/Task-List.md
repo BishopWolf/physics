@@ -377,6 +377,21 @@ determines need not be differentiable at all, and Codazzi cannot even be stated
 for it.  The target therefore cannot be closed on the definitions as they stand:
 a corrected development has to carry a smooth normal field, and the cofactor
 normal is the one it should carry, exactly as T29 was re-issued on our own
-definitions rather than on a bundle the platform will not hand over.  All of this
+definitions rather than on a bundle the platform will not hand over.  That
+predicate is published as wcc_smooth_development, and what it still needs is the
+Gauss–Codazzi layer, in four steps: the covariant derivative of a vector field
+along the slice together with the Ricci identity
+$[\nabla_c,\nabla_d]V^a = R^a{}_{fcd}V^f$ for the chart connection; the splitting
+of the second derivative of a Jacobian column into the induced part and the
+second fundamental form, which is the Gauss formula applied twice; the resulting
+Gauss equation
+$R^{(3)}_{abcd} = R^{(4)}_{ABCD}J^A_a J^B_b J^C_c J^D_d + K_{ac}K_{bd} - K_{ad}K_{bc}$
+and the Codazzi equation for $K$; and their contractions with the inverse metric,
+which turn the two into the Hamiltonian and momentum constraints once the vacuum
+equation removes the ambient Ricci terms.  None of these four is begun: they are
+the substance of the target, not a formality, and the first of them — the Ricci
+identity, which needs the product rule for the chart derivative, the agreement of
+mixed chart derivatives on $C^2$ fields and the symmetry of the Christoffel
+symbols — is the next step.  All of this
 is checked with `propext`, `Classical.choice` and `Quot.sound` as the only
 axioms.
