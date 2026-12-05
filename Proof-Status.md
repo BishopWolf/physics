@@ -435,6 +435,10 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `GeneralRelativity.slicedExtrinsicCurvature_adapted` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.slicedMetric_adapted` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.slicedInv_adapted` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.slicedNormalUp` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.slicedNormalDown` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.slicedMetric_mul_normalUp` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
+| `GeneralRelativity.slicedNormal_unit` | `Gravitation/GeneralSlicing.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.planarS` | `Gravitation/InhomogeneousSlices.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.planarSpatialMetric` | `Gravitation/InhomogeneousSlices.lean` | propext, Classical.choice, Quot.sound | proved |
 | `GeneralRelativity.InitialData.planarSpatialMetricInv` | `Gravitation/InhomogeneousSlices.lean` | propext, Classical.choice, Quot.sound | proved |

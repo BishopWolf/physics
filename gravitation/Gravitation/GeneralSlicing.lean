@@ -51,6 +51,10 @@ are in `Gravitation.AdaptedSlicing`, and their generalisation is not treated her
   `-½ ∂_t h_ij`, the extrinsic curvature of the adapted slicing.
 * `slicedExtrinsicCurvature_comm` : it is symmetric in its two spatial indices
   when the induced metric is.
+* `slicedNormalUp`, `slicedNormalDown` : the unit normal of the slices,
+  `n^t = 1/N`, `n^i = -β^i/N`, and its covector `n_t = -N`, `n_i = 0`.
+* `slicedMetric_mul_normalUp` : the metric lowers `n^μ` to `n_μ`.
+* `slicedNormal_unit` : the normal has norm `-1`.
 
 ## iii. Table of contents
 
@@ -58,6 +62,7 @@ are in `Gravitation.AdaptedSlicing`, and their generalisation is not treated her
 * B. Its inverse
 * C. The adapted metric as a special case
 * D. The mixed symbol and the extrinsic curvature
+* E. The unit normal of the slices
 
 ## iv. References
 
@@ -386,5 +391,88 @@ lemma slicedInv_adapted (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
           (fun i => Fin.cases 0 (fun j => hinv p i j) ν) μ := by
   refine Fin.cases ?_ ?_ μ <;> refine Fin.cases ?_ ?_ ν <;>
     simp [slicedInv, slicedInvAt, raisedShift]
+
+/-!
+
+## E. The unit normal of the slices
+
+-/
+
+/-- The future-pointing unit normal of the slices, with components
+`n^t = 1/N` and `n^i = -β^i/N`. -/
+noncomputable def slicedNormalUp (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (p : Fin 4 → ℝ) (μ : Fin 4) : ℝ :=
+  Fin.cases (1 / N p) (fun i => -(raisedShift hinv β p i / N p)) μ
+
+/-- The normal covector of the slices, `n_t = -N` and `n_i = 0`: the normal is
+aligned with the time coordinate. -/
+noncomputable def slicedNormalDown (N : (Fin 4 → ℝ) → ℝ) (p : Fin 4 → ℝ)
+    (μ : Fin 4) : ℝ :=
+  Fin.cases (-N p) (fun _ => 0) μ
+
+/-- The metric lowers the normal vector to the normal covector,
+`∑_ν g_{μν}n^ν = n_μ`. -/
+lemma slicedMetric_mul_normalUp (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hN : ∀ p : Fin 4 → ℝ, N p ≠ 0)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (hinvsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), hinv y i j = hinv y j i)
+    (hinv_inv : IsSpatialInverse h hinv) (p : Fin 4 → ℝ) (μ : Fin 4) :
+    ∑ ν, slicedMetric N β h hinv p μ ν * slicedNormalUp N β hinv p ν
+      = slicedNormalDown N p μ := by
+  have hsumdiv : ∀ f : Fin 3 → ℝ, ∑ m, f m / N p = (∑ m, f m) / N p := by
+    intro f
+    simp only [div_eq_mul_inv, Finset.sum_mul]
+  have hfac : ∀ a b : Fin 3 → ℝ,
+      ∑ m, a m * (-(b m / N p)) = -(∑ m, a m * b m) / N p := by
+    intro a b
+    have hshape : ∑ m : Fin 3, a m * (-(b m / N p))
+        = -(∑ m : Fin 3, a m * b m / N p) := by
+      rw [← Finset.sum_neg_distrib]
+      exact Finset.sum_congr rfl (fun m _ => by ring)
+    rw [hshape, hsumdiv (fun m => a m * b m)]
+    ring
+  refine Fin.cases ?_ ?_ μ
+  · conv_lhs => rw [Fin.sum_univ_succ]
+    simp only [slicedMetric, slicedMetricAt, slicedNormalUp, slicedNormalDown,
+      Fin.cases_zero, Fin.cases_succ]
+    rw [hfac (fun m => β p m) (fun m => raisedShift hinv β p m)]
+    rw [show ((-(N p * N p) + ∑ i : Fin 3, β p i * raisedShift hinv β p i)
+          * (1 / N p) + (-∑ m : Fin 3, β p m * raisedShift hinv β p m) / N p) = -N p from by
+      have hmul : ((-(N p * N p) + ∑ i : Fin 3, β p i * raisedShift hinv β p i)
+            * (1 / N p) + (-∑ m : Fin 3, β p m * raisedShift hinv β p m) / N p) * N p
+            = -N p * N p := by
+        field_simp
+        ring_nf
+        rw [show N p ^ 3 * (N p)⁻¹ = N p ^ 2 from by
+          rw [pow_succ, mul_assoc, mul_inv_cancel₀ (hN p), mul_one]]
+      exact mul_right_cancel₀ (hN p) hmul]
+  · intro j
+    conv_lhs => rw [Fin.sum_univ_succ]
+    simp only [slicedMetric, slicedMetricAt, slicedNormalUp, slicedNormalDown,
+      Fin.cases_zero, Fin.cases_succ]
+    rw [hfac (fun m => h p j m) (fun m => raisedShift hinv β p m)]
+    have hsym : ∑ m : Fin 3, h p j m * raisedShift hinv β p m
+        = ∑ m : Fin 3, raisedShift hinv β p m * h p m j := by
+      exact Finset.sum_congr rfl (fun m _ => by rw [hsymm p j m, mul_comm])
+    rw [hsym, sum_raisedShift_mul_h h hinv β hinvsymm hinv_inv p j]
+    field_simp
+    ring
+
+/-- The normal of the slices has norm `-1`: `n^μ n_μ = -1` for a nonvanishing
+lapse. -/
+lemma slicedNormal_unit (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hN : ∀ p : Fin 4 → ℝ, N p ≠ 0) (p : Fin 4 → ℝ) :
+    ∑ μ, slicedNormalDown N p μ * slicedNormalUp N β hinv p μ = -1 := by
+  conv_lhs => rw [Fin.sum_univ_succ]
+  simp only [slicedNormalDown, slicedNormalUp, Fin.cases_zero, Fin.cases_succ]
+  rw [show ∑ i : Fin 3, (0 : ℝ) * (-(raisedShift hinv β p i / N p)) = 0 from
+    Finset.sum_eq_zero (fun i _ => by ring), add_zero]
+  rw [show -N p * (1 / N p) = -1 from by
+    rw [show -N p * (1 / N p) = -(N p * (1 / N p)) from by ring, mul_one_div,
+      div_self (hN p)]]
 
 end GeneralRelativity
