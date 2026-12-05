@@ -79,6 +79,11 @@ unit norm.
 * `slicedChristoffel_spatial_0_spatial` : the mixed time symbol
   `Γ^k_ti = (2N²)⁻¹β^k(-2N ∂_i N + ∂_i(β²))
   + ½(h^{km} - β^kβ^m/N²)(∂_t h_im + ∂_iβ_m - ∂_mβ_i)`.
+* `slicedChristoffel_spatial_0_0` : the spatial time symbol
+  `Γ^k_tt = (2N²)⁻¹β^k(-2N ∂_t N + ∂_t(β²))
+  + ½(h^{km} - β^kβ^m/N²)(2∂_tβ_m + 2N ∂_m N - ∂_m(β²))`, which together with
+  `slicedChristoffel_0_0_0`, `slicedChristoffel_0_0_spatial` and
+  `slicedChristoffel_spatial` gives every symbol of the general gauge.
 
 ## iii. Table of contents
 
@@ -788,6 +793,73 @@ lemma slicedChristoffel_spatial_0_spatial (N : (Fin 4 → ℝ) → ℝ)
     funext y
     simp [slicedMetric, slicedMetricAt, Fin.cases_zero]
   rw [hfold, chartDeriv_slicedMetric_00 N β h hinv (Fin.succ i) p (hN i) (hsh i)]
+  field_simp
+  ring
+
+/-- The spatial time symbol of a slicing with lapse and shift,
+`Γ^k_tt = (2N²)⁻¹β^k(-2N ∂_t N + ∂_t(β²))
++ ½(h^{km} - β^kβ^m/N²)(2∂_tβ_m + 2N ∂_m N - ∂_m(β²))`. -/
+lemma slicedChristoffel_spatial_0_0 (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (p : Fin 4 → ℝ) (k : Fin 3)
+    (hNt : DifferentiableAt ℝ (fun s => N (withCoord p 0 s)) (p 0))
+    (hsh_t : DifferentiableAt ℝ (fun s => shiftNormSq β hinv (withCoord p 0 s)) (p 0))
+    (hNm : ∀ m, DifferentiableAt ℝ (fun s => N (withCoord p (Fin.succ m) s))
+      (p (Fin.succ m)))
+    (hsh_m : ∀ m, DifferentiableAt ℝ
+      (fun s => shiftNormSq β hinv (withCoord p (Fin.succ m) s)) (p (Fin.succ m))) :
+    adaptedChristoffel (slicedMetric N β h hinv) (slicedInv N β hinv) p
+        (Fin.succ k) 0 0
+      = raisedShift hinv β p k / (2 * (N p * N p))
+          * (-2 * N p * chartDeriv 0 N p
+              + chartDeriv 0 (shiftNormSq β hinv) p)
+        + 1 / 2 * ∑ m,
+            (hinv p k m
+              - raisedShift hinv β p k * raisedShift hinv β p m / (N p * N p))
+            * (2 * chartDeriv 0 (fun y => β y m) p
+                + 2 * N p * chartDeriv (Fin.succ m) N p
+                - chartDeriv (Fin.succ m) (shiftNormSq β hinv) p) := by
+  simp only [adaptedChristoffel]
+  conv_lhs => rw [Fin.sum_univ_succ]
+  simp only [slicedMetric, slicedMetricAt, slicedInv, slicedInvAt,
+    Fin.cases_zero, Fin.cases_succ]
+  have hfold : (fun y => -(N y * N y) + ∑ j, β y j * raisedShift hinv β y j)
+      = fun y => slicedMetric N β h hinv y 0 0 := by
+    funext y
+    simp [slicedMetric, slicedMetricAt, Fin.cases_zero]
+  rw [hfold, chartDeriv_slicedMetric_00 N β h hinv 0 p hNt hsh_t]
+  have hsum : ∑ m : Fin 3, (hinv p k m
+        - raisedShift hinv β p k * raisedShift hinv β p m / (N p * N p))
+        * (chartDeriv 0 (fun y => β y m) p + chartDeriv 0 (fun y => β y m) p
+          - chartDeriv (Fin.succ m) (fun y => slicedMetric N β h hinv y 0 0) p)
+      = ∑ m : Fin 3, (hinv p k m
+        - raisedShift hinv β p k * raisedShift hinv β p m / (N p * N p))
+        * (2 * chartDeriv 0 (fun y => β y m) p
+          + 2 * N p * chartDeriv (Fin.succ m) N p
+          - chartDeriv (Fin.succ m) (shiftNormSq β hinv) p) := by
+    refine Finset.sum_congr rfl (fun m _ => ?_)
+    rw [chartDeriv_slicedMetric_00 N β h hinv (Fin.succ m) p (hNm m) (hsh_m m)]
+    ring
+  rw [hsum]
+  have hL : ∑ m : Fin 3, (hinv p k m
+        - raisedShift hinv β p k * raisedShift hinv β p m / (N p * N p))
+        * (2 * chartDeriv 0 (fun y => β y m) p
+          + 2 * N p * chartDeriv (Fin.succ m) N p
+          - chartDeriv (Fin.succ m) (shiftNormSq β hinv) p)
+      = ∑ m : Fin 3, hinv p k m
+          * (2 * chartDeriv 0 (fun y => β y m) p
+            + 2 * N p * chartDeriv (Fin.succ m) N p
+            - chartDeriv (Fin.succ m) (shiftNormSq β hinv) p)
+        - raisedShift hinv β p k / (N p * N p)
+          * ∑ m : Fin 3, raisedShift hinv β p m
+            * (2 * chartDeriv 0 (fun y => β y m) p
+              + 2 * N p * chartDeriv (Fin.succ m) N p
+              - chartDeriv (Fin.succ m) (shiftNormSq β hinv) p) := by
+    simp only [sub_mul, Finset.sum_sub_distrib]
+    congr 1
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl (fun m _ => by ring)
+  rw [hL]
   field_simp
   ring
 
