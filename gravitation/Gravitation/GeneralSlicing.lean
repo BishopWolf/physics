@@ -41,12 +41,21 @@ are in `Gravitation.AdaptedSlicing`, and their generalisation is not treated her
   Kronecker delta.
 * `slicedMetric_adapted`, `slicedInv_adapted` : the adapted metric and its inverse
   are the case `N = 1`, `β = 0`.
+* `slicedChristoffel_0_spatial_spatial` : the mixed symbol
+  `Γ^t_ij = (2N²)⁻¹(∂_t h_ij - ∂_iβ_j - ∂_jβ_i
+  + β^m(∂_i h_jm + ∂_j h_im - ∂_m h_ij))`.
+* `slicedExtrinsicCurvature`, `slicedExtrinsicCurvature_eq` : the extrinsic
+  curvature `K_ij = -(2N)⁻¹(∂_t h_ij - (𝓛_β h)_ij)` written with chart
+  derivatives, and `K_ij = -N Γ^t_ij`.
+* `slicedExtrinsicCurvature_adapted` : for `N = 1` and vanishing shift it is
+  `-½ ∂_t h_ij`, the extrinsic curvature of the adapted slicing.
 
 ## iii. Table of contents
 
 * A. The metric of a slicing
 * B. Its inverse
 * C. The adapted metric as a special case
+* D. The mixed symbol and the extrinsic curvature
 
 ## iv. References
 
@@ -240,6 +249,86 @@ lemma slicedMetric_inverse (N : (Fin 4 → ℝ) → ℝ)
 ## C. The adapted metric as a special case
 
 -/
+
+/-!
+
+## D. The mixed symbol and the extrinsic curvature
+
+-/
+
+/-- The mixed symbol of a slicing with lapse and shift:
+`Γ^t_ij = (2N²)⁻¹(∂_t h_ij - ∂_iβ_j - ∂_jβ_i
++ β^m(∂_i h_jm + ∂_j h_im - ∂_m h_ij))`, the bracket being
+`(∂_t - 𝓛_β)h_ij` written out with chart derivatives. -/
+lemma slicedChristoffel_0_spatial_spatial (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (p : Fin 4 → ℝ) (i j : Fin 3) :
+    adaptedChristoffel (slicedMetric N β h hinv) (slicedInv N β hinv) p
+        0 (Fin.succ i) (Fin.succ j)
+      = 1 / (2 * (N p * N p)) *
+          (chartDeriv 0 (fun y => h y i j) p
+            - chartDeriv (Fin.succ i) (fun y => β y j) p
+            - chartDeriv (Fin.succ j) (fun y => β y i) p
+            + ∑ m, raisedShift hinv β p m *
+                (chartDeriv (Fin.succ i) (fun y => h y j m) p
+                  + chartDeriv (Fin.succ j) (fun y => h y i m) p
+                  - chartDeriv (Fin.succ m) (fun y => h y i j) p)) := by
+  simp only [adaptedChristoffel]
+  conv_lhs => rw [Fin.sum_univ_succ]
+  simp only [slicedMetric, slicedMetricAt, slicedInv, slicedInvAt,
+    Fin.cases_zero, Fin.cases_succ]
+  field_simp
+  have hS : ∑ m : Fin 3, raisedShift hinv β p m
+        * (chartDeriv (Fin.succ i) (fun y => h y j m) p
+          + chartDeriv (Fin.succ j) (fun y => h y i m) p
+          - chartDeriv (Fin.succ m) (fun y => h y i j) p) / N p ^ 2
+      = (∑ m : Fin 3, raisedShift hinv β p m
+          * (chartDeriv (Fin.succ i) (fun y => h y j m) p
+            + chartDeriv (Fin.succ j) (fun y => h y i m) p
+            - chartDeriv (Fin.succ m) (fun y => h y i j) p)) / N p ^ 2 := by
+    simp only [div_eq_mul_inv]
+    rw [Finset.sum_mul]
+  rw [hS]
+  field_simp
+  ring
+
+/-- The extrinsic curvature of a slicing with lapse and shift,
+`K_ij = -(2N)⁻¹(∂_t h_ij - (𝓛_β h)_ij)`, the Lie derivative written out with
+chart derivatives: `K_ij = -(2N)⁻¹(∂_t h_ij - ∂_iβ_j - ∂_jβ_i
++ β^m(∂_i h_jm + ∂_j h_im - ∂_m h_ij))`. -/
+noncomputable def slicedExtrinsicCurvature (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (p : Fin 4 → ℝ) (i j : Fin 3) : ℝ :=
+  1 / (2 * N p) *
+    (chartDeriv (Fin.succ i) (fun y => β y j) p
+      + chartDeriv (Fin.succ j) (fun y => β y i) p
+      - chartDeriv 0 (fun y => h y i j) p
+      - ∑ m, raisedShift hinv β p m *
+          (chartDeriv (Fin.succ i) (fun y => h y j m) p
+            + chartDeriv (Fin.succ j) (fun y => h y i m) p
+            - chartDeriv (Fin.succ m) (fun y => h y i j) p))
+
+/-- The extrinsic curvature of a slicing is minus the lapse times the mixed
+symbol: `K_ij = -N Γ^t_ij`. -/
+lemma slicedExtrinsicCurvature_eq (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (p : Fin 4 → ℝ) (i j : Fin 3) :
+    slicedExtrinsicCurvature N β h hinv p i j
+      = -(N p) * adaptedChristoffel (slicedMetric N β h hinv) (slicedInv N β hinv)
+          p 0 (Fin.succ i) (Fin.succ j) := by
+  simp only [slicedExtrinsicCurvature]
+  rw [slicedChristoffel_0_spatial_spatial N β h hinv p i j]
+  field_simp
+  ring
+
+/-- In the case of unit lapse and vanishing shift the extrinsic curvature of a
+slicing is `-½ ∂_t h_ij`, which is the extrinsic curvature of the adapted
+slicing. -/
+lemma slicedExtrinsicCurvature_adapted (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (p : Fin 4 → ℝ) (i j : Fin 3) :
+    slicedExtrinsicCurvature (fun _ => 1) (fun _ _ => 0) h hinv p i j
+      = -(1 / 2) * chartDeriv 0 (fun y => h y i j) p := by
+  simp [slicedExtrinsicCurvature, raisedShift, chartDeriv]
 
 /-- The metric of an adapted slicing is the case of unit lapse and vanishing shift,
 so the general definition is not vacuous. -/
