@@ -18,6 +18,10 @@ definition (`Def_*.lean`); the statement of each theorem is in `../Theorems/`
 | `Sol_Adapted_adaptedRiemann_0_spatial_spatial_spatial.lean` | theorem `GeneralRelativity.adaptedRiemann_0_spatial_spatial_spatial` (Codazzi–Mainardi), submission `9b4a2ebc` | accepted |
 | `Sol_Adapted_adaptedRicci_spatial.lean` | theorem `GeneralRelativity.adaptedRicci_spatial`, submission `b94182eb` | accepted |
 | `Sol_Adapted_adaptedScalar_eq.lean` | theorem `GeneralRelativity.adaptedScalar_eq`, submission `35e859a1` | accepted |
+| `Sol_Linearized_linearizedRiemann_gauge_invariant.lean` | theorem `GeneralRelativity.Linearized.linearizedRiemann_gauge_invariant`, submission `623edb4a` | accepted |
+| `Sol_Linearized_linearizedRicci_gauge_invariant.lean` | theorem `GeneralRelativity.Linearized.linearizedRicci_gauge_invariant`, submission `efdfb0c2` | accepted |
+| `Sol_Linearized_linearizedEinstein_gauge_invariant.lean` | theorem `GeneralRelativity.Linearized.linearizedEinstein_gauge_invariant`, submission `b5771523` | accepted |
+| `Sol_Linearized_ttWave_linearizedEinstein_zero.lean` | theorem `GeneralRelativity.Linearized.ttWave_linearizedEinstein_zero`, submission `6e516db7` | accepted |
 | `Sol_AdaptedSlicing_Decomposition.lean` | the whole adapted-slicing development in one file, the source the five solutions above are cut from | reference |
 
 Each solution file is self-contained apart from the platform definition modules

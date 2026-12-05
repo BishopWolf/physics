@@ -196,7 +196,8 @@ definition bundle, `Definitions/Def_AdaptedSlicing.lean`; each statement is
 These are one object per result rather than a project upload, because the library
 is written against Lean v4.36 and the platform pins v4.33.1; the artefacts are
 compiled in the platform environment before they are sent. The linearized theory
-of account 1 (§4.4 of Wald) is being carried over the same way in a second bundle.
+of account 1 (§4.4 of Wald) is carried over the same way in a second bundle,
+recorded at the end of this section.
 
 T27 and T28 are the two whose statements name our definitions, and T28 is the
 one that the present development comes closest to: the frame theory is in
@@ -425,3 +426,28 @@ mixed chart derivatives on $C^2$ fields and the symmetry of the Christoffel
 symbols — is the next step.  All of this
 is checked with `propext`, `Classical.choice` and `Quot.sound` as the only
 axioms.
+
+### Objects published from the linearized theory
+
+The linearized theory around Minkowski space (account 1, §4.4 of Wald) is carried
+over in a second bundle, `Definitions/Def_LinearizedPerturbation.lean`: the metric
+perturbation $h_{\mu\nu}$, its first-order connection, Riemann, Ricci and Einstein
+tensors, the Minkowski trace and trace-reversed perturbation, the Lorenz-gauge
+divergence, the d'Alembertian $\Box_\eta$ and the transverse-traceless plane wave,
+with the infinitesimal coordinate change acting by the pure gauge shift
+$\delta h_{\mu\nu} = \partial_\mu\xi_\nu + \partial_\nu\xi_\mu$. Each statement is
+`Theorems/Thm_GeneralRelativity_Linearized_<name>.lean` and each proof
+`Solutions/Sol_Linearized_<name>.lean`.
+
+| Platform theorem | Acceptance | What it states |
+| --- | --- | --- |
+| `GeneralRelativity.Linearized.linearizedRiemann_gauge_invariant` | submission `623edb4a` | Linearized curvature is gauge invariant: $R^{(1)}{}_{\mu\nu\rho\sigma}[h + \delta h] = R^{(1)}{}_{\mu\nu\rho\sigma}[h]$ for every $C^2$ perturbation and $C^3$ shift |
+| `GeneralRelativity.Linearized.linearizedRicci_gauge_invariant` | submission `efdfb0c2` | The contraction inherits it: $R^{(1)}{}_{\mu\nu}[h + \delta h] = R^{(1)}{}_{\mu\nu}[h]$ |
+| `GeneralRelativity.Linearized.linearizedEinstein_gauge_invariant` | submission `b5771523` | So does the field-equation side: $G^{(1)}{}_{\mu\nu}[h + \delta h] = G^{(1)}{}_{\mu\nu}[h]$ |
+| `GeneralRelativity.Linearized.ttWave_linearizedEinstein_zero` | submission `6e516db7` | A transverse-traceless plane wave with arbitrary $C^2$ profile $f$ solves the linearized vacuum equations, $G^{(1)}{}_{\mu\nu}[h_+, h_\times, f] = 0$ |
+
+The first bundle published under the name `Linearized` was retired: a generation
+defect left some of its declarations one level too deep inside their namespace
+(`GeneralRelativity.Linearized.GeneralRelativity.Linearized.*`). The accepted
+theorems above use the corrected bundle, in which every name is declared at the
+depth its module gives it.
