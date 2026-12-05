@@ -11,6 +11,8 @@ repository.
 | `Sol_Schwarzschild_Interior_Coordinate_Frame_Contraction.lean` | theorem `StrongCosmicCensorship.schwarzschild_interior_coordinate_frame_contraction`, submission `af516ec7` | accepted |
 | `Sol_Kerr_Boyer_Lindquist_Ricci_Agreement.lean` | theorem `KerrBL.ricciOf_eq_physlib_boyer_lindquist_ricci`, submission `dae5e2cc` | accepted |
 | `Def_WCC_Smooth_Development.lean` | definition `wcc_smooth_development`, the corrected development predicate for the T31 re-issue | published |
+| `Def_AdaptedSlicing.lean` | definition `adapted_slicing` (the definitions of the synchronous slicing: metric, Christoffel symbols, extrinsic curvature, spatial curvature, scalar curvature, flat FLRW instance) | published |
+| `Sol_AdaptedSlicing_MomentumConstraint.lean` | theorem `GeneralRelativity.momentum_constraint`, submission `112391ff` | accepted |
 
 Each solution file is self-contained apart from the platform definition modules
 named in its header, and each records the statement it proves.
