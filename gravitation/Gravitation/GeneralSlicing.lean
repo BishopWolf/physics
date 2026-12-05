@@ -114,6 +114,10 @@ unit norm.
   `∑_m h_{am}K^m{}_c = K_{ac}`.
 * `slicedRiemannLower_spatial_adapted` : the Gauss relation in lowered form for unit
   lapse and vanishing shift, `⁴R_{abcd} = ³R_{abcd} + K_{ac}K_{bd} - K_{ad}K_{bc}`.
+* `slicedRiemann_spatial_lapse`, `slicedRiemannLower_spatial_lapse` : the same for a
+  general lapse and vanishing shift, `⁴R^m{}_{bcd} = ³R^m{}_{bcd} + K^m{}_cK_{bd}
+  - K^m{}_dK_{bc}` and `⁴R_{abcd} = ³R_{abcd} + K_{ac}K_{bd} - K_{ad}K_{bc}`: the lapse
+  enters only through `K` and the induced metric.
 * `chartDeriv_slicedChristoffel_0_spatial_spatial`,
   `chartDeriv_slicedChristoffel_spatial_spatial` : the chart derivatives of the mixed
   symbols, as the derivatives of `-K_ij/N` and of `³Γ^k_ij + (β^k/N)K_ij`; these are
@@ -1332,5 +1336,113 @@ lemma slicedChristoffel_spatial_0_spatial_lapse (N : (Fin 4 → ℝ) → ℝ)
     Finset.mul_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl (fun m _ => ?_)
   field_simp
+
+/-- A component of the four-dimensional Riemann tensor of a slicing, spatial in all four
+indices, with a general lapse and vanishing shift: it is the Riemann tensor of the
+induced metric plus the quadratic terms of the extrinsic curvature,
+`⁴R^m{}_{bcd} = ³R^m{}_{bcd} + K^m{}_c K_{bd} - K^m{}_d K_{bc}`. -/
+lemma slicedRiemann_spatial_lapse (N : (Fin 4 → ℝ) → ℝ)
+    (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hN : ∀ p : Fin 4 → ℝ, N p ≠ 0)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (p : Fin 4 → ℝ) (m b c d : Fin 3) :
+    adaptedRiemann (slicedMetric N (fun _ _ => 0) h hinv)
+        (slicedInv N (fun _ _ => 0) hinv) p (Fin.succ m) (Fin.succ b) (Fin.succ c) (Fin.succ d)
+      = spatialRiemann h hinv p m b c d
+        + slicedExtrinsicCurvatureMixed N (fun _ _ => 0) h hinv p m c
+          * slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p b d
+        - slicedExtrinsicCurvatureMixed N (fun _ _ => 0) h hinv p m d
+          * slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p b c := by
+  have hNp : N p ≠ 0 := hN p
+  -- the spatial symbols are those of the induced metric
+  have hΓsp : ∀ (mm i j : Fin 3), adaptedChristoffel (slicedMetric N (fun _ _ => 0) h hinv)
+        (slicedInv N (fun _ _ => 0) hinv) p (Fin.succ mm) (Fin.succ i) (Fin.succ j)
+      = spatialChristoffel h hinv p mm i j := by
+    intro mm i j
+    rw [slicedChristoffel_spatial]
+    simp [raisedShift]
+  -- the derivatives of the spatial symbols are those of the induced symbols
+  have hd1 : ∀ (dir : Fin 4), chartDeriv dir (fun y => adaptedChristoffel
+        (slicedMetric N (fun _ _ => 0) h hinv) (slicedInv N (fun _ _ => 0) hinv) y
+        (Fin.succ m) (Fin.succ d) (Fin.succ b)) p
+      = chartDeriv dir (fun y => spatialChristoffel h hinv y m d b) p := by
+    intro dir
+    rw [chartDeriv_slicedChristoffel_spatial_spatial N (fun _ _ => 0) h hinv dir p m d b]
+    simp [raisedShift]
+  have hd2 : ∀ (dir : Fin 4), chartDeriv dir (fun y => adaptedChristoffel
+        (slicedMetric N (fun _ _ => 0) h hinv) (slicedInv N (fun _ _ => 0) hinv) y
+        (Fin.succ m) (Fin.succ c) (Fin.succ b)) p
+      = chartDeriv dir (fun y => spatialChristoffel h hinv y m c b) p := by
+    intro dir
+    rw [chartDeriv_slicedChristoffel_spatial_spatial N (fun _ _ => 0) h hinv dir p m c b]
+    simp [raisedShift]
+  -- the two products, split into their time and spatial parts
+  have hprod : ∀ (x y : Fin 3), (∑ lam : Fin 4, adaptedChristoffel
+        (slicedMetric N (fun _ _ => 0) h hinv) (slicedInv N (fun _ _ => 0) hinv) p
+        (Fin.succ m) (Fin.succ x) lam * adaptedChristoffel
+        (slicedMetric N (fun _ _ => 0) h hinv) (slicedInv N (fun _ _ => 0) hinv) p
+        lam (Fin.succ y) (Fin.succ b))
+      = slicedExtrinsicCurvatureMixed N (fun _ _ => 0) h hinv p m x
+          * slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p y b
+        + ∑ n : Fin 3, spatialChristoffel h hinv p m x n * spatialChristoffel h hinv p n y b := by
+    intro x y
+    rw [Fin.sum_univ_succ]
+    rw [show adaptedChristoffel (slicedMetric N (fun _ _ => 0) h hinv)
+          (slicedInv N (fun _ _ => 0) hinv) p (Fin.succ m) (Fin.succ x) 0
+        = adaptedChristoffel (slicedMetric N (fun _ _ => 0) h hinv)
+          (slicedInv N (fun _ _ => 0) hinv) p (Fin.succ m) 0 (Fin.succ x) from
+      slicedChristoffel_symm_lower N (fun _ _ => 0) h hinv hsymm p
+        (Fin.succ m) (Fin.succ x) 0]
+    rw [slicedChristoffel_spatial_0_spatial_lapse N h hinv hN hsymm p m x,
+      slicedChristoffel_0_spatial_spatial_lapse N h hinv hN p y b]
+    simp only [hΓsp, slicedExtrinsicCurvatureMixed]
+    rw [add_left_inj]
+    field_simp
+  simp only [adaptedRiemann]
+  rw [hd1 (Fin.succ c), hd2 (Fin.succ d), hprod c d, hprod d c]
+  simp only [spatialRiemann]
+  rw [slicedExtrinsicCurvature_comm N (fun _ _ => 0) h hinv hsymm p b c,
+    slicedExtrinsicCurvature_comm N (fun _ _ => 0) h hinv hsymm p d b]
+  ring
+
+/-- The Gauss relation with a general lapse and vanishing shift: the lowered Riemann
+tensor of a slicing is the lowered Riemann tensor of the induced metric plus the
+quadratic terms of the extrinsic curvature,
+`⁴R_{abcd} = ³R_{abcd} + K_{ac}K_{bd} - K_{ad}K_{bc}`, the lapse appearing only through
+`K` and the induced metric. -/
+lemma slicedRiemannLower_spatial_lapse (N : (Fin 4 → ℝ) → ℝ)
+    (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hN : ∀ p : Fin 4 → ℝ, N p ≠ 0)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (hinvsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), hinv y i j = hinv y j i)
+    (hinv_inv : IsSpatialInverse h hinv) (p : Fin 4 → ℝ) (a b c d : Fin 3) :
+    slicedRiemannLower N (fun _ _ => 0) h hinv p
+        (Fin.succ a) (Fin.succ b) (Fin.succ c) (Fin.succ d)
+      = (∑ m, h p a m * spatialRiemann h hinv p m b c d)
+        + slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p a c
+          * slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p b d
+        - slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p a d
+          * slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p b c := by
+  have hR := slicedRiemann_spatial_lapse N h hinv hN hsymm p
+  simp only [slicedRiemannLower]
+  conv_lhs => rw [Fin.sum_univ_succ]
+  simp only [slicedMetric, slicedMetricAt, Fin.cases_zero, Fin.cases_succ,
+    zero_mul, zero_add]
+  simp only [hR, mul_add, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+  have hfac1 : ∑ m : Fin 3, h p a m * (slicedExtrinsicCurvatureMixed N (fun _ _ => 0) h hinv p m c
+        * slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p b d)
+      = slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p a c
+        * slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p b d := by
+    simp only [← mul_assoc]
+    rw [← Finset.sum_mul, sum_h_mul_slicedExtrinsicCurvatureMixed N (fun _ _ => 0) h hinv
+      hsymm hinvsymm hinv_inv p a c]
+  have hfac2 : ∑ m : Fin 3, h p a m * (slicedExtrinsicCurvatureMixed N (fun _ _ => 0) h hinv p m d
+        * slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p b c)
+      = slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p a d
+        * slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p b c := by
+    simp only [← mul_assoc]
+    rw [← Finset.sum_mul, sum_h_mul_slicedExtrinsicCurvatureMixed N (fun _ _ => 0) h hinv
+      hsymm hinvsymm hinv_inv p a d]
+  rw [hfac1, hfac2]
 
 end GeneralRelativity
