@@ -488,10 +488,12 @@ of those metrics, differentiates it with the same $h=10^{-4}$ central
 differences, and rebuilds the connection, the four-dimensional Riemann tensor
 and the extrinsic curvature from that copy, so the residual does not inherit the
 lattice step of the emitted fields. It then verifies the Gauss relation, the
-Codazzi–Mainardi relation, and the spatial, mixed and time–time components of
-the Ricci tensor, the last three against the emitted Ricci tensor. The first two
-are identities of one and the same connection and hold at roundoff, $3\times
-10^{-16}$; the other three are at most $6.8\times 10^{-8}$.
+Codazzi–Mainardi relation, the spatial, mixed and time–time components of the
+Ricci tensor and the scalar identity
+$^4R = {}^3R + (\operatorname{tr}K)^2 - K_{ab}K^{ba} - \partial_t(\operatorname{tr}K) - h^{ij}\partial_tK_{ij}$,
+the last four against the emitted Ricci tensor. The first two are identities of
+one and the same connection and hold at roundoff, $3\times 10^{-16}$; the other
+four are at most $6.9\times 10^{-8}$.
 
 Measured on an AMD RX 570 (RADV POLARIS10, Vulkan 1.4.363), 108 lattice points,
 $h=10^{-4}$, tolerance $10^{-6}$ for the four static metrics and $10^{-5}$ for
