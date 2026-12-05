@@ -74,6 +74,8 @@ unit norm.
 * `chartDeriv_slicedMetric_00` : `∂_μ g_tt = -2N ∂_μ N + ∂_μ(β²)`.
 * `slicedChristoffel_0_0_spatial` : the time-space symbol
   `Γ^t_ti = (2N²)⁻¹(2N ∂_i N - ∂_i(β²) + β^m(∂_t h_im + ∂_iβ_m - ∂_mβ_i))`.
+* `slicedChristoffel_0_0_0` : the time-time-time symbol
+  `Γ^t_tt = (2N²)⁻¹(2N ∂_t N - ∂_t(β²) + β^m(2∂_tβ_m + 2N ∂_m N - ∂_m(β²)))`.
 
 ## iii. Table of contents
 
@@ -83,7 +85,7 @@ unit norm.
 * D. The mixed symbol and the extrinsic curvature
 * E. The unit normal of the slices
 * F. Chart derivatives and the derivative of the squared shift
-* G. The time-space symbol
+* G. The time symbols
 
 ## iv. References
 
@@ -646,7 +648,7 @@ lemma chartDeriv_shiftNormSq (i : Fin 4) (β : (Fin 4 → ℝ) → Fin 3 → ℝ
 
 /-!
 
-## G. The time-space symbol
+## G. The time symbols
 
 -/
 
@@ -688,6 +690,69 @@ lemma slicedChristoffel_0_0_spatial (N : (Fin 4 → ℝ) → ℝ)
     rw [Finset.sum_mul]
   rw [hS]
   field_simp
+  ring
+
+/-- The time-time-time symbol of a slicing with lapse and shift,
+`Γ^t_tt = (2N²)⁻¹(2N ∂_t N - ∂_t(β²)
++ β^m(2∂_tβ_m + 2N ∂_m N - ∂_m(β²)))`. -/
+lemma slicedChristoffel_0_0_0 (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (p : Fin 4 → ℝ)
+    (hNt : DifferentiableAt ℝ (fun s => N (withCoord p 0 s)) (p 0))
+    (hsh_t : DifferentiableAt ℝ (fun s => shiftNormSq β hinv (withCoord p 0 s)) (p 0))
+    (hNm : ∀ m, DifferentiableAt ℝ (fun s => N (withCoord p (Fin.succ m) s))
+      (p (Fin.succ m)))
+    (hsh_m : ∀ m, DifferentiableAt ℝ
+      (fun s => shiftNormSq β hinv (withCoord p (Fin.succ m) s)) (p (Fin.succ m))) :
+    adaptedChristoffel (slicedMetric N β h hinv) (slicedInv N β hinv) p 0 0 0
+      = 1 / (2 * (N p * N p)) *
+          (2 * N p * chartDeriv 0 N p - chartDeriv 0 (shiftNormSq β hinv) p
+            + ∑ m, raisedShift hinv β p m *
+                (2 * chartDeriv 0 (fun y => β y m) p
+                  + 2 * N p * chartDeriv (Fin.succ m) N p
+                  - chartDeriv (Fin.succ m) (shiftNormSq β hinv) p)) := by
+  simp only [adaptedChristoffel]
+  conv_lhs => rw [Fin.sum_univ_succ]
+  simp only [slicedMetric, slicedMetricAt, slicedInv, slicedInvAt,
+    Fin.cases_zero, Fin.cases_succ]
+  have hfold : (fun y => -(N y * N y) + ∑ j, β y j * raisedShift hinv β y j)
+      = fun y => slicedMetric N β h hinv y 0 0 := by
+    funext y
+    simp [slicedMetric, slicedMetricAt, Fin.cases_zero]
+  rw [hfold, chartDeriv_slicedMetric_00 N β h hinv 0 p hNt hsh_t]
+  have hsum : ∑ m : Fin 3, raisedShift hinv β p m / (N p * N p)
+        * (chartDeriv 0 (fun y => β y m) p + chartDeriv 0 (fun y => β y m) p
+          - chartDeriv (Fin.succ m) (fun y => slicedMetric N β h hinv y 0 0) p)
+      = ∑ m : Fin 3, raisedShift hinv β p m / (N p * N p)
+        * (chartDeriv 0 (fun y => β y m) p + chartDeriv 0 (fun y => β y m) p
+          + 2 * N p * chartDeriv (Fin.succ m) N p
+          - chartDeriv (Fin.succ m) (shiftNormSq β hinv) p) := by
+    refine Finset.sum_congr rfl (fun m _ => ?_)
+    rw [chartDeriv_slicedMetric_00 N β h hinv (Fin.succ m) p (hNm m) (hsh_m m)]
+    ring
+  rw [hsum]
+  field_simp
+  have hS : ∑ x : Fin 3, raisedShift hinv β p x
+        * ((1 + 1) * chartDeriv 0 (fun y => β y x) p
+          + 2 * N p * chartDeriv (Fin.succ x) N p
+          - chartDeriv (Fin.succ x) (shiftNormSq β hinv) p) / N p ^ 2
+      = (∑ x : Fin 3, raisedShift hinv β p x
+        * ((1 + 1) * chartDeriv 0 (fun y => β y x) p
+          + 2 * N p * chartDeriv (Fin.succ x) N p
+          - chartDeriv (Fin.succ x) (shiftNormSq β hinv) p)) / N p ^ 2 := by
+    simp only [div_eq_mul_inv]
+    rw [Finset.sum_mul]
+  rw [hS]
+  field_simp
+  have hsum2 : ∑ x : Fin 3, raisedShift hinv β p x
+        * ((1 + 1) * chartDeriv 0 (fun y => β y x) p
+          + 2 * N p * chartDeriv (Fin.succ x) N p
+          - chartDeriv (Fin.succ x) (shiftNormSq β hinv) p)
+      = ∑ x : Fin 3, raisedShift hinv β p x
+        * (2 * (chartDeriv 0 (fun y => β y x) p + N p * chartDeriv (Fin.succ x) N p)
+          - chartDeriv (Fin.succ x) (shiftNormSq β hinv) p) := by
+    refine Finset.sum_congr rfl (fun x _ => by ring)
+  rw [hsum2]
   ring
 
 end GeneralRelativity
