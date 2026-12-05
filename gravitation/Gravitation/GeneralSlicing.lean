@@ -97,6 +97,13 @@ unit norm.
   `∑_μ g_{aμ}Γ^μ_{lb} = ∑_m h_{am}³Γ^m_{lb}`; the shift cancels because
   `∑_m h_{am}β^m = β_a`, so the Gauss relation carries no lapse or shift terms
   although the mixed symbols do.
+* `slicedRiemannLower` : the Riemann tensor of a slicing with its upper index
+  lowered by the metric, `⁴R_{abcd} = ∑_μ g_{aμ}⁴R^μ{}_{bcd}`, the component the
+  Gauss relation constrains: the mixed component is raised with
+  `g^{am} = h^{am} - β^aβ^m/N²`, so the shift can be read off it.
+* `slicedRiemannLower_antisymm` : antisymmetry in the last two indices.
+* `slicedRiemannLower_adapted` : for unit lapse and vanishing shift it is the
+  lowered Riemann tensor of the adapted metric.
 
 ## iii. Table of contents
 
@@ -108,6 +115,7 @@ unit norm.
 * F. Chart derivatives and the derivative of the squared shift
 * G. The time symbols
 * H. The lowered connection of a slice
+* I. The Riemann tensor of a slice
 
 ## iv. References
 
@@ -988,5 +996,51 @@ lemma sum_slicedMetric_mul_slicedChristoffel_spatial (N : (Fin 4 → ℝ) → �
   rw [hfac]
   field_simp
   ring
+
+/-!
+
+## I. The Riemann tensor of a slice
+
+-/
+
+/-- The Riemann tensor of a slicing with its upper index lowered by the metric:
+`⁴R_{abcd} = ∑_μ g_{aμ}⁴R^μ{}_{bcd}`.  This is the component the Gauss relation
+constrains: the mixed component `⁴R^a{}_{bcd}` has its index raised with
+`g^{am} = h^{am} - β^aβ^m/N²`, so the shift can be read off it, whereas the lowered
+component is the one equal to the curvature of the induced metric plus the quadratic
+extrinsic-curvature terms. -/
+noncomputable def slicedRiemannLower (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) :
+    (Fin 4 → ℝ) → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ :=
+  fun p a b c d => ∑ μ, slicedMetric N β h hinv p a μ
+    * adaptedRiemann (slicedMetric N β h hinv) (slicedInv N β hinv) p μ b c d
+
+/-- The lowered Riemann tensor of a slicing is antisymmetric in its last two indices. -/
+lemma slicedRiemannLower_antisymm (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (p : Fin 4 → ℝ) (a b c d : Fin 4) :
+    slicedRiemannLower N β h hinv p a b c d
+      = -slicedRiemannLower N β h hinv p a b d c := by
+  simp only [slicedRiemannLower]
+  rw [← Finset.sum_neg_distrib]
+  exact Finset.sum_congr rfl (fun μ _ => by rw [adaptedRiemann_antisymm]; ring)
+
+/-- In the case of unit lapse and vanishing shift the lowered Riemann tensor of a
+slicing is the lowered Riemann tensor of the adapted metric, so the definition is not
+vacuous: the `μ = 0` term of the sum drops out because the shift vanishes. -/
+lemma slicedRiemannLower_adapted (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (p : Fin 4 → ℝ)
+    (a b c d : Fin 3) :
+    slicedRiemannLower (fun _ => 1) (fun _ _ => 0) h hinv p
+        (Fin.succ a) (Fin.succ b) (Fin.succ c) (Fin.succ d)
+      = ∑ m, h p a m * adaptedRiemann (adaptedMetric h)
+          (slicedInv (fun _ => 1) (fun _ _ => 0) hinv) p
+          (Fin.succ m) (Fin.succ b) (Fin.succ c) (Fin.succ d) := by
+  simp only [slicedRiemannLower]
+  rw [slicedMetric_adapted]
+  conv_lhs => rw [Fin.sum_univ_succ]
+  simp only [adaptedMetric, adaptedMetricAt, Fin.cases_zero, Fin.cases_succ,
+    zero_mul, zero_add]
 
 end GeneralRelativity
