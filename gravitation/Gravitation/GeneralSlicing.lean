@@ -30,6 +30,12 @@ slicing, with unit lapse and vanishing shift, is the case `N = 1`, `β = 0`; the
 connection, the extrinsic curvature and the curvature decomposition of that case
 are in `Gravitation.AdaptedSlicing`, and their generalisation is not treated here.
 
+The symbols and the extrinsic curvature are proved without a nonvanishing-lapse
+hypothesis, since Lean's division is total and both sides carry the lapse in a
+denominator; the physical reading of those identities assumes `N ≠ 0`, which is
+the hypothesis of the metric's inverse, of the lowering of the normal and of the
+unit norm.
+
 ## ii. Key results
 
 * `raisedShift` : the shift with its index raised, `β^i = h^{ij}β_j`.
@@ -47,6 +53,9 @@ are in `Gravitation.AdaptedSlicing`, and their generalisation is not treated her
 * `slicedExtrinsicCurvature`, `slicedExtrinsicCurvature_eq` : the extrinsic
   curvature `K_ij = -(2N)⁻¹(∂_t h_ij - (𝓛_β h)_ij)` written with chart
   derivatives, and `K_ij = -N Γ^t_ij`.
+* `slicedChristoffel_spatial` : the spatial symbols are those of the induced
+  metric plus the shift times the extrinsic curvature,
+  `Γ^k_ij = ³Γ^k_ij + (β^k/N)K_ij`.
 * `slicedExtrinsicCurvature_adapted` : for `N = 1` and vanishing shift it is
   `-½ ∂_t h_ij`, the extrinsic curvature of the adapted slicing.
 * `slicedExtrinsicCurvature_comm` : it is symmetric in its two spatial indices
@@ -325,6 +334,35 @@ lemma slicedExtrinsicCurvature_eq (N : (Fin 4 → ℝ) → ℝ)
           p 0 (Fin.succ i) (Fin.succ j) := by
   simp only [slicedExtrinsicCurvature]
   rw [slicedChristoffel_0_spatial_spatial N β h hinv p i j]
+  field_simp
+  ring
+
+/-- The spatial symbols of a slicing with lapse and shift are those of the induced
+metric plus the shift times the extrinsic curvature:
+`Γ^k_ij = ³Γ^k_ij + (β^k/N)K_ij`. -/
+lemma slicedChristoffel_spatial (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (p : Fin 4 → ℝ) (k i j : Fin 3) :
+    adaptedChristoffel (slicedMetric N β h hinv) (slicedInv N β hinv) p
+        (Fin.succ k) (Fin.succ i) (Fin.succ j)
+      = spatialChristoffel h hinv p k i j
+        + raisedShift hinv β p k / N p
+          * slicedExtrinsicCurvature N β h hinv p i j := by
+  simp only [adaptedChristoffel]
+  conv_lhs => rw [Fin.sum_univ_succ]
+  simp only [slicedMetric, slicedMetricAt, slicedInv, slicedInvAt, spatialChristoffel,
+    slicedExtrinsicCurvature, Fin.cases_zero, Fin.cases_succ]
+  set A : Fin 3 → ℝ := fun m =>
+    chartDeriv (Fin.succ i) (fun y => h y j m) p
+      + chartDeriv (Fin.succ j) (fun y => h y i m) p
+      - chartDeriv (Fin.succ m) (fun y => h y i j) p
+  simp only [sub_mul, Finset.sum_sub_distrib]
+  have hS2 : ∑ m : Fin 3,
+      raisedShift hinv β p k * raisedShift hinv β p m / (N p * N p) * A m
+      = raisedShift hinv β p k / (N p * N p) * (∑ m : Fin 3, raisedShift hinv β p m * A m) := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl (fun m _ => by ring)
+  rw [hS2]
   field_simp
   ring
 
