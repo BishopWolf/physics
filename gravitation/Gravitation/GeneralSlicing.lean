@@ -92,6 +92,11 @@ unit norm.
   adapted slicing.
 * `slicedChristoffel_spatial_0_spatial_adapted` : in that case
   `Γ^k_ti = ½ h^{km}∂_t h_im`, the mixed time symbol of the adapted slicing.
+* `sum_slicedMetric_mul_slicedChristoffel_spatial` : the spatial block of the lowered
+  symbol of a general slicing is the symbol of the induced metric,
+  `∑_μ g_{aμ}Γ^μ_{lb} = ∑_m h_{am}³Γ^m_{lb}`; the shift cancels because
+  `∑_m h_{am}β^m = β_a`, so the Gauss relation carries no lapse or shift terms
+  although the mixed symbols do.
 
 ## iii. Table of contents
 
@@ -102,6 +107,7 @@ unit norm.
 * E. The unit normal of the slices
 * F. Chart derivatives and the derivative of the squared shift
 * G. The time symbols
+* H. The lowered connection of a slice
 
 ## iv. References
 
@@ -923,5 +929,64 @@ lemma slicedChristoffel_spatial_0_spatial_adapted
     simp [slicedInv_adapted]
   rw [slicedMetric_adapted]
   exact adaptedChristoffel_spatial_0_spatial h _ hinv hcol hblk p k i
+
+/-!
+
+## H. The lowered connection of a slice
+
+-/
+
+/-- The spatial block of the lowered symbol of a general slicing is the symbol of the
+induced metric: `∑_μ g_{aμ}Γ^μ_{lb} = ∑_m h_{am}³Γ^m_{lb}`.  The shift cancels because
+`∑_m h_{am}β^m = β_a`, which is why the Gauss relation carries no lapse or shift
+terms even though the mixed symbols do. -/
+lemma sum_slicedMetric_mul_slicedChristoffel_spatial (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hN : ∀ p : Fin 4 → ℝ, N p ≠ 0)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (hinvsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), hinv y i j = hinv y j i)
+    (hinv_inv : IsSpatialInverse h hinv) (p : Fin 4 → ℝ) (a l b : Fin 3) :
+    ∑ μ, slicedMetric N β h hinv p (Fin.succ a) μ
+        * adaptedChristoffel (slicedMetric N β h hinv) (slicedInv N β hinv) p
+            μ (Fin.succ l) (Fin.succ b)
+      = ∑ m, h p a m * spatialChristoffel h hinv p m l b := by
+  -- the shift lowered again
+  have hsum : ∑ m : Fin 3, h p a m * raisedShift hinv β p m = β p a := by
+    rw [show ∑ m : Fin 3, h p a m * raisedShift hinv β p m
+        = ∑ m : Fin 3, raisedShift hinv β p m * h p m a from
+      Finset.sum_congr rfl (fun m _ => by rw [hsymm p a m, mul_comm])]
+    exact sum_raisedShift_mul_h h hinv β hinvsymm hinv_inv p a
+  -- the time symbol is minus the extrinsic curvature over the lapse
+  have hNp : N p ≠ 0 := hN p
+  have h0 : adaptedChristoffel (slicedMetric N β h hinv) (slicedInv N β hinv) p
+        0 (Fin.succ l) (Fin.succ b)
+      = -(slicedExtrinsicCurvature N β h hinv p l b / N p) := by
+    rw [slicedExtrinsicCurvature_eq N β h hinv p l b]
+    field_simp
+  conv_lhs => rw [Fin.sum_univ_succ]
+  simp only [slicedMetric, slicedMetricAt, Fin.cases_zero, Fin.cases_succ, h0]
+  have hm : ∀ m : Fin 3, adaptedChristoffel (slicedMetric N β h hinv)
+        (slicedInv N β hinv) p (Fin.succ m) (Fin.succ l) (Fin.succ b)
+      = spatialChristoffel h hinv p m l b
+        + raisedShift hinv β p m / N p * slicedExtrinsicCurvature N β h hinv p l b :=
+    fun m => slicedChristoffel_spatial N β h hinv p m l b
+  simp only [hm]
+  have hsplit : ∑ m : Fin 3, h p a m * (spatialChristoffel h hinv p m l b
+        + raisedShift hinv β p m / N p * slicedExtrinsicCurvature N β h hinv p l b)
+      = (∑ m : Fin 3, h p a m * spatialChristoffel h hinv p m l b)
+        + ∑ m : Fin 3, h p a m * raisedShift hinv β p m / N p
+            * slicedExtrinsicCurvature N β h hinv p l b := by
+    rw [← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl (fun m _ => by ring)
+  rw [hsplit]
+  have hfac : ∑ m : Fin 3, h p a m * raisedShift hinv β p m / N p
+        * slicedExtrinsicCurvature N β h hinv p l b
+      = β p a / N p * slicedExtrinsicCurvature N β h hinv p l b := by
+    simp only [div_eq_mul_inv]
+    rw [← Finset.sum_mul, ← Finset.sum_mul, hsum]
+  rw [hfac]
+  field_simp
+  ring
 
 end GeneralRelativity
