@@ -171,7 +171,7 @@ right-hand side. None of them enters the dependency order of Section 6.
 | --- | --- | --- | --- |
 | T27 | KerrBL.ricciOf_eq_physlib_boyer_lindquist_ricci | An independent Boyer–Lindquist implementation of Kerr, with its own metric `gKerr M a` and inverse `giKerr M a`, computes the same Ricci tensor as ours: $\operatorname{ricciOf}(g) = (\texttt{KerrSpacetime.mk}\ M\ a).\texttt{toCoordinateMetric.ricciTensor}$ at every regular point | Cross-implementation agreement for the Kerr curvature of T21, which records only our own components |
 | T28 | StrongCosmicCensorship.schwarzschild_interior_coordinate_frame_contraction | On the interior chart $\{0 < r < 2M,\ 0 < \theta < \pi\}$, the coordinate Kretschmann scalar of the Schwarzschild metric equals the frame sum of squares of `SchwarzschildSpacetime.frameRiemann` at $r = x_1$ | The nearest of the six: T21 records the frame value $48M^2/r^6$ and `Gravitation.KretschmannTotal` removes its $r \neq 0$ hypothesis, so what is missing is the coordinate side of the identity. A local Prove2me workspace now mirrors the target's preamble (seven definition modules) and its statement in the platform's own environment, and the coordinate calculus that the left-hand side needs — the directional-derivative identity for a function of one coordinate, the diagonal inverse of the chart, the derivatives of the four metric entries along the coordinate directions, the derivatives of the table entries themselves, all six independent Riemann components, and the corresponding lowered components on the diagonal chart — is checked there, and the identity itself is now proved there: the diagonal collapse of the $4^8$-term contraction, the six mirrored components, the twelve surviving ordered-pair terms, their evaluation to $48M^2/r^6$ and the matching frame sum of squares, with no `sorry` and with `propext`, `Classical.choice` and `Quot.sound` as the only axioms |
-| T29 | EinsteinFieldEquations.stress_energy_divergence_free | On a chart with a symmetric nondegenerate $C^4$ metric, $\kappa \neq 0$ and $G + \Lambda g = \kappa T$ everywhere, the coordinate divergence of $T$ vanishes at every point | The general form of the conservation that T8 proves for the constant-density interior from the Christoffel table. The target's preamble names a definition bundle that cannot be imported (the name is taken, the module is not retrievable), so the same statement is being re-issued under fresh names on our own definition module (efe_chart_curvature), which compiles and carries the whole interface; the contracted Bianchi identity is the one identity still to be carried over |
+| T29 | EinsteinFieldEquations.stress_energy_divergence_free | On a chart with a symmetric nondegenerate $C^4$ metric, $\kappa \neq 0$ and $G + \Lambda g = \kappa T$ everywhere, the coordinate divergence of $T$ vanishes at every point | The general form of the conservation that T8 proves for the constant-density interior from the Christoffel table. The target's preamble names a definition bundle that cannot be imported (the name is taken, the module is not retrievable), so the statement was re-issued under fresh names on our own definition module efe_chart_curvature, with the contracted Bianchi identity and metric compatibility carried over from the repository's tensor layer; the re-issued statement, EinsteinFieldEquations.stress_energy_divergence_free_chart, is proved there with no `sorry` and is accepted on the platform |
 | T30 | WeakCosmicCensorship.choquet_bruhat_geroch | The Choquet–Bruhat–Geroch statement: every asymptotically flat initial data set has a maximal development, unique up to a smooth isometry fixing the initial slice | The same statement as T6, held by another development with its own initial-data and development predicates |
 | T31 | WeakCosmicCensorship.gauss_codazzi_constraints | Every development of a pair $(h, k)$ satisfies the Hamiltonian and the momentum constraint | The constraint side of T2 and the Gauss–Codazzi content of T26, in a chart-level development predicate rather than a slicing |
 | T32 | EquivalencePrinciple.local_minkowski_first_order | In normal coordinates at a point the metric agrees with the Minkowski metric to first order, with the second-order term carrying the curvature | The chart-level form of the normal-coordinate statement T1 leaves to the manifold layer |
@@ -230,21 +230,28 @@ definition bundle, efe_geometry, that the platform will not hand over: the name
 is taken — a submission under it is rejected as a duplicate — yet the module is
 neither searchable nor importable. That rejection concerns the label, not the
 mathematics, so the target is not unreachable: it needs its own definitions and
-a fresh name. A self-contained definition module for it is now written and
-compiling, efe_chart_curvature: an open chart carrying a symmetric metric with a
-prescribed inverse, both four times continuously differentiable (the inverse is
-data rather than the matrix inverse, so the classical coordinate formulas need
-no differentiability of the determinant), the Christoffel symbols, the Riemann,
-Ricci, scalar and Einstein tensors built from them, the covariant derivative of
-a (0, 2) tensor and of the Riemann tensor, the covariant divergence of a (0, 2)
-tensor, and the field equations $G + \Lambda g = \kappa T$. With it the target
-becomes a theorem about our own objects, under a new name, and what is missing
-is one identity: the contracted Bianchi identity $\nabla^\mu G_{\mu\nu} = 0$,
-which the repository proves for its own tensor layer
-(chartSpacetime_covDiv_einstein_eq_zero, and in interior form as
-interiorSphereBianchi) but which has to be carried into this module, together
-with metric compatibility $\nabla^\mu g_{\mu\nu} = 0$, before the theorem can be
-published. T27's right-hand side is zero, by the platform theorem for the
+a fresh name. A self-contained definition module for it is published as efe_chart_curvature:
+an open chart carrying a symmetric metric with a prescribed inverse, both
+smooth enough for the curvature to exist (the inverse is data rather than the
+matrix inverse, so the classical coordinate formulas need no differentiability
+of the determinant), the Christoffel symbols, the Riemann, Ricci, scalar and
+Einstein tensors built from them, the covariant derivative of a (0, 2) tensor
+and of the Riemann tensor, the covariant divergence of a (0, 2) tensor, and the
+field equations $G + \Lambda g = \kappa T$, all generic in the dimension. With
+it the target becomes a theorem about our own objects under the new name
+EinsteinFieldEquations.stress_energy_divergence_free_chart, and the two
+identities the repository proves for its own tensor layer — the contracted
+Bianchi identity $\nabla^\mu G_{\mu\nu} = 0$ (chartSpacetime_covDiv_einstein_eq_zero,
+and in interior form as interiorSphereBianchi) and metric compatibility
+$\nabla_\mu g_{\nu\rho} = 0$ — are carried into the module by porting the
+coordinate calculus and the second and contracted Bianchi layers of
+Gravitation.Bianchi and Relativity.General.Bianchi.Contracted, the port compiling
+unchanged because the definition module keeps the repository's argument order.
+The closing step is the linearity of the coordinate divergence over the field
+equations, $\kappa\,\nabla\!\cdot T = \nabla\!\cdot G + \Lambda\,\nabla\!\cdot g = 0$.
+The theorem is proved in the platform's own environment (Lean v4.33.1, Mathlib
+0df444a3) with no `sorry`, depends only on `propext`, `Classical.choice` and
+`Quot.sound`, and its submission is accepted. T27's right-hand side is zero, by the platform theorem for the
 Boyer–Lindquist Ricci tensor, but its left-hand side is an independent
 coordinate computation of the same tensor in a second implementation, not a
 reuse of that theorem. T31 is the closest of the five to proved material — the
