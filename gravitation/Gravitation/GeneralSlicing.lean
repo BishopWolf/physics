@@ -108,6 +108,10 @@ unit norm.
   extrinsic curvature back, `∑_m h_{am}K^m{}_c = K_{ac}`.
 * `slicedRiemannLower_spatial_adapted` : the Gauss relation in lowered form for unit
   lapse and vanishing shift, `⁴R_{abcd} = ³R_{abcd} + K_{ac}K_{bd} - K_{ad}K_{bc}`.
+* `chartDeriv_slicedChristoffel_0_spatial_spatial`,
+  `chartDeriv_slicedChristoffel_spatial_spatial` : the chart derivatives of the mixed
+  symbols, as the derivatives of `-K_ij/N` and of `³Γ^k_ij + (β^k/N)K_ij`; these are
+  the `∂K` terms that cancel when the Gauss relation is lowered.
 
 ## iii. Table of contents
 
@@ -1141,5 +1145,35 @@ lemma slicedRiemannLower_spatial_adapted (h : (Fin 4 → ℝ) → Fin 3 → Fin 
   rw [h1, h2,
     sum_h_mul_extrinsicCurvatureMixed h _ hinv hsymm hinvsymm hinv_inv p a c,
     sum_h_mul_extrinsicCurvatureMixed h _ hinv hsymm hinvsymm hinv_inv p a d]
+
+/-- The chart derivative of the time symbol is the chart derivative of `-K_ij/N`, its
+value in terms of the extrinsic curvature. -/
+lemma chartDeriv_slicedChristoffel_0_spatial_spatial (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (hN : ∀ p : Fin 4 → ℝ, N p ≠ 0)
+    (dir : Fin 4) (p : Fin 4 → ℝ) (i j : Fin 3) :
+    chartDeriv dir (fun y => adaptedChristoffel (slicedMetric N β h hinv)
+        (slicedInv N β hinv) y 0 (Fin.succ i) (Fin.succ j)) p
+      = chartDeriv dir
+          (fun y => -(slicedExtrinsicCurvature N β h hinv y i j / N y)) p := by
+  congr 1
+  funext y
+  have hNy : N y ≠ 0 := hN y
+  rw [slicedExtrinsicCurvature_eq N β h hinv y i j]
+  field_simp
+
+/-- The chart derivative of a spatial symbol is the chart derivative of its value in
+terms of the induced symbols and the extrinsic curvature. -/
+lemma chartDeriv_slicedChristoffel_spatial_spatial (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (dir : Fin 4) (p : Fin 4 → ℝ)
+    (m i j : Fin 3) :
+    chartDeriv dir (fun y => adaptedChristoffel (slicedMetric N β h hinv)
+        (slicedInv N β hinv) y (Fin.succ m) (Fin.succ i) (Fin.succ j)) p
+      = chartDeriv dir (fun y => spatialChristoffel h hinv y m i j
+          + raisedShift hinv β y m / N y * slicedExtrinsicCurvature N β h hinv y i j) p := by
+  congr 1
+  funext y
+  exact slicedChristoffel_spatial N β h hinv y m i j
 
 end GeneralRelativity

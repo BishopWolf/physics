@@ -176,8 +176,8 @@ in the proofs are the `GeneralRelativity` ones either way.
 | `Gravitation.Relativity.General.Riemann.OfConnection` | 11 |
 | `Gravitation.Relativity.Tensors.Reindexing` | 2 |
 | `Gravitation.AdaptedSlicing` | 92 |
-| `Gravitation.GeneralSlicing` | 42 |
-| **Total** | **2168** |
+| `Gravitation.GeneralSlicing` | 44 |
+| **Total** | **2170** |
 
 All 2096 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
 
