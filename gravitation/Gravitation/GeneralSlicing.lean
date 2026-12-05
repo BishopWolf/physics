@@ -118,6 +118,9 @@ unit norm.
   general lapse and vanishing shift, `⁴R^m{}_{bcd} = ³R^m{}_{bcd} + K^m{}_cK_{bd}
   - K^m{}_dK_{bc}` and `⁴R_{abcd} = ³R_{abcd} + K_{ac}K_{bd} - K_{ad}K_{bc}`: the lapse
   enters only through `K` and the induced metric.
+* `slicedChristoffel_0_0_0_lapse`, `slicedChristoffel_0_0_spatial_lapse` : with vanishing
+  shift the remaining time symbols are logarithmic derivatives of the lapse,
+  `Γ^t{}_{tt} = ∂_tN/N` and `Γ^t{}_{ti} = ∂_iN/N`.
 * `sum_slicedRiemann_spatial_lapse` : the spatial part of the contraction of the Gauss
   relation, `∑_a ⁴R^a{}_{iaj} = ³R_ij + K K_ij - K^m{}_j K_{im}`, the remaining piece
   of `⁴R_ij` being the mixed component `⁴R^0{}_{i0j}`.
@@ -1468,5 +1471,42 @@ lemma sum_slicedRiemann_spatial_lapse (N : (Fin 4 → ℝ) → ℝ)
   simp only [slicedRiemann_spatial_lapse N h hinv hN hsymm p, spatialRicci,
     Finset.sum_add_distrib, Finset.sum_sub_distrib]
   rw [← Finset.sum_mul]
+
+/-- With vanishing shift the time-time time symbol is the logarithmic derivative of the
+lapse, `Γ^t{}_{tt} = ∂_t N / N`. -/
+lemma slicedChristoffel_0_0_0_lapse (N : (Fin 4 → ℝ) → ℝ)
+    (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (p : Fin 4 → ℝ)
+    (hNt : DifferentiableAt ℝ (fun s => N (withCoord p 0 s)) (p 0))
+    (hNm : ∀ m, DifferentiableAt ℝ (fun s => N (withCoord p (Fin.succ m) s))
+      (p (Fin.succ m))) (hNp : N p ≠ 0) :
+    adaptedChristoffel (slicedMetric N (fun _ _ => 0) h hinv) (slicedInv N (fun _ _ => 0) hinv)
+        p 0 0 0
+      = chartDeriv 0 N p / N p := by
+  have hzero : shiftNormSq (fun _ _ => 0) hinv = fun _ => 0 := by
+    funext y
+    simp [shiftNormSq, raisedShift]
+  rw [slicedChristoffel_0_0_0 N (fun _ _ => 0) h hinv p hNt (by simp [hzero])
+    hNm (fun m => by simp [hzero]), hzero, chartDeriv_const]
+  simp [raisedShift]
+  field_simp
+
+/-- With vanishing shift the mixed time symbol is the logarithmic derivative of the
+lapse, `Γ^t{}_{ti} = ∂_i N / N`. -/
+lemma slicedChristoffel_0_0_spatial_lapse (N : (Fin 4 → ℝ) → ℝ)
+    (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (p : Fin 4 → ℝ) (i : Fin 3)
+    (hN : DifferentiableAt ℝ (fun s => N (withCoord p (Fin.succ i) s)) (p (Fin.succ i)))
+    (hNp : N p ≠ 0) :
+    adaptedChristoffel (slicedMetric N (fun _ _ => 0) h hinv) (slicedInv N (fun _ _ => 0) hinv)
+        p 0 0 (Fin.succ i)
+      = chartDeriv (Fin.succ i) N p / N p := by
+  have hzero : shiftNormSq (fun _ _ => 0) hinv = fun _ => 0 := by
+    funext y
+    simp [shiftNormSq, raisedShift]
+  rw [slicedChristoffel_0_0_spatial N (fun _ _ => 0) h hinv p i hN (by simp [hzero]),
+    hzero, chartDeriv_const]
+  simp [raisedShift]
+  field_simp
 
 end GeneralRelativity
