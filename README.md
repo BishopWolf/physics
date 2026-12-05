@@ -43,7 +43,8 @@ The three `Def_`/`Thm_`/`Sol_` directories are the record of what was sent to
 [prove2me](https://prove2.me) and compile against the platform environment
 (Lean v4.33.1, Mathlib `0df444a`), not against the library's toolchain; each has
 a `README.md` stating its scope, and `Solutions/README.md` carries the status of
-every platform object.
+every platform object with its submission id. `docs/Task-List.md` records, per
+item, which of its results are published and under which platform name.
 
 ## The four accounts
 
@@ -118,17 +119,12 @@ theorem is not one item among them but the composition of the first six.
 
 ## Layout
 
-The repository follows the layout prove2me uses for a project: definitions,
-statements and proofs sit in three top-level folders, each file named after the
-project and the module it belongs to.
-
-| Folder | Contents |
-| --- | --- |
-| `Definitions/` | The definition bundles published to prove2me, `Def_<Project>_<Module>.lean`, each a self-contained file of definitions with no theorem in it |
-| `Theorems/` | The statements of the open targets on prove2me, `Thm_<Project>_<name>.lean`; empty at present, since a statement of T27–T32 needs the framework it is written against |
-| `Solutions/` | The self-contained proof artefacts, `Sol_<Project>_<name>.lean`, each checked on its own and independent of the library |
-| `gravitation/` | The Lean library, its vendored upstream copy and the Vulkan pass |
-| `docs/`, `scripts/` | The four accounts and the checks |
+The repository follows the layout prove2me uses for a project — definitions,
+statements and proofs in three top-level folders, the library in a fourth — as
+set out under [Repository layout](#repository-layout) above. Each platform
+object is named after the project and the module it belongs to, and
+[`Solutions/README.md`](Solutions/README.md) lists every published theorem with
+its prove2me submission id.
 
 The library modules under `gravitation/Gravitation/` remain one lake package:
 prove2me uploads such a package as a project folder, and a file per declaration

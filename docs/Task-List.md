@@ -176,6 +176,28 @@ right-hand side. None of them enters the dependency order of Section 6.
 | T31 | WeakCosmicCensorship.gauss_codazzi_constraints | Every development of a pair $(h, k)$ satisfies the Hamiltonian and the momentum constraint | The constraint side of T2 and the Gauss–Codazzi content of T26, in a chart-level development predicate rather than a slicing. The Gauss formula is proved in the workspace and a smooth cofactor normal is built there, but the development pins its unit normal only pointwise, which leaves the second fundamental form determined only up to a pointwise sign and the momentum constraint underivable; the target needs a corrected development and a fresh name, as T29 did |
 | T32 | EquivalencePrinciple.local_minkowski_first_order | In normal coordinates at a point the metric agrees with the Minkowski metric to first order, with the second-order term carrying the curvature | The chart-level form of the normal-coordinate statement T1 leaves to the manifold layer |
 
+### Objects published from this repository
+
+The results below are proved both in the library (`Gravitation.AdaptedSlicing`) and
+as a self-contained artefact, published on prove2me and accepted. They share one
+definition bundle, `Definitions/Def_AdaptedSlicing.lean`; each statement is
+`Theorems/Thm_GeneralRelativity_<name>.lean` and each proof
+`Solutions/Sol_Adapted_<name>.lean`, with the submission id in
+[`Solutions/README.md`](../Solutions/README.md).
+
+| Platform theorem | Acceptance | What it states |
+| --- | --- | --- |
+| `GeneralRelativity.momentum_constraint` | submission `112391ff` | In vacuum the spatial divergence of the extrinsic curvature is the gradient of its trace, $D_jK^j{}_i = \partial_iK$, for a unit-lapse, zero-shift slicing |
+| `GeneralRelativity.adaptedRiemann_spatial` | submission `82292bc1` | The Gauss relation: $^4R^i{}_{jkl} = {}^3R^i{}_{jkl} + K^i{}_kK_{jl} - K^i{}_lK_{jk}$ |
+| `GeneralRelativity.adaptedRiemann_0_spatial_spatial_spatial` | submission `9b4a2ebc` | The Codazzi–Mainardi relation: $^4R_{tijk} = -(\nabla_jK_{ik} - \nabla_kK_{ij})$ |
+| `GeneralRelativity.adaptedRicci_spatial` | submission `b94182eb` | The spatial part of the Ricci tensor, $^4R_{ij} = {}^3R_{ij} - \partial_tK_{ij} + KK_{ij} - 2K_{im}K^m{}_j$ |
+| `GeneralRelativity.adaptedScalar_eq` | submission `35e859a1` | The scalar curvature of a slicing, $^4R = {}^3R + K^2 - K_{ij}K^{ij} - \partial_tK - \sum_{ij}h^{ij}\partial_tK_{ij}$ |
+
+These are one object per result rather than a project upload, because the library
+is written against Lean v4.36 and the platform pins v4.33.1; the artefacts are
+compiled in the platform environment before they are sent. The linearized theory
+of account 1 (§4.4 of Wald) is being carried over the same way in a second bundle.
+
 T27 and T28 are the two whose statements name our definitions, and T28 is the
 one that the present development comes closest to: the frame theory is in
 `Gravitation.Schwarzschild` (`frameRiemann`, `kretschmann_scalar`,
