@@ -76,6 +76,9 @@ unit norm.
   `Γ^t_ti = (2N²)⁻¹(2N ∂_i N - ∂_i(β²) + β^m(∂_t h_im + ∂_iβ_m - ∂_mβ_i))`.
 * `slicedChristoffel_0_0_0` : the time-time-time symbol
   `Γ^t_tt = (2N²)⁻¹(2N ∂_t N - ∂_t(β²) + β^m(2∂_tβ_m + 2N ∂_m N - ∂_m(β²)))`.
+* `slicedChristoffel_spatial_0_spatial` : the mixed time symbol
+  `Γ^k_ti = (2N²)⁻¹β^k(-2N ∂_i N + ∂_i(β²))
+  + ½(h^{km} - β^kβ^m/N²)(∂_t h_im + ∂_iβ_m - ∂_mβ_i)`.
 
 ## iii. Table of contents
 
@@ -753,6 +756,39 @@ lemma slicedChristoffel_0_0_0 (N : (Fin 4 → ℝ) → ℝ)
           - chartDeriv (Fin.succ x) (shiftNormSq β hinv) p) := by
     refine Finset.sum_congr rfl (fun x _ => by ring)
   rw [hsum2]
+  ring
+
+/-- The mixed time symbol of a slicing with lapse and shift,
+`Γ^k_ti = (2N²)⁻¹β^k(-2N ∂_i N + ∂_i(β²))
++ ½(h^{km} - β^kβ^m/N²)(∂_t h_im + ∂_iβ_m - ∂_mβ_i)`. -/
+lemma slicedChristoffel_spatial_0_spatial (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (p : Fin 4 → ℝ) (k i : Fin 3)
+    (hN : ∀ m, DifferentiableAt ℝ (fun s => N (withCoord p (Fin.succ m) s))
+      (p (Fin.succ m)))
+    (hsh : ∀ m, DifferentiableAt ℝ
+      (fun s => shiftNormSq β hinv (withCoord p (Fin.succ m) s)) (p (Fin.succ m))) :
+    adaptedChristoffel (slicedMetric N β h hinv) (slicedInv N β hinv) p
+        (Fin.succ k) 0 (Fin.succ i)
+      = raisedShift hinv β p k / (2 * (N p * N p))
+          * (-2 * N p * chartDeriv (Fin.succ i) N p
+              + chartDeriv (Fin.succ i) (shiftNormSq β hinv) p)
+        + 1 / 2 * ∑ m,
+            (hinv p k m
+              - raisedShift hinv β p k * raisedShift hinv β p m / (N p * N p))
+            * (chartDeriv 0 (fun y => h y i m) p
+                + chartDeriv (Fin.succ i) (fun y => β y m) p
+                - chartDeriv (Fin.succ m) (fun y => β y i) p) := by
+  simp only [adaptedChristoffel]
+  conv_lhs => rw [Fin.sum_univ_succ]
+  simp only [slicedMetric, slicedMetricAt, slicedInv, slicedInvAt,
+    Fin.cases_zero, Fin.cases_succ]
+  have hfold : (fun y => -(N y * N y) + ∑ j, β y j * raisedShift hinv β y j)
+      = fun y => slicedMetric N β h hinv y 0 0 := by
+    funext y
+    simp [slicedMetric, slicedMetricAt, Fin.cases_zero]
+  rw [hfold, chartDeriv_slicedMetric_00 N β h hinv (Fin.succ i) p (hN i) (hsh i)]
+  field_simp
   ring
 
 end GeneralRelativity
