@@ -207,8 +207,13 @@ product with the diagonal metric: $R_{trtr} = -2M/r^3$, $R_{t\theta t\theta} =
 Mf/r$, $R_{t\varphi t\varphi} = Mf\sin^2\theta/r$, $R_{r\theta r\theta} =
 -M/(rf)$, $R_{r\varphi r\varphi} = -M\sin^2\theta/(rf)$ and
 $R_{\theta\varphi\theta\varphi} = 2Mr\sin^2\theta$, together with the
-antisymmetry in the last pair of indices. What is left of the coordinate side is
-the vanishing of the remaining index quadruples and the $4^8$-term contraction.
+antisymmetry in the last pair of indices. The vanishing of the remaining index
+quadruples is proved too: the coordinate Riemann tensor is zero unless the two
+lower index pairs are the pair of the first two indices, a $4^4$-case statement
+that the table of all sixty-four Christoffel entries discharges. What is left of
+the coordinate side is the diagonal collapse of the $4^8$-term sum to the twelve
+nonvanishing terms and their evaluation to $48M^2/r^6$, which is the frame value
+the right-hand side carries.
 
 The same survey fixes what the other five would cost. T29 cannot be
 mirrored: its preamble imports a definition bundle, efe_geometry, that the
