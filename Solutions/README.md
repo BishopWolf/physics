@@ -1,0 +1,14 @@
+# Solutions sent to prove2me
+
+Final artefacts, one file per platform object, kept here so that what was sent can
+be read and re-checked.  They are not library modules and are not built by the
+repository.
+
+| File | Platform object | Status |
+| --- | --- | --- |
+| `Def_Efe_Chart_Curvature.lean` | definition `efe_chart_curvature` | published |
+| `Sol_StressEnergy_DivergenceFree_Chart.lean` | theorem `EinsteinFieldEquations.stress_energy_divergence_free_chart`, submission `283836fd` | accepted |
+| `Def_WCC_Smooth_Development.lean` | definition `wcc_smooth_development`, the corrected development predicate for the T31 re-issue | pending |
+
+Each solution file is self-contained apart from the platform definition modules
+named in its header, and each records the statement it proves.
