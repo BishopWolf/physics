@@ -123,6 +123,10 @@ unit norm.
   `Γ^t{}_{tt} = ∂_tN/N` and `Γ^t{}_{ti} = ∂_iN/N`.
 * `slicedChristoffel_symm` : the symbols of a slicing are symmetric in their two lower
   indices.
+* `slicedChristoffel_spatial_0_0_lapse` : with vanishing shift the time-time symbol with a
+  spatial upper index is the raised gradient of the lapse, `Γ^k{}_{tt} = N h^{km}∂_mN`.
+* `slicedRiemann_0_0_0_0` : the purely temporal component of the Riemann tensor of a
+  slicing vanishes.
 * `slicedRicci` : the Ricci tensor of a slicing, `⁴R_ij = ∑_k ⁴R^k{}_{ikj}`.
 * `slicedExtrinsicCurvature_contract_swap` : the two contractions of the extrinsic
   curvature with its mixed form coincide, `∑_m K^m{}_jK_{im} = ∑_m K_{jm}K^m{}_i`.
@@ -1674,6 +1678,44 @@ lemma slicedRicci_spatial_lapse (N : (Fin 4 → ℝ) → ℝ)
     slicedRiemann_0_spatial_0_spatial_lapse N h hinv hNp hNt hNm hsymm p i j,
     sum_slicedRiemann_spatial_lapse N h hinv hNp hsymm p i j]
   rw [slicedExtrinsicCurvature_contract_swap N h hinv hsymm hinvsymm p i j, chartDeriv_neg]
+  ring
+
+/-- The purely temporal component of the four-dimensional Riemann tensor vanishes, the
+symbols being symmetric in their two lower indices. -/
+lemma slicedRiemann_0_0_0_0 (N : (Fin 4 → ℝ) → ℝ) (β : (Fin 4 → ℝ) → Fin 3 → ℝ)
+    (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (p : Fin 4 → ℝ) :
+    adaptedRiemann (slicedMetric N β h hinv) (slicedInv N β hinv) p 0 0 0 0 = 0 := by
+  simp only [adaptedRiemann]
+  ring
+
+/-- With vanishing shift the time-time symbol with a spatial upper index is the gradient
+of the lapse raised with the induced metric, `Γ^k{}_{tt} = N h^{km}∂_m N`: it vanishes
+exactly when the lapse is constant on the slice. -/
+lemma slicedChristoffel_spatial_0_0_lapse (N : (Fin 4 → ℝ) → ℝ)
+    (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (p : Fin 4 → ℝ) (k : Fin 3)
+    (hNt : DifferentiableAt ℝ (fun s => N (withCoord p 0 s)) (p 0))
+    (hNm : ∀ m, DifferentiableAt ℝ (fun s => N (withCoord p (Fin.succ m) s))
+      (p (Fin.succ m))) :
+    adaptedChristoffel (slicedMetric N (fun _ _ => 0) h hinv) (slicedInv N (fun _ _ => 0) hinv)
+        p (Fin.succ k) 0 0
+      = N p * ∑ m, hinv p k m * chartDeriv (Fin.succ m) N p := by
+  have hzero : shiftNormSq (fun _ _ => 0) hinv = fun _ => 0 := by
+    funext y
+    simp [shiftNormSq, raisedShift]
+  have hshift : ∀ m : Fin 3, raisedShift hinv (fun _ _ => 0) p m = 0 := by
+    intro m
+    simp [raisedShift]
+  rw [slicedChristoffel_spatial_0_0 N (fun _ _ => 0) h hinv p k hNt (by simp [hzero])
+    hNm (fun m => by simp [hzero]), hzero]
+  simp only [hshift, mul_zero, zero_mul, zero_div, zero_add, add_zero, sub_zero,
+    chartDeriv_const]
+  have hfac : ∑ m : Fin 3, hinv p k m * (2 * N p * chartDeriv (Fin.succ m) N p)
+      = (2 * N p) * ∑ m, hinv p k m * chartDeriv (Fin.succ m) N p := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl (fun m _ => by ring)
+  rw [hfac]
   ring
 
 end GeneralRelativity
