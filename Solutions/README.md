@@ -8,7 +8,7 @@ repository.
 | --- | --- | --- |
 | `Def_Efe_Chart_Curvature.lean` | definition `efe_chart_curvature` | published |
 | `Sol_StressEnergy_DivergenceFree_Chart.lean` | theorem `EinsteinFieldEquations.stress_energy_divergence_free_chart`, submission `283836fd` | accepted |
-| `Def_WCC_Smooth_Development.lean` | definition `wcc_smooth_development`, the corrected development predicate for the T31 re-issue | pending |
+| `Def_WCC_Smooth_Development.lean` | definition `wcc_smooth_development`, the corrected development predicate for the T31 re-issue | published |
 
 Each solution file is self-contained apart from the platform definition modules
 named in its header, and each records the statement it proves.
