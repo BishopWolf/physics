@@ -55,15 +55,26 @@ vacuum trace of the evolution equation as corollaries, in
 `Gravitation.AdaptedSlicing` and, self-contained, in
 `proofs/AdaptedSlicingDecomposition.lean`; the Vulkan pass checks the same
 identities on the six synchronous metrics of its suite, at $7\times10^{-8}$ or
-better. The two things the item did not claim
-are still open and are not covered by that closure: the scalar curvature of a
-slicing, and the general lapse and shift.
+better. The scalar curvature of a slicing, one of the two things the item did not
+claim, has since been proved as well: `adaptedScalar_eq` gives
+$^4R = {}^3R + (\operatorname{tr}K)^2 - K_{ij}K^{ij} - \partial_tK - h^{ij}\partial_tK_{ij}$
+with both derivatives of the trace taken termwise, `adaptedScalar_eq_deriv` its
+single-derivative form
+$^4R = {}^3R + (\operatorname{tr}K)^2 + K_{ij}K^{ij} - 2\partial_tK$ from metric
+compatibility, and the flat FLRW slicing is the instance: `flatFLRW_spatialScalar`
+gives ${}^3R = 0$, `flatFLRW_extrinsicCurvatureMixed` gives
+$K^i{}_j = -(a'/a)\delta^i_j$, `flatFLRW_traceDeriv_exp` gives $\partial_tK = 0$,
+so `flatFLRW_adaptedScalar_at` evaluates the slicing $a = e^t$ at $^4R = 12$ for
+$t = 0$. The Vulkan pass checks the same identity on its synchronous cases to
+$2.3\times10^{-8}$. What is still open, and what no relation here covers, is
+the general lapse and shift: every statement above assumes unit lapse and
+vanishing shift.
 
 ## 3. Physics left open inside the accounts
 
 | Id | Missing | Closing statement | Where the partial work is |
 | --- | --- | --- | --- |
-| T7 | An inhomogeneous development | A development of the conformally flat planar data, whose spatial geometry is neither flat nor homogeneous; the simplest case of T3 that is not homogeneous | The slice itself: its curvature, vanishing scalar curvature and constraint data are established, and the numerical pass checks them (account 2, Section 5). A development needs T20; until that exists this item cannot start |
+| T7 | An inhomogeneous development | A development of the conformally flat planar data, whose spatial geometry is neither flat nor homogeneous; the simplest case of T3 that is not homogeneous | The slice itself: its curvature, vanishing scalar curvature and constraint data are established, and the numerical pass checks them (account 2, Section 5). A development needs T20, which now supplies the decomposition and the evolution equations in the synchronous gauge; what this item needs beyond it is the general lapse and shift, so the synchronous-gauge development can be attempted while the general gauge waits |
 | T8 | Field equations of the interior sphere | The junction is formalised: continuity of $g_{tt}$ and $g_{rr}$ at the surface, matching first derivative in $g_{tt}$, the kink proved in $g_{rr}$, $p(R_a)=0$, the central-pressure bound $\cos\chi_a>\tfrac13$ and the Schwarzschild relation between the mass and the surface angle. The areal spatial metric and the four-dimensional metric are recorded with their inverses. In `proofs/InteriorSphereFieldEquations.lean` the connection is computed in full (nine nonvanishing symbols, the vanishing ones, the interchange of the lower indices), the Ricci tensor is contracted at all ten components — $R_{\theta\theta} = 2r^2/R_c^2 - r a A'/A$, $R_{tt} = 3\sqrt{a}A/(2R_c^2)$, that is $4\pi(\rho+3p)A^2$, $R_{rr} = 2/(R_c^2a) - 1/(2R_c^2A\sqrt{a})$, that is $4\pi(\rho-p)/a$, and $R_{\varphi\varphi} = \sin^2\theta\,R_{\theta\theta}$ proved rather than assumed, with the six mixed components zero — the trace is $6/R_c^2 - 3\sqrt{a}/(AR_c^2)$, and the Einstein tensor gives $G_{tt} = 3A^2/R_c^2$, the constant density $3/(8\pi R_c^2)$, $G_{rr} = (\sqrt{a}/A - 1)/(R_c^2a)$ and $G_{\theta\theta} = r^2(\sqrt{a}/A - 1)/R_c^2$, $G_{\varphi\varphi} = \sin^2\theta\,G_{\theta\theta}$. With $\rho = 3/(8\pi R_c^2)$, $p = (\sqrt{a}/A - 1)/(8\pi R_c^2)$ and $u_t = -A$ defined from the metric, all ten independent components satisfy $G_{ij} = 8\pi T_{ij}$ against the perfect-fluid stress-energy tensor, so the pressure is read off the field equations rather than inserted; the angular equation reproduces the same pressure as the radial one, and the pressure satisfies $p' = -(\rho+p)A'/A$, so the two are related by conservation rather than independent; the pressure is positive throughout the interior whenever the sphere is not too compact, $9(1-R_a^2/R_c^2)>1$ — the central pressure is $\rho(1-A(0))/(3A(0))$ and this condition is exactly its positivity — and it decreases outward, $p'<0$. The stress-energy tensor is also raised with the inverse metric and its coordinate divergence built from the connection — `∂_μT^{μν} + Γ^μ_{μλ}T^{λν} + Γ^ν_{μλ}T^{μλ}`, the partial derivatives taken with physlib's `CoordinateCurvature.coordDeriv` — and proved to vanish at all four components: only the radial one carries content and there it is hydrostatic equilibrium. The Einstein tensor is raised with the same inverse metric and satisfies $G^{ij} = 8\pi T^{ij}$ at all sixteen index pairs; because that identity holds on a neighbourhood of a regular point and not merely at it, the coordinate divergence of the Einstein tensor inherits the vanishing of the divergence of the stress-energy tensor, so the contracted Bianchi identity $\nabla_\mu G^{\mu\nu} = 0$ is proved for the interior rather than assumed. Beyond this file the whole computation is in the library, as `Gravitation.InteriorSphereConnection` (74 declarations), `Gravitation.InteriorSphereCurvature` (40), `Gravitation.InteriorSphereEinstein` (8), `Gravitation.InteriorSphereFieldEquations` (24) and `Gravitation.InteriorSphereConservation` (34); the nine symbols are also proved once for a general static spherically symmetric metric in `Gravitation.SphericallySymmetricConnection` (21 declarations), of which the interior is the case `f = A²`, `h = 1 - r²/R_c²`, so the connection is not rederived for the Schwarzschild exterior. What is not formalised is the converse: that these are the only static, spherically symmetric perfect-fluid solutions of constant density, i.e. the derivation of the metric from the field equations. The tensor is reproduced numerically to $8.9\times10^{-8}$ against the closed form (account 1, Section 5). |
 | T9 | General constraint solving | A solution of the Hamiltonian and momentum constraints on a compact three-manifold: elliptic regularity with the Fredholm property and an a priori estimate, the conformal Killing operator and its adjoint built rather than supplied, a fixed point for the Lichnerowicz–York equation, and boundary conditions for asymptotically flat ends | The conformal split and the Sobolev interface are set out in *The Einstein Constraint Equations on Compact Three-Manifolds*; the constraints themselves are checked on explicit data only |
 | T10 | The linearized reduction | A derivation of the linearized Einstein equations from a gauge choice at manifold level | The wave-gauge form and a transverse–traceless plane-wave instance are recorded as an interface (account 2, Section 4); the linearized Riemann, Ricci and Einstein tensors are proved invariant under linearized diffeomorphisms, with $-\tfrac12\Box_\eta\bar h_{\mu\nu}$ in Lorenz gauge and the Newtonian limit reducing to Poisson's equation (account 1, Section 6) |
@@ -75,9 +86,11 @@ slicing, and the general lapse and shift.
 
 T7 is the item most likely to be confused with T3. It is a special case, and it
 is the honest next target: it removes homogeneity without requiring the general
-constraint problem of T9. It is also blocked earlier than T3 is: T20, the
-decomposition of the four-dimensional curvature along a slicing, is not
-formalised, and T7 cannot start without it.
+constraint problem of T9. It is also blocked earlier than T3 is: it needs the
+decomposition of the four-dimensional curvature along a slicing, which T20
+supplies only for unit lapse and vanishing shift. That is the gauge in which the
+planar data are written, so a synchronous-gauge development is no longer blocked;
+what remains beyond it is the general lapse and shift.
 
 ## 4. The modified theories
 

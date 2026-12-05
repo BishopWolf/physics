@@ -371,13 +371,18 @@ forms. The last column is the case number inside the pass:
 | Anisotropic Kasner data, $\lvert K+p/(1+t)\,h\rvert$, $\lvert \operatorname{tr}K+1/(1+t)\rvert$, $\lvert K_{ij}K^{ij}-1/(1+t)^2\rvert$, $\lvert 2G_{tt}\rvert$ | $1.658\times10^{-8}$ | 9 |
 | Kasner flow, $\lvert \partial_t h_{ij}+2K_{ij}\rvert$, $\lvert \partial_tK^i{}_j-(\operatorname{tr}K)K^i{}_j\rvert$ | $2.223\times10^{-9}$ | 9 |
 | Conformally flat planar slice, $\lvert 2G_{tt}-{}^{3}R\rvert$ and $\lvert G_{ij}-\mathrm{diag}(0,4,-2,-2)/(1+x)^2\rvert$ | $8.000\times10^{-8}$ | 10 |
+| The scalar identity $\lvert {}^{4}R-({}^{3}R+(\operatorname{tr}K)^2-K_{ab}K^{ba}-\partial_t(\operatorname{tr}K)-h^{ij}\partial_tK_{ij})\rvert$ on the five adapted slices | $2.212\times10^{-8}$ | 5, 7, 8, 9, 10 |
 
 The planar row is the one that rules out a vacuous check: the constraint value is
 zero while the curvature itself is of order one, so a flat slice would not pass
 it. The Kasner row does the same for anisotropy, and the flow row shows that the
 development is checked as a family of slices rather than slice by slice. The
 pass also confirms the vanishing scalar curvature of the planar slice to
-$1.5\times10^{-7}$.
+$1.5\times10^{-7}$. The last row checks the decomposition of the scalar curvature
+itself, $^4R = {}^3R + (\operatorname{tr}K)^2 - K_{ij}K^{ij} - \partial_tK - h^{ij}\partial_tK_{ij}$, rather than a constraint combination of it, and is applied
+only to the five slices whose metric is in adapted form (unit lapse, vanishing
+shift); the Kerr and Reissner–Nordström metrics are not of that form, so it is
+not asserted for them.
 
 These numbers test the implementation against the mathematics. They are not
 evidence for the theorems, and finite differences say nothing about an analytic
