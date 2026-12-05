@@ -267,9 +267,9 @@ normalisation and orthogonality conditions into matrix form on the way (with
 inducedMetric_eq_mul identifying the induced metric as Jᵀ g J). All of this is
 checked with `propext`, `Classical.choice` and `Quot.sound` as the only axioms.
 The Gauss and the Codazzi relations themselves, and hence the two constraints,
-are not begun: both need the induced connection to match the tangential
+are not yet proved: both need the induced connection to match the tangential
 projection of the ambient one. Of the two ingredients of that comparison, the
-first is now in place: the ambient chart connection is metric. Its inverse
+first is the metricity of the ambient chart connection. Its inverse
 metric is symmetric (ginv_symm), being the inverse of a symmetric invertible
 matrix, which lets the first kind Christoffel symbol — the metric-dual of the
 Christoffel symbol — be evaluated as
@@ -282,5 +282,30 @@ metric entry along the slice is the ambient Christoffel symbol contracted with
 the metric and the Jacobian (pd3_metric_eq_christoffel). All of this is checked
 with `propext`, `Classical.choice` and `Quot.sound` as the only axioms. The
 second ingredient — the comparison of the induced Christoffel symbol with the
-tangential projection of the ambient one, which together with the definitional
-normal projection is the Gauss formula — is not begun, and neither is Codazzi.
+tangential projection of the ambient one — is now in place, and with it the
+Gauss relation in the form the curvature computation consumes. The covariant
+derivative of the Jacobian along the slice is defined (connD, with its matrix
+form connDMat), its connection part is the product of a slice connection matrix
+with the Jacobian (connD_unfold, Wmat), and metric compatibility along the
+slice says that the chart derivative of the induced metric slots that covariant
+derivative into its two slots (pd3_inducedMetric_eq_connD); it is obtained by
+composing the matrix form of the ambient compatibility (pd3_metric_matrix) with
+the pullback of the metric, the algebra of which is carried by the double-sum
+lemmas sum_mul_jac34, sum_connD_first and sum_connD_second. The covariant
+derivative is symmetric in its two slice directions (connD_symm), so twice its
+tangential projection is the derivative combination that defines the
+Christoffel symbol of the induced metric (gauss_secondFundForm, with the slot
+swap of sum_metric_swap), and that Christoffel symbol contracts against the
+induced metric to the same combination (christoffel3_contract), through the
+invertibility of the induced metric (inducedMetric_isUnit_det_slice) and the
+contraction of its inverse to the Kronecker symbol
+(sum_ginv3_mul_inducedMetric). The two together are the Gauss relation
+(gauss_relation): the tangential projection of the ambient covariant derivative
+of the Jacobian is the induced Christoffel symbol contracted against the induced
+metric, while its normal projection is minus the second fundamental form by the
+definition of secondFundForm (secondFundForm_eq_connD). What remains is Codazzi,
+the Gauss curvature identity that relates the Riemann tensor of the induced
+metric to the ambient one with the square of the second fundamental form, and
+hence the two constraints; the curvature identity and Codazzi are not begun. All
+of this is checked with `propext`, `Classical.choice` and `Quot.sound` as the
+only axioms.
