@@ -239,5 +239,12 @@ with unit lapse, so both relations have to be reproved in that form. T32 needs
 the second-order normal-coordinate map, which the framework does not provide.
 T30 is the full conditional theorem and inherits the whole of T1–T5. T31's three
 definition bundles are available and its statement is mirrored in the workspace,
-so its content is reachable even though the Gauss–Codazzi computation it asks
-for has not been begun.
+and the chart calculus its Gauss–Codazzi computation rests on is now begun
+there: the chart derivative is additive, additive over a finite sum and obeys
+the product rule, a function of the ambient point composed with the embedding
+differentiates to its ambient gradient contracted with the Jacobian
+(pd3_comp), and with it the derivative of the induced metric splits into its
+ambient-gradient part and its part from the second derivative of the embedding
+(pd3_inducedMetric), checked with `propext`, `Classical.choice` and
+`Quot.sound` as the only axioms. The Gauss and the Codazzi relations themselves,
+and hence the two constraints, are not begun.
