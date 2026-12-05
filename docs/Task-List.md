@@ -195,12 +195,15 @@ $\Gamma^\theta{}_{\varphi\varphi} = -\sin\theta\cos\theta$ and
 $\Gamma^\varphi{}_{\theta\varphi} = \Gamma^\varphi{}_{\varphi\theta} =
 \cot\theta$, and the rest zero — as a table valid wherever $r \ne 0$, $f \ne 0$
 and $\sin\theta \ne 0$, so what remains is the Riemann components and the
-$4^8$-term contraction.
+$4^8$-term contraction. The derivatives of the table are available too: the
+derivative of a Christoffel symbol is the derivative of its table entry near
+every regular point, which is what the Riemann components are assembled from.
 
-The same survey fixes what the other five would cost. T29 cannot even be
+The same survey fixes what the other five would cost. T29 cannot be
 mirrored: its preamble imports a definition bundle, efe_geometry, that the
-platform does not carry, so the target is unreachable until that bundle is
-published. T27's right-hand side is zero, by the platform theorem for the
+platform will not hand over — the name is taken, since a submission under it is
+rejected as a duplicate, yet the bundle is neither searchable nor importable —
+so the target is unreachable and no replacement can carry that name. T27's right-hand side is zero, by the platform theorem for the
 Boyer–Lindquist Ricci tensor, but its left-hand side is an independent
 coordinate computation of the same tensor in a second implementation, not a
 reuse of that theorem. T31 is the closest of the five to proved material — the
@@ -208,4 +211,7 @@ Gauss and the Codazzi relations are in `Gravitation.AdaptedSlicing` — but the
 target's development is an embedding with a unit normal rather than a slicing
 with unit lapse, so both relations have to be reproved in that form. T32 needs
 the second-order normal-coordinate map, which the framework does not provide.
-T30 is the full conditional theorem and inherits the whole of T1–T5.
+T30 is the full conditional theorem and inherits the whole of T1–T5. T31's three
+definition bundles are available and its statement is mirrored in the workspace,
+so its content is reachable even though the Gauss–Codazzi computation it asks
+for has not been begun.
