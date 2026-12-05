@@ -170,7 +170,7 @@ right-hand side. None of them enters the dependency order of Section 6.
 | Id | Target on prove2me | Closing statement | Relation to this list |
 | --- | --- | --- | --- |
 | T27 | KerrBL.ricciOf_eq_physlib_boyer_lindquist_ricci | An independent Boyer–Lindquist implementation of Kerr, with its own metric `gKerr M a` and inverse `giKerr M a`, computes the same Ricci tensor as ours: $\operatorname{ricciOf}(g) = (\texttt{KerrSpacetime.mk}\ M\ a).\texttt{toCoordinateMetric.ricciTensor}$ at every regular point | Cross-implementation agreement for the Kerr curvature of T21, which records only our own components |
-| T28 | StrongCosmicCensorship.schwarzschild_interior_coordinate_frame_contraction | On the interior chart $\{0 < r < 2M,\ 0 < \theta < \pi\}$, the coordinate Kretschmann scalar of the Schwarzschild metric equals the frame sum of squares of `SchwarzschildSpacetime.frameRiemann` at $r = x_1$ | The nearest of the six: T21 records the frame value $48M^2/r^6$ and `Gravitation.KretschmannTotal` removes its $r \neq 0$ hypothesis, so what is missing is the coordinate side of the identity. A local Prove2me workspace now mirrors the target's preamble (seven definition modules) and its statement in the platform's own environment, and the coordinate calculus that the left-hand side needs — the directional-derivative identity for a function of one coordinate, the diagonal inverse of the chart, the derivatives of the four metric entries along the coordinate directions, the derivatives of the table entries themselves, all six independent Riemann components, and the corresponding lowered components on the diagonal chart — is checked there |
+| T28 | StrongCosmicCensorship.schwarzschild_interior_coordinate_frame_contraction | On the interior chart $\{0 < r < 2M,\ 0 < \theta < \pi\}$, the coordinate Kretschmann scalar of the Schwarzschild metric equals the frame sum of squares of `SchwarzschildSpacetime.frameRiemann` at $r = x_1$ | The nearest of the six: T21 records the frame value $48M^2/r^6$ and `Gravitation.KretschmannTotal` removes its $r \neq 0$ hypothesis, so what is missing is the coordinate side of the identity. A local Prove2me workspace now mirrors the target's preamble (seven definition modules) and its statement in the platform's own environment, and the coordinate calculus that the left-hand side needs — the directional-derivative identity for a function of one coordinate, the diagonal inverse of the chart, the derivatives of the four metric entries along the coordinate directions, the derivatives of the table entries themselves, all six independent Riemann components, and the corresponding lowered components on the diagonal chart — is checked there, and the identity itself is now proved there: the diagonal collapse of the $4^8$-term contraction, the six mirrored components, the twelve surviving ordered-pair terms, their evaluation to $48M^2/r^6$ and the matching frame sum of squares, with no `sorry` and with `propext`, `Classical.choice` and `Quot.sound` as the only axioms |
 | T29 | EinsteinFieldEquations.stress_energy_divergence_free | On a chart with a symmetric nondegenerate $C^4$ metric, $\kappa \neq 0$ and $G + \Lambda g = \kappa T$ everywhere, the coordinate divergence of $T$ vanishes at every point | The general form of the conservation that T8 proves for the constant-density interior from the Christoffel table |
 | T30 | WeakCosmicCensorship.choquet_bruhat_geroch | The Choquet–Bruhat–Geroch statement: every asymptotically flat initial data set has a maximal development, unique up to a smooth isometry fixing the initial slice | The same statement as T6, held by another development with its own initial-data and development predicates |
 | T31 | WeakCosmicCensorship.gauss_codazzi_constraints | Every development of a pair $(h, k)$ satisfies the Hamiltonian and the momentum constraint | The constraint side of T2 and the Gauss–Codazzi content of T26, in a chart-level development predicate rather than a slicing |
@@ -210,10 +210,20 @@ $R_{\theta\varphi\theta\varphi} = 2Mr\sin^2\theta$, together with the
 antisymmetry in the last pair of indices. The vanishing of the remaining index
 quadruples is proved too: the coordinate Riemann tensor is zero unless the two
 lower index pairs are the pair of the first two indices, a $4^4$-case statement
-that the table of all sixty-four Christoffel entries discharges. What is left of
-the coordinate side is the diagonal collapse of the $4^8$-term sum to the twelve
-nonvanishing terms and their evaluation to $48M^2/r^6$, which is the frame value
-the right-hand side carries.
+that the table of all sixty-four Christoffel entries discharges. The six
+remaining independent components complete the twelve ordered pairs:
+$R^r{}_{trt} = -2Mf/r^3$, $R^\theta{}_{t\theta t} = R^\varphi{}_{t\varphi t} =
+Mf/r^3$, $R^\theta{}_{r\theta r} = R^\varphi{}_{r\varphi r} = -M/(r^3f)$ and
+$R^\varphi{}_{\theta\varphi\theta} = 2M/r$. The diagonal collapse of the
+$4^8$-term contraction is now proved as well, in the form that lets the
+inverse metric keep only its diagonal entries: the sum reduces to
+$\sum_{ab} R_{abab}^2 (g^{aa}g^{bb})^2$ over the two orientations of each pair,
+that is to the twelve nonvanishing terms, and these sum to $48M^2/r^6$. On the
+frame side the electric Weyl tensor has frame sum of squares $48k^2$ at
+$k = M/r^3$, which is the value the right-hand side carries. The target's
+statement is therefore proved in the workspace, against the platform's own
+definitions and with no `sorry`; what remains is submission and review, not
+mathematics.
 
 The same survey fixes what the other five would cost. T29 cannot be
 mirrored: its preamble imports a definition bundle, efe_geometry, that the
