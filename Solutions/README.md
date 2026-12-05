@@ -22,6 +22,7 @@ definition (`Def_*.lean`); the statement of each theorem is in `../Theorems/`
 | `Sol_Linearized_linearizedRicci_gauge_invariant.lean` | theorem `GeneralRelativity.Linearized.linearizedRicci_gauge_invariant`, submission `efdfb0c2` | accepted |
 | `Sol_Linearized_linearizedEinstein_gauge_invariant.lean` | theorem `GeneralRelativity.Linearized.linearizedEinstein_gauge_invariant`, submission `b5771523` | accepted |
 | `Sol_Linearized_ttWave_linearizedEinstein_zero.lean` | theorem `GeneralRelativity.Linearized.ttWave_linearizedEinstein_zero`, submission `6e516db7` | accepted |
+| `Sol_EquivalencePrinciple_local_minkowski_first_order.lean` | theorem `EquivalencePrinciple.local_minkowski_first_order`, submission `b9905588` | accepted |
 | `Sol_AdaptedSlicing_Decomposition.lean` | the whole adapted-slicing development in one file, the source the five solutions above are cut from | reference |
 
 Each solution file is self-contained apart from the platform definition modules
