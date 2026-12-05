@@ -268,5 +268,19 @@ inducedMetric_eq_mul identifying the induced metric as Jᵀ g J). All of this is
 checked with `propext`, `Classical.choice` and `Quot.sound` as the only axioms.
 The Gauss and the Codazzi relations themselves, and hence the two constraints,
 are not begun: both need the induced connection to match the tangential
-projection of the ambient one, which the inverse decomposition above is the
-first ingredient of.
+projection of the ambient one. Of the two ingredients of that comparison, the
+first is now in place: the ambient chart connection is metric. Its inverse
+metric is symmetric (ginv_symm), being the inverse of a symmetric invertible
+matrix, which lets the first kind Christoffel symbol — the metric-dual of the
+Christoffel symbol — be evaluated as
+sum_christoffel_mul_metric, ½(∂ₐ g_{cb} + ∂_b g_{ac} − ∂_c g_{ab}), and then
+with the symmetry of the metric itself the derivative of a metric entry is the
+Christoffel symbol contracted with the metric on both lower slots
+(pd_metric_eq_christoffel). Composing that with the embedding through the chain
+rule gives the form the Gauss computation consumes: the chart derivative of a
+metric entry along the slice is the ambient Christoffel symbol contracted with
+the metric and the Jacobian (pd3_metric_eq_christoffel). All of this is checked
+with `propext`, `Classical.choice` and `Quot.sound` as the only axioms. The
+second ingredient — the comparison of the induced Christoffel symbol with the
+tangential projection of the ambient one, which together with the definitional
+normal projection is the Gauss formula — is not begun, and neither is Codazzi.
