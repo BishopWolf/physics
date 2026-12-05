@@ -113,6 +113,12 @@ unit norm.
   `chartDeriv_slicedChristoffel_spatial_spatial` : the chart derivatives of the mixed
   symbols, as the derivatives of `-K_ij/N` and of `³Γ^k_ij + (β^k/N)K_ij`; these are
   the `∂K` terms that cancel when the Gauss relation is lowered.
+* `slicedChristoffel_0_spatial_spatial_lapse`,
+  `slicedChristoffel_spatial_0_spatial_lapse` : with a general lapse and vanishing
+  shift the two mixed symbols are `Γ^t_ij = -K_ij/N` and `Γ^k_ti = -N K^k{}_i`, the
+  values whose product gives the quadratic terms of the Gauss relation.
+* `slicedChristoffel_spatial_0_spatial_lapse_value` : with vanishing shift
+  `Γ^k_ti = ½ ∑_m h^{km}∂_t h_im`, the time derivative of the induced metric.
 
 ## iii. Table of contents
 
@@ -1188,5 +1194,65 @@ lemma chartDeriv_slicedChristoffel_spatial_spatial (N : (Fin 4 → ℝ) → ℝ)
   congr 1
   funext y
   exact slicedChristoffel_spatial N β h hinv y m i j
+
+/-- With a nonvanishing lapse and vanishing shift the time symbol is minus the
+extrinsic curvature over the lapse, `Γ^t_ij = -K_ij/N`. -/
+lemma slicedChristoffel_0_spatial_spatial_lapse (N : (Fin 4 → ℝ) → ℝ)
+    (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hN : ∀ p : Fin 4 → ℝ, N p ≠ 0) (p : Fin 4 → ℝ) (i j : Fin 3) :
+    adaptedChristoffel (slicedMetric N (fun _ _ => 0) h hinv)
+        (slicedInv N (fun _ _ => 0) hinv) p 0 (Fin.succ i) (Fin.succ j)
+      = -(slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p i j / N p) := by
+  have hNp : N p ≠ 0 := hN p
+  rw [slicedExtrinsicCurvature_eq N (fun _ _ => 0) h hinv p i j]
+  field_simp
+
+/-- With vanishing shift the mixed time symbol is half the time derivative of the
+induced metric lowered with the spatial inverse, `Γ^k_ti = ½ ∑_m h^{km}∂_t h_im`:
+all the shift terms of the general formula drop out. -/
+lemma slicedChristoffel_spatial_0_spatial_lapse_value (N : (Fin 4 → ℝ) → ℝ)
+    (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (p : Fin 4 → ℝ) (k i : Fin 3) :
+    adaptedChristoffel (slicedMetric N (fun _ _ => 0) h hinv)
+        (slicedInv N (fun _ _ => 0) hinv) p (Fin.succ k) 0 (Fin.succ i)
+      = (1 / 2) * ∑ m, hinv p k m * chartDeriv 0 (fun y => h y i m) p := by
+  simp only [adaptedChristoffel]
+  conv_lhs => rw [Fin.sum_univ_succ]
+  simp only [slicedMetric, slicedMetricAt, slicedInv, slicedInvAt, raisedShift,
+    Fin.cases_zero, Fin.cases_succ, chartDeriv_const, mul_zero, zero_mul,
+    Finset.sum_const_zero, zero_div, zero_add, add_zero, sub_zero]
+
+/-- With vanishing shift the mixed time symbol is minus the lapse times the raised
+extrinsic curvature, `Γ^k_ti = -N K^k{}_i`: symbol and curvature carry the same time
+derivative of the induced metric, and the lapse relates them. -/
+lemma slicedChristoffel_spatial_0_spatial_lapse (N : (Fin 4 → ℝ) → ℝ)
+    (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hN : ∀ p : Fin 4 → ℝ, N p ≠ 0)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (p : Fin 4 → ℝ) (k i : Fin 3) :
+    adaptedChristoffel (slicedMetric N (fun _ _ => 0) h hinv)
+        (slicedInv N (fun _ _ => 0) hinv) p (Fin.succ k) 0 (Fin.succ i)
+      = -(N p) * ∑ m, hinv p k m * slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p m i := by
+  have hNp : N p ≠ 0 := hN p
+  have hsy : ∀ m : Fin 3, chartDeriv 0 (fun y => h y m i) p
+      = chartDeriv 0 (fun y => h y i m) p := by
+    intro m
+    simp only [chartDeriv]
+    congr 1
+    funext s
+    exact hsymm _ m i
+  have hstep : ∑ m : Fin 3, hinv p k m
+        * slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p m i
+      = ∑ m : Fin 3, hinv p k m * (-(1 / (2 * N p))
+          * chartDeriv 0 (fun y => h y i m) p) := by
+    refine Finset.sum_congr rfl (fun m _ => ?_)
+    simp only [slicedExtrinsicCurvature, raisedShift, mul_zero, chartDeriv_const,
+      Finset.sum_const_zero, zero_mul, zero_add, sub_zero, hsy m]
+    field_simp
+    ring
+  rw [slicedChristoffel_spatial_0_spatial_lapse_value N h hinv p k i, hstep,
+    Finset.mul_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl (fun m _ => ?_)
+  field_simp
 
 end GeneralRelativity
