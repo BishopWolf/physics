@@ -245,6 +245,10 @@ the product rule, a function of the ambient point composed with the embedding
 differentiates to its ambient gradient contracted with the Jacobian
 (pd3_comp), and with it the derivative of the induced metric splits into its
 ambient-gradient part and its part from the second derivative of the embedding
-(pd3_inducedMetric), checked with `propext`, `Classical.choice` and
-`Quot.sound` as the only axioms. The Gauss and the Codazzi relations themselves,
-and hence the two constraints, are not begun.
+(pd3_inducedMetric). The signature hypothesis also makes the metric symmetric,
+being congruent to the Minkowski matrix (isLorentzianMatrix_symm, metric_symm),
+so the chart Christoffel symbols are symmetric in their lower pair
+(christoffel_symm), the torsion-free property the Codazzi relation needs. All of
+this is checked with `propext`, `Classical.choice` and `Quot.sound` as the only
+axioms. The Gauss and the Codazzi relations themselves, and hence the two
+constraints, are not begun.
