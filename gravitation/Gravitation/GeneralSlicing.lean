@@ -49,6 +49,8 @@ are in `Gravitation.AdaptedSlicing`, and their generalisation is not treated her
   derivatives, and `K_ij = -N Γ^t_ij`.
 * `slicedExtrinsicCurvature_adapted` : for `N = 1` and vanishing shift it is
   `-½ ∂_t h_ij`, the extrinsic curvature of the adapted slicing.
+* `slicedExtrinsicCurvature_comm` : it is symmetric in its two spatial indices
+  when the induced metric is.
 
 ## iii. Table of contents
 
@@ -319,6 +321,42 @@ lemma slicedExtrinsicCurvature_eq (N : (Fin 4 → ℝ) → ℝ)
   simp only [slicedExtrinsicCurvature]
   rw [slicedChristoffel_0_spatial_spatial N β h hinv p i j]
   field_simp
+  ring
+
+/-- The extrinsic curvature of a slicing is symmetric when the induced metric is:
+the bracket `∂_t h_ij - (𝓛_β h)_ij` is symmetric in `i` and `j` for symmetric `h`. -/
+lemma slicedExtrinsicCurvature_comm (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (p : Fin 4 → ℝ) (i j : Fin 3) :
+    slicedExtrinsicCurvature N β h hinv p i j
+      = slicedExtrinsicCurvature N β h hinv p j i := by
+  have hderiv : chartDeriv 0 (fun y => h y i j) p
+      = chartDeriv 0 (fun y => h y j i) p := by
+    simp only [chartDeriv]
+    congr 1
+    funext s
+    exact hsymm _ i j
+  have hsum : ∑ m : Fin 3, raisedShift hinv β p m
+        * (chartDeriv (Fin.succ i) (fun y => h y j m) p
+          + chartDeriv (Fin.succ j) (fun y => h y i m) p
+          - chartDeriv (Fin.succ m) (fun y => h y i j) p)
+      = ∑ m : Fin 3, raisedShift hinv β p m
+        * (chartDeriv (Fin.succ j) (fun y => h y i m) p
+          + chartDeriv (Fin.succ i) (fun y => h y j m) p
+          - chartDeriv (Fin.succ m) (fun y => h y j i) p) := by
+    refine Finset.sum_congr rfl (fun m _ => ?_)
+    have hm : chartDeriv (Fin.succ m) (fun y => h y i j) p
+        = chartDeriv (Fin.succ m) (fun y => h y j i) p := by
+      simp only [chartDeriv]
+      congr 1
+      funext s
+      exact hsymm _ i j
+    rw [hm]
+    ring
+  simp only [slicedExtrinsicCurvature]
+  rw [hderiv, hsum]
   ring
 
 /-- In the case of unit lapse and vanishing shift the extrinsic curvature of a
