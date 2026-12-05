@@ -123,6 +123,12 @@ unit norm.
   `Γ^t{}_{tt} = ∂_tN/N` and `Γ^t{}_{ti} = ∂_iN/N`.
 * `slicedChristoffel_symm` : the symbols of a slicing are symmetric in their two lower
   indices.
+* `slicedRicci` : the Ricci tensor of a slicing, `⁴R_ij = ∑_k ⁴R^k{}_{ikj}`.
+* `slicedExtrinsicCurvature_contract_swap` : the two contractions of the extrinsic
+  curvature with its mixed form coincide, `∑_m K^m{}_jK_{im} = ∑_m K_{jm}K^m{}_i`.
+* `slicedRicci_spatial_lapse` : the spatial components of the Ricci tensor with a general
+  lapse, `⁴R_ij = ³R_ij - ∂_t(K_{ji}/N) - ∂_j(∂_iN/N) + (∂_tN/N)(-K_{ji}/N)
+  + (∂_mN/N)³Γ^m{}_{ji} - (∂_jN/N)(∂_iN/N) + K K_ij - 2K_{jm}K^m{}_i`.
 * `slicedRiemann_0_spatial_0_spatial_lapse` : the mixed component of the four-dimensional
   Riemann tensor with a general lapse, `⁴R^t{}_{itj} = -∂_t(K_{ji}/N) - ∂_j(∂_iN/N)
   + (∂_tN/N)(-K_{ji}/N) + (∂_mN/N)³Γ^m{}_{ji} - (∂_jN/N)(∂_iN/N) - K_{jm}K^m{}_i`, where
@@ -1604,6 +1610,70 @@ lemma slicedRiemann_0_spatial_0_spatial_lapse (N : (Fin 4 → ℝ) → ℝ)
     field_simp
     simp only [slicedExtrinsicCurvatureMixed]
   rw [hS1, hS2]
+  ring
+
+/-- The two contractions of the extrinsic curvature with its mixed form coincide, the
+contraction raised on the left with its partner on the right: `∑_m K^m{}_j K_{im}
+= ∑_m K_{jm}K^m{}_i`. -/
+lemma slicedExtrinsicCurvature_contract_swap (N : (Fin 4 → ℝ) → ℝ)
+    (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (hinvsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), hinv y i j = hinv y j i)
+    (p : Fin 4 → ℝ) (i j : Fin 3) :
+    ∑ m, slicedExtrinsicCurvatureMixed N (fun _ _ => 0) h hinv p m j
+        * slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p i m
+      = ∑ m, slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p j m
+          * slicedExtrinsicCurvatureMixed N (fun _ _ => 0) h hinv p m i := by
+  have hK : ∀ a b : Fin 3, slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p a b
+      = slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p b a :=
+    fun a b => slicedExtrinsicCurvature_comm N (fun _ _ => 0) h hinv hsymm p a b
+  simp only [slicedExtrinsicCurvatureMixed, Finset.mul_sum, Finset.sum_mul]
+  conv_rhs => rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro m _
+  apply Finset.sum_congr rfl
+  intro k _
+  rw [hinvsymm p m k, hK k j, hK i m]
+  ring
+
+/-- The Ricci tensor of a slicing: `⁴R_ij = ∑_k ⁴R^k{}_{ikj}`. -/
+noncomputable def slicedRicci (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (p : Fin 4 → ℝ) (i j : Fin 4) : ℝ :=
+  ∑ k, adaptedRiemann (slicedMetric N β h hinv) (slicedInv N β hinv) p k i k j
+
+/-- The spatial components of the Ricci tensor of a slicing with a general lapse and
+vanishing shift: the Ricci tensor of the induced metric, the time derivative of the
+extrinsic curvature over the lapse, the second logarithmic derivatives of the lapse, the
+trace term and the quadratic contraction,
+`⁴R_ij = ³R_ij - ∂_t(K_{ji}/N) - ∂_j(∂_iN/N) + (∂_tN/N)(-K_{ji}/N) + (∂_mN/N)³Γ^m{}_{ji}
+- (∂_jN/N)(∂_iN/N) + K K_ij - 2K_{jm}K^m{}_i`. -/
+lemma slicedRicci_spatial_lapse (N : (Fin 4 → ℝ) → ℝ)
+    (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hNp : ∀ y : Fin 4 → ℝ, N y ≠ 0)
+    (hNt : ∀ y : Fin 4 → ℝ, DifferentiableAt ℝ (fun s => N (withCoord y 0 s)) (y 0))
+    (hNm : ∀ (y : Fin 4 → ℝ) (m : Fin 3), DifferentiableAt ℝ
+      (fun s => N (withCoord y (Fin.succ m) s)) (y (Fin.succ m)))
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (hinvsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), hinv y i j = hinv y j i)
+    (p : Fin 4 → ℝ) (i j : Fin 3) :
+    slicedRicci N (fun _ _ => 0) h hinv p (Fin.succ i) (Fin.succ j)
+      = spatialRicci h hinv p i j
+        - chartDeriv 0 (fun y => slicedExtrinsicCurvature N (fun _ _ => 0) h hinv y j i / N y) p
+        - chartDeriv (Fin.succ j) (fun y => chartDeriv (Fin.succ i) N y / N y) p
+        + (chartDeriv 0 N p / N p)
+            * -(slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p j i / N p)
+        + ∑ m, (chartDeriv (Fin.succ m) N p / N p) * spatialChristoffel h hinv p m j i
+        - (chartDeriv (Fin.succ j) N p / N p) * (chartDeriv (Fin.succ i) N p / N p)
+        + (∑ a, slicedExtrinsicCurvatureMixed N (fun _ _ => 0) h hinv p a a)
+          * slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p i j
+        - 2 * ∑ m, slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p j m
+            * slicedExtrinsicCurvatureMixed N (fun _ _ => 0) h hinv p m i := by
+  simp only [slicedRicci]
+  rw [Fin.sum_univ_succ,
+    slicedRiemann_0_spatial_0_spatial_lapse N h hinv hNp hNt hNm hsymm p i j,
+    sum_slicedRiemann_spatial_lapse N h hinv hNp hsymm p i j]
+  rw [slicedExtrinsicCurvature_contract_swap N h hinv hsymm hinvsymm p i j, chartDeriv_neg]
   ring
 
 end GeneralRelativity
