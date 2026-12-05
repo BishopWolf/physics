@@ -69,8 +69,9 @@ unit norm.
   `n^t = 1/N`, `n^i = -β^i/N`, and its covector `n_t = -N`, `n_i = 0`.
 * `slicedMetric_mul_normalUp` : the metric lowers `n^μ` to `n_μ`.
 * `slicedNormal_unit` : the normal has norm `-1`.
-* `chartDeriv_add`, `chartDeriv_sub`, `chartDeriv_mul`, `chartDeriv_sum` : the
-  chart derivative of a sum, a difference, a pointwise product and a finite sum.
+* `chartDeriv_add`, `chartDeriv_sub`, `chartDeriv_mul`, `chartDeriv_div`,
+  `chartDeriv_sum` : the chart derivative of a sum, a difference, a pointwise product,
+  a pointwise quotient and a finite sum.
 * `shiftNormSq`, `chartDeriv_shiftNormSq` : the squared shift `β² = β_jβ^j` and its
   chart derivative, the one the time symbols of a general slicing need.
 * `chartDeriv_slicedMetric_00` : `∂_μ g_tt = -2N ∂_μ N + ∂_μ(β²)`.
@@ -619,6 +620,18 @@ lemma chartDeriv_mul (i : Fin 4) (f g : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → 
   have h := deriv_mul hf hg
   rw [withCoord_self] at h
   exact h
+
+/-- The chart derivative of a quotient is the quotient rule. -/
+lemma chartDeriv_div (i : Fin 4) (f g : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ)
+    (hf : DifferentiableAt ℝ (fun s => f (withCoord x i s)) (x i))
+    (hg : DifferentiableAt ℝ (fun s => g (withCoord x i s)) (x i))
+    (hgx : g x ≠ 0) :
+    chartDeriv i (fun y => f y / g y) x
+      = (chartDeriv i f x * g x - f x * chartDeriv i g x) / (g x) ^ 2 := by
+  simp only [chartDeriv]
+  have hgx' : g (withCoord x i (x i)) ≠ 0 := by rw [withCoord_self]; exact hgx
+  rw [deriv_fun_div hf hg hgx']
+  simp [withCoord_self]
 
 /-- The chart derivative of a finite sum is the sum of the chart derivatives. -/
 lemma chartDeriv_sum (i : Fin 4) (f : Fin 3 → (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ)
