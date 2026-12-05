@@ -258,7 +258,15 @@ reuse of that theorem. T31 is the closest of the five to proved material — the
 Gauss and the Codazzi relations are in `Gravitation.AdaptedSlicing` — but the
 target's development is an embedding with a unit normal rather than a slicing
 with unit lapse, so both relations have to be reproved in that form. T32 needs
-the second-order normal-coordinate map, which the framework does not provide.
+the second-order normal-coordinate map, which the framework does not provide; its construction is
+begun in the workspace, where the Christoffel symbols of the chart are symmetric in their lower
+pair (christoffel_swap), the carried inverse is shown to be a right inverse as well
+(gMat_mul_ginv), and the normal-coordinate map `q ↦ q - ½ Γ₀(q,q)` is proved to be
+differentiable everywhere with its differential at the origin equal to the identity
+(hasFDerivAt_model_apply, hasFDerivAt_model_zero).  Still open for that target: the vanishing of
+the first derivative of the pulled-back metric at the origin, which is the Christoffel
+cancellation `Σ_a Γ^a_{ik} g_{aj} + Σ_a Γ^a_{jk} g_{ia} = ∂_k g_{ij}`, the cut-off that gives the
+map the required value at `p`, and the final congruence witness.
 T30 is the full conditional theorem and inherits the whole of T1–T5. T31's three
 definition bundles are available and its statement is mirrored in the workspace,
 and the chart calculus its Gauss–Codazzi computation rests on is now begun
