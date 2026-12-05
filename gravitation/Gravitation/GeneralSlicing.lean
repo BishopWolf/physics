@@ -121,6 +121,12 @@ unit norm.
 * `slicedChristoffel_0_0_0_lapse`, `slicedChristoffel_0_0_spatial_lapse` : with vanishing
   shift the remaining time symbols are logarithmic derivatives of the lapse,
   `Γ^t{}_{tt} = ∂_tN/N` and `Γ^t{}_{ti} = ∂_iN/N`.
+* `slicedChristoffel_symm` : the symbols of a slicing are symmetric in their two lower
+  indices.
+* `slicedRiemann_0_spatial_0_spatial_lapse` : the mixed component of the four-dimensional
+  Riemann tensor with a general lapse, `⁴R^t{}_{itj} = -∂_t(K_{ji}/N) - ∂_j(∂_iN/N)
+  + (∂_tN/N)(-K_{ji}/N) + (∂_mN/N)³Γ^m{}_{ji} - (∂_jN/N)(∂_iN/N) - K_{jm}K^m{}_i`, where
+the lapse enters through its second logarithmic derivatives.
 * `sum_slicedRiemann_spatial_lapse` : the spatial part of the contraction of the Gauss
   relation, `∑_a ⁴R^a{}_{iaj} = ³R_ij + K K_ij - K^m{}_j K_{im}`, the remaining piece
   of `⁴R_ij` being the mixed component `⁴R^0{}_{i0j}`.
@@ -1508,5 +1514,96 @@ lemma slicedChristoffel_0_0_spatial_lapse (N : (Fin 4 → ℝ) → ℝ)
     hzero, chartDeriv_const]
   simp [raisedShift]
   field_simp
+
+/-- The symbols of a slicing are symmetric in their two lower indices. -/
+lemma slicedChristoffel_symm (N : (Fin 4 → ℝ) → ℝ) (β : (Fin 4 → ℝ) → Fin 3 → ℝ)
+    (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (p : Fin 4 → ℝ) (k i j : Fin 4) :
+    adaptedChristoffel (slicedMetric N β h hinv) (slicedInv N β hinv) p k i j
+      = adaptedChristoffel (slicedMetric N β h hinv) (slicedInv N β hinv) p k j i := by
+  have hsym : ∀ l : Fin 4, chartDeriv l (fun y => slicedMetric N β h hinv y i j) p
+      = chartDeriv l (fun y => slicedMetric N β h hinv y j i) p := by
+    intro l
+    simp only [chartDeriv]
+    congr 1
+    funext s
+    exact slicedMetric_symm N β h hinv hsymm (withCoord p l s) i j
+  simp only [adaptedChristoffel]
+  congr 1
+  refine Finset.sum_congr rfl (fun l _ => ?_)
+  rw [hsym l]
+  ring
+
+/-- The mixed component of the four-dimensional Riemann tensor with vanishing shift:
+`⁴R^t{}_{itj} = -∂_t(K_{ji}/N) - ∂_j(∂_iN/N) + (∂_tN/N)(-K_{ji}/N)
++ (∂_mN/N)³Γ^m{}_{ji} - (∂_jN/N)(∂_iN/N) - K_{jm}K^m{}_i`. Here the lapse enters not
+only through `K` but also through its second logarithmic derivatives, the time symbol
+`Γ^t{}_{ti} = ∂_iN/N` being differentiated once more. -/
+lemma slicedRiemann_0_spatial_0_spatial_lapse (N : (Fin 4 → ℝ) → ℝ)
+    (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hNp : ∀ y : Fin 4 → ℝ, N y ≠ 0)
+    (hNt : ∀ y : Fin 4 → ℝ, DifferentiableAt ℝ (fun s => N (withCoord y 0 s)) (y 0))
+    (hNm : ∀ (y : Fin 4 → ℝ) (m : Fin 3), DifferentiableAt ℝ
+      (fun s => N (withCoord y (Fin.succ m) s)) (y (Fin.succ m)))
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (p : Fin 4 → ℝ) (i j : Fin 3) :
+    adaptedRiemann (slicedMetric N (fun _ _ => 0) h hinv) (slicedInv N (fun _ _ => 0) hinv)
+        p 0 (Fin.succ i) 0 (Fin.succ j)
+      = chartDeriv 0 (fun y => -(slicedExtrinsicCurvature N (fun _ _ => 0) h hinv y j i / N y)) p
+        - chartDeriv (Fin.succ j) (fun y => chartDeriv (Fin.succ i) N y / N y) p
+        + (chartDeriv 0 N p / N p)
+            * -(slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p j i / N p)
+        + ∑ m, (chartDeriv (Fin.succ m) N p / N p) * spatialChristoffel h hinv p m j i
+        - (chartDeriv (Fin.succ j) N p / N p) * (chartDeriv (Fin.succ i) N p / N p)
+        - ∑ m, slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p j m
+            * slicedExtrinsicCurvatureMixed N (fun _ _ => 0) h hinv p m i := by
+  simp only [adaptedRiemann]
+  rw [chartDeriv_slicedChristoffel_0_spatial_spatial N (fun _ _ => 0) h hinv hNp 0 p j i]
+  have hΓ : (fun y => adaptedChristoffel (slicedMetric N (fun _ _ => 0) h hinv)
+        (slicedInv N (fun _ _ => 0) hinv) y 0 0 (Fin.succ i))
+      = fun y => chartDeriv (Fin.succ i) N y / N y := by
+    funext y
+    exact slicedChristoffel_0_0_spatial_lapse N h hinv y i (hNm y i) (hNp y)
+  rw [hΓ]
+  have hS1 : ∑ lam : Fin 4, adaptedChristoffel (slicedMetric N (fun _ _ => 0) h hinv)
+        (slicedInv N (fun _ _ => 0) hinv) p 0 0 lam
+        * adaptedChristoffel (slicedMetric N (fun _ _ => 0) h hinv)
+          (slicedInv N (fun _ _ => 0) hinv) p lam (Fin.succ j) (Fin.succ i)
+      = (chartDeriv 0 N p / N p)
+          * -(slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p j i / N p)
+        + ∑ m, (chartDeriv (Fin.succ m) N p / N p) * spatialChristoffel h hinv p m j i := by
+    rw [Fin.sum_univ_succ,
+      slicedChristoffel_0_0_0_lapse N h hinv p (hNt p) (fun m => hNm p m) (hNp p),
+      slicedChristoffel_0_spatial_spatial_lapse N h hinv hNp p j i]
+    congr 1
+    refine Finset.sum_congr rfl (fun m _ => ?_)
+    rw [slicedChristoffel_0_0_spatial_lapse N h hinv p m (hNm p m) (hNp p),
+      slicedChristoffel_spatial N (fun _ _ => 0) h hinv p m j i]
+    simp [raisedShift]
+  have hS2 : ∑ lam : Fin 4, adaptedChristoffel (slicedMetric N (fun _ _ => 0) h hinv)
+        (slicedInv N (fun _ _ => 0) hinv) p 0 (Fin.succ j) lam
+        * adaptedChristoffel (slicedMetric N (fun _ _ => 0) h hinv)
+          (slicedInv N (fun _ _ => 0) hinv) p lam 0 (Fin.succ i)
+      = (chartDeriv (Fin.succ j) N p / N p) * (chartDeriv (Fin.succ i) N p / N p)
+        + ∑ m, slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p j m
+            * slicedExtrinsicCurvatureMixed N (fun _ _ => 0) h hinv p m i := by
+    have hsym0 : adaptedChristoffel (slicedMetric N (fun _ _ => 0) h hinv)
+          (slicedInv N (fun _ _ => 0) hinv) p 0 (Fin.succ j) 0
+        = adaptedChristoffel (slicedMetric N (fun _ _ => 0) h hinv)
+          (slicedInv N (fun _ _ => 0) hinv) p 0 0 (Fin.succ j) :=
+      slicedChristoffel_symm N (fun _ _ => 0) h hinv hsymm p 0 (Fin.succ j) 0
+    rw [Fin.sum_univ_succ, hsym0,
+      slicedChristoffel_0_0_spatial_lapse N h hinv p j (hNm p j) (hNp p),
+      slicedChristoffel_0_0_spatial_lapse N h hinv p i (hNm p i) (hNp p)]
+    congr 1
+    refine Finset.sum_congr rfl (fun m _ => ?_)
+    rw [slicedChristoffel_0_spatial_spatial_lapse N h hinv hNp p j m,
+      slicedChristoffel_spatial_0_spatial_lapse N h hinv hNp hsymm p m i]
+    have hNp' : N p ≠ 0 := hNp p
+    field_simp
+    simp only [slicedExtrinsicCurvatureMixed]
+  rw [hS1, hS2]
+  ring
 
 end GeneralRelativity
