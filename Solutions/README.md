@@ -9,6 +9,7 @@ repository.
 | `Def_Efe_Chart_Curvature.lean` | definition `efe_chart_curvature` | published |
 | `Sol_StressEnergy_DivergenceFree_Chart.lean` | theorem `EinsteinFieldEquations.stress_energy_divergence_free_chart`, submission `283836fd` | accepted |
 | `Sol_Schwarzschild_Interior_Coordinate_Frame_Contraction.lean` | theorem `StrongCosmicCensorship.schwarzschild_interior_coordinate_frame_contraction`, submission `af516ec7` | accepted |
+| `Sol_Kerr_Boyer_Lindquist_Ricci_Agreement.lean` | theorem `KerrBL.ricciOf_eq_physlib_boyer_lindquist_ricci`, submission `dae5e2cc` | accepted |
 | `Def_WCC_Smooth_Development.lean` | definition `wcc_smooth_development`, the corrected development predicate for the T31 re-issue | published |
 
 Each solution file is self-contained apart from the platform definition modules
