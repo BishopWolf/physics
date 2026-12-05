@@ -105,8 +105,13 @@ unit norm.
 * `slicedRiemannLower_antisymm` : antisymmetry in the last two indices.
 * `slicedRiemannLower_adapted` : for unit lapse and vanishing shift it is the
   lowered Riemann tensor of the adapted metric.
-* `sum_h_mul_extrinsicCurvatureMixed` : the induced metric contracts the raised
-  extrinsic curvature back, `∑_m h_{am}K^m{}_c = K_{ac}`.
+* `slicedMetric_symm`, `slicedChristoffel_symm_lower` : the metric of a slicing and
+  its symbols are symmetric in their two lower indices when the induced metric is.
+* `slicedExtrinsicCurvatureMixed` : the extrinsic curvature of a slicing with its
+  first index raised, `K^k{}_i = ∑_m h^{km}K_mi`.
+* `sum_h_mul_extrinsicCurvatureMixed`, `sum_h_mul_slicedExtrinsicCurvatureMixed` :
+  the induced metric contracts the raised extrinsic curvature back,
+  `∑_m h_{am}K^m{}_c = K_{ac}`.
 * `slicedRiemannLower_spatial_adapted` : the Gauss relation in lowered form for unit
   lapse and vanishing shift, `⁴R_{abcd} = ³R_{abcd} + K_{ac}K_{bd} - K_{ad}K_{bc}`.
 * `chartDeriv_slicedChristoffel_0_spatial_spatial`,
@@ -169,6 +174,21 @@ noncomputable def slicedMetric (N : (Fin 4 → ℝ) → ℝ)
     (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
     (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ :=
   fun p => slicedMetricAt N β h hinv p
+
+/-- The metric of a slicing is symmetric when the induced metric is. -/
+lemma slicedMetric_symm (N : (Fin 4 → ℝ) → ℝ) (β : (Fin 4 → ℝ) → Fin 3 → ℝ)
+    (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (y : Fin 4 → ℝ) (μ ν : Fin 4) :
+    slicedMetric N β h hinv y μ ν = slicedMetric N β h hinv y ν μ := by
+  rcases μ.eq_zero_or_eq_succ with rfl | ⟨i, rfl⟩
+  · rcases ν.eq_zero_or_eq_succ with rfl | ⟨j, rfl⟩
+    · simp [slicedMetric, slicedMetricAt]
+    · simp [slicedMetric, slicedMetricAt]
+  · rcases ν.eq_zero_or_eq_succ with rfl | ⟨j, rfl⟩
+    · simp [slicedMetric, slicedMetricAt]
+    · simp only [slicedMetric, slicedMetricAt, Fin.cases_succ]
+      exact hsymm y i j
 
 /-- The inverse of the metric of a slicing: `g^{tt} = -1/N²`, `g^{ti} = β^i/N²`
 and `g^{ij} = h^{ij} - β^iβ^j/N²`, at the chart point `p`. -/
@@ -423,6 +443,32 @@ lemma slicedChristoffel_spatial (N : (Fin 4 → ℝ) → ℝ)
     exact Finset.sum_congr rfl (fun m _ => by ring)
   rw [hS2]
   field_simp
+  ring
+
+/-- The extrinsic curvature of a slicing with its first index raised by the spatial
+inverse: `K^k{}_i = ∑_m h^{km}K_mi`. -/
+noncomputable def slicedExtrinsicCurvatureMixed (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (p : Fin 4 → ℝ) (i j : Fin 3) : ℝ :=
+  ∑ m, hinv p i m * slicedExtrinsicCurvature N β h hinv p m j
+
+/-- The symbols of a slicing are symmetric in their two lower indices when the
+induced metric is: the formula is symmetric in them once `g` is. -/
+lemma slicedChristoffel_symm_lower (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (p : Fin 4 → ℝ) (k i j : Fin 4) :
+    adaptedChristoffel (slicedMetric N β h hinv) (slicedInv N β hinv) p k i j
+      = adaptedChristoffel (slicedMetric N β h hinv) (slicedInv N β hinv) p k j i := by
+  simp only [adaptedChristoffel]
+  congr 1
+  refine Finset.sum_congr rfl (fun l _ => ?_)
+  have h3 : (fun y => slicedMetric N β h hinv y i j)
+      = fun y => slicedMetric N β h hinv y j i := by
+    funext y
+    exact slicedMetric_symm N β h hinv hsymm y i j
+  rw [h3]
   ring
 
 /-- The extrinsic curvature of a slicing is symmetric when the induced metric is:
@@ -1091,6 +1137,38 @@ lemma sum_h_mul_extrinsicCurvatureMixed (h : (Fin 4 → ℝ) → Fin 3 → Fin 3
   have hstep : ∀ n : Fin 3, ∑ m, h p a m
         * (hinv p m n * extrinsicCurvature h ginv p n c)
       = (∑ m, h p a m * hinv p m n) * extrinsicCurvature h ginv p n c := by
+    intro n
+    simp only [← mul_assoc]
+    rw [← Finset.sum_mul]
+  simp only [hstep, hcomp]
+  rw [Finset.sum_eq_single a]
+  · simp
+  · intro n _ hne
+    simp [show a ≠ n from fun h => hne h.symm]
+  · intro h
+    exact absurd (Finset.mem_univ a) h
+
+/-- Contracting the raised extrinsic curvature of a slicing against the induced
+metric gives the extrinsic curvature back: `∑_m h_{am}K^m{}_c = K_{ac}`. -/
+lemma sum_h_mul_slicedExtrinsicCurvatureMixed (N : (Fin 4 → ℝ) → ℝ)
+    (β : (Fin 4 → ℝ) → Fin 3 → ℝ) (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (hinvsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), hinv y i j = hinv y j i)
+    (hinv_inv : IsSpatialInverse h hinv) (p : Fin 4 → ℝ) (a c : Fin 3) :
+    ∑ m, h p a m * slicedExtrinsicCurvatureMixed N β h hinv p m c
+      = slicedExtrinsicCurvature N β h hinv p a c := by
+  have hcomp : ∀ n : Fin 3, ∑ m, h p a m * hinv p m n = if a = n then 1 else 0 := by
+    intro n
+    rw [show ∑ m : Fin 3, h p a m * hinv p m n
+        = ∑ m : Fin 3, hinv p n m * h p m a from
+      Finset.sum_congr rfl (fun m _ => by rw [hinvsymm p m n, hsymm p a m, mul_comm])]
+    simpa [eq_comm] using hinv_inv p n a
+  simp only [slicedExtrinsicCurvatureMixed, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  have hstep : ∀ n : Fin 3, ∑ m, h p a m
+        * (hinv p m n * slicedExtrinsicCurvature N β h hinv p n c)
+      = (∑ m, h p a m * hinv p m n) * slicedExtrinsicCurvature N β h hinv p n c := by
     intro n
     simp only [← mul_assoc]
     rw [← Finset.sum_mul]
