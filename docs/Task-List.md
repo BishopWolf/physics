@@ -303,9 +303,32 @@ contraction of its inverse to the Kronecker symbol
 (gauss_relation): the tangential projection of the ambient covariant derivative
 of the Jacobian is the induced Christoffel symbol contracted against the induced
 metric, while its normal projection is minus the second fundamental form by the
-definition of secondFundForm (secondFundForm_eq_connD). What remains is Codazzi,
-the Gauss curvature identity that relates the Riemann tensor of the induced
-metric to the ambient one with the square of the second fundamental form, and
-hence the two constraints; the curvature identity and Codazzi are not begun. All
-of this is checked with `propext`, `Classical.choice` and `Quot.sound` as the
-only axioms.
+definition of secondFundForm (secondFundForm_eq_connD, restated as an inner
+product with the normal in secondFundForm_eq_neg_gip). The two projections now
+add up to the whole covariant derivative. The inverse decomposition first gives
+the expansion of an arbitrary ambient vector in the frame formed by the Jacobian
+columns and the normal, its tangential coefficients read off from the induced
+inverse metric and its normal coefficient from the pairing with the normal
+(vec_eq_frame_sum); feeding the Gauss relation and the normal projection into
+that expansion gives the Gauss formula (gauss_formula): the covariant derivative
+of a Jacobian column is the induced Christoffel symbol contracted with the
+Jacobian plus the second fundamental form times the normal. What remains is
+Codazzi, the Gauss curvature identity that relates the Riemann tensor of the
+induced metric to the ambient one with the square of the second fundamental
+form, and hence the two constraints; the curvature identity and Codazzi are not
+begun, and the reason is a gap in the hypothesis rather than in the
+algebra. Both differentiate the second fundamental form along the slice, so both
+need the normal to be differentiable there, whereas the development supplies it
+only pointwise, through its unit norm and its orthogonality to the Jacobian
+columns (the existential induced field of the development structure). A smooth
+unit normal is easy to build from the embedding alone — the cofactor vector of
+the three covectors $g(J_i, \cdot)$ is orthogonal to the slice and timelike, and
+normalising it preserves smoothness. Two unit normals to the same slice then
+differ only by a sign (normal_eq_smul): the frame expansion kills the tangential
+part of a second normal, so it is a multiple of the first, and the two unit norms
+force the multiple to have square one, with gip_smul and gip_smul_right supplying
+the scaling. That sign is what the data do not fix, and the two constraints
+survive it only where it is locally constant. Settling the smoothness of the
+normal is therefore the next step, and until it is settled Codazzi cannot even
+be stated. All of this is checked with `propext`,
+`Classical.choice` and `Quot.sound` as the only axioms.
