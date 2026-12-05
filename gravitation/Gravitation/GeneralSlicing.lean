@@ -118,6 +118,9 @@ unit norm.
   general lapse and vanishing shift, `⁴R^m{}_{bcd} = ³R^m{}_{bcd} + K^m{}_cK_{bd}
   - K^m{}_dK_{bc}` and `⁴R_{abcd} = ³R_{abcd} + K_{ac}K_{bd} - K_{ad}K_{bc}`: the lapse
   enters only through `K` and the induced metric.
+* `sum_slicedRiemann_spatial_lapse` : the spatial part of the contraction of the Gauss
+  relation, `∑_a ⁴R^a{}_{iaj} = ³R_ij + K K_ij - K^m{}_j K_{im}`, the remaining piece
+  of `⁴R_ij` being the mixed component `⁴R^0{}_{i0j}`.
 * `chartDeriv_slicedChristoffel_0_spatial_spatial`,
   `chartDeriv_slicedChristoffel_spatial_spatial` : the chart derivatives of the mixed
   symbols, as the derivatives of `-K_ij/N` and of `³Γ^k_ij + (β^k/N)K_ij`; these are
@@ -1444,5 +1447,26 @@ lemma slicedRiemannLower_spatial_lapse (N : (Fin 4 → ℝ) → ℝ)
     rw [← Finset.sum_mul, sum_h_mul_slicedExtrinsicCurvatureMixed N (fun _ _ => 0) h hinv
       hsymm hinvsymm hinv_inv p a d]
   rw [hfac1, hfac2]
+
+/-- The spatial part of the contraction giving the spatial components of the Ricci
+tensor, with a general lapse and vanishing shift: it is the Ricci tensor of the induced
+metric plus the trace of the extrinsic curvature times the curvature less the
+contraction of two curvatures, `∑_a ⁴R^a{}_{iaj} = ³R_ij + K K_ij - K_i{}^m K_{mj}`.
+The remaining contribution to `⁴R_ij` is the mixed component `⁴R^0{}_{i0j}`. -/
+lemma sum_slicedRiemann_spatial_lapse (N : (Fin 4 → ℝ) → ℝ)
+    (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hN : ∀ p : Fin 4 → ℝ, N p ≠ 0)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (p : Fin 4 → ℝ) (i j : Fin 3) :
+    (∑ a : Fin 3, adaptedRiemann (slicedMetric N (fun _ _ => 0) h hinv)
+        (slicedInv N (fun _ _ => 0) hinv) p (Fin.succ a) (Fin.succ i) (Fin.succ a) (Fin.succ j))
+      = spatialRicci h hinv p i j
+        + (∑ a, slicedExtrinsicCurvatureMixed N (fun _ _ => 0) h hinv p a a)
+          * slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p i j
+        - ∑ a, slicedExtrinsicCurvatureMixed N (fun _ _ => 0) h hinv p a j
+            * slicedExtrinsicCurvature N (fun _ _ => 0) h hinv p i a := by
+  simp only [slicedRiemann_spatial_lapse N h hinv hN hsymm p, spatialRicci,
+    Finset.sum_add_distrib, Finset.sum_sub_distrib]
+  rw [← Finset.sum_mul]
 
 end GeneralRelativity
