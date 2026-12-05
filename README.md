@@ -27,6 +27,24 @@ branch and vendored here until that branch is merged, so the proofs live under
 copy and restoring the `PhyslibAlpha.*` imports is the whole migration, and
 `gravitation/vendor/README.md` has the steps.
 
+## Repository layout
+
+Four directories, four different jobs: nothing is stored twice and no directory
+holds what belongs to another.
+
+| Directory | Holds |
+| --- | --- |
+| `gravitation/` | the library: `Gravitation.*` and the vendored `gravity` branch, the only Lean code the repository builds, and the part headed for Physlib |
+| `Definitions/` | one file per platform definition (`Def_*.lean`): the definitions a prove2me target imports |
+| `Theorems/` | one file per platform theorem (`Thm_*.lean`): the formal statement alone, ending in `:= by sorry` |
+| `Solutions/` | one file per platform theorem (`Sol_*.lean`): the proof, sorry-free, and the longer development artefacts |
+
+The three `Def_`/`Thm_`/`Sol_` directories are the record of what was sent to
+[prove2me](https://prove2.me) and compile against the platform environment
+(Lean v4.33.1, Mathlib `0df444a`), not against the library's toolchain; each has
+a `README.md` stating its scope, and `Solutions/README.md` carries the status of
+every platform object.
+
 ## The four accounts
 
 The written record is four accounts. Each is one story with one goal, stated in
