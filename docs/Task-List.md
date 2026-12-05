@@ -243,12 +243,15 @@ and the chart calculus its Gauss–Codazzi computation rests on is now begun
 there: the chart derivative is additive, additive over a finite sum and obeys
 the product rule, a function of the ambient point composed with the embedding
 differentiates to its ambient gradient contracted with the Jacobian
-(pd3_comp), and with it the derivative of the induced metric splits into its
+(pd3_comp), with it the derivative of the induced metric splits into its
 ambient-gradient part and its part from the second derivative of the embedding
-(pd3_inducedMetric). The signature hypothesis also makes the metric symmetric,
-being congruent to the Minkowski matrix (isLorentzianMatrix_symm, metric_symm),
-so the chart Christoffel symbols are symmetric in their lower pair
-(christoffel_symm), the torsion-free property the Codazzi relation needs. All of
-this is checked with `propext`, `Classical.choice` and `Quot.sound` as the only
-axioms. The Gauss and the Codazzi relations themselves, and hence the two
-constraints, are not begun.
+(pd3_inducedMetric), and the mixed chart derivatives of a `C²` field agree
+(pd3_pd3_comm), so those of the embedding's Jacobian columns do
+(pd3_jac34_comm). The signature hypothesis makes the metric symmetric, being
+congruent to the Minkowski matrix (isLorentzianMatrix_symm, metric_symm), so the
+chart Christoffel symbols are symmetric in their lower pair (christoffel_symm),
+the torsion-free property the Codazzi relation needs, and with that the induced
+metric and the second fundamental form of an embedding are symmetric
+(inducedMetric_symm, secondFundForm_symm). All of this is checked with
+`propext`, `Classical.choice` and `Quot.sound` as the only axioms. The Gauss and
+the Codazzi relations themselves, and hence the two constraints, are not begun.
