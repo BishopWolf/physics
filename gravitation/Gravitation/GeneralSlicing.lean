@@ -104,6 +104,10 @@ unit norm.
 * `slicedRiemannLower_antisymm` : antisymmetry in the last two indices.
 * `slicedRiemannLower_adapted` : for unit lapse and vanishing shift it is the
   lowered Riemann tensor of the adapted metric.
+* `sum_h_mul_extrinsicCurvatureMixed` : the induced metric contracts the raised
+  extrinsic curvature back, `∑_m h_{am}K^m{}_c = K_{ac}`.
+* `slicedRiemannLower_spatial_adapted` : the Gauss relation in lowered form for unit
+  lapse and vanishing shift, `⁴R_{abcd} = ³R_{abcd} + K_{ac}K_{bd} - K_{ad}K_{bc}`.
 
 ## iii. Table of contents
 
@@ -1042,5 +1046,100 @@ lemma slicedRiemannLower_adapted (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → �
   conv_lhs => rw [Fin.sum_univ_succ]
   simp only [adaptedMetric, adaptedMetricAt, Fin.cases_zero, Fin.cases_succ,
     zero_mul, zero_add]
+
+/-- Contracting the extrinsic curvature with its first index raised against the
+induced metric gives the extrinsic curvature back: `∑_m h_{am}K^m{}_c = K_{ac}`. -/
+lemma sum_h_mul_extrinsicCurvatureMixed (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (ginv : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (hinvsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), hinv y i j = hinv y j i)
+    (hinv_inv : IsSpatialInverse h hinv) (p : Fin 4 → ℝ) (a c : Fin 3) :
+    ∑ m, h p a m * extrinsicCurvatureMixed h ginv hinv p m c
+      = extrinsicCurvature h ginv p a c := by
+  -- the metric contracted with the inverse
+  have hcomp : ∀ n : Fin 3, ∑ m, h p a m * hinv p m n = if a = n then 1 else 0 := by
+    intro n
+    rw [show ∑ m : Fin 3, h p a m * hinv p m n
+        = ∑ m : Fin 3, hinv p n m * h p m a from
+      Finset.sum_congr rfl (fun m _ => by rw [hinvsymm p m n, hsymm p a m, mul_comm])]
+    simpa [eq_comm] using hinv_inv p n a
+  simp only [extrinsicCurvatureMixed, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  have hstep : ∀ n : Fin 3, ∑ m, h p a m
+        * (hinv p m n * extrinsicCurvature h ginv p n c)
+      = (∑ m, h p a m * hinv p m n) * extrinsicCurvature h ginv p n c := by
+    intro n
+    simp only [← mul_assoc]
+    rw [← Finset.sum_mul]
+  simp only [hstep, hcomp]
+  rw [Finset.sum_eq_single a]
+  · simp
+  · intro n _ hne
+    simp [show a ≠ n from fun h => hne h.symm]
+  · intro h
+    exact absurd (Finset.mem_univ a) h
+
+/-- The Gauss relation for the adapted metric, read off the lowered Riemann tensor of
+a slicing: for unit lapse and vanishing shift a component spatial in all four indices
+is the lowered Riemann tensor of the induced metric plus the quadratic terms of the
+extrinsic curvature, `⁴R_{abcd} = ³R_{abcd} + K_{ac}K_{bd} - K_{ad}K_{bc}`, all indices
+being lowered with `h`. -/
+lemma slicedRiemannLower_spatial_adapted (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), h y i j = h y j i)
+    (hinvsymm : ∀ (y : Fin 4 → ℝ) (i j : Fin 3), hinv y i j = hinv y j i)
+    (hinv_inv : IsSpatialInverse h hinv) (p : Fin 4 → ℝ) (a b c d : Fin 3) :
+    slicedRiemannLower (fun _ => 1) (fun _ _ => 0) h hinv p
+        (Fin.succ a) (Fin.succ b) (Fin.succ c) (Fin.succ d)
+      = (∑ m, h p a m * spatialRiemann h hinv p m b c d)
+        + extrinsicCurvature h (slicedInv (fun _ => 1) (fun _ _ => 0) hinv) p a c
+          * extrinsicCurvature h (slicedInv (fun _ => 1) (fun _ _ => 0) hinv) p b d
+        - extrinsicCurvature h (slicedInv (fun _ => 1) (fun _ _ => 0) hinv) p a d
+          * extrinsicCurvature h (slicedInv (fun _ => 1) (fun _ _ => 0) hinv) p b c := by
+  have hcol : ∀ (y : Fin 4 → ℝ) (j : Fin 3),
+      slicedInv (fun _ => 1) (fun _ _ => 0) hinv y (Fin.succ j) 0 = 0 := fun y j => by
+    simp [slicedInv_adapted]
+  have hblk : ∀ (y : Fin 4 → ℝ) (j l : Fin 3),
+      slicedInv (fun _ => 1) (fun _ _ => 0) hinv y (Fin.succ j) (Fin.succ l) = hinv y j l :=
+    fun y j l => by simp [slicedInv_adapted]
+  have h00 : ∀ y : Fin 4 → ℝ,
+      slicedInv (fun _ => 1) (fun _ _ => 0) hinv y 0 0 = -1 := fun y => by
+    simp [slicedInv_adapted]
+  have h0 : ∀ (y : Fin 4 → ℝ) (l : Fin 4), l ≠ 0 →
+      slicedInv (fun _ => 1) (fun _ _ => 0) hinv y 0 l = 0 := by
+    intro y l hl
+    obtain rfl | ⟨i, rfl⟩ := l.eq_zero_or_eq_succ
+    · exact absurd rfl hl
+    · simp [slicedInv_adapted]
+  rw [slicedRiemannLower_adapted h hinv p a b c d]
+  have hsp : ∀ m : Fin 3, adaptedRiemann (adaptedMetric h)
+        (slicedInv (fun _ => 1) (fun _ _ => 0) hinv) p
+        (Fin.succ m) (Fin.succ b) (Fin.succ c) (Fin.succ d)
+      = spatialRiemann h hinv p m b c d
+        + extrinsicCurvatureMixed h (slicedInv (fun _ => 1) (fun _ _ => 0) hinv) hinv p m c
+          * extrinsicCurvature h (slicedInv (fun _ => 1) (fun _ _ => 0) hinv) p b d
+        - extrinsicCurvatureMixed h (slicedInv (fun _ => 1) (fun _ _ => 0) hinv) hinv p m d
+          * extrinsicCurvature h (slicedInv (fun _ => 1) (fun _ _ => 0) hinv) p b c :=
+    fun m => adaptedRiemann_spatial h _ hinv hcol hblk h00 h0 hsymm p m b c d
+  simp only [hsp, mul_add, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+  have h1 : ∑ m : Fin 3, h p a m
+        * (extrinsicCurvatureMixed h (slicedInv (fun _ => 1) (fun _ _ => 0) hinv) hinv p m c
+          * extrinsicCurvature h (slicedInv (fun _ => 1) (fun _ _ => 0) hinv) p b d)
+      = (∑ m : Fin 3, h p a m
+          * extrinsicCurvatureMixed h (slicedInv (fun _ => 1) (fun _ _ => 0) hinv) hinv p m c)
+        * extrinsicCurvature h (slicedInv (fun _ => 1) (fun _ _ => 0) hinv) p b d := by
+    simp only [← mul_assoc]
+    rw [← Finset.sum_mul]
+  have h2 : ∑ m : Fin 3, h p a m
+        * (extrinsicCurvatureMixed h (slicedInv (fun _ => 1) (fun _ _ => 0) hinv) hinv p m d
+          * extrinsicCurvature h (slicedInv (fun _ => 1) (fun _ _ => 0) hinv) p b c)
+      = (∑ m : Fin 3, h p a m
+          * extrinsicCurvatureMixed h (slicedInv (fun _ => 1) (fun _ _ => 0) hinv) hinv p m d)
+        * extrinsicCurvature h (slicedInv (fun _ => 1) (fun _ _ => 0) hinv) p b c := by
+    simp only [← mul_assoc]
+    rw [← Finset.sum_mul]
+  rw [h1, h2,
+    sum_h_mul_extrinsicCurvatureMixed h _ hinv hsymm hinvsymm hinv_inv p a c,
+    sum_h_mul_extrinsicCurvatureMixed h _ hinv hsymm hinvsymm hinv_inv p a d]
 
 end GeneralRelativity
