@@ -173,7 +173,7 @@ right-hand side. None of them enters the dependency order of Section 6.
 | T28 | StrongCosmicCensorship.schwarzschild_interior_coordinate_frame_contraction | On the interior chart $\{0 < r < 2M,\ 0 < \theta < \pi\}$, the coordinate Kretschmann scalar of the Schwarzschild metric equals the frame sum of squares of `SchwarzschildSpacetime.frameRiemann` at $r = x_1$ | The nearest of the six: T21 records the frame value $48M^2/r^6$ and `Gravitation.KretschmannTotal` removes its $r \neq 0$ hypothesis, so what is missing is the coordinate side of the identity. A local Prove2me workspace now mirrors the target's preamble (seven definition modules) and its statement in the platform's own environment, and the coordinate calculus that the left-hand side needs — the directional-derivative identity for a function of one coordinate, the diagonal inverse of the chart, the derivatives of the four metric entries along the coordinate directions, the derivatives of the table entries themselves, all six independent Riemann components, and the corresponding lowered components on the diagonal chart — is checked there, and the identity itself is now proved there: the diagonal collapse of the $4^8$-term contraction, the six mirrored components, the twelve surviving ordered-pair terms, their evaluation to $48M^2/r^6$ and the matching frame sum of squares, with no `sorry` and with `propext`, `Classical.choice` and `Quot.sound` as the only axioms |
 | T29 | EinsteinFieldEquations.stress_energy_divergence_free | On a chart with a symmetric nondegenerate $C^4$ metric, $\kappa \neq 0$ and $G + \Lambda g = \kappa T$ everywhere, the coordinate divergence of $T$ vanishes at every point | The general form of the conservation that T8 proves for the constant-density interior from the Christoffel table. The target's preamble names a definition bundle that cannot be imported (the name is taken, the module is not retrievable), so the statement was re-issued under fresh names on our own definition module efe_chart_curvature, with the contracted Bianchi identity and metric compatibility carried over from the repository's tensor layer; the re-issued statement, EinsteinFieldEquations.stress_energy_divergence_free_chart, is proved there with no `sorry` and is accepted on the platform |
 | T30 | WeakCosmicCensorship.choquet_bruhat_geroch | The Choquet–Bruhat–Geroch statement: every asymptotically flat initial data set has a maximal development, unique up to a smooth isometry fixing the initial slice | The same statement as T6, held by another development with its own initial-data and development predicates |
-| T31 | WeakCosmicCensorship.gauss_codazzi_constraints | Every development of a pair $(h, k)$ satisfies the Hamiltonian and the momentum constraint | The constraint side of T2 and the Gauss–Codazzi content of T26, in a chart-level development predicate rather than a slicing |
+| T31 | WeakCosmicCensorship.gauss_codazzi_constraints | Every development of a pair $(h, k)$ satisfies the Hamiltonian and the momentum constraint | The constraint side of T2 and the Gauss–Codazzi content of T26, in a chart-level development predicate rather than a slicing. The Gauss formula is proved in the workspace and a smooth cofactor normal is built there, but the development pins its unit normal only pointwise, which leaves the second fundamental form determined only up to a pointwise sign and the momentum constraint underivable; the target needs a corrected development and a fresh name, as T29 did |
 | T32 | EquivalencePrinciple.local_minkowski_first_order | In normal coordinates at a point the metric agrees with the Minkowski metric to first order, with the second-order term carrying the curvature | The chart-level form of the normal-coordinate statement T1 leaves to the manifold layer |
 
 T27 and T28 are the two whose statements name our definitions, and T28 is the
@@ -342,15 +342,36 @@ begun, and the reason is a gap in the hypothesis rather than in the
 algebra. Both differentiate the second fundamental form along the slice, so both
 need the normal to be differentiable there, whereas the development supplies it
 only pointwise, through its unit norm and its orthogonality to the Jacobian
-columns (the existential induced field of the development structure). A smooth
-unit normal is easy to build from the embedding alone — the cofactor vector of
-the three covectors $g(J_i, \cdot)$ is orthogonal to the slice and timelike, and
-normalising it preserves smoothness. Two unit normals to the same slice then
-differ only by a sign (normal_eq_smul): the frame expansion kills the tangential
-part of a second normal, so it is a multiple of the first, and the two unit norms
-force the multiple to have square one, with gip_smul and gip_smul_right supplying
-the scaling. That sign is what the data do not fix, and the two constraints
-survive it only where it is locally constant. Settling the smoothness of the
-normal is therefore the next step, and until it is settled Codazzi cannot even
-be stated. All of this is checked with `propext`,
-`Classical.choice` and `Quot.sound` as the only axioms.
+columns (the existential induced field of the development structure). A smooth unit normal is now built from the embedding alone.  The frame augmented
+by a further vector (frameAug) has a determinant that is linear in that vector,
+with coefficients the cofactors of the frame (cofactor), which is the Laplace
+expansion det_frameAug_eq_sum; raising the cofactor vector with the metric
+(cofNormal) turns those coefficients into ambient inner products
+(gip_cofNormal), so the raised cofactor vector is orthogonal to every Jacobian
+column (cofNormal_orth).  By the same argument as above it is then a multiple of
+the unit normal, hence timelike once it is nonzero, and normalising preserves
+smoothness, since a determinant of smooth entries is smooth.  Two unit normals
+to the same slice differ only by a sign (normal_eq_smul): the frame expansion
+kills the tangential part of a second normal, so it is a multiple of the first,
+and the two unit norms force the multiple to have square one, with gip_smul and
+gip_smul_right supplying the scaling.  What is not yet formalised is the
+nonvanishing of the cofactor vector, which is the nonvanishing of the determinant
+of the augmented frame, and follows from the immersion by exhibiting the inverse
+of that frame through the dual basis of the slice; everything downstream of it
+is in place.
+
+That sign is the real obstruction, and it is a gap in the hypothesis rather than
+in the algebra.  The second fundamental form is linear in the normal
+(secondFundForm_smul), so an admissible pointwise normal rescaled by a sign
+function rescales the second fundamental form, while the momentum constraint is
+first order in that form: it is invariant under a rescaling only where the sign
+is locally constant, and its extra terms are proportional to the derivative of
+the sign.  The development supplies its normal only pointwise, through unit norm
+and orthogonality (the existential induced field), so the two-tensor it
+determines need not be differentiable at all, and Codazzi cannot even be stated
+for it.  The target therefore cannot be closed on the definitions as they stand:
+a corrected development has to carry a smooth normal field, and the cofactor
+normal is the one it should carry, exactly as T29 was re-issued on our own
+definitions rather than on a bundle the platform will not hand over.  All of this
+is checked with `propext`, `Classical.choice` and `Quot.sound` as the only
+axioms.
