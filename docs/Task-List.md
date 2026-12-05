@@ -170,7 +170,7 @@ right-hand side. None of them enters the dependency order of Section 6.
 | Id | Target on prove2me | Closing statement | Relation to this list |
 | --- | --- | --- | --- |
 | T27 | KerrBL.ricciOf_eq_physlib_boyer_lindquist_ricci | An independent Boyer–Lindquist implementation of Kerr, with its own metric `gKerr M a` and inverse `giKerr M a`, computes the same Ricci tensor as ours: $\operatorname{ricciOf}(g) = (\texttt{KerrSpacetime.mk}\ M\ a).\texttt{toCoordinateMetric.ricciTensor}$ at every regular point | Cross-implementation agreement for the Kerr curvature of T21, which records only our own components |
-| T28 | StrongCosmicCensorship.schwarzschild_interior_coordinate_frame_contraction | On the interior chart $\{0 < r < 2M,\ 0 < \theta < \pi\}$, the coordinate Kretschmann scalar of the Schwarzschild metric equals the frame sum of squares of `SchwarzschildSpacetime.frameRiemann` at $r = x_1$ | The nearest of the six: T21 records the frame value $48M^2/r^6$ and `Gravitation.KretschmannTotal` removes its $r \neq 0$ hypothesis, so what is missing is the coordinate side of the identity. A local Prove2me workspace now mirrors the target's preamble (seven definition modules) and its statement in the platform's own environment, and the coordinate calculus that the left-hand side needs — the directional-derivative identity for a function of one coordinate, the diagonal inverse of the chart, the derivatives of the four metric entries along the coordinate directions, the derivatives of the table entries themselves, and the first two Riemann components $R^t{}_{rtr} = 2M/(r^3f)$ and $R^t{}_{\theta t\theta} = -M/r$ — is checked there |
+| T28 | StrongCosmicCensorship.schwarzschild_interior_coordinate_frame_contraction | On the interior chart $\{0 < r < 2M,\ 0 < \theta < \pi\}$, the coordinate Kretschmann scalar of the Schwarzschild metric equals the frame sum of squares of `SchwarzschildSpacetime.frameRiemann` at $r = x_1$ | The nearest of the six: T21 records the frame value $48M^2/r^6$ and `Gravitation.KretschmannTotal` removes its $r \neq 0$ hypothesis, so what is missing is the coordinate side of the identity. A local Prove2me workspace now mirrors the target's preamble (seven definition modules) and its statement in the platform's own environment, and the coordinate calculus that the left-hand side needs — the directional-derivative identity for a function of one coordinate, the diagonal inverse of the chart, the derivatives of the four metric entries along the coordinate directions, the derivatives of the table entries themselves, all six independent Riemann components, and the corresponding lowered components on the diagonal chart — is checked there |
 | T29 | EinsteinFieldEquations.stress_energy_divergence_free | On a chart with a symmetric nondegenerate $C^4$ metric, $\kappa \neq 0$ and $G + \Lambda g = \kappa T$ everywhere, the coordinate divergence of $T$ vanishes at every point | The general form of the conservation that T8 proves for the constant-density interior from the Christoffel table |
 | T30 | WeakCosmicCensorship.choquet_bruhat_geroch | The Choquet–Bruhat–Geroch statement: every asymptotically flat initial data set has a maximal development, unique up to a smooth isometry fixing the initial slice | The same statement as T6, held by another development with its own initial-data and development predicates |
 | T31 | WeakCosmicCensorship.gauss_codazzi_constraints | Every development of a pair $(h, k)$ satisfies the Hamiltonian and the momentum constraint | The constraint side of T2 and the Gauss–Codazzi content of T26, in a chart-level development predicate rather than a slicing |
@@ -198,9 +198,17 @@ and $\sin\theta \ne 0$, so what remains is the Riemann components and the
 $4^8$-term contraction. The derivatives of the table are available too: the
 derivative of a Christoffel symbol is the derivative of its table entry near
 every regular point, which is what the Riemann components are assembled from.
-Two of those components are now proved in the same file, the diagonal ones
-$R^t{}_{rtr} = 2M/(r^3f)$ and $R^t{}_{\theta t\theta} = -M/r$, so what is left of
-the coordinate side is the remaining independent components and the contraction.
+All six independent components are now proved in the same file —
+$R^t{}_{rtr} = 2M/(r^3f)$, $R^t{}_{\theta t\theta} = -M/r$, $R^t{}_{\varphi t\varphi} =
+-M\sin^2\theta/r$, $R^r{}_{\theta r\theta} = -M/r$, $R^r{}_{\varphi r\varphi} =
+-M\sin^2\theta/r$ and $R^\theta{}_{\varphi\theta\varphi} = 2M\sin^2\theta/r$ — and so
+are their lowered forms, through the collapse of the lowered tensor to a single
+product with the diagonal metric: $R_{trtr} = -2M/r^3$, $R_{t\theta t\theta} =
+Mf/r$, $R_{t\varphi t\varphi} = Mf\sin^2\theta/r$, $R_{r\theta r\theta} =
+-M/(rf)$, $R_{r\varphi r\varphi} = -M\sin^2\theta/(rf)$ and
+$R_{\theta\varphi\theta\varphi} = 2Mr\sin^2\theta$, together with the
+antisymmetry in the last pair of indices. What is left of the coordinate side is
+the vanishing of the remaining index quadruples and the $4^8$-term contraction.
 
 The same survey fixes what the other five would cost. T29 cannot be
 mirrored: its preamble imports a definition bundle, efe_geometry, that the
