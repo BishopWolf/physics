@@ -252,6 +252,21 @@ congruent to the Minkowski matrix (isLorentzianMatrix_symm, metric_symm), so the
 chart Christoffel symbols are symmetric in their lower pair (christoffel_symm),
 the torsion-free property the Codazzi relation needs, and with that the induced
 metric and the second fundamental form of an embedding are symmetric
-(inducedMetric_symm, secondFundForm_symm). All of this is checked with
-`propext`, `Classical.choice` and `Quot.sound` as the only axioms. The Gauss and
-the Codazzi relations themselves, and hence the two constraints, are not begun.
+(inducedMetric_symm, secondFundForm_symm). The inverse of the ambient metric at a
+point of the slice is now available in the form the Gauss relation contracts
+with: the columns of the Jacobian together with the unit normal span, since a
+vanishing combination has vanishing normal coefficient after pairing with the
+normal and then vanishing tangential part by the immersion, and the induced
+metric is invertible, since a tangential vector whose induced pairings all
+vanish is ambient-orthogonal to the spanning set and hence zero; from the
+two-block form of the ambient metric in that spanning set it follows that
+g⁻¹ = J h⁻¹ Jᵀ − n nᵀ. The abstract statement is
+inverse_eq_frame_decomposition, and ginv_eq_inducedMetric_sub specialises it to
+an embedded slice of a chart-level spacetime, converting the development's
+normalisation and orthogonality conditions into matrix form on the way (with
+inducedMetric_eq_mul identifying the induced metric as Jᵀ g J). All of this is
+checked with `propext`, `Classical.choice` and `Quot.sound` as the only axioms.
+The Gauss and the Codazzi relations themselves, and hence the two constraints,
+are not begun: both need the induced connection to match the tangential
+projection of the ambient one, which the inverse decomposition above is the
+first ingredient of.
