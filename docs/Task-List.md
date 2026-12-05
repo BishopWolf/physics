@@ -360,6 +360,11 @@ of the augmented frame, and follows from the immersion by exhibiting the inverse
 of that frame through the dual basis of the slice; everything downstream of it
 is in place.
 
+The platform's own record of the target (theorem 238fab8e, still open) carries
+this same definition and the same preamble, so the gap is in the target and not
+in the mirror: no development in its sense determines the second fundamental form
+better than up to a sign function.
+
 That sign is the real obstruction, and it is a gap in the hypothesis rather than
 in the algebra.  The second fundamental form is linear in the normal
 (secondFundForm_smul), so an admissible pointwise normal rescaled by a sign
