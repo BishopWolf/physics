@@ -67,6 +67,10 @@ unit norm.
   `n^t = 1/N`, `n^i = -β^i/N`, and its covector `n_t = -N`, `n_i = 0`.
 * `slicedMetric_mul_normalUp` : the metric lowers `n^μ` to `n_μ`.
 * `slicedNormal_unit` : the normal has norm `-1`.
+* `chartDeriv_add`, `chartDeriv_sub`, `chartDeriv_mul`, `chartDeriv_sum` : the
+  chart derivative of a sum, a difference, a pointwise product and a finite sum.
+* `shiftNormSq`, `chartDeriv_shiftNormSq` : the squared shift `β² = β_jβ^j` and its
+  chart derivative, the one the time symbols of a general slicing need.
 
 ## iii. Table of contents
 
@@ -75,6 +79,7 @@ unit norm.
 * C. The adapted metric as a special case
 * D. The mixed symbol and the extrinsic curvature
 * E. The unit normal of the slices
+* F. Chart derivatives and the derivative of the squared shift
 
 ## iv. References
 
@@ -537,5 +542,83 @@ lemma slicedNormal_unit (N : (Fin 4 → ℝ) → ℝ)
   rw [show -N p * (1 / N p) = -1 from by
     rw [show -N p * (1 / N p) = -(N p * (1 / N p)) from by ring, mul_one_div,
       div_self (hN p)]]
+
+/-!
+
+## F. Chart derivatives and the derivative of the squared shift
+
+-/
+
+/-- The chart derivative is additive. -/
+lemma chartDeriv_add (i : Fin 4) (f g : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ)
+    (hf : DifferentiableAt ℝ (fun s => f (withCoord x i s)) (x i))
+    (hg : DifferentiableAt ℝ (fun s => g (withCoord x i s)) (x i)) :
+    chartDeriv i (fun y => f y + g y) x = chartDeriv i f x + chartDeriv i g x := by
+  simp only [chartDeriv]
+  exact deriv_add hf hg
+
+/-- The chart derivative is subtractive. -/
+lemma chartDeriv_sub (i : Fin 4) (f g : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ)
+    (hf : DifferentiableAt ℝ (fun s => f (withCoord x i s)) (x i))
+    (hg : DifferentiableAt ℝ (fun s => g (withCoord x i s)) (x i)) :
+    chartDeriv i (fun y => f y - g y) x = chartDeriv i f x - chartDeriv i g x := by
+  simp only [chartDeriv]
+  exact deriv_sub hf hg
+
+/-- The chart derivative of a product is the product rule. -/
+lemma chartDeriv_mul (i : Fin 4) (f g : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ)
+    (hf : DifferentiableAt ℝ (fun s => f (withCoord x i s)) (x i))
+    (hg : DifferentiableAt ℝ (fun s => g (withCoord x i s)) (x i)) :
+    chartDeriv i (fun y => f y * g y) x
+      = chartDeriv i f x * g x + f x * chartDeriv i g x := by
+  simp only [chartDeriv]
+  have h := deriv_mul hf hg
+  rw [withCoord_self] at h
+  exact h
+
+/-- The chart derivative of a finite sum is the sum of the chart derivatives. -/
+lemma chartDeriv_sum (i : Fin 4) (f : Fin 3 → (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ)
+    (hf : ∀ m, DifferentiableAt ℝ (fun s => f m (withCoord x i s)) (x i)) :
+    chartDeriv i (fun y => ∑ m, f m y) x = ∑ m, chartDeriv i (f m) x := by
+  simp only [chartDeriv]
+  exact deriv_fun_sum (fun m _ => hf m)
+
+/-- The squared norm of the shift as a function on the chart, `β² = β_jβ^j`. -/
+noncomputable def shiftNormSq (β : (Fin 4 → ℝ) → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (y : Fin 4 → ℝ) : ℝ :=
+  ∑ j, β y j * raisedShift hinv β y j
+
+/-- The chart derivative of the squared shift, expanded with the product rule. -/
+lemma chartDeriv_shiftNormSq (i : Fin 4) (β : (Fin 4 → ℝ) → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (x : Fin 4 → ℝ)
+    (hβ : ∀ j, DifferentiableAt ℝ (fun s => β (withCoord x i s) j) (x i))
+    (hh : ∀ j k, DifferentiableAt ℝ (fun s => hinv (withCoord x i s) j k) (x i)) :
+    chartDeriv i (shiftNormSq β hinv) x
+      = ∑ j, (chartDeriv i (fun y => β y j) x * raisedShift hinv β x j
+          + β x j * ∑ k, (chartDeriv i (fun y => hinv y j k) x * β x k
+              + hinv x j k * chartDeriv i (fun y => β y k) x)) := by
+  have hinnerDiff : ∀ j, DifferentiableAt ℝ
+      (fun s => raisedShift hinv β (withCoord x i s) j) (x i) := by
+    intro j
+    have h := DifferentiableAt.sum (u := Finset.univ)
+      (A := fun k (s : ℝ) => hinv (withCoord x i s) j k * β (withCoord x i s) k)
+      (fun k _ => DifferentiableAt.mul (hh j k) (hβ k))
+    simp only [raisedShift]
+    convert h using 1
+    ext s
+    simp only [Finset.sum_apply]
+  have hinner : ∀ j, chartDeriv i (fun y => raisedShift hinv β y j) x
+      = ∑ k, (chartDeriv i (fun y => hinv y j k) x * β x k
+          + hinv x j k * chartDeriv i (fun y => β y k) x) := by
+    intro j
+    simp only [raisedShift]
+    rw [chartDeriv_sum _ _ _ (fun k => DifferentiableAt.mul (hh j k) (hβ k))]
+    exact Finset.sum_congr rfl (fun k _ => by
+      rw [chartDeriv_mul i (fun y => hinv y j k) (fun y => β y k) x (hh j k) (hβ k)])
+  rw [show shiftNormSq β hinv = fun y => ∑ j, β y j * raisedShift hinv β y j from rfl]
+  rw [chartDeriv_sum _ _ _ (fun j => DifferentiableAt.mul (hβ j) (hinnerDiff j))]
+  exact Finset.sum_congr rfl (fun j _ => by
+    rw [chartDeriv_mul i (fun y => β y j) (fun y => raisedShift hinv β y j) x
+      (hβ j) (hinnerDiff j), hinner j])
 
 end GeneralRelativity
