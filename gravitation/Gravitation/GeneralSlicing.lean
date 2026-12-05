@@ -28,7 +28,9 @@ This file records that metric and its inverse, `g^{tt} = -1/N²`,
 field contracts with the metric to the Kronecker delta.  The metric of an adapted
 slicing, with unit lapse and vanishing shift, is the case `N = 1`, `β = 0`; the
 connection, the extrinsic curvature and the curvature decomposition of that case
-are in `Gravitation.AdaptedSlicing`, and their generalisation is not treated here.
+are in `Gravitation.AdaptedSlicing`.  The generalisation of the connection, of
+the extrinsic curvature and of the time symbols is in the later sections here,
+together with the specialisations back to the adapted case.
 
 The symbols and the extrinsic curvature are proved without a nonvanishing-lapse
 hypothesis, since Lean's division is total and both sides carry the lapse in a
@@ -84,6 +86,12 @@ unit norm.
   + ½(h^{km} - β^kβ^m/N²)(2∂_tβ_m + 2N ∂_m N - ∂_m(β²))`, which together with
   `slicedChristoffel_0_0_0`, `slicedChristoffel_0_0_spatial` and
   `slicedChristoffel_spatial` gives every symbol of the general gauge.
+* `slicedChristoffel_0_0_0_adapted`, `slicedChristoffel_0_0_spatial_adapted`,
+  `slicedChristoffel_spatial_0_0_adapted` : for unit lapse and vanishing shift
+  the time symbols `Γ^t_tt`, `Γ^t_ti` and `Γ^k_tt` vanish, as they do for the
+  adapted slicing.
+* `slicedChristoffel_spatial_0_spatial_adapted` : in that case
+  `Γ^k_ti = ½ h^{km}∂_t h_im`, the mixed time symbol of the adapted slicing.
 
 ## iii. Table of contents
 
@@ -862,5 +870,58 @@ lemma slicedChristoffel_spatial_0_0 (N : (Fin 4 → ℝ) → ℝ)
   rw [hL]
   field_simp
   ring
+
+/-- In the case of unit lapse and vanishing shift the time-time-time symbol
+vanishes, `Γ^t_tt = 0`, as it does for the adapted slicing. -/
+lemma slicedChristoffel_0_0_0_adapted (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (p : Fin 4 → ℝ) :
+    adaptedChristoffel (slicedMetric (fun _ => 1) (fun _ _ => 0) h hinv)
+        (slicedInv (fun _ => 1) (fun _ _ => 0) hinv) p 0 0 0 = 0 := by
+  rw [slicedMetric_adapted]
+  exact adaptedChristoffel_0_0_0 h _ p
+
+/-- In the case of unit lapse and vanishing shift the time-space symbol vanishes,
+`Γ^t_ti = 0`, as it does for the adapted slicing. -/
+lemma slicedChristoffel_0_0_spatial_adapted (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (p : Fin 4 → ℝ) (i : Fin 3) :
+    adaptedChristoffel (slicedMetric (fun _ => 1) (fun _ _ => 0) h hinv)
+        (slicedInv (fun _ => 1) (fun _ _ => 0) hinv) p 0 0 (Fin.succ i) = 0 := by
+  have h0 : ∀ (y : Fin 4 → ℝ) (l : Fin 4), l ≠ 0 →
+      slicedInv (fun _ => 1) (fun _ _ => 0) hinv y 0 l = 0 := by
+    intro y l hl
+    obtain rfl | ⟨i, rfl⟩ := l.eq_zero_or_eq_succ
+    · exact absurd rfl hl
+    · simp [slicedInv_adapted]
+  rw [slicedMetric_adapted]
+  exact adaptedChristoffel_0_0_spatial h _ h0 p i
+
+/-- In the case of unit lapse and vanishing shift the symbol with two time indices
+vanishes, `Γ^k_tt = 0`, as it does for the adapted slicing. -/
+lemma slicedChristoffel_spatial_0_0_adapted (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (p : Fin 4 → ℝ) (k : Fin 3) :
+    adaptedChristoffel (slicedMetric (fun _ => 1) (fun _ _ => 0) h hinv)
+        (slicedInv (fun _ => 1) (fun _ _ => 0) hinv) p (Fin.succ k) 0 0 = 0 := by
+  rw [slicedMetric_adapted]
+  exact adaptedChristoffel_0_spatial_0 h _ p k
+
+/-- In the case of unit lapse and vanishing shift the mixed time symbol is
+`Γ^k_ti = ½ h^{km}∂_t h_im`, as it is for the adapted slicing. -/
+lemma slicedChristoffel_spatial_0_spatial_adapted
+    (h : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ) (hinv : (Fin 4 → ℝ) → Fin 3 → Fin 3 → ℝ)
+    (p : Fin 4 → ℝ) (k i : Fin 3) :
+    adaptedChristoffel (slicedMetric (fun _ => 1) (fun _ _ => 0) h hinv)
+        (slicedInv (fun _ => 1) (fun _ _ => 0) hinv) p (Fin.succ k) 0 (Fin.succ i)
+      = (1 / 2) * ∑ m, hinv p k m * chartDeriv 0 (fun y => h y i m) p := by
+  have hcol : ∀ (y : Fin 4 → ℝ) (j : Fin 3),
+      slicedInv (fun _ => 1) (fun _ _ => 0) hinv y (Fin.succ j) 0 = 0 := by
+    intro y j
+    simp [slicedInv_adapted]
+  have hblk : ∀ (y : Fin 4 → ℝ) (j l : Fin 3),
+      slicedInv (fun _ => 1) (fun _ _ => 0) hinv y (Fin.succ j) (Fin.succ l)
+        = hinv y j l := by
+    intro y j l
+    simp [slicedInv_adapted]
+  rw [slicedMetric_adapted]
+  exact adaptedChristoffel_spatial_0_spatial h _ hinv hcol hblk p k i
 
 end GeneralRelativity
