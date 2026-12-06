@@ -12,7 +12,11 @@ the frame is the intrinsic curvature plus the quadratic term of the second funda
 proof differentiates the Gauss formula `connD = Γ³ J + K n` once more, and for that it needs the
 derivative of the unit normal: the Weingarten equation
 
-  `∇_c n = - K_c{}^a J_a`.
+  `∇_c n = K_c{}^a J_a`.
+
+The sign is plus because `secondFundForm` is minus the normal projection of the covariant
+derivative of the frame, `K_cb = -⟨∇_c J_b, n⟩`, so differentiating `⟨n, J_b⟩ = 0` gives
+`⟨∇_c n, J_b⟩ = K_cb`.
 
 That equation is what the two orthogonality relations give when they are differentiated.  This
 module carries the first step, the derivative of the normalisation `g(n, n) = -1` and of the
@@ -35,6 +39,12 @@ public import Gravitation.WeakCosmicCensorship.PullbackCurvature
 - `pd3_gip_jac_eq_zero` -- it vanishes when the normal is orthogonal to the frame
 - `pd3_metric_gip_split` -- metric compatibility in the slice frame: the contracted derivative of
   the metric splits into the two Christoffel contractions, one per slot
+- `connDN` -- the covariant derivative of the normal along the slice
+- `sum4_outer_inner`, `sum4_second_fourth` -- rotations of a fourfold sum over `Fin 4`, used to
+  match the index order the frame decomposition wants
+- `gip_connDN_jac` -- the tangential components of `connDN` are the second fundamental form,
+  `⟨∇_c n, J_b⟩ = K_cb`
+- `gip_connDN_normal` -- its normal component vanishes, `⟨∇_c n, n⟩ = 0`
 
 ## iii. Table of contents
 
@@ -309,6 +319,79 @@ lemma gip_connDN_jac (hs : IsSpacetime U g) (hx : ι x ∈ U) (hι : ContDiffAt 
     simp only [connDN, mul_add, add_mul, Finset.mul_sum, Finset.sum_mul, mul_assoc]
   rw [hgoal]
   linarith [hzero, hPsplit, hT1part1, hR2]
+
+/-- The normal component of the covariant derivative of the normal vanishes, `⟨∇_c n, n⟩ = 0`:
+the derivative of the normalisation `g(n, n) = -1`. -/
+lemma gip_connDN_normal (hs : IsSpacetime U g) (hx : ι x ∈ U) (hι : ContDiffAt ℝ 2 ι x)
+    (hn : DifferentiableAt ℝ n x)
+    (hunit : ∀ᶠ y in 𝓝 x, gip g (ι y) (n y) (n y) = -1) (c : Fin 3) :
+    (∑ A : Fin 4, ∑ B : Fin 4, g (ι x) A B * connDN g ι n c A x * n x B) = 0 := by
+  set Pn : ℝ := ∑ A : Fin 4, ∑ B : Fin 4,
+    pd3 c (fun y => g (ι y) A B) x * n x A * n x B with hPn
+  set Qn : ℝ := ∑ A : Fin 4, ∑ B : Fin 4,
+    g (ι x) A B * pd3 c (fun y => n y A) x * n x B with hQn
+  set R2 : ℝ := ∑ A : Fin 4, ∑ B : Fin 4,
+    g (ι x) A B * n x A * pd3 c (fun y => n y B) x with hR2
+  set part1n : ℝ := ∑ a : Fin 4, ∑ d : Fin 4, ∑ E : Fin 4, ∑ F : Fin 4,
+    christoffel g F E a (ι x) * g (ι x) F d * jac34 ι x E c * n x a * n x d with hp1
+  set part2n : ℝ := ∑ a : Fin 4, ∑ d : Fin 4, ∑ E : Fin 4, ∑ F : Fin 4,
+    christoffel g F E d (ι x) * g (ι x) a F * jac34 ι x E c * n x a * n x d with hp2
+  set T1n : ℝ := ∑ A : Fin 4, ∑ B : Fin 4, ∑ C : Fin 4, ∑ D : Fin 4,
+    g (ι x) A B * christoffel g A C D (ι x) * jac34 ι x C c * n x D * n x B with hT1n
+  -- the derivative of `g(n, n)` vanishes
+  have hzero : Pn + Qn + R2 = 0 := by
+    have h := pd3_gip_normal_eq_zero hs hx hι hn hunit c
+    have hsplit : (∑ A : Fin 4, ∑ B : Fin 4, g (ι x) A B *
+        (pd3 c (fun y => n y A) x * n x B + n x A * pd3 c (fun y => n y B) x)) = Qn + R2 := by
+      rw [hQn, hR2]
+      simp only [mul_add, Finset.sum_add_distrib, mul_assoc]
+    rw [hPn]
+    linarith [h, hsplit]
+  -- the two halves of the derivative of the normal agree
+  have hR2eq : R2 = Qn := by
+    rw [hR2, hQn]
+    have hswap : (∑ A : Fin 4, ∑ B : Fin 4,
+          g (ι x) A B * n x A * pd3 c (fun y => n y B) x)
+        = ∑ B : Fin 4, ∑ A : Fin 4,
+          g (ι x) A B * n x A * pd3 c (fun y => n y B) x := Finset.sum_comm
+    rw [hswap]
+    refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ => ?_
+    rw [metric_symm hs hx v u]
+    ring
+  -- metric compatibility splits `Pn` into the two Christoffel contractions
+  have hPsplit : Pn = part1n + part2n := by
+    rw [hPn, hp1, hp2,
+      pd3_metric_gip_split (hs := hs) (hx := hx) (hι := hι) (u := fun A => n x A)
+        (v := fun B => n x B) (c := c)]
+    simp only [add_mul, Finset.sum_add_distrib]
+  -- with both slots equal to the normal, the two contractions are the same
+  have hpart2eq : part2n = part1n := by
+    rw [hp2, hp1]
+    have hswap : (∑ a : Fin 4, ∑ d : Fin 4, ∑ E : Fin 4, ∑ F : Fin 4,
+          christoffel g F E d (ι x) * g (ι x) a F * jac34 ι x E c * n x a * n x d)
+        = ∑ d : Fin 4, ∑ a : Fin 4, ∑ E : Fin 4, ∑ F : Fin 4,
+          christoffel g F E d (ι x) * g (ι x) a F * jac34 ι x E c * n x a * n x d :=
+      Finset.sum_comm
+    rw [hswap]
+    refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ =>
+      Finset.sum_congr rfl fun E _ => Finset.sum_congr rfl fun F _ => ?_
+    rw [metric_symm hs hx v F]
+    ring
+  -- the Christoffel part of the goal is the first contraction
+  have hT1part1 : T1n = part1n := by
+    rw [hT1n, hp1, sum4_outer_inner]
+    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun d _ =>
+      Finset.sum_congr rfl fun E _ => Finset.sum_congr rfl fun F _ => ?_
+    ring
+  have hgoal : (∑ A : Fin 4, ∑ B : Fin 4, g (ι x) A B * connDN g ι n c A x * n x B)
+      = Qn + T1n := by
+    rw [hQn, hT1n, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun A _ => ?_
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun B _ => ?_
+    simp only [connDN, mul_add, add_mul, Finset.mul_sum, Finset.sum_mul, mul_assoc]
+  rw [hgoal]
+  linarith [hzero, hPsplit, hpart2eq, hT1part1, hR2eq]
 
 end WeakCosmicCensorship
 

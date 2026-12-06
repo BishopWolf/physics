@@ -2462,4 +2462,5 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `WeakCosmicCensorship.sum4_second_fourth` | `Gravitation/WeakCosmicCensorship/Weingarten.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.connDN` | `Gravitation/WeakCosmicCensorship/Weingarten.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.gip_connDN_jac` | `Gravitation/WeakCosmicCensorship/Weingarten.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.gip_connDN_normal` | `Gravitation/WeakCosmicCensorship/Weingarten.lean` | propext, Classical.choice, Quot.sound | proved |
 <!-- proof-status:end -->
