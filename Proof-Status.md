@@ -2291,6 +2291,14 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `WeakCosmicCensorship.isLorentzianMatrix_isUnit_det` | `Gravitation/WeakCosmicCensorship/GaussFormula.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.pd_metric_eq_christoffel_local` | `Gravitation/WeakCosmicCensorship/GaussFormula.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.pd3_metric_eq_christoffel` | `Gravitation/WeakCosmicCensorship/GaussFormula.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.gip_add_left` | `Gravitation/WeakCosmicCensorship/GaussQuadratic.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.gip_add_right` | `Gravitation/WeakCosmicCensorship/GaussQuadratic.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.gip_comm` | `Gravitation/WeakCosmicCensorship/GaussQuadratic.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.gip_normal_jac` | `Gravitation/WeakCosmicCensorship/GaussQuadratic.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.gip_mulVec_right` | `Gravitation/WeakCosmicCensorship/GaussQuadratic.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.gip_jac_cols` | `Gravitation/WeakCosmicCensorship/GaussQuadratic.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.gip_jac_mulVec_col` | `Gravitation/WeakCosmicCensorship/GaussQuadratic.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.gip_connD_connD` | `Gravitation/WeakCosmicCensorship/GaussQuadratic.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.hamiltonian_of_gauss` | `Gravitation/WeakCosmicCensorship/Hamiltonian.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.Coords3` | `Gravitation/WeakCosmicCensorship/InitialData.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.Field3` | `Gravitation/WeakCosmicCensorship/InitialData.lean` | propext, Classical.choice, Quot.sound | proved |

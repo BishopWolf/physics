@@ -1142,6 +1142,27 @@ finishes with `sum_mul_jac34`.  `riemann_quadratic_contraction` follows from
 derivative and quadratic parts, each closed by its half, and the two outer sums are combined.
 `T31BridgeC2Parts.lean` now has no `sorry`; the whole chain still needs `ContDiffAt 2` only.
 
+**The quadratic half of G5, in frame form.** With the pullback bridge published, the only algebraic
+content G5 still lacks is the identification of the quadratic ambient part with the slice quadratic
+part and the second fundamental form: for the two ambient covariant derivatives of the frame, the
+ambient pairing `gip g (connD c a) (connD d b)` is the induced-metric pairing of the two slice
+Christoffel columns minus the product of the two second fundamental form entries. The route is short
+and uses only published lemmas: the vector form of `gauss_formula` writes each `connD` as a frame
+combination plus `k` times the normal, the cross terms vanish by the normal-orthogonality hypothesis,
+the normal-normal term is minus the product of the two entries by `hunit`, and the frame-frame term is
+`inducedMetric` by `inducedMetric_eq_mul`; the pairings in the frame are `connD_gip_jac` and
+`secondFundForm_eq_neg_gip`. That identity is now proved in the library as
+`Gravitation.WeakCosmicCensorship.GaussQuadratic`, eight declarations with no `sorry` and the same
+three axioms as the rest of the tree: the bilinearity and symmetry of the pairing, the orthogonality
+of the normal to every frame column, the pairing of a vector against the span of the frame, the
+identification of two frame columns with the induced metric, and the quadratic identity itself,
+`gip_connD_connD`. What made it short was entirely a matter of formulation: the direct attempt
+reindexed sums by hand and hit elaboration walls, while the proof that goes through the vector form
+of `gauss_formula` and stays at the level of pairings closes in a few dozen lines. Nothing there is
+differentiated, so it holds at `ContDiffAt ℝ 2`, which is what the Gauss-curvature target assumes.
+G5 is now assembly: the derivative half is the bridge, this is the quadratic half, and what remains
+is to contract the two against `riemann3_lowered_firstKind`.
+
 The first two published targets of this split report back, and both are now proved.  `development_isometry_witness_comp` is **accepted** (`120b916f`); `gauss_formula` (`2fef576b`) and `gauss_relation` (`818ea4c1`) were accepted after one diagnostic detour.  Their first submissions came back WA with `expected token` / ``Unknown identifier `WeakCosmicCensorship.<name>` `` / ``Unknown constant `_check` `` instead of a type mismatch, and the cause was in the file, not in the platform: the solutions redeclared `connD` and `connDMat`, which the target's `preamble` already supplies through `Definitions.Def_wcc_connD`, so the platform's `_check` block could not resolve the target and reported the failure as a parse error.  The fix is to import that module and delete the two local definitions, which are the same code; nothing else changed.  Two experiments settled the upload contract: `GET /submissions/:id/solution` returns the file unchanged, and compiling a stored header-free body on its own reproduces its CE error list line for line (`10`, `14`, `21`, `31`, ...), so the verifier compiles the upload **standalone** -- it prepends neither the `preamble` nor any import, which is why `references/prove.md` asks for a self-contained solution.  An 88 KB probe file and a 300-byte one receive the same type mismatch, so upload size is not a factor either.
 
 G1 is the smallest honest unit of the ambient half and is published first, because everything else on
