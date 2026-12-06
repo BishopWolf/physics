@@ -295,6 +295,30 @@ Two details worth keeping: the Jacobian of a linear embedding is computed with
 instance paths), and `ContDiff ℝ ⊤` descends to order `2` through
 `ContDiff.of_le (WithTop.coe_le_coe.mpr le_top)`, since the order type is a double `WithTop`.
 
+### The three bridge targets are submitted
+
+`riemann_derivative_contraction` (`90d00a3b`), `riemann_quadratic_contraction` (`dc1381da`) and
+`riemann_pullback_eq_connD_values` (`8ee78b05`) have been proved in the library since the assembly
+was written, and their packages have been in `Solutions/` since that session ---
+`Solutions/Sol_WeakCosmicCensorship_riemann_derivative_contraction.lean`,
+`Sol_WeakCosmicCensorship_riemann_quadratic_contraction.lean` and
+`Sol_WeakCosmicCensorship_riemann_pullback_eq_connD_values.lean`, each ending in a root-level theorem
+named solution and compiling against the published preamble.  What was missing was the submission:
+none had been made, so all three targets still showed `Open`.  They are now submitted --- `e328ab66`
+(derivative contraction), `e7dd664b` (quadratic contraction) and `cb0b312d` (the assembly) --- and all
+three are `PENDING` at the time of writing.
+
+The text sent was rebuilt from the library lemmas rather than read from those files, because the
+earlier session had never run them against the platform preamble and the rebuild could be checked in
+the workspace first.  The proof term is the same one the stored packages end with: the two halves
+applied through `riemann_derivative_contraction` and `riemann_quadratic_contraction`, and the
+assembly through `riemann_pullback_eq_connD_values hs hx h\u03b9 h\u0393 a b c d`.  What the rebuild had to
+supply is what the platform preamble does not: `connD` and `Wmat` are there as definitions
+(`Definitions.Def_wcc_connD`, `Definitions.Def_wcc_Wmat`), but the lemmas about them --- the sum
+rotations, `pd3_comp`, `connD_unfold`, `sum_mul_jac34`, `sum_connD_first` and `sum_connD_second`,
+`connD_sub_pd3`, `quadratic_rhs_matrix` and the `\Gamma\Gamma` block --- are not, and the stored
+packages carry the same private copies.
+
 ### The remaining T31 ingredients
 
 Proved in the library now, both by `lake build` over the whole tree (18 264 jobs):
