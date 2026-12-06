@@ -367,16 +367,23 @@ which the algebraic identity closes by `ring`.  Submitted as `01240ce9`.
 
 The Codazzi side has no library lemma at all --- `Momentum.lean` only assumes it --- and the
 published statement is stated in terms of `covDeriv3`, which exists in `Definitions` and in
-`InitialData.lean` with the expansion `pd3 a k_bc - Σ_d Γ³^d_{ab} k_dc - Σ_d Γ³^d_{ac} k_bd`.  So the
-proof has to show
-$R_{ABCD}J^A_a J^B_b J^C_c n^D = \nabla_a k_{bc} - \nabla_b k_{ac}$ from the pieces already in the
-library: the ambient curvature expanded along the frame, the Gauss relation
-$\langle\nabla_b J_c, J_e\rangle = \Gamma^3{}_{bc}{}^e$ and the Weingarten pairing
-$\langle\nabla_b J_c, n\rangle = -k_{bc}$.  The route is the mixed Gauss identity: expand
-$\langle R(J_a, J_b)J_c, n\rangle$, differentiate $\langle\nabla_b J_c, n\rangle = -k_{bc}$ with the
-product rule, and note that the $\Gamma^3 k$ terms cancel between the two orderings because
-$\Gamma^3$ is symmetric in its lower pair while the $a \leftrightarrow b$ difference kills them.  That
-is the next piece of work; it is independent of the pending submissions.
+`InitialData.lean` with the expansion `pd3 a k_bc - Σ_d Γ³^d_{ab} k_dc - Σ_d Γ³^d_{ac} k_bd`.
+
+The algebra of the right-hand side is unproblematic: since $\Gamma^3$ is symmetric in its lower
+pair, $\nabla_a k_{bc} - \nabla_b k_{ac} = \partial_a k_{bc} - \partial_b k_{ac} + \sum_d \Gamma^3{}^d{}_{bc} k_{ad} - \sum_d \Gamma^3{}^d{}_{ac} k_{bd}$,
+and that is exactly what the product rule gives when $\langle\nabla_b J_c, n\rangle = -k_{bc}$ is
+differentiated and the Gauss relation $\langle\nabla_b J_c, J_e\rangle = \Gamma^3{}_{bc}{}^e$ is used for
+the frame components.  **Correction to an earlier reading of this note:** the ambient derivative in the
+normal slot does *not* vanish there.  Expanding $\partial_D$ in the frame
+$\{J_e, n\}$ gives $\sum_D n^D \partial_D = -\partial_n$, because
+$\sum_D n^D\langle J_e, \partial_D\rangle = \langle J_e, n\rangle = 0$ while
+$\sum_D n^D\langle n, \partial_D\rangle = \langle n, n\rangle = -1$; so a normal derivative of the
+Christoffel symbols survives and has to be traded, inside the chart formula for $R$, for the slice
+data.  That trade is the actual content of Codazzi below the surface, and it is why the proof cannot
+be read off the Gauss identity: it needs the same full expansion of
+$\sum_{ABCD} R_{ABCD} u^A v^B w^C z^D$ that `riemann_pullback_eq_connD_values` performs for four
+frame legs, redone with the normal in the last slot.  That port is the concrete next step; nothing
+of it is written yet.
 
 The text sent was rebuilt from the library lemmas rather than read from those files, because the
 earlier session had never run them against the platform preamble and the rebuild could be checked in

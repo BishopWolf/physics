@@ -20,6 +20,7 @@ Contracting the Codazzi identity with the inverse induced metric and summing ove
 
 ## ii. Key results
 
+- `covDeriv3_sub_symm`
 - `momentum_of_codazzi`
 
 ## iii. Table of contents
@@ -47,6 +48,23 @@ The Codazzi equation, contracted once with the induced inverse metric, reads
 and in vacuum the contracted curvature side vanishes.  What remains is a rewriting of the two
 contraction terms: the first is the divergence `D_a k^a_b` written with the derivative index
 contracted, and the second is the derivative of the trace.  Both are taken as hypotheses here. -/
+
+/-- The antisymmetrised covariant derivative of a symmetric field, in the normal form in which the
+mixed component of the ambient curvature can be compared with it term by term: the two Christoffel
+terms with the derivative index in the lower pair cancel against each other, leaving the difference
+of the two derivatives plus the two Christoffel terms in which the free indices sit on the field. -/
+lemma covDeriv3_sub_symm {h : Field3} (hsym : IsSymmetric3 h) (k : Field3) (a b c : Fin 3)
+    (x : Coords3) :
+    covDeriv3 h k a b c x - covDeriv3 h k b a c x
+      = pd3 a (fun y => k y b c) x - pd3 b (fun y => k y a c) x
+        + (∑ d : Fin 3, christoffel3 h d b c x * k x a d)
+        - (∑ d : Fin 3, christoffel3 h d a c x * k x b d) := by
+  have hswap : (∑ d : Fin 3, christoffel3 h d a b x * k x d c)
+      = ∑ d : Fin 3, christoffel3 h d b a x * k x d c := by
+    exact Finset.sum_congr rfl fun d _ => by rw [christoffel3_symm hsym d a b]
+  unfold covDeriv3
+  rw [hswap]
+  ring
 
 /-- Contracting the Codazzi equation with the inverse induced metric gives the momentum
 constraint of the slice. -/

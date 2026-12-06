@@ -197,10 +197,10 @@ in the proofs are the `GeneralRelativity` ones either way.
 | `Gravitation.WeakCosmicCensorship.Bianchi` | 1 |
 | `Gravitation.WeakCosmicCensorship.DevelopmentIsometry` | 1 |
 | `Gravitation.WeakCosmicCensorship.Hamiltonian` | 1 |
-| `Gravitation.WeakCosmicCensorship.Momentum` | 1 |
+| `Gravitation.WeakCosmicCensorship.Momentum` | 2 |
 | `Gravitation.WeakCosmicCensorship.PairExchange` | 1 |
 | `Gravitation.WeakCosmicCensorship.SmoothDevelopment` | 1 |
-| **Total** | **2449** |
+| **Total** | **2450** |
 
 All 2346 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
 
