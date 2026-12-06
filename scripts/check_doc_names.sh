@@ -124,8 +124,10 @@ ALLOW = (
     "theorem_lint",
     # file stems and platform-side module names
     "Def_", "Thm_", "Sol_", "Definitions.", "Theorems.txt", "references.bib",
-    # a citation of a prove2me object, which is not a declaration of this repository
+    # a published prove2me object, which is not a declaration of this repository
     "prove2me:",
+    # a target that is only proposed: it exists neither here nor on the platform
+    "proposed:",
     # the numerical pass and the toolchain
     "GL_ARB", "VK_ICD", "torchvulkan", "shaderc", "libvulkan", "lake",
     "scripts", "v4.", "tensor.comp", "gr_vulkan",
