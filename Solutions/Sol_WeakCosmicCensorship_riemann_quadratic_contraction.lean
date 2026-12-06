@@ -1524,7 +1524,11 @@ lemma riemann_pullback_eq_connD_values (hs : IsSpacetime U g) (hx : ι x ∈ U)
   refine Finset.sum_congr rfl fun E _ => ?_
   ring
 
-theorem _root_.solution {U : Set Coords} {g : MetricField} {ι : Coords3 → Coords} {x : Coords3} (hx : ι x ∈ U) (hι : ContDiffAt ℝ 2 ι x)
+end WeakCosmicCensorship
+
+open WeakCosmicCensorship
+
+theorem solution {U : Set Coords} {g : MetricField} {ι : Coords3 → Coords} {x : Coords3} (hx : ι x ∈ U) (hι : ContDiffAt ℝ 2 ι x)
     (a b c d : Fin 3) :
     (∑ A : Fin 4, ∑ B : Fin 4, ∑ C : Fin 4, ∑ D : Fin 4,
       (∑ e : Fin 4, g (ι x) A e *
@@ -1544,5 +1548,3 @@ theorem _root_.solution {U : Set Coords} {g : MetricField} {ι : Coords3 → Coo
                   Wmat g ι d x E F *
                     (connD g ι c b F x -
                       pd3 c (fun y => jac34 ι y F b) x))) := riemann_quadratic_contraction hx hι a b c d
-
-end WeakCosmicCensorship

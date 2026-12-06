@@ -144,11 +144,38 @@ def explicit_binders(formal_statement: str, theorem_name: str) -> list[str]:
     return names
 
 
+def root_solution_decl(solution: str) -> bool:
+    """Whether the file declares ``theorem solution`` with no namespace open.
+
+    The verifier looks up the unqualified name ``solution``.  A file that opens
+    ``namespace WeakCosmicCensorship`` and writes ``theorem solution`` there
+    defines ``WeakCosmicCensorship.solution`` and is rejected with ``Unknown
+    identifier 'solution'``.  Two spellings put it at the root and are accepted:
+    a plain ``theorem solution`` after the namespace is closed (what the
+    generated packages use), and ``theorem _root_.solution`` anywhere.
+    """
+    depth = 0
+    for line in solution.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("namespace "):
+            depth += 1
+        elif stripped == "end" or stripped.startswith("end "):
+            depth = max(depth - 1, 0)
+        elif re.match(r"(theorem|lemma)\s+_root_\.solution\b", stripped):
+            return True
+        elif depth == 0 and re.match(r"(theorem|lemma)\s+solution\b", stripped):
+            return True
+    return False
+
+
 def build_check(solution: str, formal_statement: str, theorem_name: str) -> tuple[str, list[str]]:
-    if not re.search(r"\btheorem\s+_root_\.solution\b", solution):
+    if not root_solution_decl(solution):
         fail(
-            "solution file does not declare `theorem _root_.solution`; "
-            "a namespaced `theorem solution` is not found by the verifier"
+            "solution file does not declare a root-level `solution`: write "
+            "`theorem solution` after the closing `end`, or `theorem "
+            "_root_.solution`. A namespaced `theorem solution` becomes "
+            "`WeakCosmicCensorship.solution` and is rejected with `Unknown "
+            "identifier 'solution'`"
         )
     short = theorem_name.rsplit(".", 1)[-1]
     pattern = re.compile(r"\btheorem\s+" + re.escape(short) + r"\b")

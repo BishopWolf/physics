@@ -325,9 +325,22 @@ was written, and their packages have been in `Solutions/` since that session ---
 `Sol_WeakCosmicCensorship_riemann_quadratic_contraction.lean` and
 `Sol_WeakCosmicCensorship_riemann_pullback_eq_connD_values.lean`, each ending in a root-level theorem
 named solution and compiling against the published preamble.  What was missing was the submission:
-none had been made, so all three targets still showed `Open`.  They are now submitted --- `e328ab66`
-(derivative contraction), `e7dd664b` (quadratic contraction) and `cb0b312d` (the assembly) --- and all
-three are `PENDING` at the time of writing.
+none had been made, so all three targets still showed `Open`.  They were submitted as `e328ab66`
+(derivative contraction), `e7dd664b` (quadratic contraction) and `cb0b312d` (the assembly).
+
+All three came back **wrong answer**, with one message between them: *Unknown identifier
+solution*.  The text that had been sent was the rebuilt one, not the stored package, and in the
+rebuild the theorem sat inside `namespace WeakCosmicCensorship`; there it declares
+`WeakCosmicCensorship.solution`, while the verifier looks up the root name.  The stored packages end
+with a root-level theorem named solution and were never the problem.  They were resubmitted as they
+stand, with that theorem placed after the closing `end` and the namespace reopened by `open` for the
+statement: `a2961fea` (assembly), `01fe9522` (derivative contraction), `cfbb9a8e` (quadratic
+contraction).  Each was gated against its stored statement before sending, and each compiles on its
+own in the platform workspace.
+
+`scripts/gate_solution.py` accepts either root spelling, `theorem solution` after the closing `end`
+or `theorem _root_.solution`, and rejects only a namespaced plain solution declaration --- the one
+the verifier rejects.  `scripts/submit_solution.py` sends a package and prints the submission id.
 
 The text sent was rebuilt from the library lemmas rather than read from those files, because the
 earlier session had never run them against the platform preamble and the rebuild could be checked in

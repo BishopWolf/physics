@@ -1,7 +1,7 @@
 {
   "map_version": 1,
   "generated_by": "scripts/build_repo_map.py",
-  "as_of": "2026-12-06T23:52:15+01:00",
+  "as_of": "2026-12-06T23:57:43+01:00",
   "repository": "a formalisation of the Cauchy problem for Einstein's equations, in Lean 4 + Mathlib",
   "quick_start": {
     "build": "cd gravitation && lake build Gravitation",
@@ -71,7 +71,7 @@
   "lean_library": {
     "root_module": "Gravitation.lean",
     "namespace": "WeakCosmicCensorship",
-    "total_declarations_in_WeakCosmicCensorship": 252,
+    "total_declarations_in_WeakCosmicCensorship": 256,
     "modules": {
       "AffineSlice": {
         "path": "gravitation/Gravitation/WeakCosmicCensorship/AffineSlice.lean",
@@ -567,7 +567,7 @@
         "path": "gravitation/Gravitation/WeakCosmicCensorship/Weingarten.lean",
         "topic": "gauss",
         "purpose": "The derivative of the normal: the first step of the Weingarten equation.",
-        "declarations": 5,
+        "declarations": 9,
         "read_first": [
           "pd3_gip_expand",
           "pd3_gip_normal_eq_zero"
@@ -577,7 +577,11 @@
           "pd3_gip_jac_expand",
           "pd3_gip_jac_eq_zero",
           "pd3_gip_normal_eq_zero",
-          "pd3_metric_gip_split"
+          "pd3_metric_gip_split",
+          "sum4_outer_inner",
+          "sum4_second_fourth",
+          "connDN",
+          "gip_connDN_jac"
         ]
       }
     }
@@ -837,21 +841,21 @@
         "id": "8ee78b05",
         "status": "Open (submitted)",
         "mirror": "Thm_WeakCosmicCensorship_riemann_pullback_eq_connD_values.lean",
-        "note": "submission cb0b312d"
+        "note": "resubmission a2961fea"
       },
       {
         "name": "WeakCosmicCensorship.riemann_derivative_contraction",
         "id": "90d00a3b",
         "status": "Open (submitted)",
         "mirror": "Thm_WeakCosmicCensorship_riemann_derivative_contraction.lean",
-        "note": "submission e328ab66"
+        "note": "resubmission 01fe9522"
       },
       {
         "name": "WeakCosmicCensorship.riemann_quadratic_contraction",
         "id": "dc1381da",
         "status": "Open (submitted)",
         "mirror": "Thm_WeakCosmicCensorship_riemann_quadratic_contraction.lean",
-        "note": "submission e7dd664b"
+        "note": "resubmission cfbb9a8e"
       },
       {
         "name": "WeakCosmicCensorship.riemannLower_antisymm_first_c2",
@@ -996,8 +1000,8 @@
       "where": "/Data/GIT/prove2me_workspace/lakefile.lean"
     },
     {
-      "trap": "the verifier wants a root-level solution",
-      "detail": "a submitted file declares `theorem _root_.solution` (or an open namespace wrapping nothing); a namespaced `solution` is rejected as `Unknown identifier 'solution'`.",
+      "trap": "the verifier only sees a root-level solution",
+      "detail": "a plain `theorem solution` inside `namespace WeakCosmicCensorship` becomes `WeakCosmicCensorship.solution` and is rejected as `Unknown identifier 'solution'`. Write it after the closing `end`, or as `theorem _root_.solution`; both are accepted.",
       "where": "docs/Task-List.md"
     },
     {
