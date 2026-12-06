@@ -97,7 +97,7 @@ MODULES = {
 # 2026-12-06.  `mirror` is the file under Theorems/ holding the statement, when there is one.
 TARGETS = [
     ("WeakCosmicCensorship.gauss_codazzi_constraints_smooth", "406e1c4e", "Open", "", "the assembly of T31"),
-    ("WeakCosmicCensorship.gauss_curvature_lowered_c3", "pending", "Open", "", "corrected Gauss identity; publish job 5800711d"),
+    ("WeakCosmicCensorship.gauss_curvature_lowered_c3", "dc075b66", "Open", "Thm_WeakCosmicCensorship_gauss_curvature_lowered_c3.lean", "corrected Gauss identity"),
     ("WeakCosmicCensorship.gauss_curvature_lowered", "0283a848", "Deprecated", "Thm_WeakCosmicCensorship_gauss_curvature_lowered.lean", "under-hypothesised"),
     ("WeakCosmicCensorship.gauss_curvature", "5c79da5f", "Deprecated", "", "first index up: false"),
     ("WeakCosmicCensorship.codazzi", "bf4f9519", "Open", "", "the Codazzi-Mainardi equation"),

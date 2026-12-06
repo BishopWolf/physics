@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alex Vergara Gil
 
 The formal statement of the platform theorem
-`WeakCosmicCensorship.gauss_curvature_lowered_c3`.
+`WeakCosmicCensorship.gauss_curvature_lowered_c3`, published as theorem id `dc075b66`.
 
 This is the corrected form of `gauss_curvature_lowered` (`0283a848`, superseded): the same identity
 with both sides $(0,4)$ tensors on the slice, but with the immersion required to be three times

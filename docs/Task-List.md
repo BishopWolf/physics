@@ -182,7 +182,7 @@ open: publishing a target states it, it does not prove it.
 
 | # | target | id | status | checked before publication |
 | - | ------ | -- | ------ | -------------------------- |
-| 1 | `WeakCosmicCensorship.gauss_curvature_lowered_c3` | `5800711d` (publish job) | open | lowered identity holds exactly on a tilted Schwarzschild slice, at two tilts, with the third jet of the immersion shown to drop out; the superseded `ContDiffAt ℝ 2` form `0283a848` is **deprecated** as under-hypothesised (see below), and the version with the first index up does not hold at all |
+| 1 | `WeakCosmicCensorship.gauss_curvature_lowered_c3` | `dc075b66` | open | lowered identity holds exactly on a tilted Schwarzschild slice, at two tilts, with the third jet of the immersion shown to drop out; the superseded `ContDiffAt ℝ 2` form `0283a848` is **deprecated** as under-hypothesised (see below), and the version with the first index up does not hold at all |
 | 2 | `WeakCosmicCensorship.codazzi` | `bf4f9519` | open | symbolic on the vacuum pp-wave, all four ambient indices lowered, normal index up |
 | 3 | `WeakCosmicCensorship.riemannLower_antisymm_first_c2` | `f0763e57` | open | all 256 index combinations symbolic on Schwarzschild at $r=3$, $\theta=1$; the two earlier statements of it (`5c5c7315`, symmetric only at the point, and `93c226af`/`97d9979e`, symmetric as a field but with no differentiability) are deprecated as false, see the correction below |
 | 4 | `WeakCosmicCensorship.scalar_contraction_lowered3` | `003512fb` | open | symbolic on a non-diagonal symmetric metric field at one point |
@@ -210,7 +210,8 @@ $0$ to $4.4\cdot10^{-16}$ -- which is Gauss's equation, and also fixes the sign 
 term -- but the published right-hand side, with the two `pd3` terms at their junk value, is $5/3$.
 The target is therefore not provable from its hypotheses.  It has been deprecated on the platform,
 following the `trace_derivative3` precedent (`d35af1ab`), and the corrected statement is published
-under its own name as `WeakCosmicCensorship.gauss_curvature_lowered_c3` (publish job `5800711d`),
+under its own name as `WeakCosmicCensorship.gauss_curvature_lowered_c3` (theorem id `dc075b66`,
+published from job `5800711d`),
 with statement `Theorems/Thm_WeakCosmicCensorship_gauss_curvature_lowered_c3.lean` and the old file
 carrying a `DEPRECATED` header.  The corrected hypothesis is `ContDiffAt ℝ 3 ι x`, which makes the
 induced metric `C²` and so the slice Christoffel symbols differentiable at `x`; the new lemma

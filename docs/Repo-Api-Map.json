@@ -1,7 +1,7 @@
 {
   "map_version": 1,
   "generated_by": "scripts/build_repo_map.py",
-  "as_of": "2026-12-06T23:50:50+01:00",
+  "as_of": "2026-12-06T23:51:53+01:00",
   "repository": "a formalisation of the Cauchy problem for Einstein's equations, in Lean 4 + Mathlib",
   "quick_start": {
     "build": "cd gravitation && lake build Gravitation",
@@ -805,10 +805,10 @@
       },
       {
         "name": "WeakCosmicCensorship.gauss_curvature_lowered_c3",
-        "id": "pending",
+        "id": "dc075b66",
         "status": "Open",
-        "mirror": "",
-        "note": "corrected Gauss identity; publish job 5800711d"
+        "mirror": "Thm_WeakCosmicCensorship_gauss_curvature_lowered_c3.lean",
+        "note": "corrected Gauss identity"
       },
       {
         "name": "WeakCosmicCensorship.gauss_curvature_lowered",
