@@ -945,3 +945,12 @@ The platform now holds 41 `WeakCosmicCensorship` targets, 29 `Proved` and 12 `Op
 submissions, 43 of them accepted. The 12 open targets are the hard ones -- the Gauss and Codazzi
 equations in coordinates, first-pair antisymmetry, and the three large statement targets -- so the
 trace target was the last of the medium obligations.
+
+### A small chart-calculus target published alongside
+
+`WeakCosmicCensorship.pd_pd_comm` (`308f056f`) is published as its own target: the four-dimensional
+mixed-partial identity `∂_a ∂_b f = ∂_b ∂_a f` for a `C^2` scalar field, which is the input of the
+`∂Γ` expansion needed for antisymmetry of the Riemann tensor in its first pair. The library proof in
+`ChartCalculus.lean` is packaged as `Solutions/Sol_WeakCosmicCensorship_pd_pd_comm.lean` and was
+submitted as `2a48a150`. Keeping it as a separate target follows the rule that the remaining T31
+work is published in small obligations rather than in one long statement.
