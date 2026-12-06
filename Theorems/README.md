@@ -33,3 +33,8 @@ of a statement leaves a trace here.
 - Never submit a statement whose sign or truth has not been checked against a
   computation.  The check goes in the record, next to the id.
 - Do not write PR descriptions; `../AGENTS.md` reserves them for a human.
+
+## Granularity
+
+Targets are small: one step each, provable in one session, checkable by a computation. The rule and
+its rationale are in `../docs/Target-Policy.md`; it governs everything published from now on.

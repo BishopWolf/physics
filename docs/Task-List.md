@@ -189,6 +189,24 @@ open: publishing a target states it, it does not prove it.
 | 5 | `WeakCosmicCensorship.trace_derivative3` | `d35af1ab` | open | symbolic for all three directions on the same metric field |
 | 6 | `WeakCosmicCensorship.einstein_vacuum_contractions` | `ea0d4d3f` | open | symbolic on the vacuum pp-wave, Ricci exactly zero |
 
+### Algebraic targets published under the small-target rule
+
+`docs/Target-Policy.md` fixes the rule: many small targets rather than a few large ones. The first
+batch under it is the algebraic layer the six obligations rest on. Each of these was already proved in
+the gravitation library before it was published, and each was compiled against the platform preamble.
+
+| target | id | status |
+| ------ | -- | ------ |
+| `WeakCosmicCensorship.riemann_antisymm_last` | `927371ad` | open |
+| `WeakCosmicCensorship.riemannLower_antisymm_last` | `ed7c040e` | open |
+| `WeakCosmicCensorship.ginv3_symm` | `7043b104` | open |
+| `WeakCosmicCensorship.sum_ginv3_mul_metric` | `2f77a5e4` | open |
+| `WeakCosmicCensorship.covDeriv3_symm` | `d02d536b` | open |
+| `WeakCosmicCensorship.pd3_metric_eq_christoffel3` | `719100bc` | open |
+
+They are open on the platform because publication states a claim; the proofs exist here, in
+`../gravitation/Gravitation/WeakCosmicCensorship/`, and submitting them is the next step.
+
 Statements 1 and 2 are the geometric identities; 3 is metric compatibility in disguise; 4 is the
 delta-contraction $\sum_a h^{ac}h_{ae}=\delta^c{}_e$ and, as recorded above, needs no pair exchange; 5
 is what turns the momentum constraint into a covariant divergence; 6 is the pair of vacuum
