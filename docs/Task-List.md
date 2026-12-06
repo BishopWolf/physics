@@ -1050,7 +1050,7 @@ work is published in small obligations rather than in one long statement.
 
 ### The lowered three-dimensional Riemann tensor, published and proved
 
-`prove2me:WeakCosmicCensorship.riemann3_lowered_firstKind` (`49b0fab1`) is published as its own target under
+`WeakCosmicCensorship.riemann3_lowered_firstKind` (`49b0fab1`) is published as its own target under
 the small-obligation rule, and submission `a967a44e` was accepted; the artefact is
 `Solutions/Sol_WeakCosmicCensorship_riemann3_lowered_firstKind.lean`.  The statement is the
 intrinsic half of the Gauss equation: for a metric field symmetric as a function of the point,
@@ -1107,7 +1107,7 @@ The five open pieces of the assembly are split further. Two are now proved.
 | - | ------ | ------ | ----- |
 | G1 | `WeakCosmicCensorship.pd3_christoffel_comp` (`9e50e67b`) | **proved**, submission `3583afe3` | nothing; the chain rule for the ambient symbol along the slice, proved from the Fréchet chain rule |
 | G2 | `WeakCosmicCensorship.pd3_christoffel_deriv_pair` (`73a8592a`) | **proved**, submission `f1cf9f0a` | two instances of G1; the derivative half of the ambient Riemann tensor pulled back to the slice |
-| G3 | `prove2me:WeakCosmicCensorship.riemann3_lowered_firstKind` (`49b0fab1`) | **proved**, submission `a967a44e` | nothing; the intrinsic half, with the metric absorbed into the symbol of the first kind |
+| G3 | `WeakCosmicCensorship.riemann3_lowered_firstKind` (`49b0fab1`) | **proved**, submission `a967a44e` | nothing; the intrinsic half, with the metric absorbed into the symbol of the first kind |
 | G4 | ~~`proposed:WeakCosmicCensorship.gauss_quadratic_frame`~~ | **withdrawn**, see below | `gauss_formula` and `secondFundForm_eq_neg_gip`, both proved in the workspace but not yet promoted to the library; identifies the quadratic ambient part with $k_{ac}k_{bd} - k_{ad}k_{bc}$ |
 | G5 | `proposed:WeakCosmicCensorship.gauss_curvature_lowered_from_parts` | proposed | G2, G3 and G4; the assembly that would close `0283a848` |
 | C1 | `proposed:WeakCosmicCensorship.pd3_secondFundForm_comp` | proposed | `pd3_inducedMetric` and the smooth normal field of `SmoothDevelopment`; the derivative of the second fundamental form along the slice |
@@ -1161,7 +1161,7 @@ reindexed sums by hand and hit elaboration walls, while the proof that goes thro
 of `gauss_formula` and stays at the level of pairings closes in a few dozen lines. Nothing there is
 differentiated, so it holds at `ContDiffAt ℝ 2`, which is what the Gauss-curvature target assumes.
 G5 is now assembly: the derivative half is the bridge, this is the quadratic half, and what remains
-is to contract the two against `prove2me:riemann3_lowered_firstKind`.
+is to contract the two against `riemann3_lowered_firstKind`.
 
 The first two published targets of this split report back, and both are now proved.  `development_isometry_witness_comp` is **accepted** (`120b916f`); `gauss_formula` (`2fef576b`) and `gauss_relation` (`818ea4c1`) were accepted after one diagnostic detour.  Their first submissions came back WA with `expected token` / ``Unknown identifier `WeakCosmicCensorship.<name>` `` / ``Unknown constant `_check` `` instead of a type mismatch, and the cause was in the file, not in the platform: the solutions redeclared `connD` and `connDMat`, which the target's `preamble` already supplies through `Definitions.Def_wcc_connD`, so the platform's `_check` block could not resolve the target and reported the failure as a parse error.  The fix is to import that module and delete the two local definitions, which are the same code; nothing else changed.  Two experiments settled the upload contract: `GET /submissions/:id/solution` returns the file unchanged, and compiling a stored header-free body on its own reproduces its CE error list line for line (`10`, `14`, `21`, `31`, ...), so the verifier compiles the upload **standalone** -- it prepends neither the `preamble` nor any import, which is why `references/prove.md` asks for a self-contained solution.  An 88 KB probe file and a 300-byte one receive the same type mismatch, so upload size is not a factor either.
 

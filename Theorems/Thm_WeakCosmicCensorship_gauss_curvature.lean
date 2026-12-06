@@ -6,12 +6,15 @@ Authors: Alex Vergara Gil
 
 /-
 The formal statement of the platform theorem `WeakCosmicCensorship.gauss_curvature`, mirrored verbatim from the platform as
-published.  The preamble is the one the platform stores with it, so the file
+published (theorem id `5c79da5f-f2e0-5ef0-bcb7-2296ea31a78b`).  The preamble is the one the platform stores with it, so the file
 reproduces the target exactly as the verifier sees it.
 -/
 
 import Mathlib
+import Definitions.Def_scc_coordinate_framework
+import Definitions.Def_wcc_initial_data
 import Definitions.Def_wcc_spacetime
+open Set StrongCosmicCensorship
 
 namespace WeakCosmicCensorship
 theorem gauss_curvature (U : Set Coords) (g : MetricField) (hs : IsSpacetime U g)
