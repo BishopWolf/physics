@@ -16,3 +16,6 @@ gravitation/vulkan/shaders/*.spv
 .DS_Store
 .idea/
 *.swp
+
+# subagent context bundles (scripts/subagent.py)
+.subagent/

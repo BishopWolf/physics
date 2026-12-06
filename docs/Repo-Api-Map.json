@@ -1,0 +1,1033 @@
+{
+  "map_version": 1,
+  "generated_by": "scripts/build_repo_map.py",
+  "as_of": "2026-12-06T23:49:58+01:00",
+  "repository": "a formalisation of the Cauchy problem for Einstein's equations, in Lean 4 + Mathlib",
+  "quick_start": {
+    "build": "cd gravitation && lake build Gravitation",
+    "all_gates": "for g in 'scripts/check_messages.sh' 'scripts/audit_axioms.sh' 'scripts/check_census.sh' 'bash scripts/proof_status.sh --check' 'scripts/check_doc_names.sh'; do eval $g; done",
+    "where_the_math_is": "gravitation/Gravitation/WeakCosmicCensorship/",
+    "where_the_targets_are": "Theorems/ (statements published on prove2me, one file each)",
+    "where_the_proofs_for_the_platform_are": "Solutions/ (self-contained, ending in a root-level solution theorem)"
+  },
+  "layout": {
+    "gravitation/": "the Lean library; `lake build Gravitation` is the gate",
+    "gravitation/Gravitation/WeakCosmicCensorship/": "the slice calculus, the curvature identities and the constraints",
+    "gravitation/Gravitation/": "the vendored and native developments: adapted slicing, Schwarzschild, Kerr, FLRW, the modified theories",
+    "Definitions/": "the definition bundles the platform statements import",
+    "Theorems/": "one file per published platform target, holding the statement exactly",
+    "Solutions/": "self-contained proofs submitted to the platform",
+    "docs/": "the four accounts, the task list, the census, the target policy",
+    "scripts/": "the gates, the census and proof-status generators, and the numeric checks",
+    "scripts/checks/": "one numeric check per claim that a sign or a hypothesis was checked"
+  },
+  "commands": {
+    "lake build": {
+      "run": "cd gravitation && lake build Gravitation",
+      "checks": "compiles the library silently"
+    },
+    "messages": {
+      "run": "scripts/check_messages.sh",
+      "checks": "no Lean messages in the build"
+    },
+    "axioms": {
+      "run": "scripts/audit_axioms.sh",
+      "checks": "no axioms beyond propext, Classical.choice, Quot.sound"
+    },
+    "census": {
+      "run": "scripts/check_census.sh",
+      "checks": "the declaration census matches the audit"
+    },
+    "proof status": {
+      "run": "bash scripts/proof_status.sh --check",
+      "checks": "Proof-Status.md is current"
+    },
+    "doc names": {
+      "run": "scripts/check_doc_names.sh",
+      "checks": "every declaration name written in the docs exists"
+    },
+    "figures": {
+      "run": "scripts/check_figures.sh",
+      "checks": "the figures regenerate"
+    },
+    "vendor sync": {
+      "run": "scripts/check_vendor_sync.sh",
+      "checks": "the vendored copy matches its branch"
+    }
+  },
+  "tools": {
+    "audit_axioms.sh": "the axiom audit, and the source of .lake/decls.tsv",
+    "build_repo_map.py": "regenerates docs/Repo-Api-Map.json",
+    "check_census.sh": "the declaration census against the audit",
+    "check_doc_names.sh": "every declaration name written in the docs exists",
+    "check_figures.sh": "the figures reproduce",
+    "check_messages.sh": "the build is silent",
+    "check_vendor_sync.sh": "the vendored copy matches its branch",
+    "gate_solution.py": "compiles a solution against a published statement",
+    "proof_status.sh": "regenerates the proof-status table",
+    "subagent.py": "builds a task-scoped context bundle, hands it to a command, runs the gates"
+  },
+  "lean_library": {
+    "root_module": "Gravitation.lean",
+    "namespace": "WeakCosmicCensorship",
+    "total_declarations_in_WeakCosmicCensorship": 251,
+    "modules": {
+      "AffineSlice": {
+        "path": "gravitation/Gravitation/WeakCosmicCensorship/AffineSlice.lean",
+        "topic": "examples",
+        "purpose": "The flat instance: a linear slice of a constant metric.",
+        "declarations": 7,
+        "read_first": [
+          "gauss_curvature_flat_linear"
+        ],
+        "names": [
+          "pd3_const'",
+          "christoffel3_eq_zero_of_const",
+          "riemann3_eq_zero_of_const",
+          "jac34_linear",
+          "inducedMetric_linear_eq",
+          "secondFundForm_linear_zero",
+          "gauss_curvature_flat_linear"
+        ]
+      },
+      "Bianchi": {
+        "path": "gravitation/Gravitation/WeakCosmicCensorship/Bianchi.lean",
+        "topic": "curvature",
+        "purpose": "The first and second Bianchi identities in coordinates.",
+        "declarations": 1,
+        "read_first": [
+          "riemann_bianchi"
+        ],
+        "names": [
+          "riemann_bianchi"
+        ]
+      },
+      "Bridge": {
+        "path": "gravitation/Gravitation/WeakCosmicCensorship/Bridge.lean",
+        "topic": "development",
+        "purpose": "The data of a smooth development in the form the curvature identities consume.",
+        "declarations": 4,
+        "read_first": [
+          "SmoothDevelopment.contDiffAt_ι",
+          "SmoothDevelopment.h_eq_fun",
+          "SmoothDevelopment.k_eq_fun"
+        ],
+        "names": [
+          "SmoothDevelopment.contDiffAt_ι",
+          "SmoothDevelopment.contDiffAt_n",
+          "SmoothDevelopment.h_eq_fun",
+          "SmoothDevelopment.k_eq_fun"
+        ]
+      },
+      "ChartCalculus": {
+        "path": "gravitation/Gravitation/WeakCosmicCensorship/ChartCalculus.lean",
+        "topic": "calculus",
+        "purpose": "Product, sum and chain rules for `pd` and `pd3`, and commuting mixed partials.",
+        "declarations": 11,
+        "read_first": [
+          "pd3_mul",
+          "pd3_comp",
+          "pd_pd_comm",
+          "pd3_pd3_comm"
+        ],
+        "names": [
+          "pd_pd_comm",
+          "pd3_pd3_comm",
+          "pd_congr_nhds",
+          "pd_add",
+          "pd_sub",
+          "pd_sum",
+          "pd_mul",
+          "pd3_mul",
+          "pd_comp",
+          "jac_comp",
+          "pd3_comp"
+        ]
+      },
+      "CoordinateFramework": {
+        "path": "gravitation/Gravitation/WeakCosmicCensorship/CoordinateFramework.lean",
+        "topic": "spacetime",
+        "purpose": "The chart of a Lorentzian spacetime: metric, inverse, Christoffel, Riemann.",
+        "declarations": 45,
+        "read_first": [
+          "coordinateMetric",
+          "chartChristoffel"
+        ],
+        "names": [
+          "dir",
+          "pd",
+          "minkowskiMatrix",
+          "IsLorentzianMatrix",
+          "ginv",
+          "gip",
+          "christoffel",
+          "riemann",
+          "riemannLower",
+          "ricci",
+          "scalarCurvature",
+          "kretschmann",
+          "IsSpacetime",
+          "IsVacuum",
+          "IsTimelikeVec",
+          "IsCausalVec",
+          "vel",
+          "acc",
+          "IsGeodesicOn",
+          "IsTimelikeGeodesicOn",
+          "TimelikeGeodesicallyComplete",
+          "IsCausalCurveOn",
+          "IsInextendibleCausalCurve",
+          "IsCauchyHypersurface",
+          "IsGloballyHyperbolic",
+          "IsTimeOriented",
+          "jac",
+          "IsC0Extension",
+          "IsC0Inextendible",
+          "IsC2Extension",
+          "IsC2Inextendible",
+          "minkowski",
+          "schwarzschildLapse",
+          "schwarzschild",
+          "schwarzschildExterior",
+          "schwarzschildInterior",
+          "rnLapse",
+          "reissnerNordstrom",
+          "rnOuterRadius",
+          "rnInnerRadius",
+          "kasner",
+          "kasnerRegion",
+          "KasnerRelations"
+        ]
+      },
+      "DevelopmentIsometry": {
+        "path": "gravitation/Gravitation/WeakCosmicCensorship/DevelopmentIsometry.lean",
+        "topic": "development",
+        "purpose": "Isometries of developments fix the slice.",
+        "declarations": 1,
+        "read_first": [
+          "development_isometry_witness_self"
+        ],
+        "names": [
+          "development_isometry_witness_comp"
+        ]
+      },
+      "Divergence": {
+        "path": "gravitation/Gravitation/WeakCosmicCensorship/Divergence.lean",
+        "topic": "constraints",
+        "purpose": "The divergence of a symmetric two-tensor as a trace of the covariant derivative.",
+        "declarations": 3,
+        "read_first": [
+          "div_rewrite"
+        ],
+        "names": [
+          "covDeriv3_symm",
+          "sum_swap_prod",
+          "div_rewrite"
+        ]
+      },
+      "FlatSlice": {
+        "path": "gravitation/Gravitation/WeakCosmicCensorship/FlatSlice.lean",
+        "topic": "examples",
+        "purpose": "Constant-metric and flat-slice instances of the induced objects.",
+        "declarations": 5,
+        "read_first": [
+          "christoffel3_eq_zero_of_const",
+          "riemann3_eq_zero_of_const"
+        ],
+        "names": [
+          "pd_const",
+          "christoffel_eq_zero_of_const",
+          "riemann_eq_zero_of_const",
+          "riemannLower_eq_zero_of_const",
+          "gauss_ambient_side_eq_zero"
+        ]
+      },
+      "GaussFormula": {
+        "path": "gravitation/Gravitation/WeakCosmicCensorship/GaussFormula.lean",
+        "topic": "gauss",
+        "purpose": "The Gauss formula: the covariant derivative of the frame in the slice frame.",
+        "declarations": 8,
+        "read_first": [
+          "gauss_formula"
+        ],
+        "names": [
+          "isLorentzianMatrix_symm",
+          "metric_symm",
+          "pd3_jac34_comm",
+          "christoffel_symm_slice",
+          "connD_symm",
+          "isLorentzianMatrix_isUnit_det",
+          "pd_metric_eq_christoffel_local",
+          "pd3_metric_eq_christoffel"
+        ]
+      },
+      "GaussQuadratic": {
+        "path": "gravitation/Gravitation/WeakCosmicCensorship/GaussQuadratic.lean",
+        "topic": "gauss",
+        "purpose": "The quadratic identity of the Gauss equation, as a pointwise algebraic statement.",
+        "declarations": 8,
+        "read_first": [
+          "gauss_quadratic"
+        ],
+        "names": [
+          "gip_add_left",
+          "gip_add_right",
+          "gip_comm",
+          "gip_normal_jac",
+          "gip_mulVec_right",
+          "gip_jac_cols",
+          "gip_jac_mulVec_col",
+          "gip_connD_connD"
+        ]
+      },
+      "Hamiltonian": {
+        "path": "gravitation/Gravitation/WeakCosmicCensorship/Hamiltonian.lean",
+        "topic": "constraints",
+        "purpose": "The Hamiltonian constraint from the doubly contracted Gauss equation.",
+        "declarations": 1,
+        "read_first": [
+          "hamiltonian_of_gauss"
+        ],
+        "names": [
+          "hamiltonian_of_gauss"
+        ]
+      },
+      "InitialData": {
+        "path": "gravitation/Gravitation/WeakCosmicCensorship/InitialData.lean",
+        "topic": "initial-data",
+        "purpose": "The intrinsic geometry of the slice and the two constraints.",
+        "declarations": 25,
+        "read_first": [
+          "christoffel3",
+          "riemann3",
+          "ricci3",
+          "scalarCurvature3",
+          "covDeriv3",
+          "tr3",
+          "HamiltonianConstraint",
+          "MomentumConstraint",
+          "sum_metric_mul_riemann3"
+        ],
+        "names": [
+          "dir3",
+          "pd3",
+          "euclidean3",
+          "ginv3",
+          "gip3",
+          "IsRiemannian3",
+          "christoffel3",
+          "riemann3",
+          "ricci3",
+          "scalarCurvature3",
+          "covDeriv3",
+          "tr3",
+          "kNormSq3",
+          "HamiltonianConstraint",
+          "MomentumConstraint",
+          "IsSymmetric3",
+          "firstKind3",
+          "christoffel3_symm",
+          "firstKind3_symm",
+          "sum_riemann3_mul_metric_eq_firstKind3",
+          "weightedSize3",
+          "IsAFInitialData",
+          "sum_metric_mul_riemann3"
+        ]
+      },
+      "MetricCompatibility": {
+        "path": "gravitation/Gravitation/WeakCosmicCensorship/MetricCompatibility.lean",
+        "topic": "compatibility",
+        "purpose": "Metric compatibility of the chart symbols, in three and four dimensions.",
+        "declarations": 13,
+        "read_first": [
+          "pd3_metric_eq_christoffel3"
+        ],
+        "names": [
+          "ginv3_symm",
+          "sum_ginv3_mul_metric",
+          "sum_ginv3_mul_metric'",
+          "sum_christoffel3_mul_metric",
+          "pd3_metric_eq_christoffel3",
+          "ginv_symm",
+          "sum_ginv_mul_metric",
+          "sum_ginv_mul_metric'",
+          "sum_christoffel_mul_metric",
+          "christoffel_symm",
+          "pd_metric_eq_christoffel",
+          "isUnit_det_of_inverse",
+          "pd_metric_eq_christoffel_nhds"
+        ]
+      },
+      "MetricInverse": {
+        "path": "gravitation/Gravitation/WeakCosmicCensorship/MetricInverse.lean",
+        "topic": "inverse-metric",
+        "purpose": "The derivative of the inverse metric, by differentiating `h⁻¹ h = 1`.",
+        "declarations": 5,
+        "read_first": [
+          "ginv3_differentiableAt",
+          "pd3_ginv3",
+          "pd3_ginv3_christoffel"
+        ],
+        "names": [
+          "eventually_det_ne_zero",
+          "eventually_ginv3_mul",
+          "ginv3_differentiableAt",
+          "pd3_ginv3",
+          "pd3_ginv3_christoffel"
+        ]
+      },
+      "Momentum": {
+        "path": "gravitation/Gravitation/WeakCosmicCensorship/Momentum.lean",
+        "topic": "constraints",
+        "purpose": "The momentum constraint from the contracted Codazzi equation.",
+        "declarations": 1,
+        "read_first": [
+          "momentum_of_codazzi"
+        ],
+        "names": [
+          "momentum_of_codazzi"
+        ]
+      },
+      "PairChart": {
+        "path": "gravitation/Gravitation/WeakCosmicCensorship/PairChart.lean",
+        "topic": "algebra",
+        "purpose": "Contractions of the Riemann tensor with itself.",
+        "declarations": 2,
+        "read_first": [
+          "contraction_quadratic"
+        ],
+        "names": [
+          "riemannLower_bianchi",
+          "riemannLower_pair_exchange"
+        ]
+      },
+      "PairExchange": {
+        "path": "gravitation/Gravitation/WeakCosmicCensorship/PairExchange.lean",
+        "topic": "algebra",
+        "purpose": "The pair-exchange symmetry used to reduce the contractions.",
+        "declarations": 1,
+        "read_first": [
+          "pair_exchange"
+        ],
+        "names": [
+          "pair_exchange"
+        ]
+      },
+      "PullbackCurvature": {
+        "path": "gravitation/Gravitation/WeakCosmicCensorship/PullbackCurvature.lean",
+        "topic": "gauss",
+        "purpose": "The pulled-back ambient Riemann tensor and its contraction with the frame.",
+        "declarations": 83,
+        "read_first": [
+          "pd3_christoffel3",
+          "riemann_derivative_contraction",
+          "riemann_quadratic_contraction",
+          "riemann_pullback_eq_connD_values",
+          "pd3_inducedMetric_eq_connD",
+          "connD_unfold",
+          "Wmat"
+        ],
+        "names": [
+          "sum_rotate4",
+          "sum6_swap",
+          "swap4",
+          "sum4_swap",
+          "perm4",
+          "sum4_perm",
+          "sum_comm_inner",
+          "sum_comm_34",
+          "sum_comm_234",
+          "pd3_const",
+          "pd3_add",
+          "pd3_sum_finset",
+          "pd3_inducedMetric",
+          "pd_congr",
+          "christoffel_symm_spacetime",
+          "secondFundForm_symm",
+          "inducedMetric_symm",
+          "minkowskiMatrix_det_ne_zero",
+          "frameMap",
+          "frameMap_apply",
+          "dotProduct_normal_jac",
+          "frameMap_injective",
+          "frame_span",
+          "mulVec_eq_zero_of_induced",
+          "inducedMetric_isUnit_det",
+          "inverse_eq_frame_decomposition",
+          "gip_eq_dotProduct",
+          "inducedMetric_eq_mul",
+          "mulVec_transpose_mul_eq_zero",
+          "ginv_eq_inducedMetric_sub",
+          "ginv_symm_spacetime",
+          "sum_ginv_mul_metric_spacetime",
+          "sum_christoffel_mul_metric_spacetime",
+          "pd_metric_eq_christoffel_spacetime",
+          "pd3_metric_eq_christoffel_spacetime",
+          "jac34_differentiableAt",
+          "Wmat",
+          "pd3_metric_matrix",
+          "connD_unfold",
+          "sum_mul_jac34",
+          "sum_connD_first",
+          "sum_connD_second",
+          "pd3_inducedMetric_eq_connD",
+          "pd3_christoffel3",
+          "connD_symm_spacetime",
+          "sum_metric_swap",
+          "gauss_secondFundForm",
+          "pd3_congr",
+          "inducedMetric_isUnit_det_slice",
+          "sum_ginv3_mul_inducedMetric",
+          "christoffel3_contract",
+          "gauss_relation",
+          "vec_eq_frame_sum",
+          "gauss_formula",
+          "gip_smul",
+          "gip_smul_right",
+          "normal_eq_smul",
+          "frameAug",
+          "frameAug_last",
+          "frameAug_castSucc"
+        ]
+      },
+      "SmoothDevelopment": {
+        "path": "gravitation/Gravitation/WeakCosmicCensorship/SmoothDevelopment.lean",
+        "topic": "development",
+        "purpose": "The development predicate whose normal is a smooth field.",
+        "declarations": 1,
+        "read_first": [
+          "SmoothDevelopment"
+        ],
+        "names": [
+          "SmoothDevelopment"
+        ]
+      },
+      "Spacetime": {
+        "path": "gravitation/Gravitation/WeakCosmicCensorship/Spacetime.lean",
+        "topic": "spacetime",
+        "purpose": "Frame, induced metric, second fundamental form and the covariant derivative of the frame.",
+        "declarations": 14,
+        "read_first": [
+          "jac34",
+          "inducedMetric",
+          "secondFundForm",
+          "connD",
+          "Development"
+        ],
+        "names": [
+          "jac34",
+          "inducedMetric",
+          "secondFundForm",
+          "IsFutureCausalVec",
+          "CausalRel",
+          "causalFuture",
+          "futureDomainOfDependence",
+          "IsNullGeodesicOn",
+          "Development",
+          "IsMaximalDevelopment",
+          "connD",
+          "connDMat",
+          "secondFundForm_eq_connD",
+          "secondFundForm_eq_neg_gip"
+        ]
+      },
+      "Symmetry": {
+        "path": "gravitation/Gravitation/WeakCosmicCensorship/Symmetry.lean",
+        "topic": "curvature",
+        "purpose": "The algebraic symmetries of the Riemann tensor.",
+        "declarations": 6,
+        "read_first": [
+          "riemann_antisymm_last",
+          "riemannLower_pair_exchange"
+        ],
+        "names": [
+          "riemann_antisymm_last",
+          "riemannLower_antisymm_last",
+          "contraction_quadratic",
+          "pd_pd_g_expansion",
+          "riemannLower_add_expansion",
+          "riemannLower_antisymm_first_c2"
+        ]
+      },
+      "TraceDerivative": {
+        "path": "gravitation/Gravitation/WeakCosmicCensorship/TraceDerivative.lean",
+        "topic": "constraints",
+        "purpose": "The derivative of the trace is the trace of the covariant derivative.",
+        "declarations": 2,
+        "read_first": [
+          "trace_derivative3_symm"
+        ],
+        "names": [
+          "pd3_sum",
+          "trace_derivative3"
+        ]
+      },
+      "Weingarten": {
+        "path": "gravitation/Gravitation/WeakCosmicCensorship/Weingarten.lean",
+        "topic": "gauss",
+        "purpose": "The derivative of the normal: the first step of the Weingarten equation.",
+        "declarations": 4,
+        "read_first": [
+          "pd3_gip_expand",
+          "pd3_gip_normal_eq_zero"
+        ],
+        "names": [
+          "pd3_gip_expand",
+          "pd3_gip_jac_expand",
+          "pd3_gip_jac_eq_zero",
+          "pd3_gip_normal_eq_zero"
+        ]
+      }
+    }
+  },
+  "dimension_conventions": {
+    "Coords": "Fin 4 → ℝ, the ambient chart",
+    "Coords3": "Fin 3 → ℝ, the slice chart; index names a b c d : Fin 3",
+    "MetricField": "Coords → Matrix (Fin 4) (Fin 4) ℝ",
+    "Field3": "Coords3 → Matrix (Fin 3) (Fin 3) ℝ",
+    "pd": "pd a f x = fderiv ℝ f x (dir a), the ambient chart derivative",
+    "pd3": "pd3 a f x = fderiv ℝ f x (dir3 a), the slice chart derivative (junk 0 where not differentiable)",
+    "index_order": "christoffel g a b c = Γᵃ_bc; riemann g a b c d = Rᵃ_bcd = ∂_c Γᵃ_db − ∂_d Γᵃ_cb + Γᵃ_ce Γᵉ_db − Γᵃ_de Γᵉ_cb; riemannLower contracts the first index with g"
+  },
+  "definitions": [
+    "Def_AdaptedSlicing.lean",
+    "Def_Efe_Chart_Curvature.lean",
+    "Def_InteriorSphereGeometry.lean",
+    "Def_LinearizedPerturbation.lean",
+    "Def_WCC_SmoothDevelopment.lean",
+    "Def_WCC_Smooth_Development.lean",
+    "Def_scc_coordinate_framework.lean",
+    "Def_wcc_Wmat.lean",
+    "Def_wcc_connD.lean",
+    "Def_wcc_initial_data.lean",
+    "Def_wcc_spacetime.lean"
+  ],
+  "theorems": [
+    "Thm_EquivalencePrinciple_local_minkowski_first_order.lean",
+    "Thm_GeneralRelativity_Linearized_linearizedEinstein_gauge_invariant.lean",
+    "Thm_GeneralRelativity_Linearized_linearizedRicci_gauge_invariant.lean",
+    "Thm_GeneralRelativity_Linearized_linearizedRiemann_gauge_invariant.lean",
+    "Thm_GeneralRelativity_Linearized_ttWave_linearizedEinstein_zero.lean",
+    "Thm_GeneralRelativity_adaptedRicci_spatial.lean",
+    "Thm_GeneralRelativity_adaptedRiemann_0_spatial_spatial_spatial.lean",
+    "Thm_GeneralRelativity_adaptedRiemann_spatial.lean",
+    "Thm_GeneralRelativity_adaptedScalar_eq.lean",
+    "Thm_GeneralRelativity_momentum_constraint.lean",
+    "Thm_WeakCosmicCensorship_SmoothDevelopment_contDiffAt_iota.lean",
+    "Thm_WeakCosmicCensorship_SmoothDevelopment_contDiffAt_n.lean",
+    "Thm_WeakCosmicCensorship_SmoothDevelopment_h_eq_fun.lean",
+    "Thm_WeakCosmicCensorship_SmoothDevelopment_k_eq_fun.lean",
+    "Thm_WeakCosmicCensorship_christoffel3_eq_zero_of_const.lean",
+    "Thm_WeakCosmicCensorship_christoffel_eq_zero_of_const.lean",
+    "Thm_WeakCosmicCensorship_christoffel_symm.lean",
+    "Thm_WeakCosmicCensorship_christoffel_symm_slice.lean",
+    "Thm_WeakCosmicCensorship_codazzi.lean",
+    "Thm_WeakCosmicCensorship_connD_symm.lean",
+    "Thm_WeakCosmicCensorship_contraction_quadratic.lean",
+    "Thm_WeakCosmicCensorship_covDeriv3_symm.lean",
+    "Thm_WeakCosmicCensorship_development_isometry_witness_comp.lean",
+    "Thm_WeakCosmicCensorship_development_isometry_witness_self.lean",
+    "Thm_WeakCosmicCensorship_development_normal_sign.lean",
+    "Thm_WeakCosmicCensorship_div_rewrite.lean",
+    "Thm_WeakCosmicCensorship_einstein_vacuum_contractions.lean",
+    "Thm_WeakCosmicCensorship_gauss_ambient_side_eq_zero.lean",
+    "Thm_WeakCosmicCensorship_gauss_codazzi_constraints_smooth.lean",
+    "Thm_WeakCosmicCensorship_gauss_curvature_flat_linear.lean",
+    "Thm_WeakCosmicCensorship_gauss_curvature_lowered.lean",
+    "Thm_WeakCosmicCensorship_gauss_curvature_lowered_c3.lean",
+    "Thm_WeakCosmicCensorship_gauss_formula.lean",
+    "Thm_WeakCosmicCensorship_gauss_relation.lean",
+    "Thm_WeakCosmicCensorship_ginv3_symm.lean",
+    "Thm_WeakCosmicCensorship_hamiltonian_of_gauss.lean",
+    "Thm_WeakCosmicCensorship_inducedMetric_linear_eq.lean",
+    "Thm_WeakCosmicCensorship_jac34_linear.lean",
+    "Thm_WeakCosmicCensorship_jac_comp.lean",
+    "Thm_WeakCosmicCensorship_metric_completeness.lean",
+    "Thm_WeakCosmicCensorship_metric_symm.lean",
+    "Thm_WeakCosmicCensorship_momentum_of_codazzi.lean",
+    "Thm_WeakCosmicCensorship_pair_exchange.lean",
+    "Thm_WeakCosmicCensorship_pd3_christoffel_comp.lean",
+    "Thm_WeakCosmicCensorship_pd3_christoffel_deriv_pair.lean",
+    "Thm_WeakCosmicCensorship_pd3_ginv3.lean",
+    "Thm_WeakCosmicCensorship_pd3_jac34_comm.lean",
+    "Thm_WeakCosmicCensorship_pd3_metric_eq_christoffel.lean",
+    "Thm_WeakCosmicCensorship_pd3_metric_eq_christoffel3.lean",
+    "Thm_WeakCosmicCensorship_pd3_pd3_comm.lean",
+    "Thm_WeakCosmicCensorship_pd_comp.lean",
+    "Thm_WeakCosmicCensorship_pd_metric_eq_christoffel.lean",
+    "Thm_WeakCosmicCensorship_pd_metric_eq_christoffel_local.lean",
+    "Thm_WeakCosmicCensorship_pd_pd_comm.lean",
+    "Thm_WeakCosmicCensorship_pd_pd_g_expansion.lean",
+    "Thm_WeakCosmicCensorship_riemann3_eq_zero_of_const.lean",
+    "Thm_WeakCosmicCensorship_riemann3_lowered_firstKind.lean",
+    "Thm_WeakCosmicCensorship_riemannLower_antisymm_first.lean",
+    "Thm_WeakCosmicCensorship_riemannLower_antisymm_first_c2.lean",
+    "Thm_WeakCosmicCensorship_riemannLower_antisymm_first_symm.lean",
+    "Thm_WeakCosmicCensorship_riemannLower_antisymm_last.lean",
+    "Thm_WeakCosmicCensorship_riemannLower_bianchi.lean",
+    "Thm_WeakCosmicCensorship_riemannLower_eq_zero_of_const.lean",
+    "Thm_WeakCosmicCensorship_riemannLower_pair_exchange.lean",
+    "Thm_WeakCosmicCensorship_riemann_antisymm_last.lean",
+    "Thm_WeakCosmicCensorship_riemann_bianchi.lean",
+    "Thm_WeakCosmicCensorship_riemann_derivative_contraction.lean",
+    "Thm_WeakCosmicCensorship_riemann_eq_zero_of_const.lean",
+    "Thm_WeakCosmicCensorship_riemann_pullback_eq_connD_values.lean",
+    "Thm_WeakCosmicCensorship_riemann_quadratic_contraction.lean",
+    "Thm_WeakCosmicCensorship_scalar_contraction_lowered3.lean",
+    "Thm_WeakCosmicCensorship_secondFundForm_linear_zero.lean",
+    "Thm_WeakCosmicCensorship_smoothDevelopment_to_development.lean",
+    "Thm_WeakCosmicCensorship_sum_christoffel3_mul_metric.lean",
+    "Thm_WeakCosmicCensorship_sum_christoffel_mul_metric.lean",
+    "Thm_WeakCosmicCensorship_sum_ginv3_mul_metric.lean",
+    "Thm_WeakCosmicCensorship_sum_ginv3_mul_metricp.lean",
+    "Thm_WeakCosmicCensorship_trace_derivative3.lean",
+    "Thm_WeakCosmicCensorship_trace_derivative3_symm.lean"
+  ],
+  "solutions": [
+    "Sol_AdaptedSlicing_Decomposition.lean",
+    "Sol_AdaptedSlicing_MomentumConstraint.lean",
+    "Sol_Adapted_adaptedRicci_spatial.lean",
+    "Sol_Adapted_adaptedRiemann_0_spatial_spatial_spatial.lean",
+    "Sol_Adapted_adaptedRiemann_spatial.lean",
+    "Sol_Adapted_adaptedScalar_eq.lean",
+    "Sol_EquivalencePrinciple_local_minkowski_first_order.lean",
+    "Sol_InteriorSphere_FieldEquations.lean",
+    "Sol_Kerr_Boyer_Lindquist_Ricci_Agreement.lean",
+    "Sol_Linearized_linearizedEinstein_gauge_invariant.lean",
+    "Sol_Linearized_linearizedRicci_gauge_invariant.lean",
+    "Sol_Linearized_linearizedRiemann_gauge_invariant.lean",
+    "Sol_Linearized_ttWave_linearizedEinstein_zero.lean",
+    "Sol_Schwarzschild_Interior_Coordinate_Frame_Contraction.lean",
+    "Sol_StressEnergy_DivergenceFree_Chart.lean",
+    "Sol_WeakCosmicCensorship_SmoothDevelopment_contDiffAt_iota.lean",
+    "Sol_WeakCosmicCensorship_SmoothDevelopment_contDiffAt_n.lean",
+    "Sol_WeakCosmicCensorship_SmoothDevelopment_h_eq_fun.lean",
+    "Sol_WeakCosmicCensorship_SmoothDevelopment_k_eq_fun.lean",
+    "Sol_WeakCosmicCensorship_christoffel3_eq_zero_of_const.lean",
+    "Sol_WeakCosmicCensorship_christoffel_eq_zero_of_const.lean",
+    "Sol_WeakCosmicCensorship_christoffel_symm.lean",
+    "Sol_WeakCosmicCensorship_christoffel_symm_slice.lean",
+    "Sol_WeakCosmicCensorship_connD_symm.lean",
+    "Sol_WeakCosmicCensorship_contraction_quadratic.lean",
+    "Sol_WeakCosmicCensorship_covDeriv3_symm.lean",
+    "Sol_WeakCosmicCensorship_development_isometry_witness_comp.lean",
+    "Sol_WeakCosmicCensorship_development_isometry_witness_self.lean",
+    "Sol_WeakCosmicCensorship_div_rewrite.lean",
+    "Sol_WeakCosmicCensorship_einstein_vacuum_contractions.lean",
+    "Sol_WeakCosmicCensorship_gauss_ambient_side_eq_zero.lean",
+    "Sol_WeakCosmicCensorship_gauss_curvature_flat_linear.lean",
+    "Sol_WeakCosmicCensorship_gauss_formula.lean",
+    "Sol_WeakCosmicCensorship_gauss_relation.lean",
+    "Sol_WeakCosmicCensorship_ginv3_symm.lean",
+    "Sol_WeakCosmicCensorship_hamiltonian_of_gauss.lean",
+    "Sol_WeakCosmicCensorship_inducedMetric_linear_eq.lean",
+    "Sol_WeakCosmicCensorship_jac34_linear.lean",
+    "Sol_WeakCosmicCensorship_jac_comp.lean",
+    "Sol_WeakCosmicCensorship_metric_symm.lean",
+    "Sol_WeakCosmicCensorship_momentum_of_codazzi.lean",
+    "Sol_WeakCosmicCensorship_pair_exchange.lean",
+    "Sol_WeakCosmicCensorship_pd3_christoffel_comp.lean",
+    "Sol_WeakCosmicCensorship_pd3_christoffel_deriv_pair.lean",
+    "Sol_WeakCosmicCensorship_pd3_ginv3.lean",
+    "Sol_WeakCosmicCensorship_pd3_jac34_comm.lean",
+    "Sol_WeakCosmicCensorship_pd3_metric_eq_christoffel.lean",
+    "Sol_WeakCosmicCensorship_pd3_metric_eq_christoffel3.lean",
+    "Sol_WeakCosmicCensorship_pd3_pd3_comm.lean",
+    "Sol_WeakCosmicCensorship_pd_comp.lean",
+    "Sol_WeakCosmicCensorship_pd_metric_eq_christoffel.lean",
+    "Sol_WeakCosmicCensorship_pd_metric_eq_christoffel_local.lean",
+    "Sol_WeakCosmicCensorship_pd_pd_comm.lean",
+    "Sol_WeakCosmicCensorship_pd_pd_g_expansion.lean",
+    "Sol_WeakCosmicCensorship_riemann3_eq_zero_of_const.lean",
+    "Sol_WeakCosmicCensorship_riemann3_lowered_firstKind.lean",
+    "Sol_WeakCosmicCensorship_riemannLower_antisymm_first_c2.lean",
+    "Sol_WeakCosmicCensorship_riemannLower_antisymm_last.lean",
+    "Sol_WeakCosmicCensorship_riemannLower_bianchi.lean",
+    "Sol_WeakCosmicCensorship_riemannLower_eq_zero_of_const.lean",
+    "Sol_WeakCosmicCensorship_riemannLower_pair_exchange.lean",
+    "Sol_WeakCosmicCensorship_riemann_antisymm_last.lean",
+    "Sol_WeakCosmicCensorship_riemann_derivative_contraction.lean",
+    "Sol_WeakCosmicCensorship_riemann_eq_zero_of_const.lean",
+    "Sol_WeakCosmicCensorship_riemann_pullback_eq_connD_values.lean",
+    "Sol_WeakCosmicCensorship_riemann_quadratic_contraction.lean",
+    "Sol_WeakCosmicCensorship_scalar_contraction_lowered3.lean",
+    "Sol_WeakCosmicCensorship_secondFundForm_linear_zero.lean",
+    "Sol_WeakCosmicCensorship_smoothDevelopment_to_development.lean",
+    "Sol_WeakCosmicCensorship_sum_christoffel3_mul_metric.lean",
+    "Sol_WeakCosmicCensorship_sum_christoffel_mul_metric.lean",
+    "Sol_WeakCosmicCensorship_sum_ginv3_mul_metric.lean",
+    "Sol_WeakCosmicCensorship_sum_ginv3_mul_metricp.lean",
+    "Sol_WeakCosmicCensorship_trace_derivative3_symm.lean"
+  ],
+  "docs": [
+    "0-Accounts.md",
+    "1-Einstein-Formalisation.md",
+    "2-Cauchy-Problem.md",
+    "3-CBG-Theorem.md",
+    "4-Modified-Theories.md",
+    "Ashtekar-Tasks.md",
+    "Constraint-Solving.md",
+    "Einstein-Cartan-Tasks.md",
+    "Formalisation-Census.md",
+    "Gauge-Gravity-Tasks.md",
+    "Kaluza-Klein-Tasks.md",
+    "QUANTUM-GRAVITY-MAPPING.md",
+    "README.md",
+    "Target-Policy.md",
+    "Task-List.md"
+  ],
+  "numeric_checks": {
+    "dictionary": "one script per claim whose sign, hypothesis strength or index order was checked numerically",
+    "scripts": [
+      "check_gauss_identity_schwarzschild.py",
+      "check_gauss_lowered_c3.py",
+      "check_metric_completeness.py",
+      "check_pd3_ginv3.py",
+      "check_riemannLower_antisymm_first.py",
+      "check_riemannLower_antisymm_first_junk.py"
+    ]
+  },
+  "platform": {
+    "api": "https://prove2.me/api/v1",
+    "refresh": "POST /agent/refresh with {\"api_key\": ...}",
+    "submit_proof": "POST /verify (multipart: theorem_id, file), then read GET /submissions/{id} once",
+    "publish": "POST /submit-problem, then read GET /publish-jobs/{id} once",
+    "deprecate": "PATCH /theorems/{id} with {\"deprecated\": true, \"natural_language_statement\": ...}",
+    "audit": "GET /submissions?limit=100 gives every submission with its full id; /theorems/{id} takes the full uuid",
+    "targets": [
+      {
+        "name": "WeakCosmicCensorship.gauss_codazzi_constraints_smooth",
+        "id": "406e1c4e",
+        "status": "Open",
+        "mirror": "",
+        "note": "the assembly of T31"
+      },
+      {
+        "name": "WeakCosmicCensorship.gauss_curvature_lowered_c3",
+        "id": "pending",
+        "status": "Open",
+        "mirror": "",
+        "note": "corrected Gauss identity; publish job 5800711d"
+      },
+      {
+        "name": "WeakCosmicCensorship.gauss_curvature_lowered",
+        "id": "0283a848",
+        "status": "Deprecated",
+        "mirror": "Thm_WeakCosmicCensorship_gauss_curvature_lowered.lean",
+        "note": "under-hypothesised"
+      },
+      {
+        "name": "WeakCosmicCensorship.gauss_curvature",
+        "id": "5c79da5f",
+        "status": "Deprecated",
+        "mirror": "",
+        "note": "first index up: false"
+      },
+      {
+        "name": "WeakCosmicCensorship.codazzi",
+        "id": "bf4f9519",
+        "status": "Open",
+        "mirror": "",
+        "note": "the Codazzi-Mainardi equation"
+      },
+      {
+        "name": "WeakCosmicCensorship.riemann_pullback_eq_connD_values",
+        "id": "8ee78b05",
+        "status": "Open (submitted)",
+        "mirror": "Thm_WeakCosmicCensorship_riemann_pullback_eq_connD_values.lean",
+        "note": "submission cb0b312d"
+      },
+      {
+        "name": "WeakCosmicCensorship.riemann_derivative_contraction",
+        "id": "90d00a3b",
+        "status": "Open (submitted)",
+        "mirror": "Thm_WeakCosmicCensorship_riemann_derivative_contraction.lean",
+        "note": "submission e328ab66"
+      },
+      {
+        "name": "WeakCosmicCensorship.riemann_quadratic_contraction",
+        "id": "dc1381da",
+        "status": "Open (submitted)",
+        "mirror": "Thm_WeakCosmicCensorship_riemann_quadratic_contraction.lean",
+        "note": "submission e7dd664b"
+      },
+      {
+        "name": "WeakCosmicCensorship.riemannLower_antisymm_first_c2",
+        "id": "f0763e57",
+        "status": "Proved",
+        "mirror": "Thm_WeakCosmicCensorship_riemannLower_antisymm_first_c2.lean",
+        "note": ""
+      },
+      {
+        "name": "WeakCosmicCensorship.riemannLower_antisymm_first",
+        "id": "5c5c7315",
+        "status": "Deprecated",
+        "mirror": "Thm_WeakCosmicCensorship_riemannLower_antisymm_first.lean",
+        "note": "symmetry at the point only"
+      },
+      {
+        "name": "WeakCosmicCensorship.riemannLower_antisymm_first_symm",
+        "id": "97d9979e",
+        "status": "Deprecated",
+        "mirror": "Thm_WeakCosmicCensorship_riemannLower_antisymm_first_symm.lean",
+        "note": "symmetry of the field is not enough"
+      },
+      {
+        "name": "WeakCosmicCensorship.trace_derivative3",
+        "id": "d35af1ab",
+        "status": "Deprecated",
+        "mirror": "Thm_WeakCosmicCensorship_trace_derivative3.lean",
+        "note": "superseded by trace_derivative3_symm"
+      },
+      {
+        "name": "WeakCosmicCensorship.trace_derivative3_symm",
+        "id": "d579d2e5",
+        "status": "Proved",
+        "mirror": "Thm_WeakCosmicCensorship_trace_derivative3_symm.lean",
+        "note": ""
+      },
+      {
+        "name": "WeakCosmicCensorship.scalar_contraction_lowered3",
+        "id": "003512fb",
+        "status": "Proved",
+        "mirror": "",
+        "note": ""
+      },
+      {
+        "name": "WeakCosmicCensorship.einstein_vacuum_contractions",
+        "id": "ea0d4d3f",
+        "status": "Proved",
+        "mirror": "",
+        "note": ""
+      },
+      {
+        "name": "WeakCosmicCensorship.metric_completeness",
+        "id": "c8bffafd",
+        "status": "Open",
+        "mirror": "",
+        "note": "no proof in the library"
+      },
+      {
+        "name": "WeakCosmicCensorship.hamiltonian_of_gauss",
+        "id": "c78f4a36",
+        "status": "Proved",
+        "mirror": "",
+        "note": ""
+      },
+      {
+        "name": "WeakCosmicCensorship.momentum_of_codazzi",
+        "id": "255adced",
+        "status": "Proved",
+        "mirror": "",
+        "note": ""
+      },
+      {
+        "name": "WeakCosmicCensorship.gauss_relation",
+        "id": "01f97511",
+        "status": "Proved",
+        "mirror": "",
+        "note": ""
+      },
+      {
+        "name": "WeakCosmicCensorship.gauss_formula",
+        "id": "2eb69f4e",
+        "status": "Proved",
+        "mirror": "",
+        "note": ""
+      },
+      {
+        "name": "WeakCosmicCensorship.gauss_curvature_flat_linear",
+        "id": "97ba1ce4",
+        "status": "Proved",
+        "mirror": "",
+        "note": ""
+      },
+      {
+        "name": "WeakCosmicCensorship.riemann_bianchi",
+        "id": "03741e80",
+        "status": "Open",
+        "mirror": "",
+        "note": "lemma proved in Bianchi.lean"
+      },
+      {
+        "name": "WeakCosmicCensorship.pd_comp",
+        "id": "4347d122",
+        "status": "Open",
+        "mirror": "",
+        "note": "lemma proved in ChartCalculus.lean"
+      },
+      {
+        "name": "WeakCosmicCensorship.jac_comp",
+        "id": "556c345b",
+        "status": "Open",
+        "mirror": "",
+        "note": "lemma proved in ChartCalculus.lean"
+      }
+    ]
+  },
+  "conventions": {
+    "one_commit_per_task": true,
+    "library_must_be_silent": "no messages, no sorry, no new axioms",
+    "published_targets_may_end_in_sorry": true,
+    "statements_are_mirrored_verbatim": "Theorems/README.md",
+    "false_statements_are_deprecated_not_edited": "Theorems/README.md",
+    "ledgers": {
+      "declarations": "docs/Formalisation-Census.md",
+      "targets": "docs/Task-List.md",
+      "rows": "Proof-Status.md"
+    },
+    "when_a_declaration_is_added": [
+      "bump the module row and the total in docs/Formalisation-Census.md",
+      "run bash scripts/proof_status.sh to regenerate Proof-Status.md",
+      "run all the gates"
+    ]
+  },
+  "traps": [
+    {
+      "trap": "Lean junk value",
+      "detail": "pd/pd3 are fderiv: at a point where the function is not differentiable their value is 0, so an identity stated at insufficient regularity can be unprovable while looking true.",
+      "where": "scripts/checks/check_gauss_lowered_c3.py"
+    },
+    {
+      "trap": "autoImplicit is off on the platform workspace",
+      "detail": "lemmas copied from the library into a solution file must bind ι, x and every other free variable explicitly.",
+      "where": "/Data/GIT/prove2me_workspace/lakefile.lean"
+    },
+    {
+      "trap": "the verifier wants a root-level solution",
+      "detail": "a submitted file declares `theorem _root_.solution` (or an open namespace wrapping nothing); a namespaced `solution` is rejected as `Unknown identifier 'solution'`.",
+      "where": "docs/Task-List.md"
+    },
+    {
+      "trap": "publish jobs fail silently on a bad preamble",
+      "detail": "compile the statement against the exact published preamble before queueing it.",
+      "where": "docs/Target-Policy.md"
+    },
+    {
+      "trap": "no blocking polls",
+      "detail": "read a submission or publish job once and report; never loop with sleeps.",
+      "where": "AGENTS.md"
+    }
+  ],
+  "reading_order": {
+    "what_is_claimed": "STATUS.md, then docs/0-Accounts.md",
+    "what_is_missing": "docs/Task-List.md",
+    "how_the_slice_calculus_works": [
+      "Spacetime.lean",
+      "ChartCalculus.lean",
+      "InitialData.lean",
+      "PullbackCurvature.lean"
+    ],
+    "why_the_constraints_hold": [
+      "GaussFormula.lean",
+      "PullbackCurvature.lean",
+      "Hamiltonian.lean",
+      "Momentum.lean"
+    ],
+    "publishing_rules": [
+      "docs/Target-Policy.md",
+      "Theorems/README.md",
+      "AGENTS.md"
+    ]
+  }
+}

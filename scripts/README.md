@@ -14,6 +14,7 @@ reading, so that an agent can verify what it claims before it commits.
 ## The scripts
 
 - `audit_axioms.sh` — Axiom audit for the Lean development and its Physlib dependency.
+- `build_repo_map.py` — Regenerates `docs/Repo-Api-Map.json`, the machine-readable map of the repository.
 - `check_census.sh` — Checks that the declaration census in docs/Formalisation-Census.md
 - `check_doc_names.sh` — Check that every declaration name written in the front matter exists.
 - `check_figures.sh` — Check that every figure script reproduces the committed SVG.
@@ -21,6 +22,18 @@ reading, so that an agent can verify what it claims before it commits.
 - `check_vendor_sync.sh` — Fail if the vendored copy of the Physlib `gravity` branch has drifted.
 - `gate_solution.py` — Fetch a published prove2me statement and compile the solution against it.
 - `proof_status.sh` — Maintains the proof-status table in Proof-Status.md.
+- `subagent.py` — Builds a task-scoped context bundle, hands it to a configured command, and runs the gates.
+
+## Delegating a task
+
+`subagent.py bundle` writes `.subagent/<slug>/task.md` and `context.json`: the task, the modules
+that matter with the declarations to read first, the gates, the conventions and the traps, all taken
+from `docs/Repo-Api-Map.json`. `subagent.py run --cmd "... {bundle}"` builds the same bundle and
+executes the command with the directory substituted, so any model or CLI can consume it.
+`subagent.py verify` runs every gate and reports each exit status, which is the only thing that
+makes a delegated result acceptable.
+
+The tool does not call a model itself: it is the hand-off and the check, not the subagent.
 
 The library's own build and lint checks are the ones in `../AGENTS.md`; these
 scripts are the repository-level ones that sit around them.
