@@ -2390,6 +2390,7 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `WeakCosmicCensorship.sum_connD_first` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.sum_connD_second` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.pd3_inducedMetric_eq_connD` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.pd3_christoffel3` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.connD_symm_spacetime` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.sum_metric_swap` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.gauss_secondFundForm` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |

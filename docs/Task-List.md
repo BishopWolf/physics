@@ -182,12 +182,47 @@ open: publishing a target states it, it does not prove it.
 
 | # | target | id | status | checked before publication |
 | - | ------ | -- | ------ | -------------------------- |
-| 1 | `WeakCosmicCensorship.gauss_curvature_lowered` | `0283a848` | open | lowered identity matches to $10^{-6}$ on a tilted Schwarzschild slice; the version with the first index up does not |
+| 1 | `WeakCosmicCensorship.gauss_curvature_lowered` | `0283a848` | open, and under-hypothesised (see below) | lowered identity matches to $10^{-6}$ on a tilted Schwarzschild slice; the version with the first index up does not |
 | 2 | `WeakCosmicCensorship.codazzi` | `bf4f9519` | open | symbolic on the vacuum pp-wave, all four ambient indices lowered, normal index up |
 | 3 | `WeakCosmicCensorship.riemannLower_antisymm_first_c2` | `f0763e57` | open | all 256 index combinations symbolic on Schwarzschild at $r=3$, $\theta=1$; the two earlier statements of it (`5c5c7315`, symmetric only at the point, and `93c226af`/`97d9979e`, symmetric as a field but with no differentiability) are deprecated as false, see the correction below |
 | 4 | `WeakCosmicCensorship.scalar_contraction_lowered3` | `003512fb` | open | symbolic on a non-diagonal symmetric metric field at one point |
 | 5 | `WeakCosmicCensorship.trace_derivative3` | `d35af1ab` | **deprecated**, superseded by `d579d2e5` | symbolic for all three directions on the same metric field, but the symmetry hypothesis is too weak; the corrected statement is `trace_derivative3_symm`, proved |
 | 6 | `WeakCosmicCensorship.einstein_vacuum_contractions` | `ea0d4d3f` | open | symbolic on the vacuum pp-wave, Ricci exactly zero |
+
+### The lowered Gauss target takes one derivative too few
+
+`gauss_curvature_lowered` (`0283a848`) assumes `ContDiffAt ℝ 2 ι x`, and at that regularity its
+right-hand side is not the one the identity needs.  The ambient side depends only on the first
+derivative of `ι` at `x` -- the pulled-back ambient Riemann tensor is $R_{ABCD}(\iota x)$ contracted
+with the four Jacobian columns -- whereas the slice side is `riemann3` of the induced metric, whose
+two derivative terms are `pd3` of the slice Christoffel symbols.  Those symbols are differentiable
+at `x` only when the second derivatives of `ι` are, and `ContDiffAt 2` does not give that: the
+induced metric is then $C^1$, so $\partial h$ can have a kink at `x`.  There Lean's `pd3` is the
+junk value `0`, while the derivative it drops is not zero.
+
+The check is `scripts/checks/check_gauss_lowered_c3.py`.  On the flat ambient metric it takes the
+slice $\iota(y) = (f(y), y_1, y_2, y_3)$ with $f = \tfrac12 y_1 + \tfrac12|y|^2 + \tfrac12 y_1^2|y_1|$,
+which is $C^2$ and not $C^3$ at the origin: the one-sided derivatives of $\partial_1 h_{11}$ there
+are $1.0$ and $-5.0$, so the symbol table has no derivative at the point, while the two-jet of
+$\iota$ is that of the smooth $f_0 = \tfrac12 y_1 + \tfrac12|y|^2$.  At the origin the ambient Riemann
+tensor pulled back is $0$, and the right-hand side built from the true derivative of the symbols is
+$0$ to $4.4\cdot10^{-16}$ -- which is Gauss's equation, and also fixes the sign of the quadratic
+term -- but the published right-hand side, with the two `pd3` terms at their junk value, is $5/3$.
+The target is therefore not provable from its hypotheses: the corrected statement assumes the slice
+Christoffel symbols differentiable at `x`, which `ContDiffAt 3` of `ι` supplies, and the new lemma
+`pd3_christoffel3` factors the derivative through exactly that hypothesis.  The platform record
+keeps the target open and unmarked for now: the corrected statement is what should replace it, and
+publishing needs the token; the precedent is `trace_derivative3` (`d35af1ab`).
+
+The same computation answers the two follow-ups this list carried.  At that point both ambient
+halves vanish, since the ambient metric is constant, while the slice derivative half is $5/3$ and
+the slice quadratic half is $1/3$, with $K_{ac}K_{bd} - K_{ad}K_{bc}$ equal to $4/3$: no half of the
+identity holds on its own, so the proposed decomposition into "identify the $\partial\Gamma$ parts,
+then the $\Gamma\Gamma$ parts" is not available, and the $\partial\Gamma$ parts cannot be matched by
+a chain rule.  The identity closes only in the assembled form of
+`riemann_pullback_eq_connD_values`, where the correction is carried by `Wmat`; the third-derivative
+terms of the slice half have to cancel inside `riemann3` itself, which is what the symmetry of mixed
+partials -- hence $C^3$ -- supplies.
 
 ### Submissions of the four packaged algebraic proofs
 

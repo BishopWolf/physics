@@ -39,6 +39,8 @@ separate and the two halves -- the `∂Γ` terms and the `ΓΓ` terms -- are con
   contracted with the induced metric
 - `gauss_secondFundForm` -- the second fundamental form from the ambient connection
 - `ginv_eq_inducedMetric_sub` -- the inverse metric in the slice frame
+- `pd3_christoffel3` -- the chart derivative of a slice Christoffel symbol, by the product rule,
+  with the differentiability it needs as an explicit hypothesis
 - `riemann_derivative_contraction` -- the `∂Γ` half of the bridge
 - `riemann_quadratic_contraction` -- the `ΓΓ` half of the bridge
 - `riemann_pullback_eq_connD_values` -- their assembly
@@ -700,6 +702,80 @@ lemma pd3_inducedMetric_eq_connD (hs : IsSpacetime U g) (ι : Coords3 → Coords
     simp only [connD_unfold, mul_add, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun A _ => Finset.sum_congr rfl fun B _ => by ring
   rw [hS1, hS2, ← hT]
+
+/-- The chart derivative of a slice Christoffel symbol, by the product rule: the derivative of the
+inverse metric times the three metric derivatives, plus the inverse metric times the derivative of
+those three, with the second derivative of the metric left unevaluated.  This is the expansion the
+derivative half of the Gauss bridge consumes.  It needs the slice Christoffel symbols to be
+differentiable at `x`, which the identity's own hypotheses do not supply: `ContDiffAt 2` of the
+immersion makes the induced metric `C¹` only, so `∂h` can have a kink at `x`, and then both `pd3`
+terms of `riemann3` are Lean's junk value `0` (see `scripts/checks/check_gauss_lowered_c3.py`). -/
+lemma pd3_christoffel3 (h : Field3) (x : Coords3) (a d b c : Fin 3)
+    (hgi : ∀ e : Fin 3, DifferentiableAt ℝ (fun y => ginv3 h y a e) x)
+    (hT : ∀ e : Fin 3, DifferentiableAt ℝ (fun y =>
+      pd3 d (fun z => h z e b) y + pd3 b (fun z => h z d e) y
+        - pd3 e (fun z => h z d b) y) x) :
+    pd3 c (christoffel3 h a d b) x
+      = (1 / 2 : ℝ) * ∑ e : Fin 3,
+          (pd3 c (fun y => ginv3 h y a e) x *
+              (pd3 d (fun z => h z e b) x + pd3 b (fun z => h z d e) x
+                - pd3 e (fun z => h z d b) x)
+            + ginv3 h x a e *
+              pd3 c (fun y => pd3 d (fun z => h z e b) y
+                + pd3 b (fun z => h z d e) y - pd3 e (fun z => h z d b) y) x) := by
+  have hT' : ∀ e : Fin 3, DifferentiableAt ℝ (fun y => ginv3 h y a e *
+      (pd3 d (fun z => h z e b) y + pd3 b (fun z => h z d e) y
+        - pd3 e (fun z => h z d b) y)) x :=
+    fun e => (hgi e).mul (hT e)
+  have hsum : DifferentiableAt ℝ (fun y => ∑ e : Fin 3, ginv3 h y a e *
+      (pd3 d (fun z => h z e b) y + pd3 b (fun z => h z d e) y
+        - pd3 e (fun z => h z d b) y)) x := by
+    have hAll := DifferentiableAt.sum (u := Finset.univ)
+      (A := fun e y => ginv3 h y a e *
+        (pd3 d (fun z => h z e b) y + pd3 b (fun z => h z d e) y
+          - pd3 e (fun z => h z d b) y)) (fun e _ => hT' e)
+    have hfun : (fun y : Coords3 => ∑ e : Fin 3, ginv3 h y a e *
+        (pd3 d (fun z => h z e b) y + pd3 b (fun z => h z d e) y
+          - pd3 e (fun z => h z d b) y))
+        = ∑ e : Fin 3, fun y => ginv3 h y a e *
+          (pd3 d (fun z => h z e b) y + pd3 b (fun z => h z d e) y
+            - pd3 e (fun z => h z d b) y) := by
+      funext y
+      simp
+    rw [hfun]
+    exact hAll
+  have hchain : pd3 c (fun y => (1 / 2 : ℝ) * ∑ e : Fin 3, ginv3 h y a e *
+      (pd3 d (fun z => h z e b) y + pd3 b (fun z => h z d e) y
+        - pd3 e (fun z => h z d b) y)) x
+      = (1 / 2 : ℝ) * pd3 c (fun y => ∑ e : Fin 3, ginv3 h y a e *
+        (pd3 d (fun z => h z e b) y + pd3 b (fun z => h z d e) y
+          - pd3 e (fun z => h z d b) y)) x := by
+    rw [pd3_mul (f := fun _ : Coords3 => (1 / 2 : ℝ))
+      (g := fun y => ∑ e : Fin 3, ginv3 h y a e *
+        (pd3 d (fun z => h z e b) y + pd3 b (fun z => h z d e) y
+          - pd3 e (fun z => h z d b) y)) (hf := differentiableAt_const _) (hg := hsum)]
+    have hc : pd3 c (fun _ : Coords3 => (1 / 2 : ℝ)) x = 0 := by
+      simpa using pd3_const (a := c) (c := (1 / 2 : ℝ)) (x := x)
+    rw [hc, zero_mul, zero_add]
+  have hstep : pd3 c (fun y => ∑ e : Fin 3, ginv3 h y a e *
+      (pd3 d (fun z => h z e b) y + pd3 b (fun z => h z d e) y
+        - pd3 e (fun z => h z d b) y)) x
+      = ∑ e : Fin 3,
+          (pd3 c (fun y => ginv3 h y a e) x *
+              (pd3 d (fun z => h z e b) x + pd3 b (fun z => h z d e) x
+                - pd3 e (fun z => h z d b) x)
+            + ginv3 h x a e *
+              pd3 c (fun y => pd3 d (fun z => h z e b) y
+                + pd3 b (fun z => h z d e) y - pd3 e (fun z => h z d b) y) x) := by
+    rw [pd3_sum_finset (a := c)
+      (F := fun e y => ginv3 h y a e *
+        (pd3 d (fun z => h z e b) y + pd3 b (fun z => h z d e) y
+          - pd3 e (fun z => h z d b) y)) (x := x) (hF := fun e _ => hT' e)]
+    exact Finset.sum_congr rfl fun e _ => pd3_mul c _ _ x (hgi e) (hT e)
+  have hdef : christoffel3 h a d b = fun y => (1 / 2 : ℝ) * ∑ e : Fin 3,
+      ginv3 h y a e * (pd3 d (fun z => h z e b) y + pd3 b (fun z => h z d e) y
+        - pd3 e (fun z => h z d b) y) := rfl
+  rw [hdef, hchain, hstep]
 
 lemma connD_symm_spacetime (hs : IsSpacetime U g) {ι : Coords3 → Coords} {x : Coords3} (hx : ι x ∈ U)
     (hι : ContDiffAt ℝ 2 ι x) (a b : Fin 3) (A : Fin 4) :
