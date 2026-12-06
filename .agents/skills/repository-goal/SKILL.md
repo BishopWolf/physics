@@ -37,6 +37,13 @@ the live target ledger. The three platform directories compile against Lean v4.3
    `cd gravitation && lake env lean /Data/GIT/physics/Solutions/Sol_*.lean`.
 5. Submit, poll, and update `Solutions/README.md` and `docs/Task-List.md` in the same change.
 
+## Commit rule
+
+Treat each completed target or library change as its own task, and commit it before starting the
+next one.  One commit per task, containing only that task's files; do not batch several targets,
+docs updates, and skill edits into one end-of-session commit.  A publishable object's commit
+includes its `Theorems/` and `Solutions/` files and its ledger rows.
+
 ## Checks that gate a library change
 
 `cd gravitation && lake build` silent; then
