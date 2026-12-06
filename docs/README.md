@@ -26,6 +26,7 @@ conversation that produced it.
 - `Constraint-Solving.md` — The Einstein Constraint Equations on Compact Three-Manifolds: A Formalisation Plan
 - `Formalisation-Census.md` — Formalisation census and source format
 - `QUANTUM-GRAVITY-MAPPING.md` — Which modified-gravity theory matches which quantum-gravity approach?
+- `Kaluza-Klein-Tasks.md` — The Kaluza–Klein programme: tasks K1–K7
 - `Task-List.md` — Everything Not Yet Achieved
 
 `figures/` holds the scripts and their generated figures; `scripts/check_figures.sh`

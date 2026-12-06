@@ -1303,3 +1303,30 @@ in `../prove2me_workspace` with rc = 0.  Every solution declares `theorem _root_
 verifier resolves the root name, so a `theorem solution` inside `namespace WeakCosmicCensorship`
 defines the wrong name and is rejected.  `connD_symm` is prepared but is not submitted until
 `wcc_connD` is published, because a target may only import definitions the platform already has.
+
+## 8. The Kaluza–Klein programme
+
+The series' next physics direction is the hypothesis that four-dimensional
+Yang–Mills is the gauge sector of a higher-dimensional Einstein theory.  The
+full task statements, conventions and stop/go conditions are in
+[`docs/Kaluza-Klein-Tasks.md`](Kaluza-Klein-Tasks.md); the ledger is repeated
+here so that the workstream appears in the one live list.
+
+These tasks are outside T1–T31 and do not change their order.  All are open.
+
+| Id | Missing | Closing statement | Depends on |
+| --- | --- | --- | --- |
+| K1 | KK metric algebra | The block metric kkMetric g A φ has the stated inverse and determinant, and the coordinate shift $y^a\mapsto y^a+\lambda^a(x)$ sends $A^a{}_\mu\mapsto A^a{}_\mu+\partial_\mu\lambda^a$ | — |
+| K2 | Abelian KK reduction | For $d=1$, the five-dimensional vacuum Einstein equations for kkMetric are equivalent to the four-dimensional Einstein–Maxwell equations together with the scalar equation | K1 |
+| K3 | Nonabelian KK reduction | For a compact group $K$, the $D$-dimensional scalar curvature of the bundle metric decomposes as $R_D=R_4-\tfrac14 F^a_{\mu\nu}F^{a\mu\nu}+\text{(radion terms)}$, with the coefficient fixed by the internal normalisation | K1 |
+| K4 | Six-dimensional $S^2$ reduction | Pure six-dimensional Einstein gravity on $M^4\times S^2$ reduces to four-dimensional Einstein–Yang–Mills with gauge kinetic matrix of rank two | K3 |
+| K5 | Unwarped gauge zero mode | On a product background $M^4\times K$, the four-dimensional gauge field is a zero eigenmode of the linearised Einstein operator, so unwarped KK does not give the Yang–Mills sector a positive mass | K1 |
+| K6 | Warped gap criterion | For a specified warped background, the gauge KK modes reduce to a one-dimensional Schrödinger problem, and the spectrum has a positive bottom exactly when the associated quadratic form is coercive | K5 |
+| K7 | Coupling normalisation | $1/g_4^2=\operatorname{Vol}(K)/g_D^2$ and $M_{\mathrm{Pl}}^2=M_D^{D-2}\operatorname{Vol}(K)$ for the normalisation of K1 | K3 |
+
+K1 and K5 start together.  K5 is the stop/go gate: if the unwarped gauge field
+is unavoidably massless, the programme must add warping or a confining
+background before it can address the mass gap.  K6 is the first such model, and
+it is a criterion for a specified background rather than a claim about all
+compactifications.  K4 and K6 are independent of each other once their inputs
+are available.
