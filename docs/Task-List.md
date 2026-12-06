@@ -173,7 +173,7 @@ right-hand side. None of them enters the dependency order of Section 6.
 | T28 | StrongCosmicCensorship.schwarzschild_interior_coordinate_frame_contraction | On the interior chart $\{0 < r < 2M,\ 0 < \theta < \pi\}$, the coordinate Kretschmann scalar of the Schwarzschild metric equals the frame sum of squares of `SchwarzschildSpacetime.frameRiemann` at $r = x_1$ | The nearest of the six: T21 records the frame value $48M^2/r^6$ and `Gravitation.KretschmannTotal` removes its $r \neq 0$ hypothesis, so what is missing is the coordinate side of the identity. A local Prove2me workspace now mirrors the target's preamble (seven definition modules) and its statement in the platform's own environment, and the coordinate calculus that the left-hand side needs — the directional-derivative identity for a function of one coordinate, the diagonal inverse of the chart, the derivatives of the four metric entries along the coordinate directions, the derivatives of the table entries themselves, all six independent Riemann components, and the corresponding lowered components on the diagonal chart — is checked there, and the identity itself is now proved there: the diagonal collapse of the $4^8$-term contraction, the six mirrored components, the twelve surviving ordered-pair terms, their evaluation to $48M^2/r^6$ and the matching frame sum of squares, with no `sorry` and with `propext`, `Classical.choice` and `Quot.sound` as the only axioms; the proof is submitted and accepted on prove2me (submission `af516ec7`), and the artefact is `Solutions/Sol_Schwarzschild_Interior_Coordinate_Frame_Contraction.lean` |
 | T29 | EinsteinFieldEquations.stress_energy_divergence_free | On a chart with a symmetric nondegenerate $C^4$ metric, $\kappa \neq 0$ and $G + \Lambda g = \kappa T$ everywhere, the coordinate divergence of $T$ vanishes at every point | The general form of the conservation that T8 proves for the constant-density interior from the Christoffel table. The target's preamble names a definition bundle that cannot be imported (the name is taken, the module is not retrievable), so the statement was re-issued under fresh names on our own definition module efe_chart_curvature, with the contracted Bianchi identity and metric compatibility carried over from the repository's tensor layer; the re-issued statement, EinsteinFieldEquations.stress_energy_divergence_free_chart, is proved there with no `sorry` and is accepted on the platform |
 | T30 | WeakCosmicCensorship.choquet_bruhat_geroch | The Choquet–Bruhat–Geroch statement: every asymptotically flat initial data set has a maximal development, unique up to a smooth isometry fixing the initial slice | The same statement as T6, held by another development with its own initial-data and development predicates |
-| T31 | WeakCosmicCensorship.gauss_codazzi_constraints | Every development of a pair $(h, k)$ satisfies the Hamiltonian and the momentum constraint | The constraint side of T2 and the Gauss–Codazzi content of T26, in a chart-level development predicate rather than a slicing. The Gauss formula is proved in the workspace and a smooth cofactor normal is built there, but the development pins its unit normal only pointwise, which leaves the second fundamental form determined only up to a pointwise sign and the momentum constraint underivable; the target needs a corrected development and a fresh name, as T29 did. That has now been done: `Definitions/Def_WCC_SmoothDevelopment.lean` carries the unit normal as a smooth field of the structure instead of a pointwise existential, and the constraint statement is re-issued over it as `WeakCosmicCensorship.gauss_codazzi_constraints_smooth`, published as an open target (theorem id `406e1c4e`). The proof is what remains. The geometric content that proof needs is now published on its own as `WeakCosmicCensorship.gauss_curvature` (theorem id `5c79da5f`), with statement `Theorems/Thm_WeakCosmicCensorship_gauss_curvature_lowered.lean`: the ambient Riemann tensor contracted with the slice frame equals $^3R_{abcd} + k_{ac}k_{bd} - k_{ad}k_{bc}$. Its flat-ambient case is proved in the workspace (`T31Flat.lean`): for a constant metric the chart derivatives vanish, hence so do the Christoffel symbols, the Riemann tensor, its lowering, and the ambient side of the equation. The sign of the quadratic term was checked against the exact formulas rather than recalled: on a tilted slice of Schwarzschild at $r = 3M$ the equation holds in all $81$ index combinations with the $+$ sign, and its double contraction reproduces $^3R = k_{ab}k^{ab} - (\operatorname{tr} k)^2$ exactly. The Codazzi-Mainardi half is published the same way as `WeakCosmicCensorship.codazzi` (theorem id `bf4f9519`, statement `Theorems/Thm_WeakCosmicCensorship_codazzi.lean`): $R_{ABCD}\partial_a\iota^A\partial_b\iota^B\partial_c\iota^C n^D = D_a k_{bc} - D_b k_{ac}$. Its sign could not be fixed on a Schwarzschild slice, where every one of the 27 components vanishes together with the antisymmetrised derivative of $k$ (the slice's second fundamental form is a Codazzi tensor there); it was settled instead on the vacuum pp-wave $H = x^2 - y^2$, where four components of $R_{abc}{}^n$ are nonzero and the identity holds symbolically in all 27 index combinations with the plus sign. **Correction.** The Gauss target was first published with the intrinsic term carrying its first index up (`riemann3 ... a b c d`), which makes both sides of different index type and the identity false: on a tilted Schwarzschild slice at $r = 3M$ the lowered ambient side matches the lowered intrinsic side plus the quadratic term exactly ($4.765503$) while the upper-index version gives $0.555975$. That target (`5c79da5f`) is deprecated, and the corrected statement is published as `WeakCosmicCensorship.gauss_curvature_lowered` (theorem id `0283a848`), in which the intrinsic term is $h_{ae}{}^3R^e{}_{bcd}$; the Hamiltonian assembly uses the corrected form. The affine statement in `T31Affine.lean` now uses the same lowered form, and an audit of the other published targets found no equivalent defect: the Codazzi identity was checked symbolically on the vacuum pp-wave with all four ambient indices lowered and the normal index up, matching the derivative of the lowered second fundamental form; the Bianchi identity is proved in Lean for the upper tensor with its first index fixed; the smooth-constraint target involves no free curvature indices at all. The four-dimensional mixed-partial commutation has since been proved (`pd_pd_comm` in `T31PdComm4.lean`, from `IsSymmSndFDerivAt`), which removes the first prerequisite of the `∂Γ` expansion needed for antisymmetry in the first pair. ### T31 decomposed into six published obligations
+| T31 | WeakCosmicCensorship.gauss_codazzi_constraints | Every development of a pair $(h, k)$ satisfies the Hamiltonian and the momentum constraint | The constraint side of T2 and the Gauss–Codazzi content of T26, in a chart-level development predicate rather than a slicing. The Gauss formula is proved in the workspace and a smooth cofactor normal is built there, but the development pins its unit normal only pointwise, which leaves the second fundamental form determined only up to a pointwise sign and the momentum constraint underivable; the target needs a corrected development and a fresh name, as T29 did. That has now been done: `Definitions/Def_WCC_SmoothDevelopment.lean` carries the unit normal as a smooth field of the structure instead of a pointwise existential, and the constraint statement is re-issued over it as `WeakCosmicCensorship.gauss_codazzi_constraints_smooth`, published as an open target (theorem id `406e1c4e`). The proof is what remains. The geometric content that proof needs is now published on its own as `prove2me:WeakCosmicCensorship.gauss_curvature` (theorem id `5c79da5f`), with statement `Theorems/Thm_WeakCosmicCensorship_gauss_curvature_lowered.lean`: the ambient Riemann tensor contracted with the slice frame equals $^3R_{abcd} + k_{ac}k_{bd} - k_{ad}k_{bc}$. Its flat-ambient case is proved in the workspace (`T31Flat.lean`): for a constant metric the chart derivatives vanish, hence so do the Christoffel symbols, the Riemann tensor, its lowering, and the ambient side of the equation. The sign of the quadratic term was checked against the exact formulas rather than recalled: on a tilted slice of Schwarzschild at $r = 3M$ the equation holds in all $81$ index combinations with the $+$ sign, and its double contraction reproduces $^3R = k_{ab}k^{ab} - (\operatorname{tr} k)^2$ exactly. The Codazzi-Mainardi half is published the same way as `WeakCosmicCensorship.codazzi` (theorem id `bf4f9519`, statement `Theorems/Thm_WeakCosmicCensorship_codazzi.lean`): $R_{ABCD}\partial_a\iota^A\partial_b\iota^B\partial_c\iota^C n^D = D_a k_{bc} - D_b k_{ac}$. Its sign could not be fixed on a Schwarzschild slice, where every one of the 27 components vanishes together with the antisymmetrised derivative of $k$ (the slice's second fundamental form is a Codazzi tensor there); it was settled instead on the vacuum pp-wave $H = x^2 - y^2$, where four components of $R_{abc}{}^n$ are nonzero and the identity holds symbolically in all 27 index combinations with the plus sign. **Correction.** The Gauss target was first published with the intrinsic term carrying its first index up (`riemann3 ... a b c d`), which makes both sides of different index type and the identity false: on a tilted Schwarzschild slice at $r = 3M$ the lowered ambient side matches the lowered intrinsic side plus the quadratic term exactly ($4.765503$) while the upper-index version gives $0.555975$. That target (`5c79da5f`) is deprecated, and the corrected statement is published as `WeakCosmicCensorship.gauss_curvature_lowered` (theorem id `0283a848`), in which the intrinsic term is $h_{ae}{}^3R^e{}_{bcd}$; the Hamiltonian assembly uses the corrected form. The affine statement in `T31Affine.lean` now uses the same lowered form, and an audit of the other published targets found no equivalent defect: the Codazzi identity was checked symbolically on the vacuum pp-wave with all four ambient indices lowered and the normal index up, matching the derivative of the lowered second fundamental form; the Bianchi identity is proved in Lean for the upper tensor with its first index fixed; the smooth-constraint target involves no free curvature indices at all. The four-dimensional mixed-partial commutation has since been proved (`pd_pd_comm` in `T31PdComm4.lean`, from `IsSymmSndFDerivAt`), which removes the first prerequisite of the `∂Γ` expansion needed for antisymmetry in the first pair. ### T31 decomposed into six published obligations
 
 `WeakCosmicCensorship.gauss_codazzi_constraints_smooth` (`4061c4e`) is not one statement but an
 assembly. Each of its six inputs is now a published target of its own, so that a proof of any one of
@@ -316,7 +316,7 @@ contains an apostrophe and is queued), `hamiltonian_of_gauss` and `momentum_of_c
 `metric_completeness`. Of the ten failures, one is the `pair_exchange` duplicate; the other nine are
 historical and all failed the same way -- their formal statement did not compile because the preamble
 did not supply the definitions it used (`unknown import: Definitions...`, `Unknown identifier`), among
-them `gauss_curvature` (the deprecated mis-indexed target), four `Linearized` statements,
+them `prove2me:gauss_curvature` (the deprecated mis-indexed target), four `Linearized` statements,
 `momentum_constraint` and `stress_energy_divergence_free_chart`. Those targets are `Proved` or
 superseded through other jobs, so the failed jobs are dead weight rather than open work; but the
 lesson is general and worth keeping: **a publish job fails silently on a bad preamble, so the statement
@@ -594,7 +594,7 @@ so each is a ready-made solution waiting to be packaged the same way as the four
 
 The repository and the platform were compared name by name. Six definitions are published
 (`scc_coordinate_framework`, `wcc_initial_data`, `wcc_spacetime`, `WCC_SmoothDevelopment`,
-`wcc_smooth_development`, `wcc_complete_null_infinity`), so the definition layer is complete. The
+`prove2me:wcc_smooth_development`, `prove2me:wcc_complete_null_infinity`), so the definition layer is complete. The
 theorem layer is not: two published targets had no local statement file, `riemann_bianchi` and
 `gauss_codazzi_constraints_smooth`, and both stubs are now written from the platform statements and
 compile.
@@ -609,7 +609,7 @@ hand. Beyond those, eighteen library lemmas are not yet platform targets; the su
 `hamiltonian_of_gauss`, `momentum_of_codazzi`, `pd_pd_comm`) are the natural next small targets, with
 `pd_pd_comm` the weakest of them as it only repackages Mathlib's mixed-partial result.
 
-What must not be sent up: the deprecated `gauss_curvature` target, whose index placement was wrong,
+What must not be sent up: the deprecated `prove2me:gauss_curvature` target, whose index placement was wrong,
 and any statement whose sign has not been checked against a computation.
 
 ### Audit of pushable content
@@ -946,7 +946,7 @@ The trace side of T31 is closed. The inverse metric derivative is a platform tar
 trace identity is stated with a hypothesis that actually implies it.
 
 - `WeakCosmicCensorship.pd3_ginv3` (`4652d5ed`), `Proved` by submission `541b82a1`.
-- `WeakCosmicCensorship.trace_derivative3_symm` (`d579d2e5`), `Proved` by submission `b4a19d37`; the
+- `prove2me:WeakCosmicCensorship.trace_derivative3_symm` (`d579d2e5`), `Proved` by submission `b4a19d37`; the
   old `trace_derivative3` (`d35af1ab`) is deprecated, because its hypothesis is
   symmetry of `h` at the point only and the identity fails for a field that is symmetric at the
   point but varies antisymmetrically nearby.
@@ -985,7 +985,7 @@ three-dimensional analogues, and the standalone copies are `Solutions/Sol_WeakCo
 `Solutions/Sol_WeakCosmicCensorship_pd_metric_eq_christoffel.lean`. The first needs only
 invertibility and symmetry at the single point, since every derivative it mentions is already one of
 the derivatives inside `christoffel`; the other two need symmetry of the *field*, for the reason
-recorded under `trace_derivative3_symm`. `pd_metric_eq_christoffel` also closes a documentation
+recorded under `prove2me:trace_derivative3_symm`. `pd_metric_eq_christoffel` also closes a documentation
 defect: the module doc of `MetricCompatibility.lean` had claimed that the four-dimensional statement
 "exists in the chart calculus", and it did not.
 
@@ -1050,7 +1050,7 @@ work is published in small obligations rather than in one long statement.
 
 ### The lowered three-dimensional Riemann tensor, published and proved
 
-`WeakCosmicCensorship.riemann3_lowered_firstKind` (`49b0fab1`) is published as its own target under
+`prove2me:WeakCosmicCensorship.riemann3_lowered_firstKind` (`49b0fab1`) is published as its own target under
 the small-obligation rule, and submission `a967a44e` was accepted; the artefact is
 `Solutions/Sol_WeakCosmicCensorship_riemann3_lowered_firstKind.lean`.  The statement is the
 intrinsic half of the Gauss equation: for a metric field symmetric as a function of the point,
@@ -1105,20 +1105,20 @@ The five open pieces of the assembly are split further. Two are now proved.
 
 | # | target | status | needs |
 | - | ------ | ------ | ----- |
-| G1 | `WeakCosmicCensorship.pd3_christoffel_comp` (`9e50e67b`) | **proved**, submission `3583afe3` | nothing; the chain rule for the ambient symbol along the slice, proved from the Fréchet chain rule |
-| G2 | `WeakCosmicCensorship.pd3_christoffel_deriv_pair` (`73a8592a`) | **proved**, submission `f1cf9f0a` | two instances of G1; the derivative half of the ambient Riemann tensor pulled back to the slice |
-| G3 | `WeakCosmicCensorship.riemann3_lowered_firstKind` (`49b0fab1`) | **proved**, submission `a967a44e` | nothing; the intrinsic half, with the metric absorbed into the symbol of the first kind |
-| G4 | ~~`WeakCosmicCensorship.gauss_quadratic_frame`~~ | **withdrawn**, see below | `gauss_formula` and `secondFundForm_eq_neg_gip`, both proved in the workspace but not yet promoted to the library; identifies the quadratic ambient part with $k_{ac}k_{bd} - k_{ad}k_{bc}$ |
-| G5 | `WeakCosmicCensorship.gauss_curvature_lowered_from_parts` | proposed | G2, G3 and G4; the assembly that would close `0283a848` |
-| C1 | `WeakCosmicCensorship.pd3_secondFundForm_comp` | proposed | `pd3_inducedMetric` and the smooth normal field of `SmoothDevelopment`; the derivative of the second fundamental form along the slice |
-| C2 | `WeakCosmicCensorship.codazzi_normal_term` | proposed | C1; the ambient Riemann tensor with its normal index contracted, matched against the antisymmetrised slice derivative of $k$ |
-| C3 | `WeakCosmicCensorship.codazzi_from_parts` | proposed | C2; the assembly that would close `bf4f9519` |
-| A1 | `WeakCosmicCensorship.constraints_from_gauss_codazzi` | proposed | G5 and C3; the double contraction giving the Hamiltonian constraint and the divergence giving the momentum constraint |
+| G1 | `prove2me:WeakCosmicCensorship.pd3_christoffel_comp` (`9e50e67b`) | **proved**, submission `3583afe3` | nothing; the chain rule for the ambient symbol along the slice, proved from the Fréchet chain rule |
+| G2 | `prove2me:WeakCosmicCensorship.pd3_christoffel_deriv_pair` (`73a8592a`) | **proved**, submission `f1cf9f0a` | two instances of G1; the derivative half of the ambient Riemann tensor pulled back to the slice |
+| G3 | `prove2me:WeakCosmicCensorship.riemann3_lowered_firstKind` (`49b0fab1`) | **proved**, submission `a967a44e` | nothing; the intrinsic half, with the metric absorbed into the symbol of the first kind |
+| G4 | ~~`prove2me:WeakCosmicCensorship.gauss_quadratic_frame`~~ | **withdrawn**, see below | `gauss_formula` and `secondFundForm_eq_neg_gip`, both proved in the workspace but not yet promoted to the library; identifies the quadratic ambient part with $k_{ac}k_{bd} - k_{ad}k_{bc}$ |
+| G5 | `prove2me:WeakCosmicCensorship.gauss_curvature_lowered_from_parts` | proposed | G2, G3 and G4; the assembly that would close `0283a848` |
+| C1 | `prove2me:WeakCosmicCensorship.pd3_secondFundForm_comp` | proposed | `pd3_inducedMetric` and the smooth normal field of `SmoothDevelopment`; the derivative of the second fundamental form along the slice |
+| C2 | `prove2me:WeakCosmicCensorship.codazzi_normal_term` | proposed | C1; the ambient Riemann tensor with its normal index contracted, matched against the antisymmetrised slice derivative of $k$ |
+| C3 | `prove2me:WeakCosmicCensorship.codazzi_from_parts` | proposed | C2; the assembly that would close `bf4f9519` |
+| A1 | `prove2me:WeakCosmicCensorship.constraints_from_gauss_codazzi` | proposed | G5 and C3; the double contraction giving the Hamiltonian constraint and the divergence giving the momentum constraint |
 
 A direct bridge written as `pd3 (connD)` is not available at the target regularity.  `connD` already
 contains second derivatives of the embedding, so differentiating it needs `ContDiffAt 3`, while
 `gauss_curvature_lowered` assumes only `ContDiffAt 2`.  The C3 derivative computation is checked in
-the workspace (`T31BridgeProof.lean`: `pd3_connD_sum` and `pd3_connD`), but it is not a step toward
+the workspace (`T31BridgeProof.lean`: `prove2me:pd3_connD_sum` and `prove2me:pd3_connD`), but it is not a step toward
 G5.  The C2 assembly must keep `connD`, `Wmat` and the first derivatives of the Jacobian separate and
 use `gauss_formula` algebraically, without differentiating `connD`.
 
@@ -1161,7 +1161,7 @@ reindexed sums by hand and hit elaboration walls, while the proof that goes thro
 of `gauss_formula` and stays at the level of pairings closes in a few dozen lines. Nothing there is
 differentiated, so it holds at `ContDiffAt ℝ 2`, which is what the Gauss-curvature target assumes.
 G5 is now assembly: the derivative half is the bridge, this is the quadratic half, and what remains
-is to contract the two against `riemann3_lowered_firstKind`.
+is to contract the two against `prove2me:riemann3_lowered_firstKind`.
 
 The first two published targets of this split report back, and both are now proved.  `development_isometry_witness_comp` is **accepted** (`120b916f`); `gauss_formula` (`2fef576b`) and `gauss_relation` (`818ea4c1`) were accepted after one diagnostic detour.  Their first submissions came back WA with `expected token` / ``Unknown identifier `WeakCosmicCensorship.<name>` `` / ``Unknown constant `_check` `` instead of a type mismatch, and the cause was in the file, not in the platform: the solutions redeclared `connD` and `connDMat`, which the target's `preamble` already supplies through `Definitions.Def_wcc_connD`, so the platform's `_check` block could not resolve the target and reported the failure as a parse error.  The fix is to import that module and delete the two local definitions, which are the same code; nothing else changed.  Two experiments settled the upload contract: `GET /submissions/:id/solution` returns the file unchanged, and compiling a stored header-free body on its own reproduces its CE error list line for line (`10`, `14`, `21`, `31`, ...), so the verifier compiles the upload **standalone** -- it prepends neither the `preamble` nor any import, which is why `references/prove.md` asks for a self-contained solution.  An 88 KB probe file and a 300-byte one receive the same type mismatch, so upload size is not a factor either.
 
@@ -1170,7 +1170,7 @@ this list multiplies two of its instances and then contracts. It is also a usefu
 granularity: it is a one-line frame, so the value of publishing it lies entirely in fixing the
 statement and its hypotheses, not in the proof.
 
-#### T30, `choquet_bruhat_geroch`
+#### T30, `prove2me:choquet_bruhat_geroch`
 
 The target asks for a maximal development of every asymptotically flat data set, unique up to a
 smooth isometry fixing the slice. Its predicate `IsMaximalDevelopment h k D` is *defined* as: every
@@ -1183,12 +1183,12 @@ pretended to be several. The uniqueness half does decompose.
 
 | # | target | status | needs |
 | - | ------ | ------ | ----- |
-| U1 | `WeakCosmicCensorship.development_isometry_witness_self` (`538786be`) | **proved**, submission `d2705347` | `jac` of the identity; the identity is a witness for `D' = D`, which shows the five clauses of the predicate are simultaneously satisfiable and guards against a vacuous definition |
+| U1 | `prove2me:WeakCosmicCensorship.development_isometry_witness_self` (`538786be`) | **proved**, submission `d2705347` | `jac` of the identity; the identity is a witness for `D' = D`, which shows the five clauses of the predicate are simultaneously satisfiable and guards against a vacuous definition |
 | U2 | `WeakCosmicCensorship.development_isometry_witness_comp` (`9a529f42`) | **proved**, submission `120b916f`, PENDING | the Fréchet chain rule for `jac`; witnesses compose, giving transitivity |
-| U3 | `WeakCosmicCensorship.development_normal_sign` (`24f08e35`) | **proved**, submission `184272fd` | linearity of `secondFundForm` in the normal; if `n` witnesses the induced development then so does `-n`, and $k$ changes sign — this is the defect that forced `SmoothDevelopment`, and stating it makes the correction a theorem rather than a remark |
-| U4 | `WeakCosmicCensorship.smoothDevelopment_to_development` (`2359b257`) | **proved**, submission `7cd194cb` | nothing beyond the two structures; every `SmoothDevelopment` is a `Development`, which is what lets T30 and T31 be compared at all |
-| U5 | `WeakCosmicCensorship.development_local_uniqueness` | proposed | analytic input not in the library: two vacuum developments of the same data agree on a neighbourhood of the slice |
-| U6 | `WeakCosmicCensorship.choquet_bruhat_geroch_existence` | **not decomposable now** | the existence of the maximal development itself; waiting on PDE existence, not on further splitting |
+| U3 | `prove2me:WeakCosmicCensorship.development_normal_sign` (`24f08e35`) | **proved**, submission `184272fd` | linearity of `secondFundForm` in the normal; if `n` witnesses the induced development then so does `-n`, and $k$ changes sign — this is the defect that forced `SmoothDevelopment`, and stating it makes the correction a theorem rather than a remark |
+| U4 | `prove2me:WeakCosmicCensorship.smoothDevelopment_to_development` (`2359b257`) | **proved**, submission `7cd194cb` | nothing beyond the two structures; every `SmoothDevelopment` is a `Development`, which is what lets T30 and T31 be compared at all |
+| U5 | `prove2me:WeakCosmicCensorship.development_local_uniqueness` | proposed | analytic input not in the library: two vacuum developments of the same data agree on a neighbourhood of the slice |
+| U6 | `prove2me:WeakCosmicCensorship.choquet_bruhat_geroch_existence` | **not decomposable now** | the existence of the maximal development itself; waiting on PDE existence, not on further splitting |
 
 U3 and U4 are the two that earn their place: U4 is the bridge without which the two rows cannot be
 related, and U3 converts a recorded defect into a statement. U1 is cheap but worth its own target
@@ -1202,9 +1202,9 @@ published and accepted, each through the stored-statement gate:
 
 | target | id | submission | solution artefact |
 | ------ | -- | ---------- | ----------------- |
-| `pd3_christoffel_deriv_pair` | `73a8592a` | `f1cf9f0a` | `Solutions/Sol_WeakCosmicCensorship_pd3_christoffel_deriv_pair.lean` |
-| `development_isometry_witness_self` | `538786be` | `d2705347` | `Solutions/Sol_WeakCosmicCensorship_development_isometry_witness_self.lean` |
-| `smoothDevelopment_to_development` | `2359b257` | `7cd194cb` | `Solutions/Sol_WeakCosmicCensorship_smoothDevelopment_to_development.lean` |
+| `prove2me:pd3_christoffel_deriv_pair` | `73a8592a` | `f1cf9f0a` | `Solutions/Sol_WeakCosmicCensorship_pd3_christoffel_deriv_pair.lean` |
+| `prove2me:development_isometry_witness_self` | `538786be` | `d2705347` | `Solutions/Sol_WeakCosmicCensorship_development_isometry_witness_self.lean` |
+| `prove2me:smoothDevelopment_to_development` | `2359b257` | `7cd194cb` | `Solutions/Sol_WeakCosmicCensorship_smoothDevelopment_to_development.lean` |
 
 The chain rule that these build on is no longer confined to the scratch workspace:
 `pd3_comp` is now in `Gravitation.WeakCosmicCensorship.ChartCalculus` with its entry in the key
@@ -1216,7 +1216,7 @@ theorem. The published form is the proposition that every smooth development *yi
 with the same region, metric, embedding and time function,
 `∃ D' : Development h k, D'.U = D.U ∧ D'.g = D.g ∧ D'.ι = D.ι ∧ D'.T = D.T`,
 which is what the comparison actually needs; the proof is the structure literal and four `rfl`s.
-U1 likewise was published as `development_isometry_witness_self` — an existential witnessing the
+U1 likewise was published as `prove2me:development_isometry_witness_self` — an existential witnessing the
 body of `IsMaximalDevelopment` at `D' = D` — rather than a statement about a bare `id` function, so
 that the statement recorded on the platform is the one the predicate demands. Proving it needed the
 Jacobian of the identity to be the identity matrix, which is `pd` of a coordinate projection plus
@@ -1224,14 +1224,14 @@ Jacobian of the identity to be the identity matrix, which is `pd` of a coordinat
 
 ### U3 proved, G4 withdrawn, and the bottom of the Gauss-formula chain promoted
 
-`WeakCosmicCensorship.development_normal_sign` (`24f08e35`, submission `184272fd`, artefact
+`prove2me:WeakCosmicCensorship.development_normal_sign` (`24f08e35`, submission `184272fd`, artefact
 `Solutions/Sol_WeakCosmicCensorship_development_normal_sign.lean`) is the T30 defect turned into a
 theorem: if a field $n$ is unit timelike and orthogonal to the slice, then so is $-n$, while the
 second fundamental form changes sign, so the pointwise existential of the induced development
 determines $k$ only up to a pointwise sign. The proof is that the ambient inner product is even in
 both arguments and that `secondFundForm` is linear in the normal, entrywise through the defining
-sum. Note the name: the published target is `development_normal_sign`, not the
-`development_secondFundForm_sign` of the split table, because the statement has to carry the
+sum. Note the name: the published target is `prove2me:development_normal_sign`, not the
+`prove2me:development_secondFundForm_sign` of the split table, because the statement has to carry the
 preserved clauses as well as the reversal to say anything the defect needs.
 
 **Correction to the split: G4 is withdrawn.** It was described there as "the quadratic ambient part
