@@ -209,6 +209,46 @@ Two points learned while packaging, worth keeping: the definitions of `Coords3`,
 and the postfix transpose notation does not elaborate on a parenthesised term, so
 `Matrix.transpose (h x)` has to be written out.
 
+### The inverse metric derivative, proved
+
+`trace_derivative3` needs the derivative of `ginv3`, and that turned out to be the real obstacle:
+`Matrix (Fin 3) (Fin 3) ℝ` has no `NormedRing` instance, so Mathlib's `hasFDerivAt_inv` cannot be
+applied to matrices, and there is no `fderiv` formula for the matrix inverse.  The route that does
+work is the one the vendored `Gravitation/Bianchi.lean` uses privately (`coordDeriv_ginv_eq`):
+differentiate the identity `h⁻¹ h = 1`, which is valid on a neighbourhood because the determinant is
+continuous and nonzero, and solve for `∂ h⁻¹`.
+
+New library work, all built with `lake build`:
+
+- `Gravitation/WeakCosmicCensorship/ChartCalculus.lean`: `pd_mul` and `pd3_mul`, the product rules
+  for both charts.
+- `Gravitation/WeakCosmicCensorship/MetricInverse.lean`:
+  `eventually_det_ne_zero`, `eventually_ginv3_mul`, `ginv3_differentiableAt`, and the formula
+  `pd3_ginv3 : ∂_a (h⁻¹)^{ib} = -∑_{j,k} (h⁻¹)^{ik} (∂_a h_{kj}) (h⁻¹)^{jb}`.
+
+The differentiability comes from PhyslibAlpha's `DifferentiableAt.matrix_inv` (the inverse is
+`det⁻¹ • adjugate`, both polynomials in the entries).  The formula was checked numerically against
+the exact derivative and a central difference of 20 random metrics: worst deviation 5.9e-9.
+
+`pd3_ginv3` is recorded in `Theorems/Thm_WeakCosmicCensorship_pd3_ginv3.lean` and packaged as the
+self-contained solution `Solutions/Sol_WeakCosmicCensorship_pd3_ginv3.lean` (the three matrix
+differentiability lemmas are copied privately, since the platform has no PhyslibAlpha), which compiles
+with no errors and no warnings.  It could not be published or submitted: **the access token expired**
+(`Invalid or expired access token`) and there is no stored API key to refresh it with
+(`/api/v1/agent/refresh` needs one).
+
+### `trace_derivative3` is under-hypothesized as published
+
+Reading the published statement against the lemmas that prove it exposes a defect of the same kind as
+`riemannLower_antisymm_first`.  The target assumes `hsym : ∀ a b, h x a b = h x b a`, symmetry **at
+the point only**, and `ContDiffAt ℝ 1`.  The derivation goes through metric compatibility,
+`∂_b h_{ef} = Γ^s_{be} h_{sf} + Γ^s_{bf} h_{es}`, and proving that needs the symmetry of `h` as a
+**function near `x`** -- `pd3_metric_eq_christoffel3` is stated with
+`hsym : ∀ z a b, h z a b = h z b a` for exactly this reason.  A field symmetric at one point whose
+entries vary antisymmetrically nearby has `∂_b h_{ef} ≠ ∂_b h_{fe}`, and the identity fails.  So the
+target as published is not provable from its hypotheses; the corrected statement takes the symmetry
+of the field.  It has not been published yet, to avoid a second false target, and needs the token.
+
 ### Submitting the staged solutions and reading the publish queue
 
 Six of the nine staged solutions now have a published target, and all six were submitted:
