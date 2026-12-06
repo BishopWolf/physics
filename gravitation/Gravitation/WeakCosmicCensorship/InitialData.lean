@@ -211,6 +211,20 @@ structure IsAFInitialData (h k : Field3) : Prop where
   decay_h : weightedSize3 3 1 (fun x => h x - euclidean3 x) < ⊤
   decay_k : weightedSize3 3 2 k < ⊤
 
+/-- The intrinsic term of the lowered Gauss equation, expanded into its derivative and quadratic
+parts: the induced metric contracts the `(1,3)` curvature of the slice.  This is the shape in which
+the assembly of the Gauss identity consumes `riemann3`. -/
+lemma sum_metric_mul_riemann3 (h : Field3) (x : Coords3) (a b c d : Fin 3) :
+    (∑ e : Fin 3, h x a e * riemann3 h e b c d x)
+      = (∑ e : Fin 3, h x a e *
+            (pd3 c (christoffel3 h e d b) x - pd3 d (christoffel3 h e c b) x))
+        + (∑ e : Fin 3, h x a e *
+            (∑ k : Fin 3, christoffel3 h e c k x * christoffel3 h k d b x))
+        - (∑ e : Fin 3, h x a e *
+            (∑ k : Fin 3, christoffel3 h e d k x * christoffel3 h k c b x)) := by
+  simp only [riemann3, Finset.mul_sum, mul_add, mul_sub, Finset.sum_add_distrib,
+    Finset.sum_sub_distrib]
+
 end WeakCosmicCensorship
 
 end

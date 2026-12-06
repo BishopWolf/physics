@@ -2324,6 +2324,7 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `WeakCosmicCensorship.sum_riemann3_mul_metric_eq_firstKind3` | `Gravitation/WeakCosmicCensorship/InitialData.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.weightedSize3` | `Gravitation/WeakCosmicCensorship/InitialData.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.IsAFInitialData` | `Gravitation/WeakCosmicCensorship/InitialData.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.sum_metric_mul_riemann3` | `Gravitation/WeakCosmicCensorship/InitialData.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.ginv3_symm` | `Gravitation/WeakCosmicCensorship/MetricCompatibility.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.sum_ginv3_mul_metric` | `Gravitation/WeakCosmicCensorship/MetricCompatibility.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.sum_ginv3_mul_metric'` | `Gravitation/WeakCosmicCensorship/MetricCompatibility.lean` | propext, Classical.choice, Quot.sound | proved |

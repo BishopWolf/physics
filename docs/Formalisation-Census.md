@@ -65,7 +65,7 @@ in the proofs are the `GeneralRelativity` ones either way.
 | `Gravitation.Relativity.General.Riemann.Basic` | 24 |
 | `Gravitation.Relativity.General.Schwarzschild.Basic` | 24 |
 | `Gravitation.Relativity.Modified.ChameleonScreening` | 24 |
-| `Gravitation.WeakCosmicCensorship.InitialData` | 24 |
+| `Gravitation.WeakCosmicCensorship.InitialData` | 25 |
 | `Gravitation.Mathematics.Calculus.CoordDeriv` | 22 |
 | `Gravitation.Relativity.Modified.EinsteinAether` | 21 |
 | `Gravitation.SphericallySymmetricConnection` | 21 |
@@ -199,7 +199,7 @@ in the proofs are the `GeneralRelativity` ones either way.
 | `Gravitation.WeakCosmicCensorship.Momentum` | 1 |
 | `Gravitation.WeakCosmicCensorship.PairExchange` | 1 |
 | `Gravitation.WeakCosmicCensorship.SmoothDevelopment` | 1 |
-| **Total** | **2436** |
+| **Total** | **2437** |
 
 All 2346 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
 
