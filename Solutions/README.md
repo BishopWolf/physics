@@ -1,5 +1,20 @@
 # Solutions sent to prove2me
 
+## Goal
+
+Keep every proof that has been sent to the platform, so that an accepted proof can
+be re-read and re-checked here, and so that a solution can be rebuilt if the
+platform's environment changes.
+
+## Objectives
+
+- One file per submission, `Sol_<object>.lean`, self-contained against the
+  platform preamble.
+- The file must be the one that was accepted: same statement, same proof.  What is
+  recorded in the table below is what was actually submitted.
+- An accepted submission is not edited afterwards.  A correction is a new
+  submission, with its own row.
+
 Final artefacts, one file per platform object, kept here so that what was sent can
 be read and re-checked.  They are not library modules and are not built by the
 repository.

@@ -54,3 +54,32 @@ Everything is pointwise in a coordinate chart: there is no smooth manifold
 structure, no global existence theory, and no PDE theory. The chart
 restrictions of the metric-level theorems are listed in the paper's §6, which
 records the Eddington–Finkelstein removal of the horizon condition.
+
+## Goal of `Gravitation/WeakCosmicCensorship/`
+
+This subtree is the part of the development that is meant to be ported to Physlib:
+the chart-level formulation of a spacetime and its initial-value problem, together
+with the curvature algebra that the constraint equations need.  It is the library
+copy of the material published on prove2me under `StrongCosmicCensorship` and
+`WeakCosmicCensorship`; the platform copies are `../Definitions/` and
+`../Theorems/`, and the two must agree.
+
+## Objectives of `Gravitation/WeakCosmicCensorship/`
+
+- `CoordinateFramework` — coordinates, metric, inverse, connection, chart
+  curvature, and the causal and hyperbolicity predicates.
+- `InitialData` — the three-dimensional slice: metric, connection, Riemann,
+  covariant derivative, and the constraint functionals.
+- `Spacetime` — the Jacobian, induced metric and second fundamental form of an
+  embedded slice, and a development from initial data.
+- `SmoothDevelopment` — a development that carries its unit normal as data, which
+  is what makes the second fundamental form differentiable.
+- `ChartCalculus`, `Bridge`, `FlatSlice`, `AffineSlice`, `Symmetry`,
+  `MetricCompatibility`, `Divergence`, `Momentum`, `Bianchi`, `PairExchange`,
+  `PairChart`, `Hamiltonian` — the proved curvature algebra: the degenerate cases
+  of the Gauss equation, metric compatibility, the Bianchi identity, pair
+  exchange, and the passage from Gauss and Codazzi to the constraint equations.
+
+Every module in the subtree has a module doc with the section headings this
+repository requires, carries no `sorry`, and is imported from `../Gravitation.lean`
+in sorted order.

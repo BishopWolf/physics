@@ -12,3 +12,30 @@ platform reaches them through `import Definitions.Def_<definition_name>`.
 
 The proofs that use them are in `../Solutions/`, and the statements of the
 corresponding theorems are in `../Theorems/`.
+
+## Goal
+
+Hold, for every object published on prove2me, the exact definitions that object
+imports, so that the published statement of a theorem can be reproduced from this
+repository alone, without the platform.
+
+## Objectives
+
+- One file per published definition, named after the platform object.
+- Definitions and structural facts only.  No target is proved here: a document
+  that would carry the physics of a target belongs in `../Solutions/`, and a
+  statement belongs in `../Theorems/`.
+- Stay in step with the platform.  When a definition is re-issued, this file
+  changes in the same commit that records the change in `../docs/Task-List.md`.
+- Mirror `../gravitation/Gravitation/WeakCosmicCensorship/`, which is where these
+  definitions go when they are ported to Physlib.  The two copies must agree: a
+  change here is mirrored there, and a change in the library's copy is mirrored
+  back here.
+
+## Rules
+
+- No `sorry`, no `axiom`, no `True`-valued fields, no trailing whitespace, and a
+  docstring on every definition; see `../AGENTS.md`.
+- A definition the library needs but no published object imports does not belong
+  here.  It belongs in the library, which is free to define more than the
+  platform holds.

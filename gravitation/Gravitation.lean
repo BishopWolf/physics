@@ -156,6 +156,22 @@ public import Gravitation.TeVeSFieldTheory
 public import Gravitation.WaveCauchy
 public import Gravitation.WaveEnergy
 public import Gravitation.WaveEnergy3D
+public import Gravitation.WeakCosmicCensorship.AffineSlice
+public import Gravitation.WeakCosmicCensorship.Bianchi
+public import Gravitation.WeakCosmicCensorship.Bridge
+public import Gravitation.WeakCosmicCensorship.ChartCalculus
+public import Gravitation.WeakCosmicCensorship.CoordinateFramework
+public import Gravitation.WeakCosmicCensorship.Divergence
+public import Gravitation.WeakCosmicCensorship.FlatSlice
+public import Gravitation.WeakCosmicCensorship.Hamiltonian
+public import Gravitation.WeakCosmicCensorship.InitialData
+public import Gravitation.WeakCosmicCensorship.MetricCompatibility
+public import Gravitation.WeakCosmicCensorship.Momentum
+public import Gravitation.WeakCosmicCensorship.PairChart
+public import Gravitation.WeakCosmicCensorship.PairExchange
+public import Gravitation.WeakCosmicCensorship.SmoothDevelopment
+public import Gravitation.WeakCosmicCensorship.Spacetime
+public import Gravitation.WeakCosmicCensorship.Symmetry
 
 /-!
 
