@@ -189,6 +189,34 @@ open: publishing a target states it, it does not prove it.
 | 5 | `WeakCosmicCensorship.trace_derivative3` | `d35af1ab` | open | symbolic for all three directions on the same metric field |
 | 6 | `WeakCosmicCensorship.einstein_vacuum_contractions` | `ea0d4d3f` | open | symbolic on the vacuum pp-wave, Ricci exactly zero |
 
+### Submissions of the four packaged algebraic proofs
+
+The four algebraic targets whose library proofs could not be packaged by the generator -- because
+the library states them over section variables while the published statements bind the tensor field
+and the point explicitly -- now have hand-written solution files. Each was written from the
+published statement and the library proof body, and each compiles with no errors under the platform
+preamble. All four are submitted and pending verification:
+
+| target | submission |
+| --- | --- |
+| `ginv3_symm` | `88e91f91-fcc4-42aa-b448-5773ce166a79` |
+| `sum_ginv3_mul_metric` | `c8f6daa0-03a3-431b-a373-564671382504` |
+| `covDeriv3_symm` | `7e46e0da-44f8-40bc-8012-d06020783912` |
+| `pd3_metric_eq_christoffel3` | `efe0b39c-d925-4332-ab20-0eb8f85b1cb2` |
+
+Two points learned while packaging, worth keeping: the definitions of `Coords3`, `Field3`, `pd3`,
+`ginv3` and the rest live inside `namespace WeakCosmicCensorship`, which a solution file must open;
+and the postfix transpose notation does not elaborate on a parenthesised term, so
+`Matrix.transpose (h x)` has to be written out.
+
+### Seven further small targets queued
+
+The algebraic core and the two chart-level curvature identities are now published as targets:
+`sum_ginv3_mul_metric'`, `sum_christoffel3_mul_metric`, `contraction_quadratic`, `div_rewrite`,
+`pair_exchange`, `riemannLower_bianchi`, `riemannLower_pair_exchange`. Each statement was checked to
+compile under the preamble before being queued, and the proof of each already exists in the library,
+so each is a ready-made solution waiting to be packaged the same way as the four above.
+
 ### Audit of what is pushable to the platform
 
 The repository and the platform were compared name by name. Six definitions are published
