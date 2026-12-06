@@ -17,7 +17,8 @@ derivative of the unit normal: the Weingarten equation
 That equation is what the two orthogonality relations give when they are differentiated.  This
 module carries the first step, the derivative of the normalisation `g(n, n) = -1` and of the
 orthogonality `g(n, J_b) = 0` along the slice, in the expanded form the Weingarten derivation
-consumes.
+consumes, together with the metric-compatibility identity that turns those derivatives into
+`⟨∇n, J_b⟩ + ⟨n, ∇J_b⟩`.
 -/
 
 module
@@ -32,6 +33,8 @@ public import Gravitation.WeakCosmicCensorship.PullbackCurvature
 - `pd3_gip_normal_eq_zero` -- that derivative vanishes for a unit timelike normal
 - `pd3_gip_jac_expand` -- the same expansion for `g(n, J_b)`
 - `pd3_gip_jac_eq_zero` -- it vanishes when the normal is orthogonal to the frame
+- `pd3_metric_gip_split` -- metric compatibility in the slice frame: the contracted derivative of
+  the metric splits into the two Christoffel contractions, one per slot
 
 ## iii. Table of contents
 
@@ -172,6 +175,22 @@ lemma pd3_gip_normal_eq_zero (hs : IsSpacetime U g) (hx : ι x ∈ U) (hι : Con
           (pd3 c (fun y => n y A) x * n x B + n x A * pd3 c (fun y => n y B) x) = 0 := by
   rw [← pd3_gip_expand hs hx hι hn c, pd3_congr (x := x) hnorm]
   exact pd3_const c (-1) x
+
+/-- Metric compatibility in the slice frame: contracting the derivative of the metric composed with
+the immersion with two vectors splits into the two Christoffel contractions, one for each slot.
+
+With `u = n` and `v = J_b` the two sums are exactly the Christoffel parts of `⟨∇_c n, J_b⟩` and
+`⟨n, ∇_c J_b⟩`, which is what turns the derivative of `g(n, J_b) = 0` into the Weingarten equation. -/
+lemma pd3_metric_gip_split (hs : IsSpacetime U g) (hx : ι x ∈ U) (hι : ContDiffAt ℝ 2 ι x)
+    (u v : Fin 4 → ℝ) (c : Fin 3) :
+    (∑ a : Fin 4, ∑ b : Fin 4, pd3 c (fun y => g (ι y) a b) x * u a * v b)
+      = ∑ a : Fin 4, ∑ b : Fin 4, ∑ E : Fin 4, ∑ F : Fin 4,
+          (christoffel g F E a (ι x) * g (ι x) F b
+            + christoffel g F E b (ι x) * g (ι x) a F) * jac34 ι x E c * u a * v b := by
+  have hιd : DifferentiableAt ℝ ι x := hι.differentiableAt (by norm_num)
+  refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+  rw [pd3_metric_eq_christoffel_spacetime hs ι x hx hιd a b c]
+  simp only [Finset.sum_mul, add_mul, Finset.sum_add_distrib]
 
 end WeakCosmicCensorship
 

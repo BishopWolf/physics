@@ -253,14 +253,22 @@ are written with `pd3`.
 The proof of the corrected statement has its first piece.  Gauss at $C^3$ is proved by
 differentiating the Gauss formula $\mathrm{connD} = \Gamma^3 J + K n$ once more, and that needs the
 Weingarten equation $\nabla n = -K\cdot J$, which follows from differentiating the two orthogonality
-relations of the normal.  Those derivatives are the four lemmas of `Weingarten.lean`:
+relations of the normal.  Those derivatives are the lemmas of `Weingarten.lean`:
 `pd3_gip_expand` and `pd3_gip_jac_expand` expand the derivatives of $g(n,n)$ and $g(n,J_b)$ along
 the slice into the derivative of the metric composed with the immersion and the derivatives of the
 two vectors, and `pd3_gip_normal_eq_zero` and `pd3_gip_jac_eq_zero` are the vanishing they give under
-$g(n,n)=-1$ and orthogonality.  What remains of the Gauss proof is to read in those two scalar
-relations the vector identity $\nabla n = -K\cdot J$ --- through the frame decomposition, so that
-the normal component and the three tangential components determine the vector --- and then to
-differentiate the Gauss formula and cancel the third derivatives of the immersion.
+$g(n,n)=-1$ and orthogonality.
+
+The step that turns those two scalar relations into the covariant derivatives is metric
+compatibility in the slice frame, `pd3_metric_gip_split`: contracted with two vectors, the
+derivative of `g (ι ·) a b` is the sum of the two Christoffel contractions, one per slot.  With
+$u=n$ and $v=J_b$ those two sums are exactly the Christoffel parts of $\langle\nabla_c n, J_b\rangle$
+and $\langle n, \nabla_c J_b\rangle$, so the derivative of $g(n,J_b)=0$ reads
+$\langle\nabla_c n, J_b\rangle = K_{cb}$, and the derivative of $g(n,n)=-1$ reads
+$\langle\nabla_c n, n\rangle = 0$.  What remains of the Gauss proof is to combine those into the
+vector identity $\nabla n = -K\cdot J$ through the frame decomposition, so that the normal
+component and the three tangential components determine the vector, and then to differentiate the
+Gauss formula and cancel the third derivatives of the immersion.
 
 ### Submissions of the four packaged algebraic proofs
 

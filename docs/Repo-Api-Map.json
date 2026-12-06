@@ -1,7 +1,7 @@
 {
   "map_version": 1,
   "generated_by": "scripts/build_repo_map.py",
-  "as_of": "2026-12-06T23:51:53+01:00",
+  "as_of": "2026-12-06T23:52:15+01:00",
   "repository": "a formalisation of the Cauchy problem for Einstein's equations, in Lean 4 + Mathlib",
   "quick_start": {
     "build": "cd gravitation && lake build Gravitation",
@@ -71,7 +71,7 @@
   "lean_library": {
     "root_module": "Gravitation.lean",
     "namespace": "WeakCosmicCensorship",
-    "total_declarations_in_WeakCosmicCensorship": 251,
+    "total_declarations_in_WeakCosmicCensorship": 252,
     "modules": {
       "AffineSlice": {
         "path": "gravitation/Gravitation/WeakCosmicCensorship/AffineSlice.lean",
@@ -567,7 +567,7 @@
         "path": "gravitation/Gravitation/WeakCosmicCensorship/Weingarten.lean",
         "topic": "gauss",
         "purpose": "The derivative of the normal: the first step of the Weingarten equation.",
-        "declarations": 4,
+        "declarations": 5,
         "read_first": [
           "pd3_gip_expand",
           "pd3_gip_normal_eq_zero"
@@ -576,7 +576,8 @@
           "pd3_gip_expand",
           "pd3_gip_jac_expand",
           "pd3_gip_jac_eq_zero",
-          "pd3_gip_normal_eq_zero"
+          "pd3_gip_normal_eq_zero",
+          "pd3_metric_gip_split"
         ]
       }
     }
