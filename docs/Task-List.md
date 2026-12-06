@@ -1153,7 +1153,8 @@ statement and its hypotheses, not in the proof.
 
 The target asks for a maximal development of every asymptotically flat data set, unique up to a
 smooth isometry fixing the slice. Its predicate `IsMaximalDevelopment h k D` is *defined* as: every
-other development `D'` of the same data admits a map into `D` that is injective on `D'.U`, smooth
+other development `D'` of the same data admits a map into `D` that is injective on the domain of
+`D'`, smooth
 there, fixes the slice, and preserves the metric. The existence half is a theorem of PDE theory —
 the maximal globally hyperbolic development of given data — and is not decomposable into statements
 provable with the current library, so it is recorded as one undivided open obligation rather than
@@ -1163,7 +1164,7 @@ pretended to be several. The uniqueness half does decompose.
 | - | ------ | ------ | ----- |
 | U1 | `WeakCosmicCensorship.development_isometry_witness_self` (`538786be`) | **proved**, submission `d2705347` | `jac` of the identity; the identity is a witness for `D' = D`, which shows the five clauses of the predicate are simultaneously satisfiable and guards against a vacuous definition |
 | U2 | `WeakCosmicCensorship.development_isometry_witness_comp` (`9a529f42`) | **proved**, submission `120b916f`, PENDING | the Fréchet chain rule for `jac`; witnesses compose, giving transitivity |
-| U3 | `WeakCosmicCensorship.development_normal_sign` (`24f08e35`) | **proved**, submission `184272fd` | linearity of `secondFundForm` in the normal; if `n` witnesses `Development.induced` then so does `-n`, and $k$ changes sign — this is the defect that forced `SmoothDevelopment`, and stating it makes the correction a theorem rather than a remark |
+| U3 | `WeakCosmicCensorship.development_normal_sign` (`24f08e35`) | **proved**, submission `184272fd` | linearity of `secondFundForm` in the normal; if `n` witnesses the induced development then so does `-n`, and $k$ changes sign — this is the defect that forced `SmoothDevelopment`, and stating it makes the correction a theorem rather than a remark |
 | U4 | `WeakCosmicCensorship.smoothDevelopment_to_development` (`2359b257`) | **proved**, submission `7cd194cb` | nothing beyond the two structures; every `SmoothDevelopment` is a `Development`, which is what lets T30 and T31 be compared at all |
 | U5 | `WeakCosmicCensorship.development_local_uniqueness` | proposed | analytic input not in the library: two vacuum developments of the same data agree on a neighbourhood of the slice |
 | U6 | `WeakCosmicCensorship.choquet_bruhat_geroch_existence` | **not decomposable now** | the existence of the maximal development itself; waiting on PDE existence, not on further splitting |
@@ -1205,7 +1206,7 @@ Jacobian of the identity to be the identity matrix, which is `pd` of a coordinat
 `WeakCosmicCensorship.development_normal_sign` (`24f08e35`, submission `184272fd`, artefact
 `Solutions/Sol_WeakCosmicCensorship_development_normal_sign.lean`) is the T30 defect turned into a
 theorem: if a field $n$ is unit timelike and orthogonal to the slice, then so is $-n$, while the
-second fundamental form changes sign, so the pointwise existential of `Development.induced`
+second fundamental form changes sign, so the pointwise existential of the induced development
 determines $k$ only up to a pointwise sign. The proof is that the ambient inner product is even in
 both arguments and that `secondFundForm` is linear in the normal, entrywise through the defining
 sum. Note the name: the published target is `development_normal_sign`, not the
