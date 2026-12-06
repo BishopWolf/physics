@@ -1047,3 +1047,39 @@ mixed-partial identity `∂_a ∂_b f = ∂_b ∂_a f` for a `C^2` scalar field,
 `ChartCalculus.lean` is packaged as `Solutions/Sol_WeakCosmicCensorship_pd_pd_comm.lean` and the
 submission `2a48a150` was accepted. Keeping it as a separate target follows the rule that the remaining T31
 work is published in small obligations rather than in one long statement.
+
+### The lowered three-dimensional Riemann tensor, published and proved
+
+`WeakCosmicCensorship.riemann3_lowered_firstKind` (`49b0fab1`) is published as its own target under
+the small-obligation rule, and submission `a967a44e` was accepted; the artefact is
+`Solutions/Sol_WeakCosmicCensorship_riemann3_lowered_firstKind.lean`.  The statement is the
+intrinsic half of the Gauss equation: for a metric field symmetric as a function of the point,
+writing $\Gamma_{pqr} = \sum_e \Gamma^e{}_{pq} h_{er}$ for the symbol of the first kind,
+
+$$\sum_e h_{ae} R^e{}_{bcd} = \sum_e h_{ae}\big(\partial_c \Gamma^e{}_{bd} - \partial_d \Gamma^e{}_{bc}\big)
+  + \sum_e \Gamma_{eca} \Gamma^e{}_{bd} - \sum_e \Gamma_{eda} \Gamma^e{}_{bc}.$$
+
+The proof is short for a reason worth recording: the derivative part is a literal lowering of the
+$\partial\Gamma$ part of `riemann3`, so the content is entirely in the quadratic part, and there the
+metric absorbed into the second-kind symbol is exactly the first-kind symbol.  Two symmetry facts
+close it — `christoffel3` is symmetric in its lower pair as a *function* of the point, which lets the
+derivative arguments be reordered, and the first-kind symbol is symmetric in its first pair, which
+lets the contraction be matched index by index.  The library home is
+`Gravitation.WeakCosmicCensorship.InitialData`, which gains `firstKind3`, `christoffel3_symm` and
+`sum_riemann3_mul_metric_eq_firstKind3`; the proof there is the same, with `IsSymmetric3` supplying
+the hypothesis.
+
+Two independent checks support the statement before publishing.  A four-dimensional exact checker
+verifies the published Gauss identity to $6.7\times10^{-16}$, $3.3\times10^{-16}$ and
+$1.0\times10^{-15}$ at three points of a curved polynomial ambient metric with a curved spacelike
+immersion, and the Codazzi identity to $2.4\times10^{-16}$, $3.5\times10^{-16}$ and
+$2.9\times10^{-16}$; on a flat ambient metric the intrinsic curvature reproduces the theorema
+egregium to $1.1\times10^{-18}$.  These supersede the $10^{-6}$ ledger entries.  Three defects in the
+checker were found and fixed before the numbers were believed, each of which had produced a
+plausible wrong answer: the Jacobian used for the tangent frame was not the derivative of the
+immersion (a missing term made the second fundamental form asymmetric by four percent and broke
+both identities); the induced metric was differentiated by complex step inside a
+`christoffel` computation that was itself complex-stepped, so the perturbation vanished silently
+(the induced metric derivative is now analytic); and Codazzi was evaluated with a pointwise normal
+instead of a normal *field*, which is invalid because $\partial k$ appears — the pointwise normal
+gives a fifty-seven percent error there while being harmless for Gauss.

@@ -29,6 +29,9 @@ The initial-data side of the development lives on `ℝ³`.  This module records 
 - `IsRiemannian3`
 - `christoffel3`
 - `riemann3`
+- `firstKind3`
+- `christoffel3_symm`
+- `sum_riemann3_mul_metric_eq_firstKind3`
 
 ## iii. Table of contents
 
@@ -100,6 +103,97 @@ def MomentumConstraint (h k : Field3) : Prop :=
 
 def IsSymmetric3 (k : Field3) : Prop :=
   ∀ x : Coords3, ∀ a b : Fin 3, k x a b = k x b a
+
+/-- The symbol of the first kind of a three-dimensional metric: the chart Christoffel symbol
+contracted with the metric itself. -/
+noncomputable def firstKind3 (h : Field3) (x : Coords3) (p q r : Fin 3) : ℝ :=
+  ∑ e : Fin 3, christoffel3 h e p q x * h x e r
+
+/-- The chart Christoffel symbol of a metric field that is symmetric at every point is symmetric
+in its two lower indices. -/
+lemma christoffel3_symm {h : Field3} {x : Coords3} (hsym : IsSymmetric3 h) (a b c : Fin 3) :
+    christoffel3 h a b c x = christoffel3 h a c b x := by
+  simp only [christoffel3]
+  congr 1
+  refine Finset.sum_congr rfl fun d _ => ?_
+  have h1 : pd3 b (fun z => h z d c) x = pd3 b (fun z => h z c d) x := by
+    rw [funext (fun z => hsym z d c)]
+  have h2 : pd3 c (fun z => h z b d) x = pd3 c (fun z => h z d b) x := by
+    rw [funext (fun z => hsym z b d)]
+  have h3 : pd3 d (fun z => h z b c) x = pd3 d (fun z => h z c b) x := by
+    rw [funext (fun z => hsym z b c)]
+  rw [h1, h2, h3]
+  ring
+
+/-- The symbol of the first kind is symmetric in its first two indices. -/
+lemma firstKind3_symm {h : Field3} {x : Coords3} (hsym : IsSymmetric3 h) (p q r : Fin 3) :
+    firstKind3 h x p q r = firstKind3 h x q p r := by
+  simp only [firstKind3]
+  exact Finset.sum_congr rfl fun e _ => by rw [christoffel3_symm hsym e p q]
+
+/-- The quadratic part of the Riemann tensor, lowered with the metric, with that metric absorbed
+into the symbol of the first kind. -/
+private lemma firstKind3_quad_term {h : Field3} {x : Coords3} (hsym : IsSymmetric3 h)
+    (a b c d : Fin 3) :
+    ∑ e : Fin 3, h x a e * (∑ f : Fin 3,
+        christoffel3 h e c f x * christoffel3 h f d b x)
+      = ∑ e : Fin 3, firstKind3 h x e c a * christoffel3 h e b d x := by
+  have h1 : ∀ e : Fin 3, h x a e * (∑ f : Fin 3,
+        christoffel3 h e c f x * christoffel3 h f d b x)
+      = ∑ f : Fin 3, (christoffel3 h e c f x * h x e a) * christoffel3 h f d b x := by
+    intro e
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun f _ => ?_
+    rw [hsym x a e]
+    ring
+  simp only [h1]
+  rw [Finset.sum_comm]
+  have h2 : ∀ f : Fin 3, (∑ e : Fin 3, (christoffel3 h e c f x * h x e a)
+        * christoffel3 h f d b x)
+      = firstKind3 h x c f a * christoffel3 h f d b x := by
+    intro f
+    rw [← Finset.sum_mul]
+    rfl
+  simp only [h2]
+  refine Finset.sum_congr rfl fun f _ => ?_
+  rw [firstKind3_symm hsym c f a, christoffel3_symm hsym f d b]
+
+/-- The Riemann tensor of a symmetric three-dimensional metric, lowered with that metric and
+expanded in symbols of the first kind:
+`∑ h_ae R^e{}_{bcd} = ∑ h_ae (∂_c Γ^e{}_{bd} - ∂_d Γ^e{}_{bc}) + Γ_eca Γ^e{}_{bd} - Γ_eda Γ^e{}_{bc}`.
+This is the intrinsic half of the Gauss equation: the derivative part is the lowering of the
+`∂Γ` part of the Riemann tensor, and the quadratic part is collected with the metric absorbed into
+the symbol of the first kind. -/
+lemma sum_riemann3_mul_metric_eq_firstKind3 {h : Field3} {x : Coords3} (hsym : IsSymmetric3 h)
+    (a b c d : Fin 3) :
+    ∑ e : Fin 3, h x a e * riemann3 h e b c d x
+      = ∑ e : Fin 3,
+          h x a e * (pd3 c (christoffel3 h e b d) x - pd3 d (christoffel3 h e b c) x)
+        + ∑ e : Fin 3, firstKind3 h x e c a * christoffel3 h e b d x
+        - ∑ e : Fin 3, firstKind3 h x e d a * christoffel3 h e b c x := by
+  have hd1 : ∀ e : Fin 3,
+      pd3 c (christoffel3 h e d b) x = pd3 c (christoffel3 h e b d) x := by
+    intro e
+    have hfun : christoffel3 h e d b = christoffel3 h e b d := by
+      funext y
+      exact christoffel3_symm hsym e d b
+    rw [hfun]
+  have hd2 : ∀ e : Fin 3,
+      pd3 d (christoffel3 h e c b) x = pd3 d (christoffel3 h e b c) x := by
+    intro e
+    have hfun : christoffel3 h e c b = christoffel3 h e b c := by
+      funext y
+      exact christoffel3_symm hsym e c b
+    rw [hfun]
+  have hexp : ∀ e : Fin 3, h x a e * riemann3 h e b c d x
+      = h x a e * (pd3 c (christoffel3 h e b d) x - pd3 d (christoffel3 h e b c) x)
+        + h x a e * (∑ f : Fin 3, christoffel3 h e c f x * christoffel3 h f d b x)
+        - h x a e * (∑ f : Fin 3, christoffel3 h e d f x * christoffel3 h f c b x) := by
+    intro e
+    rw [riemann3, hd1 e, hd2 e]
+    ring
+  simp only [hexp, Finset.sum_sub_distrib, Finset.sum_add_distrib]
+  rw [firstKind3_quad_term hsym a b c d, firstKind3_quad_term hsym a b d c]
 
 noncomputable def weightedSize3 (k : ℕ) (δ : ℝ) (F : Field3) : ENNReal :=
   ∑ n : Fin (k + 1), ∑ a : Fin 3, ∑ b : Fin 3,
