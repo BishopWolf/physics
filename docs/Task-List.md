@@ -349,6 +349,22 @@ own in the platform workspace.
 or `theorem _root_.solution`, and rejects only a namespaced plain solution declaration --- the one
 the verifier rejects.  `scripts/submit_solution.py` sends a package and prints the submission id.
 
+Those three resubmissions then came back **compile error**, not wrong answer: *line 1191: unknown
+identifier iota*, with the verifier's own note that the name could have been bound implicitly had
+`autoImplicit` been on.  The packages use `variable` blocks for `ι`, `U`, `g`, `n` and `x`, and the
+verifier's assembly does not carry those bindings, while a local `lake env lean` does.  The fix is
+`set_option autoImplicit true` in each package, so an unbound name becomes an implicit parameter
+instead of an error; the statements of the root theorems bind everything explicitly, so the result
+is unchanged.  One of the three (`8ee78b05`) was resubmitted as `1c34a8d8` to test that reading
+before spending the other two.
+
+`riemann_bianchi` (`03741e80`) is proved in `Bianchi.lean` but the published statement asks for the
+symmetry of the Christoffel symbol to be *derived* from `IsSpacetime`, and the platform preamble has
+no such lemma.  `Solutions/Sol_WeakCosmicCensorship_riemann_bianchi.lean` supplies it: symmetry of a
+Lorentzian matrix from its `Pᵀ M P` decomposition, metric symmetry on the open set, a `pd_congr` for
+eventual equality, and the local symmetry of the Christoffel symbols in a neighbourhood --- after
+which the algebraic identity closes by `ring`.  Submitted as `01240ce9`.
+
 The text sent was rebuilt from the library lemmas rather than read from those files, because the
 earlier session had never run them against the platform preamble and the rebuild could be checked in
 the workspace first.  The proof term is the same one the stored packages end with: the two halves

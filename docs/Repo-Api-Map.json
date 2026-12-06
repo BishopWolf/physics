@@ -1,7 +1,7 @@
 {
   "map_version": 1,
   "generated_by": "scripts/build_repo_map.py",
-  "as_of": "2026-12-07T00:14:48+01:00",
+  "as_of": "2026-12-07T00:20:47+01:00",
   "repository": "a formalisation of the Cauchy problem for Einstein's equations, in Lean 4 + Mathlib",
   "quick_start": {
     "build": "cd gravitation && lake build Gravitation",
@@ -754,6 +754,7 @@
     "Sol_WeakCosmicCensorship_riemannLower_eq_zero_of_const.lean",
     "Sol_WeakCosmicCensorship_riemannLower_pair_exchange.lean",
     "Sol_WeakCosmicCensorship_riemann_antisymm_last.lean",
+    "Sol_WeakCosmicCensorship_riemann_bianchi.lean",
     "Sol_WeakCosmicCensorship_riemann_derivative_contraction.lean",
     "Sol_WeakCosmicCensorship_riemann_eq_zero_of_const.lean",
     "Sol_WeakCosmicCensorship_riemann_pullback_eq_connD_values.lean",
@@ -843,7 +844,7 @@
         "id": "8ee78b05",
         "status": "Open (submitted)",
         "mirror": "Thm_WeakCosmicCensorship_riemann_pullback_eq_connD_values.lean",
-        "note": "resubmission a2961fea"
+        "note": "resubmission 1c34a8d8"
       },
       {
         "name": "WeakCosmicCensorship.riemann_derivative_contraction",
@@ -953,9 +954,9 @@
       {
         "name": "WeakCosmicCensorship.riemann_bianchi",
         "id": "03741e80",
-        "status": "Open",
-        "mirror": "",
-        "note": "lemma proved in Bianchi.lean"
+        "status": "Open (submitted)",
+        "mirror": "Thm_WeakCosmicCensorship_riemann_bianchi.lean",
+        "note": "submission 01240ce9"
       },
       {
         "name": "WeakCosmicCensorship.pd_comp",

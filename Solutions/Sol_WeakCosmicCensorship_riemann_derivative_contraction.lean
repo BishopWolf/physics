@@ -4,6 +4,8 @@ import Definitions.Def_wcc_initial_data
 import Definitions.Def_wcc_spacetime
 import Definitions.Def_wcc_connD
 import Definitions.Def_wcc_Wmat
+
+set_option autoImplicit true
 open Set Filter Topology StrongCosmicCensorship
 open scoped Matrix
 namespace WeakCosmicCensorship
