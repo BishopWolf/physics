@@ -249,6 +249,18 @@ are symmetric in all three indices.  At $C^3$ they are, by Schwarz's theorem; th
 corrected hypothesis buys, and it is why the identity relates two-jets although both of its sides
 are written with `pd3`.
 
+The proof of the corrected statement has its first piece.  Gauss at $C^3$ is proved by
+differentiating the Gauss formula $\mathrm{connD} = \Gamma^3 J + K n$ once more, and that needs the
+Weingarten equation $\nabla n = -K\cdot J$, which follows from differentiating the two orthogonality
+relations of the normal.  Those derivatives are the four lemmas of `Weingarten.lean`:
+`pd3_gip_expand` and `pd3_gip_jac_expand` expand the derivatives of $g(n,n)$ and $g(n,J_b)$ along
+the slice into the derivative of the metric composed with the immersion and the derivatives of the
+two vectors, and `pd3_gip_normal_eq_zero` and `pd3_gip_jac_eq_zero` are the vanishing they give under
+$g(n,n)=-1$ and orthogonality.  What remains of the Gauss proof is to read in those two scalar
+relations the vector identity $\nabla n = -K\cdot J$ --- through the frame decomposition, so that
+the normal component and the three tangential components determine the vector --- and then to
+differentiate the Gauss formula and cancel the third derivatives of the immersion.
+
 ### Submissions of the four packaged algebraic proofs
 
 The four algebraic targets whose library proofs could not be packaged by the generator -- because

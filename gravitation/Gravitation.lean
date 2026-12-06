@@ -177,6 +177,7 @@ public import Gravitation.WeakCosmicCensorship.SmoothDevelopment
 public import Gravitation.WeakCosmicCensorship.Spacetime
 public import Gravitation.WeakCosmicCensorship.Symmetry
 public import Gravitation.WeakCosmicCensorship.TraceDerivative
+public import Gravitation.WeakCosmicCensorship.Weingarten
 
 /-!
 

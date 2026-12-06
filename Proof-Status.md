@@ -2453,4 +2453,8 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `WeakCosmicCensorship.riemannLower_antisymm_first_c2` | `Gravitation/WeakCosmicCensorship/Symmetry.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.pd3_sum` | `Gravitation/WeakCosmicCensorship/TraceDerivative.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.trace_derivative3` | `Gravitation/WeakCosmicCensorship/TraceDerivative.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.pd3_gip_expand` | `Gravitation/WeakCosmicCensorship/Weingarten.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.pd3_gip_jac_expand` | `Gravitation/WeakCosmicCensorship/Weingarten.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.pd3_gip_jac_eq_zero` | `Gravitation/WeakCosmicCensorship/Weingarten.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.pd3_gip_normal_eq_zero` | `Gravitation/WeakCosmicCensorship/Weingarten.lean` | propext, Classical.choice, Quot.sound | proved |
 <!-- proof-status:end -->
