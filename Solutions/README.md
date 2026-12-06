@@ -42,3 +42,30 @@ definition (`Def_*.lean`); the statement of each theorem is in `../Theorems/`
 
 Each solution file is self-contained apart from the platform definition modules
 named in its header, and each records the statement it proves.
+
+## Prepared or submitted, in the T30/T31 chain
+
+| File | Platform object | Status |
+| --- | --- | --- |
+| `Sol_WeakCosmicCensorship_pd3_metric_eq_christoffel.lean` | `WeakCosmicCensorship.pd3_metric_eq_christoffel` (target `7bb4c34e-b284-538c-b8ef-563ea8df7a33`) | submitted `a50308e5-c6bb-465a-86e5-e8cdef2f3941`, PENDING; earlier `c0abaa9a` WA (namespaced `solution`), superseded |
+| `Sol_WeakCosmicCensorship_christoffel_symm_slice.lean` | `WeakCosmicCensorship.christoffel_symm_slice` (target `a0415d5f-8eb7-5332-9783-8b928599f8f7`) | submitted `c32a68b8-b90b-4d29-9d69-f52b25728ce5`, PENDING; earlier `d26bd62d` superseded before verification |
+| `Sol_WeakCosmicCensorship_pd_metric_eq_christoffel_local.lean` | `WeakCosmicCensorship.pd_metric_eq_christoffel_local` (target `b5806849-c0e3-5e12-be75-c636afa467fc`) | submitted `181edcac-704b-4a83-80e8-552f5585831e`, PENDING; earlier `9856b63a` superseded before verification |
+| `Sol_WeakCosmicCensorship_pd3_pd3_comm.lean` | `WeakCosmicCensorship.pd3_pd3_comm` (target `bf73686f-1424-543c-80b9-515e51709233`) | submitted `d18d31ab-91b3-40eb-af4c-72886f97aeb4`, PENDING |
+| `Sol_WeakCosmicCensorship_pd3_jac34_comm.lean` | `WeakCosmicCensorship.pd3_jac34_comm` (target `1460d175-9139-5f48-a467-b221ef54418f`) | submitted `215fdbfd-3e35-45dc-bb1f-488b8b270bbf`, PENDING |
+| `Sol_WeakCosmicCensorship_metric_symm.lean` | `WeakCosmicCensorship.metric_symm` (target `b7475a41-4721-5b13-b874-dfd12edf10d5`) | submitted `7a138626-e8f5-47cb-9a27-746f374d0b48`, PENDING |
+| `Sol_WeakCosmicCensorship_connD_symm.lean` | `WeakCosmicCensorship.connD_symm` (target `1858589b-a15f-57ad-9d42-32080466bd52`) | submitted `3cf18270-71d3-4c39-ba22-d3f71219665b`, PENDING |
+| `Sol_WeakCosmicCensorship_pd_comp.lean` | `WeakCosmicCensorship.pd_comp` | target publish job `4deae3e4-0a14-4f85-8351-40a70a41aa07` queued |
+| `Sol_WeakCosmicCensorship_jac_comp.lean` | `WeakCosmicCensorship.jac_comp` | target publish job `314f1bf6-cddb-4356-a832-42dbe501fe52` queued |
+| `Sol_WeakCosmicCensorship_development_isometry_witness_comp.lean` | `WeakCosmicCensorship.development_isometry_witness_comp` | target publish job `09c961aa-7ea9-469e-9388-f646df759387` queued |
+| `Sol_WeakCosmicCensorship_gauss_formula.lean` | `WeakCosmicCensorship.gauss_formula` | reissued target job `fd3ca4d5-90d8-4f62-93af-84fa9d887bbd` queued, with `Def_wcc_connD`; local gate rc=0 |
+| `Sol_WeakCosmicCensorship_gauss_relation.lean` | `WeakCosmicCensorship.gauss_relation` | reissued target job `71927b1f-f64c-4f8b-8c34-f329e1e5a3a1` queued, with `Def_wcc_connD`; local gate rc=0 |
+
+Each statement is in `../Theorems/`; the library proofs are in
+`Gravitation.WeakCosmicCensorship.ChartCalculus`, `GaussFormula`, and `DevelopmentIsometry`.
+Every solution now declares the verifier-facing name as `theorem _root_.solution`, because the
+platform looks up root `solution`; a namespaced `theorem solution` is `WeakCosmicCensorship.solution`
+and is rejected with `Unknown identifier 'solution'`.  The published targets
+(`pd3_metric_eq_christoffel`, `christoffel_symm_slice`, `pd_metric_eq_christoffel_local`,
+`pd3_pd3_comm`, `pd3_jac34_comm`, `metric_symm`) have a clean stored-statement gate: the exact `formal_statement` fetched from the platform, with its
+`sorry` replaced by a call to `solution`, compiles in `../prove2me_workspace` with rc = 0.
+The other solutions have the same local gate against their `../Theorems/` statements.

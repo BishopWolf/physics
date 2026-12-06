@@ -39,3 +39,12 @@ repository alone, without the platform.
 - A definition the library needs but no published object imports does not belong
   here.  It belongs in the library, which is free to define more than the
   platform holds.
+
+| file | definition | published as |
+| --- | --- | --- |
+| `Def_wcc_spacetime.lean` | `jac34`, `inducedMetric`, `secondFundForm`, causal predicates, `Development`, `IsMaximalDevelopment` | `wcc_spacetime` |
+| `Def_wcc_connD.lean` | `connD`, `connDMat`, the covariant derivative of the Jacobian along a slice | `wcc_connD` |
+
+`wcc_connD` is published before any theorem that names `connD`; the theorem statements in
+`../Theorems/` import `Definitions.Def_wcc_connD`, and the proofs in `../Solutions/` begin from the
+same import.

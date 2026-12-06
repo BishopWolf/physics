@@ -19,6 +19,7 @@ reading, so that an agent can verify what it claims before it commits.
 - `check_figures.sh` — Check that every figure script reproduces the committed SVG.
 - `check_messages.sh` — Fail unless `lake build` is silent.
 - `check_vendor_sync.sh` — Fail if the vendored copy of the Physlib `gravity` branch has drifted.
+- `gate_solution.py` — Fetch a published prove2me statement and compile the solution against it.
 - `proof_status.sh` — Maintains the proof-status table in Proof-Status.md.
 
 The library's own build and lint checks are the ones in `../AGENTS.md`; these
