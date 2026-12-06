@@ -365,6 +365,29 @@ Lorentzian matrix from its `Pᵀ M P` decomposition, metric symmetry on the open
 eventual equality, and the local symmetry of the Christoffel symbols in a neighbourhood --- after
 which the algebraic identity closes by `ring`.  Submitted as `01240ce9`.
 
+### Gauss at C³: the commutator route
+
+The identity is not yet in the library at any regularity.  The route being taken writes the left
+side as the commutator of the slice connection: with
+$(\nabla_c\nabla_d J_b)^E = \partial_c(\mathrm{connD}_d{}^E{}_b) + \sum_F W^E{}_{cF}\,\mathrm{connD}_d{}^F{}_b$,
+the identity to prove is
+$\sum_{ABCD} R_{ABCD} J^A_a J^B_b J^C_c J^D_d = \langle \nabla_c\nabla_d J_b - \nabla_d\nabla_c J_b, J_a\rangle$.
+The right-hand side then expands with `gauss_formula` alone: $\nabla_c J_e = \sum_f \Gamma^3{}_{ce}{}^f J_f$ in its
+tangential part, $\nabla_c n$ enters only through `gip_connDN_jac` ($= k_{ca}$), and the pairing with
+$J_a$ turns each $J$-leg into the induced metric.  This gives
+$\sum_e \partial_c\Gamma^3{}^e{}_{db}\,h_{ea} + \sum_{ef}\Gamma^3{}^e{}_{db}\Gamma^3{}^f{}_{ce}h_{fa} + k_{db}k_{ca}$,
+and after antisymmetrisation and the relabelling $(e,f)\mapsto(f,e)$ this is
+$\sum_e h_{ae}\,\mathrm{riemann3}$ plus $k_{ac}k_{bd} - k_{ad}k_{bc}$ --- exactly the right-hand side, with no
+derivative of $h$ ever appearing.  That is the advantage of pairing after differentiating rather than
+differentiating the product: the earlier plan differentiated $\Gamma^3 h$ and needed metric
+compatibility to dispose of $\partial_c h_{ea}$.
+
+Everything in that expansion is available (`gauss_formula`, `gip_jac_cols`, `gip_normal_jac`,
+`gip_connDN_jac`, `secondFundForm_symm`); the one missing statement is the commutator identity
+itself, which is a chart computation of the size of `riemann_pullback_eq_connD_values` and is
+where the third derivatives of the immersion appear (the target's `ContDiffAt ℝ 3`).  Nothing of
+it is written yet; the expansion above is the specification the remaining lemma has to meet.
+
 The Codazzi side has no library lemma at all --- `Momentum.lean` only assumes it --- and the
 published statement is stated in terms of `covDeriv3`, which exists in `Definitions` and in
 `InitialData.lean` with the expansion `pd3 a k_bc - Σ_d Γ³^d_{ab} k_dc - Σ_d Γ³^d_{ac} k_bd`.
