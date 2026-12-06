@@ -209,6 +209,40 @@ Two points learned while packaging, worth keeping: the definitions of `Coords3`,
 and the postfix transpose notation does not elaborate on a parenthesised term, so
 `Matrix.transpose (h x)` has to be written out.
 
+### Next actions
+
+The platform queue is not draining. Six verification submissions and eight publish jobs are all still
+`PENDING` long after the usual turnaround, so nothing below can be confirmed until it does. **Do not
+resubmit anything on the assumption that a pending item was lost**: a resubmission creates a second
+object, and `pair_exchange` has already been queued twice for exactly that reason (the first batch
+plus a retry after a response-parsing slip). If both jobs publish, keep the first and record the
+second as a duplicate rather than deleting the first.
+
+In order:
+
+1. **Watch the queue with one poll, not repeated submits.** The six submission ids are
+   `88e91f91-fcc4-42aa-b448-5773ce166a79`, `c8f6daa0-03a3-431b-a373-564671382504`,
+   `7e46e0da-44f8-40bc-8012-d06020783912`, `efe0b39c-d925-4332-ab20-0eb8f85b1cb2` (the four
+   algebraic proofs), `4204f22b-2d89-4527-86f1-94fea5f3cb79` and
+   `42417321-3c9e-46de-ac56-4c10215d2c95` (the two curvature symmetries). Read them with
+   `GET /verify?submission_id=...`; the publish queue with `GET /publish-jobs/fcb24625-e145-4658-abce-65b00092c4ab`.
+2. **Pre-build the seven solutions while waiting.** Their statements are fixed and their proofs are
+   already in the library, so the files can be written and compiled before the platform assigns ids:
+   `sum_ginv3_mul_metric'` and `sum_christoffel3_mul_metric` from `MetricCompatibility.lean`,
+   `contraction_quadratic` from `Symmetry.lean`, `div_rewrite` from `Divergence.lean`,
+   `pair_exchange` from `PairExchange.lean`, `riemannLower_bianchi` and
+   `riemannLower_pair_exchange` from `PairChart.lean`. Use the recipe that worked for the four
+   packaged proofs: preamble, `namespace WeakCosmicCensorship`, explicit binders in the order of the
+   published statement, the library proof body with its helper lemmas as `have`s, and
+   `Matrix.transpose` written out where the postfix notation fails.
+3. **Submit each of the seven** to `/verify` once its id exists.
+4. **Then the two assembly targets**, `hamiltonian_of_gauss` and `momentum_of_codazzi`, whose
+   statements are already fixed in `Hamiltonian.lean` and `Momentum.lean` and whose proofs depend on
+   the helpers above. These two close the constraint identity, and after them the target itself,
+   `gauss_codazzi_constraints_smooth`, is the only statement left of the group.
+5. **Decide on the push.** The local commits listed by `git log @{u}..HEAD` are unpushed; the remote is reachable and
+   authenticated, so the push itself needs only an authorisation, not a repair.
+
 ### Seven further small targets queued
 
 The algebraic core and the two chart-level curvature identities are now published as targets:
