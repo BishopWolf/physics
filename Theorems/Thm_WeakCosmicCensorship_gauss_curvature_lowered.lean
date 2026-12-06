@@ -3,14 +3,16 @@ Copyright (c) 2026 Alex Vergara Gil.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alex Vergara Gil
 
-The formal statement of the platform theorem `WeakCosmicCensorship.gauss_curvature`.
+The formal statement of the platform theorem `WeakCosmicCensorship.gauss_curvature_lowered`.
+Both sides are $(0,4)$ tensors on the slice: the intrinsic term carries its first index lowered
+by the induced metric.
 -/
 
 import Mathlib
 import Definitions.Def_wcc_spacetime
 open Set StrongCosmicCensorship
 
-theorem WeakCosmicCensorship.gauss_curvature (U : Set Coords) (g : MetricField)
+theorem WeakCosmicCensorship.gauss_curvature_lowered (U : Set Coords) (g : MetricField)
     (hs : IsSpacetime U g) (ι : Coords3 → Coords) (n : Coords3 → Coords) (x : Coords3)
     (hx : ι x ∈ U) (hι : ContDiffAt ℝ 2 ι x)
     (himm : ∀ v : Coords3, v ≠ 0 → Matrix.mulVec (WeakCosmicCensorship.jac34 ι x) v ≠ 0)
@@ -21,7 +23,8 @@ theorem WeakCosmicCensorship.gauss_curvature (U : Set Coords) (g : MetricField)
       riemannLower g A B C D (ι x) * WeakCosmicCensorship.jac34 ι x A a
         * WeakCosmicCensorship.jac34 ι x B b * WeakCosmicCensorship.jac34 ι x C c
         * WeakCosmicCensorship.jac34 ι x D d)
-      = WeakCosmicCensorship.riemann3 (WeakCosmicCensorship.inducedMetric g ι) a b c d x
+      = (∑ e : Fin 3, WeakCosmicCensorship.inducedMetric g ι x a e
+          * WeakCosmicCensorship.riemann3 (WeakCosmicCensorship.inducedMetric g ι) e b c d x)
         + WeakCosmicCensorship.secondFundForm g ι n x a c
           * WeakCosmicCensorship.secondFundForm g ι n x b d
         - WeakCosmicCensorship.secondFundForm g ι n x a d
