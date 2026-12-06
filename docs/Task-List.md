@@ -368,14 +368,18 @@ every type variable yourself.  The fix extends the `variable` lines to
 now compiles each package with `set_option autoImplicit false` inserted exactly as the verifier
 elaborates it, and rejects a package that touches that option, so this class of failure cannot pass
 the gate again.  Resubmitted as `5a2d07f1` (assembly), `e8f6fd0e` (derivative contraction) and
-`307d65ba` (quadratic contraction).
+`307d65ba` (quadratic contraction).  The assembly was accepted --- both as `1c34a8d8`, the earlier
+attempt that only set the option, and as `5a2d07f1` with the bindings written out --- and
+`riemann_pullback_eq_connD_values` is Proved; the derivative and quadratic contractions were still
+verifying when this was written.
 
 `riemann_bianchi` (`03741e80`) is proved in `Bianchi.lean` but the published statement asks for the
 symmetry of the Christoffel symbol to be *derived* from `IsSpacetime`, and the platform preamble has
 no such lemma.  `Solutions/Sol_WeakCosmicCensorship_riemann_bianchi.lean` supplies it: symmetry of a
 Lorentzian matrix from its `Pᵀ M P` decomposition, metric symmetry on the open set, a `pd_congr` for
 eventual equality, and the local symmetry of the Christoffel symbols in a neighbourhood --- after
-which the algebraic identity closes by `ring`.  Submitted as `01240ce9`.
+which the algebraic identity closes by `ring`.  Submitted as `01240ce9` and **accepted**, so
+`riemann_bianchi` is Proved on the platform.
 
 ### Gauss at C³: the commutator route
 

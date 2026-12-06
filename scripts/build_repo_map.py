@@ -101,7 +101,7 @@ TARGETS = [
     ("WeakCosmicCensorship.gauss_curvature_lowered", "0283a848", "Deprecated", "Thm_WeakCosmicCensorship_gauss_curvature_lowered.lean", "under-hypothesised"),
     ("WeakCosmicCensorship.gauss_curvature", "5c79da5f", "Deprecated", "", "first index up: false"),
     ("WeakCosmicCensorship.codazzi", "bf4f9519", "Open", "", "the Codazzi-Mainardi equation"),
-    ("WeakCosmicCensorship.riemann_pullback_eq_connD_values", "8ee78b05", "Open (submitted)", "Thm_WeakCosmicCensorship_riemann_pullback_eq_connD_values.lean", "resubmission 1c34a8d8"),
+    ("WeakCosmicCensorship.riemann_pullback_eq_connD_values", "8ee78b05", "Proved", "Thm_WeakCosmicCensorship_riemann_pullback_eq_connD_values.lean", "submissions 1c34a8d8, 5a2d07f1 accepted"),
     ("WeakCosmicCensorship.riemann_derivative_contraction", "90d00a3b", "Open (submitted)", "Thm_WeakCosmicCensorship_riemann_derivative_contraction.lean", "resubmission 01fe9522"),
     ("WeakCosmicCensorship.riemann_quadratic_contraction", "dc1381da", "Open (submitted)", "Thm_WeakCosmicCensorship_riemann_quadratic_contraction.lean", "resubmission cfbb9a8e"),
     ("WeakCosmicCensorship.riemannLower_antisymm_first_c2", "f0763e57", "Proved", "Thm_WeakCosmicCensorship_riemannLower_antisymm_first_c2.lean", ""),
@@ -117,7 +117,7 @@ TARGETS = [
     ("WeakCosmicCensorship.gauss_relation", "01f97511", "Proved", "", ""),
     ("WeakCosmicCensorship.gauss_formula", "2eb69f4e", "Proved", "", ""),
     ("WeakCosmicCensorship.gauss_curvature_flat_linear", "97ba1ce4", "Proved", "", ""),
-    ("WeakCosmicCensorship.riemann_bianchi", "03741e80", "Open (submitted)", "Thm_WeakCosmicCensorship_riemann_bianchi.lean", "submission 01240ce9"),
+    ("WeakCosmicCensorship.riemann_bianchi", "03741e80", "Proved", "Thm_WeakCosmicCensorship_riemann_bianchi.lean", "submission 01240ce9 accepted"),
     ("WeakCosmicCensorship.pd_comp", "4347d122", "Open", "", "lemma proved in ChartCalculus.lean"),
     ("WeakCosmicCensorship.jac_comp", "556c345b", "Open", "", "lemma proved in ChartCalculus.lean"),
 ]

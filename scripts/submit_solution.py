@@ -24,7 +24,7 @@ from gate_solution import resolve_api  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def multipart(theorem_id: str, path: Path) -> tuple[bytes, str]:
+def multipart(theorem_id: str, path: Path, explanation: str | None = None) -> tuple[bytes, str]:
     boundary = uuid.uuid4().hex
     parts = [
         f'--{boundary}\r\nContent-Disposition: form-data; name="theorem_id"\r\n\r\n'
@@ -33,8 +33,15 @@ def multipart(theorem_id: str, path: Path) -> tuple[bytes, str]:
         f'filename="{path.name}"\r\nContent-Type: text/plain\r\n\r\n'.encode(),
         path.read_bytes(),
         b"\r\n",
-        f"--{boundary}--\r\n".encode(),
     ]
+    if explanation:
+        parts.append(
+            f'--{boundary}\r\nContent-Disposition: form-data; name="explanation"; '
+            f'charset="utf-8"\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n'.encode()
+            + explanation.encode()
+            + b"\r\n"
+        )
+    parts.append(f"--{boundary}--\r\n".encode())
     return b"".join(parts), boundary
 
 
@@ -43,12 +50,18 @@ def main() -> int:
     parser.add_argument("theorem_id")
     parser.add_argument("solution", type=Path)
     parser.add_argument("--workspace", type=Path, default=ROOT.parent / "prove2me_workspace")
+    parser.add_argument(
+        "--explanation",
+        type=Path,
+        help="file with the paper-style explanation sent alongside the proof (Markdown + KaTeX)",
+    )
     args = parser.parse_args()
     path = args.solution.resolve()
     if not path.exists():
         sys.exit(f"no solution file at {path}")
     base, token = resolve_api(args.workspace.resolve())
-    body, boundary = multipart(args.theorem_id, path)
+    explanation = args.explanation.read_text() if args.explanation else None
+    body, boundary = multipart(args.theorem_id, path, explanation)
     request = Request(
         f"{base}/verify",
         data=body,
