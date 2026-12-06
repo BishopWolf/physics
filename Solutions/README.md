@@ -57,8 +57,8 @@ named in its header, and each records the statement it proves.
 | `Sol_WeakCosmicCensorship_pd_comp.lean` | `WeakCosmicCensorship.pd_comp` | target publish job `4deae3e4-0a14-4f85-8351-40a70a41aa07` queued |
 | `Sol_WeakCosmicCensorship_jac_comp.lean` | `WeakCosmicCensorship.jac_comp` | target publish job `314f1bf6-cddb-4356-a832-42dbe501fe52` queued |
 | `Sol_WeakCosmicCensorship_development_isometry_witness_comp.lean` | `WeakCosmicCensorship.development_isometry_witness_comp` | target publish job `09c961aa-7ea9-469e-9388-f646df759387` queued |
-| `Sol_WeakCosmicCensorship_gauss_formula.lean` | `WeakCosmicCensorship.gauss_formula` | reissued target job `fd3ca4d5-90d8-4f62-93af-84fa9d887bbd` queued, with `Def_wcc_connD`; local gate rc=0 |
-| `Sol_WeakCosmicCensorship_gauss_relation.lean` | `WeakCosmicCensorship.gauss_relation` | reissued target job `71927b1f-f64c-4f8b-8c34-f329e1e5a3a1` queued, with `Def_wcc_connD`; local gate rc=0 |
+| `Sol_WeakCosmicCensorship_gauss_formula.lean` | `WeakCosmicCensorship.gauss_formula` | reissued target job `aa9620ab-ddff-4226-9142-4e4cb569e9c5` queued, with `Def_wcc_connD`; local gate rc=0 |
+| `Sol_WeakCosmicCensorship_gauss_relation.lean` | `WeakCosmicCensorship.gauss_relation` | reissued target job `d5801264-648d-44ec-b390-da5b9f6c5870` queued, with `Def_wcc_connD`; local gate rc=0 |
 
 Each statement is in `../Theorems/`; the library proofs are in
 `Gravitation.WeakCosmicCensorship.ChartCalculus`, `GaussFormula`, and `DevelopmentIsometry`.
