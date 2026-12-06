@@ -209,6 +209,28 @@ Two points learned while packaging, worth keeping: the definitions of `Coords3`,
 and the postfix transpose notation does not elaborate on a parenthesised term, so
 `Matrix.transpose (h x)` has to be written out.
 
+### Submitting the staged solutions and reading the publish queue
+
+Six of the nine staged solutions now have a published target, and all six were submitted:
+`contraction_quadratic` (`9cede3e2`), `div_rewrite` (`002fd92d`), `pair_exchange` (`05289373`),
+`riemannLower_bianchi` (`62e73fa2`), `riemannLower_pair_exchange` (`70342ac9`),
+`sum_christoffel3_mul_metric` (`7519eb9a`). All were `PENDING` at submission.
+
+Three stay staged because their targets are not on the site yet: `sum_ginv3_mul_metric'` (the name
+contains an apostrophe and is queued), `hamiltonian_of_gauss` and `momentum_of_codazzi`.
+
+`GET /publish-jobs?limit=100` is the queue audit. It holds 68 jobs: 40 `PUBLISHED`, 18 `PENDING`,
+10 `FAILED`. The 18 pending are exactly the seventeen statements of the last two batches plus
+`metric_completeness`. Of the ten failures, one is the `pair_exchange` duplicate; the other nine are
+historical and all failed the same way -- their formal statement did not compile because the preamble
+did not supply the definitions it used (`unknown import: Definitions...`, `Unknown identifier`), among
+them `gauss_curvature` (the deprecated mis-indexed target), four `Linearized` statements,
+`momentum_constraint` and `stress_energy_divergence_free_chart`. Those targets are `Proved` or
+superseded through other jobs, so the failed jobs are dead weight rather than open work; but the
+lesson is general and worth keeping: **a publish job fails silently on a bad preamble, so the statement
+must be compiled against its exact preamble before it is queued** -- which is why every statement in
+this session was.
+
 ### The platform record, audited properly
 
 `GET /submissions?limit=100` returns every submission with its full id, target id and status; it is
