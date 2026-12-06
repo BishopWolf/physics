@@ -1,3 +1,10 @@
+-- DEPRECATED.  The statement below assumes `ContDiffAt ℝ 2 ι x`, and at that regularity its
+-- right-hand side is not the one the identity needs: `riemann3` differentiates the chart
+-- Christoffel symbols of the induced metric, and those are differentiable at the point only when
+-- the second derivatives of the immersion are.  At `ContDiffAt 2` the induced metric is `C¹`, so
+-- `∂h` can have a kink at the point and Lean's `pd3` there is the junk value `0`; the counterexample
+-- is `scripts/checks/check_gauss_lowered_c3.py`.  The target (`0283a848`) is deprecated on the
+-- platform.  The corrected statement is `Thm_WeakCosmicCensorship_gauss_curvature_lowered_c3.lean`.
 /-
 Copyright (c) 2026 Alex Vergara Gil.
 Released under Apache 2.0 license as described in the file LICENSE.
