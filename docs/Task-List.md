@@ -209,6 +209,15 @@ Two points learned while packaging, worth keeping: the definitions of `Coords3`,
 and the postfix transpose notation does not elaborate on a parenthesised term, so
 `Matrix.transpose (h x)` has to be written out.
 
+### The two assembly proofs
+
+`hamiltonian_of_gauss` and `momentum_of_codazzi` are the two steps that turn the contracted Gauss
+and Codazzi equations into the constraint equations themselves. Both are now published as targets
+and their solutions are written and compiled: `Sol_WeakCosmicCensorship_hamiltonian_of_gauss.lean`
+and `Sol_WeakCosmicCensorship_momentum_of_codazzi.lean`, each with its helper (`contraction_quadratic`
+for the Hamiltonian, `div_rewrite` for the momentum) inlined as a local `have`. Both compile with no
+errors under the preamble, so both are staged for submission as soon as the platform assigns the ids.
+
 ### Next actions
 
 The platform queue is not draining. Six verification submissions and eight publish jobs are all still
