@@ -209,6 +209,25 @@ Two points learned while packaging, worth keeping: the definitions of `Coords3`,
 and the postfix transpose notation does not elaborate on a parenthesised term, so
 `Matrix.transpose (h x)` has to be written out.
 
+### T31: the seventh ingredient identified and published
+
+The missing piece behind `hvac` is the tetrad completeness relation, now published as
+`WeakCosmicCensorship.metric_completeness` (job `bfd3ffc2-bd0c-4743-8010-a082aa9ea01b`):
+
+  `g^{AB} = h^{ab} e_a^A e_b^B - n^A n^B`,
+
+with `h` the induced metric and `n` the unit timelike normal orthogonal to the frame. This is what
+turns a contraction of ambient tensors with the inverse metric into a tangential contraction plus a
+normal term, and it is exactly the step that connects the contracted vacuum equations to the
+constraint equations. The statement was checked numerically in
+`scripts/checks/check_metric_completeness.py`: the difference between the two sides is 4.4e-16 for an
+orthonormal frame and 6.7e-16 for a sheared frame, against a scale of 2.3.
+
+It is not yet proved. A proof needs two linear-algebra facts: the frame together with the normal is a
+basis of the tangent space at `ι x` (from the immersion, orthogonality and the timelike unit normal),
+and the inverse of the Gram matrix of a basis is the coordinate matrix of the dual basis. Neither is
+present in the development; both are ordinary finite-dimensional linear algebra over `Fin 4`.
+
 ### T31: the third obligation is false as published
 
 `riemannLower_antisymm_first` (`5c5c7315`) cannot be proved, because it is not true. Its hypotheses
