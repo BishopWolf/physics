@@ -37,6 +37,7 @@ in the proofs are the `GeneralRelativity` ones either way.
 | `Gravitation.AdaptedSlicing` | 92 |
 | `Gravitation.InitialDataInterface` | 89 |
 | `Gravitation.ManifoldInterface` | 83 |
+| `Gravitation.WeakCosmicCensorship.PullbackCurvature` | 82 |
 | `Gravitation.InteriorSphereConnection` | 74 |
 | `Gravitation.SobolevInitialData` | 72 |
 | `Gravitation.GeneralSlicing` | 66 |
@@ -197,7 +198,7 @@ in the proofs are the `GeneralRelativity` ones either way.
 | `Gravitation.WeakCosmicCensorship.Momentum` | 1 |
 | `Gravitation.WeakCosmicCensorship.PairExchange` | 1 |
 | `Gravitation.WeakCosmicCensorship.SmoothDevelopment` | 1 |
-| **Total** | **2346** |
+| **Total** | **2428** |
 
 All 2346 declarations are `proved` against `{propext, Classical.choice, Quot.sound}`; the generated table is `Proof-Status.md`.
 

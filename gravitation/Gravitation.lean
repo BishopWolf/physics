@@ -171,6 +171,7 @@ public import Gravitation.WeakCosmicCensorship.MetricCompatibility
 public import Gravitation.WeakCosmicCensorship.Momentum
 public import Gravitation.WeakCosmicCensorship.PairChart
 public import Gravitation.WeakCosmicCensorship.PairExchange
+public import Gravitation.WeakCosmicCensorship.PullbackCurvature
 public import Gravitation.WeakCosmicCensorship.SmoothDevelopment
 public import Gravitation.WeakCosmicCensorship.Spacetime
 public import Gravitation.WeakCosmicCensorship.Symmetry
