@@ -1,7 +1,7 @@
 {
   "map_version": 1,
   "generated_by": "scripts/build_repo_map.py",
-  "as_of": "2026-12-06T23:49:58+01:00",
+  "as_of": "2026-12-06T23:50:50+01:00",
   "repository": "a formalisation of the Cauchy problem for Einstein's equations, in Lean 4 + Mathlib",
   "quick_start": {
     "build": "cd gravitation && lake build Gravitation",
@@ -65,7 +65,8 @@
     "check_vendor_sync.sh": "the vendored copy matches its branch",
     "gate_solution.py": "compiles a solution against a published statement",
     "proof_status.sh": "regenerates the proof-status table",
-    "subagent.py": "builds a task-scoped context bundle, hands it to a command, runs the gates"
+    "subagent.py": "builds a task-scoped context bundle, hands it to a command, runs the gates, starts the poller",
+    "watch_platform.py": "watches submissions and publish jobs to a JSON report, in its own process"
   },
   "lean_library": {
     "root_module": "Gravitation.lean",
@@ -1005,7 +1006,7 @@
     },
     {
       "trap": "no blocking polls",
-      "detail": "read a submission or publish job once and report; never loop with sleeps.",
+      "detail": "a session must not loop with sleeps; `scripts/subagent.py poll` runs the watcher in its own process and writes a JSON report to read.",
       "where": "AGENTS.md"
     }
   ],

@@ -26,6 +26,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MAP = ROOT / "docs" / "Repo-Api-Map.json"
@@ -119,6 +120,24 @@ def cmd_run(args):
     return subprocess.call(full, shell=True, cwd=ROOT)
 
 
+def cmd_poll(args):
+    watcher = ROOT / "scripts" / "watch_platform.py"
+    log = BUNDLES / f"poll-{time.strftime('%Y%m%d-%H%M%S')}.log"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    command = [sys.executable, str(watcher), "--out", args.out,
+               "--interval", str(args.interval), "--timeout", str(args.timeout)]
+    for item in args.submission:
+        command += ["--submission", item]
+    for item in args.publish_job:
+        command += ["--publish-job", item]
+    with open(log, "w") as handle:
+        child = subprocess.Popen(command, cwd=ROOT, stdout=handle,
+                                 stderr=subprocess.STDOUT, start_new_session=True)
+    print(f"polling in pid {child.pid}; report {args.out}; log {log.relative_to(ROOT)}")
+    print("read the report when you need it: this call does not wait, and nothing wakes the session")
+    return 0
+
+
 def cmd_verify(args):
     status = 0
     for name, spec in load_map()["commands"].items():
@@ -157,6 +176,14 @@ def main(argv=None):
     common(p_run)
     p_run.add_argument("--cmd", help="command to run, with {bundle} replaced by the directory")
     p_run.set_defaults(func=cmd_run)
+
+    p_poll = sub.add_parser("poll", help="watch submissions and publish jobs in a detached process")
+    p_poll.add_argument("--submission", action="append", default=[], metavar="UUID")
+    p_poll.add_argument("--publish-job", action="append", default=[], metavar="UUID")
+    p_poll.add_argument("--out", default=".subagent/platform-status.json")
+    p_poll.add_argument("--interval", type=float, default=30.0)
+    p_poll.add_argument("--timeout", type=float, default=3600.0)
+    p_poll.set_defaults(func=cmd_poll)
 
     p_verify = sub.add_parser("verify", help="run the repository's gates")
     p_verify.set_defaults(func=cmd_verify)

@@ -22,7 +22,8 @@ reading, so that an agent can verify what it claims before it commits.
 - `check_vendor_sync.sh` — Fail if the vendored copy of the Physlib `gravity` branch has drifted.
 - `gate_solution.py` — Fetch a published prove2me statement and compile the solution against it.
 - `proof_status.sh` — Maintains the proof-status table in Proof-Status.md.
-- `subagent.py` — Builds a task-scoped context bundle, hands it to a configured command, and runs the gates.
+- `subagent.py` — Builds a task-scoped context bundle, hands it to a configured command, runs the gates, and starts the poller.
+- `watch_platform.py` — Watches submissions and publish jobs to a JSON report, in its own process.
 
 ## Delegating a task
 
@@ -34,6 +35,14 @@ executes the command with the directory substituted, so any model or CLI can con
 makes a delegated result acceptable.
 
 The tool does not call a model itself: it is the hand-off and the check, not the subagent.
+
+### Polling
+
+Nothing in a session may block on the platform. `subagent.py poll --submission <uuid> --publish-job
+<uuid>` starts `watch_platform.py` detached, which refreshes the token once, reads each item on an
+interval, and rewrites `.subagent/platform-status.json` after every round; it stops when every item
+resolves or the timeout expires. The session reads that file when it wants to know, and is never
+woken by it.
 
 The library's own build and lint checks are the ones in `../AGENTS.md`; these
 scripts are the repository-level ones that sit around them.

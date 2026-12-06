@@ -142,7 +142,7 @@ TRAPS = [
      "where": "docs/Task-List.md"},
     {"trap": "publish jobs fail silently on a bad preamble", "detail": "compile the statement against the exact published preamble before queueing it.",
      "where": "docs/Target-Policy.md"},
-    {"trap": "no blocking polls", "detail": "read a submission or publish job once and report; never loop with sleeps.",
+    {"trap": "no blocking polls", "detail": "a session must not loop with sleeps; `scripts/subagent.py poll` runs the watcher in its own process and writes a JSON report to read.",
      "where": "AGENTS.md"},
 ]
 
@@ -156,7 +156,8 @@ TOOLS = {
     "check_vendor_sync.sh": "the vendored copy matches its branch",
     "gate_solution.py": "compiles a solution against a published statement",
     "proof_status.sh": "regenerates the proof-status table",
-    "subagent.py": "builds a task-scoped context bundle, hands it to a command, runs the gates",
+    "subagent.py": "builds a task-scoped context bundle, hands it to a command, runs the gates, starts the poller",
+    "watch_platform.py": "watches submissions and publish jobs to a JSON report, in its own process",
 }
 
 
