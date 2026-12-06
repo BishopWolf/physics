@@ -1202,3 +1202,34 @@ library, and that lemma sits on about twenty workspace lemmas (`frameMap`, `fram
 `secondFundForm_eq_connD` and `secondFundForm_eq_neg_gip`, with key-results entries. The rest is a
 port, not a proof, and is the precondition for stating G5 in the library; nothing of it has been
 done beyond these four.
+
+### The Gauss-formula port is a reconciliation, not a copy
+
+The rest of the chain was drafted as `Gravitation.WeakCosmicCensorship.GaussFormula` and did not
+build; it now sits in `.scratch/GaussFormula_draft.lean`, outside the library glob, and the library
+still builds (`Spacetime`, `ChartCalculus` both return `rc = 0` with nothing importing the draft).
+The reason is worth recording, because it is the reason this is not a mechanical copy: the library
+and the Prove2me workspace state the same lemmas over **different hypotheses**, and the ported
+blocks call the library versions.
+
+- `christoffel_symm` in the library takes a global symmetry hypothesis `∀ z a b, g z a b = g z b a`;
+  the workspace version takes `IsSpacetime U g` together with `ι x ∈ U`. Porting needs a bridge
+  `christoffel_symm_slice` proved from `metric_symm` and `pd_congr`.
+- `pd_metric_eq_christoffel` in the library takes `IsUnit ((g x).det)`; the workspace version takes
+  `IsSpacetime U g` and the membership. The bridge is `isLorentzianMatrix_isUnit_det`, which is
+  exactly what the draft now supplies, but every call site has to be rewritten to pass the
+  determinant hypothesis instead of the spacetime one.
+- `pd_congr` is called `pd_congr_nhds` in the library.
+- `pd3_metric_eq_christoffel` in the library is the lemma about the *induced* metric
+  (`pd3_metric_eq_christoffel3`); the ambient-composed version the chain needs does not exist there
+  and has to be carried along.
+
+There is a second, separate obstacle: the library uses Lean's `module` system, and in a `module` file
+instances from `Mathlib` that are not marked `public` are not unfolded, so instance search for
+`HAdd (Fin 3 → ℝ) (Fin 3 → ℝ) (Fin 4 → ℝ)` fails inside the drafted proofs (`Real.instAdd` is
+reported as "not exposed"). The draft therefore uses plain `import`, which builds, but that departs
+from the convention of every other file in the package, so the choice has to be made deliberately.
+
+Nothing of C1 was attempted. Its published statement would have to avoid `connD` — which exists only
+in the workspace, not in `Definitions`, so it is invisible to the platform preamble — and would need
+the same derivative expansion the draft is meant to supply.
