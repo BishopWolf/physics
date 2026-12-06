@@ -1,3 +1,6 @@
+-- DEPRECATED.  The statement below assumes symmetry of `h` at the point only, while the proof needs
+-- it as a function near `x`; the target (`d35af1ab`) is deprecated on the platform.  The corrected
+-- statement is `Thm_WeakCosmicCensorship_trace_derivative3_symm.lean` (`d579d2e5`).
 import Mathlib
 import Definitions.Def_scc_coordinate_framework
 import Definitions.Def_wcc_initial_data
