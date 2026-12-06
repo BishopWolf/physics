@@ -1307,10 +1307,9 @@ defines the wrong name and is rejected.  `connD_symm` is prepared but is not sub
 ## 8. The Kaluza–Klein programme
 
 The series' next physics direction is the hypothesis that four-dimensional
-Yang–Mills is the gauge sector of a higher-dimensional Einstein theory.  The
-full task statements, conventions and stop/go conditions are in
-[`docs/Kaluza-Klein-Tasks.md`](Kaluza-Klein-Tasks.md); the ledger is repeated
-here so that the workstream appears in the one live list.
+Yang–Mills is the gauge sector of a higher-dimensional Einstein theory.  The full task statements, conventions, stop/go conditions and the 45-unit
+subtask ledger are in [`docs/Kaluza-Klein-Tasks.md`](Kaluza-Klein-Tasks.md); the
+K-ledger is repeated here so that the workstream appears in the one live list.
 
 These tasks are outside T1–T31 and do not change their order.  All are open.
 

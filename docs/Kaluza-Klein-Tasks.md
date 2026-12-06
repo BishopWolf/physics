@@ -322,7 +322,129 @@ large volume lowers \(M_D\), and the same volume suppresses \(g_4\).
 **Minimum viable target.** The algebraic identities for a product internal
 space, before any warping.
 
-## 5. Acceptance and publication rules
+## 5. Subtask ledger
+
+Each K task is too large to prove in one block.  The subtasks below are the
+smallest units that can be stated, compiled and published independently.  A
+subtask that is a definition has no separate prove2me target; a subtask that is
+a theorem is one target.
+
+### K1 — metric algebra
+
+| Id | Deliverable | Closing statement | Needs |
+| --- | --- | --- | --- |
+| K1.1 | Index split | A bijection between `Fin 4 ⊕ Fin d` and `Fin (4 + d)`, with block projections **4dPart**, **internalPart** and their inverse laws | — |
+| K1.2 | Block metric | The definition **kkMetric** is symmetric and agrees with the four-dimensional metric on the `4d` block and with `φ²k` on the internal block | K1.1 |
+| K1.3 | Inverse | The block inverse formula holds entrywise on all four blocks | K1.2 |
+| K1.4 | Determinant | `det kkMetric = φ^(2d) * det g * det k` | K1.2 |
+| K1.5 | Abelian gauge shift | For `d = 1`, the coordinate change `y ↦ y + λ(x)` leaves the metric in block form and sends `A_μ ↦ A_μ + ∂_μλ` | K1.2 |
+| K1.6 | General gauge shift | For arbitrary `d`, `y^a ↦ y^a + λ^a(x)` sends `A^a_μ ↦ A^a_μ + ∂_μλ^a` and preserves the block form | K1.5 |
+
+K1.1–K1.4 are the minimum set needed by K2 and K5.  K1.3 is the first
+nontrivial computation; do not combine it with K1.4.
+
+### K2 — abelian reduction
+
+| Id | Deliverable | Closing statement | Needs |
+| --- | --- | --- | --- |
+| K2.1 | Spatial Christoffel | The `Γ^μ_{νρ}` components of the five-dimensional metric, in terms of `Γ^μ_{νρ}(g)`, `A`, `φ` and their derivatives | K1.3 |
+| K2.2 | Mixed Christoffel | The `Γ^μ_{ν5}` components | K2.1 |
+| K2.3 | Gauge Christoffel | The `Γ^5_{νρ}` components, including the field strength `F_{νρ}` | K2.1 |
+| K2.4 | Internal Christoffel | The `Γ^5_{ν5}` and `Γ^5_{55}` components | K2.1 |
+| K2.5 | Four-dimensional Ricci | The `R_{μν}` component identity, with the Maxwell stress and the `φ` terms separated | K2.1–K2.4 |
+| K2.6 | Mixed Ricci | The `R_{μ5}` component is the Maxwell equation up to the scalar cross-term | K2.5 |
+| K2.7 | Internal Ricci | The `R_{55}` component is the scalar equation | K2.5 |
+| K2.8 | Assembly | The five-dimensional vacuum equations are equivalent to the four-dimensional Einstein–Maxwell system plus the scalar equation | K2.5–K2.7 |
+
+K2.5–K2.7 can be proved in parallel once the Christoffel table is complete.  The
+assembly K2.8 is only logic over those three identities.
+
+### K3 — nonabelian reduction
+
+| Id | Deliverable | Closing statement | Needs |
+| --- | --- | --- | --- |
+| K3.0 | Normalisation check | A numerical or symbolic check of the coefficient of `F^a_{μν}F^{aμν}` on a two-parameter `SU(2)` family; recorded before the Lean statement is fixed | K1.6 |
+| K3.1 | Internal frame | The left-invariant frame on the compact group, its structure constants, and the Killing metric **k_ab** | K1.6 |
+| K3.2 | Connection and curvature | The bundle connection `A = A^a_μ T_a dx^μ` and the components of its curvature, including the commutator term | K3.1 |
+| K3.3 | Internal Christoffel | The internal connection coefficients in the left-invariant frame | K3.1, K3.2 |
+| K3.4 | Internal Ricci | The internal Ricci tensor of the bundle metric | K3.3 |
+| K3.5 | Scalar decomposition | The identity `R_D = R_4 - (1/4) k_ab F^a_{μν}F^{bμν} + radion terms`, with the coefficient fixed by K3.0 | K3.4 |
+| K3.6 | Action reduction | The Einstein–Hilbert action reduces to the four-dimensional action with the Yang–Mills term | K3.5 |
+| K3.7 | Normalisation | The coefficient in K3.5 is independent of the chosen basis of the Lie algebra and agrees with the trace normalisation | K3.5 |
+
+K3.0 is a gate, not an optional check.  If the coefficient does not match the
+source convention, stop and correct the normalisation before any Lean target is
+published.
+
+### K4 — six-dimensional reduction
+
+| Id | Deliverable | Closing statement | Needs |
+| --- | --- | --- | --- |
+| K4.1 | Internal sphere | The round metric on `S²`, its Killing vectors and its scalar curvature | K3.1 |
+| K4.2 | Six-dimensional ansatz | The metric on `M⁴ × S²` built from K4.1 and two gauge fields | K4.1 |
+| K4.3 | Internal curvature | The internal Ricci and scalar curvature of the ansatz | K4.2 |
+| K4.4 | Action reduction | The six-dimensional Einstein–Hilbert action reduces to a four-dimensional Einstein–Yang–Mills action | K4.3 |
+| K4.5 | Gauge kinetic matrix | The kinetic matrix **K_ij** has rank two and its two gauge fields are the two Killing directions | K4.4 |
+| K4.6 | Normalisation match | The reduced action agrees with K3.6 after identifying the internal frame | K4.5, K3.6 |
+
+K4.1 and K4.3 are geometry; K4.4–K4.6 are the reduction proper.  The rank-two
+statement K4.5 is the check that no extra gauge field has been inserted by hand.
+
+### K5 — unwarped zero mode
+
+| Id | Deliverable | Closing statement | Needs |
+| --- | --- | --- | --- |
+| K5.1 | Product background | The product metric `g₄ ⊕ k_K` and its Levi-Civita connection | K1.3 |
+| K5.2 | Linearised operator | The linearised Einstein operator on symmetric perturbations of the product background | K5.1 |
+| K5.3 | Gauge fluctuation | The perturbation `h_{μa} = ∂_μ λ_a(y)` is pure gauge | K5.2 |
+| K5.4 | Abelian zero mode | On `M⁴ × S¹`, the four-dimensional gauge field is a zero eigenmode of the linearised operator | K5.3 |
+| K5.5 | No positive gauge mass | The zero eigenvalue is in the gauge-sector spectrum; unwarped KK does not produce a positive gauge mass | K5.4 |
+| K5.6 | Nonabelian extension | The same zero-mode statement fibrewise for a compact group `K` | K5.4, K3.1 |
+
+K5.4 is the stop/go theorem.  K5.5 is the interpretation step and must state
+exactly which operator's spectrum is being discussed; it is not a statement
+about the full KK tower.
+
+### K6 — warped gap
+
+| Id | Deliverable | Closing statement | Needs |
+| --- | --- | --- | --- |
+| K6.1 | Warped metric | A warped metric `e^{2A(y)}η ⊕ g_K(y)` with the warp factor and internal metric as fields | K5.1 |
+| K6.2 | Mode ansatz | The gauge-mode ansatz separating `A_μ(x)` and a transverse profile `ψ(y)` | K6.1 |
+| K6.3 | Mode equation | The profile satisfies the stated Sturm–Liouville equation | K6.2 |
+| K6.4 | Quadratic form | The associated quadratic form `Q(ψ)` and its domain of admissible profiles | K6.3 |
+| K6.5 | Gap criterion | The spectrum has a positive bottom exactly when `Q` is coercive on the admissible domain | K6.4 |
+| K6.6 | Hard-wall example | For the specified hard-wall interval, `Q` is coercive and the first eigenvalue is positive | K6.5 |
+| K6.7 | Mass formula | The four-dimensional mass is the eigenvalue of the Sturm–Liouville problem, with the warp factor normalisation stated explicitly | K6.6 |
+
+K6.5 is abstract and can be proved before K6.6.  K6.6 is the first model that
+actually exhibits a gap; without it the criterion is only a reformulation.
+
+### K7 — normalisation
+
+| Id | Deliverable | Closing statement | Needs |
+| --- | --- | --- | --- |
+| K7.1 | Internal volume | The volume of the internal space for the metric **k_K** | K3.1 |
+| K7.2 | Gauge coupling | The coefficient of the Yang–Mills term gives `1/g₄² = Vol(K)/g_D²` | K3.6, K7.1 |
+| K7.3 | Planck mass | The Einstein–Hilbert term gives `M_Pl² = M_D^{D-2} Vol(K)` | K3.6, K7.1 |
+| K7.4 | Hierarchy relation | Eliminating `Vol(K)` gives the stated relation between `g₄`, **M_Pl** and **M_D** | K7.2, K7.3 |
+
+K7.2 and K7.3 are independent once K7.1 is available.  K7.4 is only algebra.
+
+### First proof order
+
+1. **K1.1–K1.5** and **K5.1–K5.4** in parallel.  These give the metric and the
+   first stop/go statement.
+2. **K2.1–K2.4**, then K2.5–K2.8.  This is the first complete reduction.
+3. **K3.0–K3.5**, then K3.6–K3.7.  This is the nonabelian content.
+4. **K5.5–K5.6**, then **K6.1–K6.6**.
+5. **K4.1–K4.6** and **K7.1–K7.4** once K3 is stable.
+
+No subtask may be closed by a numerical check alone.  The numerical checks
+(K3.0 and the coefficient checks inside K4) gate a formal statement; they do not
+replace its proof.
+
+## 6. Acceptance and publication rules
 
 Every task follows the repository rules:
 
@@ -340,7 +462,7 @@ A task closes only when its closing statement is proved from its hypotheses.
 A numerical check, a formal computation, or a conditional reduction is partial
 work, not closure.
 
-## 6. What would make the programme fail
+## 7. What would make the programme fail
 
 The programme fails early if K5 proves the gauge zero mode is unavoidable in
 the unwarped case and K6 cannot produce a positive bottom for any admissible
