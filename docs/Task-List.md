@@ -209,6 +209,39 @@ Two points learned while packaging, worth keeping: the definitions of `Coords3`,
 and the postfix transpose notation does not elaborate on a parenthesised term, so
 `Matrix.transpose (h x)` has to be written out.
 
+### The platform record, audited properly
+
+`GET /submissions?limit=100` returns every submission with its full id, target id and status; it is
+the endpoint to use for an audit, since the per-submission endpoint needs the full id. Reading the
+record (31 submissions in total, 15 accepted, 8 pending, 8 rejected) gives:
+
+| target | submission | status |
+| --- | --- | --- |
+| `riemann_antisymm_last` | `4204f22b-2d89-4527-86f1-94fea5f3cb79` | ACCEPTED |
+| `riemannLower_antisymm_last` | `42417321-3c9e-46de-ac56-4c10215d2c95` | ACCEPTED |
+| `scalar_contraction_lowered3` | `897be51c-ae90-4552-b5db-8e2b40d26af8` | PENDING (top-level fix) |
+| `scalar_contraction_lowered3` | `28716b89-63f8-4028-80e1-fdc961e345b2` | PENDING (namespaced, will fail) |
+| `einstein_vacuum_contractions` | `3a47b92e-d74b-43b3-a1f0-eff583237dd5` | PENDING (top-level fix) |
+| `einstein_vacuum_contractions` | `8bf0ccd0-950e-438d-b2ee-448004e55f31` | PENDING (namespaced, will fail) |
+| `ginv3_symm` | `9174bed1-be10-4ad7-a06b-3bb75acd4866` | PENDING (top-level fix) |
+| `sum_ginv3_mul_metric` | `2b188911-8865-4946-949e-52879c0a7aba` | PENDING (top-level fix) |
+| `covDeriv3_symm` | `3ed9ca00-62ae-4a3a-ac05-3e24c6d3cb78` | PENDING (top-level fix) |
+| `pd3_metric_eq_christoffel3` | `3ae015fe-819f-4221-88a5-24bca2adc261` | PENDING (top-level fix) |
+| `ginv3_symm` | `88e91f91-fcc4-42aa-b448-5773ce166a79` | WA, namespaced |
+| `sum_ginv3_mul_metric` | `c8f6daa0-03a3-431b-a373-564671382504` | WA, namespaced |
+| `covDeriv3_symm` | `7e46e0da-44f8-40bc-8012-d06020783912` | WA, namespaced |
+| `pd3_metric_eq_christoffel3` | `efe0b39c-d925-4332-ab20-0eb8f85b1cb2` | WA, namespaced |
+
+The eight rejected submissions are eight attempts at six targets: four are the namespace defect above,
+three are older attempts at `20efb43d` that failed to parse, and one is an older attempt at
+`schwarzschild_interior_coordinate_frame_contraction` whose target was accepted by a different
+submission. The other eight accepted entries are the older targets of this repository
+(`EquivalencePrinciple`, the four `Linearized` gauge-invariance results, the four adapted-decomposition
+results, `momentum_constraint`, the Schwarzschild interior, the chart divergence-free stress-energy).
+
+Do not construct a full submission id by extending an eight-character prefix: an earlier poll did
+exactly that and produced six spurious 404s. Use `/submissions` for the full ids.
+
 ### Checking the platform: two accepted, four rejected, and why
 
 The platform was polled for every open submission and job. Two proofs are **ACCEPTED**:
