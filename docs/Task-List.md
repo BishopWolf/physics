@@ -209,6 +209,26 @@ Two points learned while packaging, worth keeping: the definitions of `Coords3`,
 and the postfix transpose notation does not elaborate on a parenthesised term, so
 `Matrix.transpose (h x)` has to be written out.
 
+### T31: the second obligation proved, and a gap in the decomposition
+
+`scalar_contraction_lowered3` (`003512fb`) is now proved, submission
+`28716b89-63f8-4028-80e1-fdc961e345b2`. The proof isolates the delta relation
+`∑_a ginv3(a c) h(a e) = δ(c e)` (from `Matrix.nonsing_inv_mul`, with the inverse's symmetry), rewrites
+the four-fold sum so the `a`-sum is innermost -- four alternating `Finset.sum_comm` and
+`Finset.sum_congr` steps, each one swap -- applies the delta, collapses the resulting indicator with
+`Finset.sum_ite_eq'`, and finally matches the two `b d` sums by one more commutation. It compiles with
+no errors and no warnings.
+
+**The decomposition was incomplete.** While preparing the assembly it became clear that
+`hamiltonian_of_gauss`'s hypothesis `hvac` -- the doubly contracted ambient `riemannLower` pulled back
+to the slice with the frame and contracted with two inverse induced metrics -- is *not* any of the six
+obligations. `einstein_vacuum_contractions` supplies only the normal-normal and normal-tangential
+contractions of the Einstein tensor, while `hvac` is a purely tangential contraction. Deriving it
+needs at least one further ingredient, a contraction identity turning the inverse-metric contraction
+of `riemannLower` into `ricci`. So the assembly cannot be written from the six obligations alone; a
+seventh target is required, and the earlier claim in this file that the assembly is short by
+construction should be read with that in mind.
+
 ### T31: the first obligation proved
 
 `einstein_vacuum_contractions` (`ea0d4d3f`) is proved. In vacuum the Ricci tensor vanishes at the
