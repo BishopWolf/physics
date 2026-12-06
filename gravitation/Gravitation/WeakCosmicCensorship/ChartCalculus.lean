@@ -21,13 +21,17 @@ Every curvature identity below differentiates Christoffel symbols, so it needs t
 ## ii. Key results
 
 - `pd_pd_comm` — Mixed chart partial derivatives of a `C^2` scalar field commute
+- `pd_congr_nhds` — The chart derivative depends only on a neighbourhood of the point
+- `pd_add` — The chart derivative of a sum
+- `pd_sub` — The chart derivative of a difference
+- `pd_sum` — The chart derivative of a finite sum
 - `pd_mul` — The four-dimensional chart derivative of a product
 - `pd3_mul` — The three-dimensional chart derivative of a product
 
 ## iii. Table of contents
 
 - `A. Mixed chart derivatives commute in four dimensions`
-- `B. The chart derivative of a product`
+- `B. The chart derivative of sums and products`
 
 ## iv. References
 
@@ -38,6 +42,7 @@ Every curvature identity below differentiates Christoffel symbols, so it needs t
 
 @[expose] public section
 
+open Set Filter Topology
 open Set StrongCosmicCensorship
 namespace WeakCosmicCensorship
 
@@ -62,14 +67,46 @@ lemma pd_pd_comm (a b : Fin 4) (f : Coords → ℝ) (x : Coords)
     ContinuousLinearMap.flip_apply]
   exact (hf.isSymmSndFDerivAt (by simp)).eq (dir a) (dir b)
 
-/-! ## B. The chart derivative of a product
+/-! ## B. The chart derivative of sums and products
 
-The product rule for the chart derivatives of both charts, stated on the pointwise product of two
-scalar fields.
+The linearity and product rules for the chart derivatives of both charts, stated on the pointwise
+sum and product of scalar fields, together with the germ congruence that lets a derivative be
+computed from an identity that holds only near the point.
 
 ### B.1. Four dimensions
 
--/ 
+-/
+
+/-- The chart derivative depends only on the values of the field on a neighbourhood of the point. -/
+lemma pd_congr_nhds (a : Fin 4) (f g : Coords → ℝ) (x : Coords) (hfg : f =ᶠ[𝓝 x] g) :
+    pd a f x = pd a g x := by
+  simp only [pd]
+  rw [hfg.fderiv_eq]
+
+/-- The four-dimensional chart derivative of a sum of two differentiable fields. -/
+lemma pd_add (a : Fin 4) (f g : Coords → ℝ) (x : Coords)
+    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
+    pd a (fun y => f y + g y) x = pd a f x + pd a g x := by
+  have hEq : (fun y => f y + g y) = (f + g : Coords → ℝ) := rfl
+  simp only [pd, hEq, fderiv_add hf hg]
+  simp
+
+/-- The four-dimensional chart derivative of a difference of two differentiable fields. -/
+lemma pd_sub (a : Fin 4) (f g : Coords → ℝ) (x : Coords)
+    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
+    pd a (fun y => f y - g y) x = pd a f x - pd a g x := by
+  have hEq : (fun y => f y - g y) = (f - g : Coords → ℝ) := rfl
+  simp only [pd, hEq, fderiv_sub hf hg]
+  simp
+
+/-- The four-dimensional chart derivative of a finite sum of differentiable fields. -/
+lemma pd_sum {ι : Type*} [Fintype ι] (a : Fin 4) (f : ι → Coords → ℝ) (x : Coords)
+    (hf : ∀ i, DifferentiableAt ℝ (f i) x) :
+    pd a (fun y => ∑ i, f i y) x = ∑ i, pd a (f i) x := by
+  have h := HasFDerivAt.sum (u := Finset.univ) fun i _ => (hf i).hasFDerivAt
+  have hEq : (fun y => ∑ i, f i y) = (∑ i, f i) := by funext y; simp
+  simp only [pd, hEq, h.fderiv]
+  simp
 
 /-- The four-dimensional chart derivative of a product of two differentiable fields. -/
 lemma pd_mul (a : Fin 4) (f g : Coords → ℝ) (x : Coords)

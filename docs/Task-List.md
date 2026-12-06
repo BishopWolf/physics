@@ -959,12 +959,13 @@ trace identity is stated with a hypothesis that actually implies it.
   Christoffel identity and the trace identity, with the private helpers copied because the platform
   preamble carries only `Definitions`.
 
-The platform now holds 44 `WeakCosmicCensorship` targets, 33 `Proved` and 11 `Open`, and 56
-submissions, 46 of them accepted. The 11 open targets are the hard ones -- the Gauss and Codazzi
-equations in coordinates, first-pair antisymmetry, the Bianchi identity and the three large statement
-targets -- so the trace target was the last of the medium obligations. Two further targets are
-deprecated: `riemannLower_antisymm_first` (`5c5c7315`) and `riemannLower_antisymm_first_symm`
-(`97d9979e`).
+The platform now holds 45 `WeakCosmicCensorship` targets, 35 `Proved` and
+10 `Open`, and 60 submissions, 48 of them accepted. First-pair antisymmetry of
+the lowered Riemann tensor -- the largest open obligation apart from the constraint assembly -- and
+the `\partial\Gamma` expansion it rests on are both proved, so the open targets are now the Gauss
+and Codazzi equations in coordinates, the Bianchi identity and the three large statement targets.
+Two further targets are deprecated: `riemannLower_antisymm_first` (`5c5c7315`) and
+`riemannLower_antisymm_first_symm` (`97d9979e`).
 
 ### The four-dimensional metric-compatibility batch
 
@@ -988,22 +989,55 @@ recorded under `trace_derivative3_symm`. `pd_metric_eq_christoffel` also closes 
 defect: the module doc of `MetricCompatibility.lean` had claimed that the four-dimensional statement
 "exists in the chart calculus", and it did not.
 
-### What the `\partial\Gamma` expansion still needs
+### The `\partial\Gamma` expansion and first-pair antisymmetry, proved
 
-With the symbol of the first kind, torsion-freedom and metric compatibility in four dimensions, the
-remaining input for `riemannLower_antisymm_first_c2` is the second-derivative identity
-`\partial_p\partial_q g_{\alpha\sigma}` written through the derivatives of the Christoffel symbols,
-from which the antisymmetric part in the first pair is read off. That identity, and the
-antisymmetry itself, already exist in the library for the *generic* chart of `Gravitation.Bianchi`
-(`CoordinateCurvature.coordDeriv_coordDeriv_g` and `riemann_lower_skew_first`, in arbitrary
-dimension), so the four-dimensional proof can be assembled rather than discovered. One bridge is
-needed and is worth stating before it is crossed: the generic chart differentiates with
-`CoordinateCurvature.coordDeriv`, which is `lineDeriv` (a one-dimensional difference quotient),
-while the `WeakCosmicCensorship` chart differentiates with `pd`, which is `fderiv` along the same
-direction. The two agree where the field is differentiable -- which the hypotheses now assume -- and
-they differ only in their junk value, but they are not definitionally equal, so the transfer has to
-rewrite each occurrence of `lineDeriv` by `fderiv` under a differentiability side condition, or the
-proof has to be rewritten in terms of `pd`. Either way the statement to prove is now the correct one.
+The second-derivative identity is now proved in the chart's own derivative, together with the
+antisymmetry it implies. The plan recorded here earlier was to transfer the generic
+`Gravitation.Bianchi` result through a `lineDeriv`-versus-`fderiv` bridge; that bridge turned out to
+be unnecessary, because a prove2me submission is checked standalone against `Definitions` and Mathlib
+only, so the generic lemma could not be imported anyway. The proof is written directly in `pd`, and
+the library keeps the same proof, so the two sides agree lemma for lemma:
+
+| lemma | statement | file |
+| ----- | --------- | ---- |
+| `pd_pd_g_expansion` | $\partial_p\partial_q g_{\alpha\sigma}$ in terms of $\partial\Gamma$ and $\Gamma\Gamma$ | `Symmetry.lean` |
+| `cubic_cross_one`, `cubic_cross_two`, `cubic_swap_one`--`cubic_swap_four` | the index exchanges of the quadratic terms (private) | `Symmetry.lean` |
+| `riemannLower_add_expansion` | $R_{abcd} + R_{bacd}$ in the shape the commutator produces | `Symmetry.lean` |
+| `riemannLower_antisymm_first_c2` | $R_{abcd} + R_{bacd} = 0$ | `Symmetry.lean` |
+
+The expansion needs `hdet` at every point, which the antisymmetry statement supplies from its inverse
+hypothesis through `isUnit_det_of_inverse`: the hypothesis is
+`\sum_a ginv g y a m * g y a j = \delta_mj`, i.e. the transpose of the inverse metric times the metric
+is the identity, so `det (g y)` is a unit. `MetricCompatibility.lean` also gained
+`pd_metric_eq_christoffel_nhds`, metric compatibility as an identity of functions on a neighbourhood,
+which is what lets the inner `pd` be replaced inside the outer one; `ChartCalculus.lean` gained
+`pd_add`, `pd_sub`, `pd_sum` and `pd_congr_nhds`, the linearity rules the product rule was missing.
+
+The proof is split along its two independent halves rather than left as one long argument: the
+commutator of the mixed second derivatives is expanded once (`pd_pd_g_commutator_expansion`), the
+antisymmetrised Riemann tensor is expanded once (`riemannLower_add_expansion`), and the theorem is the
+six-line comparison of the two. The six quadratic-term exchanges are private lemmas because each is
+an independent index computation.
+
+On the platform, `riemannLower_antisymm_first_c2` (`f0763e57`) is proved by submission `dab1ef0c`,
+accepted on its first attempt, and the expansion is published as a target of its own,
+`pd_pd_g_expansion` (`40ef29e1`), whose proof is submission `3f253d86`, accepted. Both artefacts are
+in the repository: `Solutions/Sol_WeakCosmicCensorship_riemannLower_antisymm_first_c2.lean` and
+`Solutions/Sol_WeakCosmicCensorship_pd_pd_g_expansion.lean`, the latter 353 lines because the platform
+preamble carries only `Definitions`, so the chart calculus, metric compatibility and the expansion all
+have to be reproduced inside it. Keeping the expansion as its own target follows the rule that the
+remaining T31 work is published in small obligations.
+
+Two process lessons are recorded here because they cost submissions. The first expansion submission
+was rejected with `WA` and the message `expected token` although the file compiled locally: the
+solution declared a helper with the target's own name, which the platform's checker trips over, so
+solution files now leave the target name to the platform and declare only `solution`. A later attempt
+was sent from a file that no longer compiled, because a rename had not been propagated to its uses
+and the gate was a text grep instead of the compiler's exit status. Every submission is now gated on
+two compiles that must both return `rc = 0`: the solution file, and a check file built from the
+platform's *stored* formal statement in which the theorem is renamed `_check` and the `sorry` is
+replaced by the application of `solution`. The second check is the one that establishes the submitted
+term has the published type, which a green compile of the solution file alone does not.
 
 ### A small chart-calculus target published alongside
 

@@ -26,7 +26,9 @@ The chart Christoffel symbols are built from the metric and its inverse, so the 
 - `sum_christoffel3_mul_metric` — The metric-dual of the three-dimensional Christoffel symbol is the symbol of the first kind
 - `pd3_metric_eq_christoffel3` — Metric compatibility of the three-dimensional chart connection: the derivative of a component of `h` is the Christoffel symbol contracted with `h`
 - `sum_christoffel_mul_metric` — The metric-dual of the four-dimensional Christoffel symbol is the symbol of the first kind
+- `isUnit_det_of_inverse` — The inverse relation at every point makes the metric invertible there
 - `pd_metric_eq_christoffel` — Metric compatibility of the four-dimensional chart connection: the derivative of a component of `g` is the Christoffel symbol contracted with `g`
+- `pd_metric_eq_christoffel_nhds` — Metric compatibility as an identity of functions on a neighbourhood
 - `christoffel_symm` — The four-dimensional Christoffel symbol is symmetric in its lower two indices
 
 ## iii. Table of contents
@@ -237,6 +239,33 @@ lemma pd_metric_eq_christoffel (hdet : IsUnit (g x).det)
   rw [sum_christoffel_mul_metric hdet (fun a b => hsym x a b) a b c, h2,
     sum_christoffel_mul_metric hdet (fun a b => hsym x a b) a c b, hbc]
   ring
+
+/-- The inverse relation at every point makes the metric invertible there.  The hypothesis
+`∑_a ginv g y a m * g y a j = δ_mj` says that `(ginv g y)ᵀ * g y = 1`, so `det (ginv g y)` times
+`det (g y)` is one and `det (g y)` is nonzero. -/
+lemma isUnit_det_of_inverse (g : MetricField)
+    (hinv : ∀ y : Coords, ∀ m j : Fin 4,
+      ∑ a : Fin 4, ginv g y a m * g y a j = if m = j then 1 else 0) (y : Coords) :
+    IsUnit (g y).det := by
+  have hmul : Matrix.transpose (ginv g y) * g y = 1 := by
+    ext m j
+    simpa [Matrix.mul_apply, Matrix.one_apply, Matrix.transpose_apply] using hinv y m j
+  have hdet : (Matrix.transpose (ginv g y)).det * (g y).det = 1 := by
+    rw [← Matrix.det_mul, hmul, Matrix.det_one]
+  rw [isUnit_iff_ne_zero]
+  intro h0
+  rw [h0, mul_zero] at hdet
+  exact one_ne_zero hdet.symm
+
+/-- Metric compatibility as an identity of functions on a neighbourhood: the derivative of a
+component of the metric equals its Christoffel contraction at every point, so the two functions
+agree near `x`. -/
+lemma pd_metric_eq_christoffel_nhds (g : MetricField) (x : Coords)
+    (hdet : ∀ y : Coords, IsUnit (g y).det)
+    (hsym : ∀ z : Coords, ∀ a b : Fin 4, g z a b = g z b a) (q α σ : Fin 4) :
+    (fun y => pd q (fun z => g z α σ) y) =ᶠ[𝓝 x]
+      fun y => (∑ β, christoffel g β q α y * g y β σ) + ∑ β, christoffel g β q σ y * g y α β :=
+  Eventually.of_forall fun y => pd_metric_eq_christoffel (g := g) (x := y) (hdet y) hsym q α σ
 
 end WeakCosmicCensorship
 
