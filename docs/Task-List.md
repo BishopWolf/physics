@@ -1115,6 +1115,13 @@ The five open pieces of the assembly are split further. Two are now proved.
 | C3 | `WeakCosmicCensorship.codazzi_from_parts` | proposed | C2; the assembly that would close `bf4f9519` |
 | A1 | `WeakCosmicCensorship.constraints_from_gauss_codazzi` | proposed | G5 and C3; the double contraction giving the Hamiltonian constraint and the divergence giving the momentum constraint |
 
+A direct bridge written as `pd3 (connD)` is not available at the target regularity.  `connD` already
+contains second derivatives of the embedding, so differentiating it needs `ContDiffAt 3`, while
+`gauss_curvature_lowered` assumes only `ContDiffAt 2`.  The C3 derivative computation is checked in
+the workspace (`T31BridgeProof.lean`: `pd3_connD_sum` and `pd3_connD`), but it is not a step toward
+G5.  The C2 assembly must keep `connD`, `Wmat` and the first derivatives of the Jacobian separate and
+use `gauss_formula` algebraically, without differentiating `connD`.
+
 G1 is the smallest honest unit of the ambient half and is published first, because everything else on
 this list multiplies two of its instances and then contracts. It is also a useful test of the
 granularity: it is a one-line frame, so the value of publishing it lies entirely in fixing the
@@ -1233,3 +1240,60 @@ from the convention of every other file in the package, so the choice has to be 
 Nothing of C1 was attempted. Its published statement would have to avoid `connD` — which exists only
 in the workspace, not in `Definitions`, so it is invisible to the platform preamble — and would need
 the same derivative expansion the draft is meant to supply.
+
+### T31: the slice metric-compatibility base packaged
+
+`WeakCosmicCensorship.pd3_metric_eq_christoffel` is the ambient metric-compatibility identity along a
+slice,
+
+```
+pd3 c (fun y => g (ι y) a b) x
+  = ∑ E, (∑ F, christoffel g F E a (ι x) * g (ι x) F b
+        + ∑ F, christoffel g F E b (ι x) * g (ι x) a F) * jac34 ι x E c,
+```
+
+and is the first base lemma of the G5 Gauss-formula chain. The library proof lives in
+`gravitation/Gravitation/WeakCosmicCensorship/GaussFormula.lean`; it splits into
+`metric_symm`, `isLorentzianMatrix_isUnit_det`, the region-local metric compatibility
+`pd_metric_eq_christoffel_local`, and the chain rule `pd3_comp`. The standalone solution is
+`Solutions/Sol_WeakCosmicCensorship_pd3_metric_eq_christoffel.lean`; it compiles against the
+platform's `Definitions` in `../prove2me_workspace`, and a check file replacing the target's
+`sorry` by `solution` also compiles there (rc = 0, no warnings). The target is prepared but has no
+prove2me id yet: it must be published and then submitted, as with G1-G3.
+
+Why this shape: the library's four-dimensional `pd_metric_eq_christoffel` assumes symmetry of the
+metric as a global function, while `IsSpacetime` supplies it only on the open region `U`. The
+region-local version is the bridge, and it is kept separate so the Gauss-formula port does not
+repeat the hypothesis rewrite at every call site. Heartbeats stay at 400000; no long proof is
+carried in one block.
+
+
+### T31: the first four small targets are published in dependency order
+
+The Gauss-formula chain is being published from its base upward, one statement at a time, rather
+than as part of the G5 assembly.  The first independent targets are:
+
+| target | role | status |
+| --- | --- | --- |
+| `WeakCosmicCensorship.pd3_pd3_comm` | three-dimensional Clairaut, for the symmetry of the embedding's second derivatives | published `bf73686f-1424-543c-80b9-515e51709233`; submission `d18d31ab-91b3-40eb-af4c-72886f97aeb4` pending |
+| `WeakCosmicCensorship.pd3_jac34_comm` | mixed slice derivatives of the Jacobian, the input to `connD_symm` | published `1460d175-9139-5f48-a467-b221ef54418f`; submission `215fdbfd-3e35-45dc-bb1f-488b8b270bbf` pending |
+| `WeakCosmicCensorship.metric_symm` | pointwise symmetry of a Lorentzian metric, the input to the Christoffel symmetry | published `b7475a41-4721-5b13-b874-dfd12edf10d5`; submission `7a138626-e8f5-47cb-9a27-746f374d0b48` pending |
+| `WeakCosmicCensorship.connD_symm` | symmetry of the covariant derivative of the Jacobian | published `1858589b-a15f-57ad-9d42-32080466bd52`; submission `3cf18270-71d3-4c39-ba22-d3f71219665b` pending |
+| `WeakCosmicCensorship.pd_comp` | four-dimensional chart chain rule, the base of `jac_comp` | target publish job `4deae3e4-0a14-4f85-8351-40a70a41aa07` |
+| `WeakCosmicCensorship.jac_comp` | Jacobian of a composition, the metric clause of U2 | target publish job `314f1bf6-cddb-4356-a832-42dbe501fe52` |
+| `WeakCosmicCensorship.development_isometry_witness_comp` | U2: isometry witnesses compose, giving transitivity of the maximal-development comparison | target publish job `09c961aa-7ea9-469e-9388-f646df759387` |
+| `WeakCosmicCensorship.gauss_formula` | the pointwise Gauss formula: the covariant derivative of the Jacobian splits into the induced connection and the second fundamental form | reissued target job `fd3ca4d5-90d8-4f62-93af-84fa9d887bbd` queued, with `Def_wcc_connD`; local gate rc=0 |
+| `WeakCosmicCensorship.gauss_relation` | the contracted Gauss relation, one step below the formula | reissued target job `71927b1f-f64c-4f8b-8c34-f329e1e5a3a1` queued, with `Def_wcc_connD`; local gate rc=0 |
+| `WeakCosmicCensorship.christoffel_symm_slice` | Christoffel symmetry on the open spacetime region, bridging `IsSpacetime` to the global-symmetry lemmas | published `a0415d5f-8eb7-5332-9783-8b928599f8f7`; submission `c32a68b8-b90b-4d29-9d69-f52b25728ce5` pending (earlier `d26bd62d` superseded) |
+| `WeakCosmicCensorship.pd_metric_eq_christoffel_local` | metric compatibility at a point of the spacetime region | published `b5806849-c0e3-5e12-be75-c636afa467fc`; submission `181edcac-704b-4a83-80e8-552f5585831e` pending (earlier `9856b63a` superseded) |
+| `WeakCosmicCensorship.pd3_metric_eq_christoffel` | the same identity along an embedded slice, by the chain rule | published `7bb4c34e-b284-538c-b8ef-563ea8df7a33`; submission `a50308e5-c6bb-465a-86e5-e8cdef2f3941` pending (earlier `c0abaa9a` WA, superseded) |
+
+The library homes are `Gravitation.WeakCosmicCensorship.ChartCalculus` (`pd3_pd3_comm`) and
+`Gravitation.WeakCosmicCensorship.GaussFormula` (the others, with their private bridges).  The
+three platform layers are kept separate: `Definitions/` holds the importable bundles
+(`wcc_spacetime`, and now `wcc_connD`), `Theorems/` holds the `sorry` statements, and `Solutions/`
+holds the `theorem solution` proofs.  Each solution and its `sorry`-replacement check file compile
+in `../prove2me_workspace` with rc = 0.  Every solution declares `theorem _root_.solution`: the
+verifier resolves the root name, so a `theorem solution` inside `namespace WeakCosmicCensorship`
+defines the wrong name and is rejected.  `connD_symm` is prepared but is not submitted until
+`wcc_connD` is published, because a target may only import definitions the platform already has.
