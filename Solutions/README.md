@@ -56,9 +56,9 @@ named in its header, and each records the statement it proves.
 | `Sol_WeakCosmicCensorship_connD_symm.lean` | `WeakCosmicCensorship.connD_symm` (target `1858589b-a15f-57ad-9d42-32080466bd52`) | submitted `3cf18270-71d3-4c39-ba22-d3f71219665b`, PENDING |
 | `Sol_WeakCosmicCensorship_pd_comp.lean` | `WeakCosmicCensorship.pd_comp` | target publish job `4deae3e4-0a14-4f85-8351-40a70a41aa07` queued |
 | `Sol_WeakCosmicCensorship_jac_comp.lean` | `WeakCosmicCensorship.jac_comp` | target publish job `314f1bf6-cddb-4356-a832-42dbe501fe52` queued |
-| `Sol_WeakCosmicCensorship_development_isometry_witness_comp.lean` | `WeakCosmicCensorship.development_isometry_witness_comp` (target `9a529f42-7564-57a1-94bf-70c4cbbfcc61`) | submitted `120b916f-a485-4b3b-a366-240c111550bb`, PENDING; stored-statement gate PASS |
-| `Sol_WeakCosmicCensorship_gauss_formula.lean` | `WeakCosmicCensorship.gauss_formula` (target `2eb69f4e-c56c-59d4-8d83-932a538b49f5`) | submitted `4e82271c-9a80-4714-9f15-b79676ceaaa4`, PENDING; stored-statement gate PASS |
-| `Sol_WeakCosmicCensorship_gauss_relation.lean` | `WeakCosmicCensorship.gauss_relation` (target `01f97511-0f5b-522c-b019-770bff3df3ba`) | submitted `0f8522ea-ed53-4a29-90e9-f3293e2d78d7`, PENDING; stored-statement gate PASS |
+| `Sol_WeakCosmicCensorship_development_isometry_witness_comp.lean` | `WeakCosmicCensorship.development_isometry_witness_comp` (target `9a529f42-7564-57a1-94bf-70c4cbbfcc61`) | **ACCEPTED**, submission `120b916f-a485-4b3b-a366-240c111550bb` |
+| `Sol_WeakCosmicCensorship_gauss_formula.lean` | `WeakCosmicCensorship.gauss_formula` (target `2eb69f4e-c56c-59d4-8d83-932a538b49f5`) | `4e82271c-9a80-4714-9f15-b79676ceaaa4` WA: the verifier concatenates the stored `preamble` with the upload, so the file's leading `import` is a parse error and its standalone `connD` clashes with the preamble's `Definitions.Def_wcc_connD`.  Resubmitted as a header-free body without the duplicate definitions: `dabff50c-746c-482f-b61f-8458c330828a`, PENDING; the composed file compiles locally |
+| `Sol_WeakCosmicCensorship_gauss_relation.lean` | `WeakCosmicCensorship.gauss_relation` (target `01f97511-0f5b-522c-b019-770bff3df3ba`) | `0f8522ea-ed53-4a29-90e9-f3293e2d78d7` WA, same preamble/`connD` cause.  Resubmitted `4197a53a-8560-4ae7-a9ad-a03a94281ebc`, PENDING; the composed file compiles locally |
 
 Each statement is in `../Theorems/`; the library proofs are in
 `Gravitation.WeakCosmicCensorship.ChartCalculus`, `GaussFormula`, and `DevelopmentIsometry`.

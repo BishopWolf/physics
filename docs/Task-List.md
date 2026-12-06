@@ -1130,8 +1130,26 @@ heartbeat blow-up of the monolithic goal.  In the workspace `riemann_derivative_
 proved in `T31DerivFull.lean` (no `sorry`), built from `T31Calc`, `T31DerivProof` and
 `T31SumOrder`.  For the quadratic half, `connD_sub_pd3` cancels the chart derivatives and
 `quadratic_rhs_matrix` rewrites the whole right-hand side to
-`Jᵀ g ((W_c W_d - W_d W_c) J)`; the remaining step is the matching left-hand-side matrix identity
-and the assembly, both still `sorry` in `T31BridgeC2Parts.lean`.
+`Jᵀ g ((W_c W_d - W_d W_c) J)`.  The matching left-hand side is now proved as well
+(`T31QuadraticLhs.lean`): the two Jacobian columns are contracted against the two Christoffel
+products directly (`sum_jac_christoffel`, and `sum_jac_christoffel_sub` for the difference) rather
+than by reordering the raw six-index sums, which is what a `simp`-only attempt could not do
+because the two sides differ by a coordinate permutation.  `quadratic_lhs_entry` then reduces
+the whole left-hand side to an entry of `g (W_c W_d - W_d W_c)`, and `quadratic_lhs_matrix`
+finishes with `sum_mul_jac34`.  `riemann_quadratic_contraction` follows from
+`quadratic_lhs_matrix` and `quadratic_rhs_matrix` by associativity of the matrix product, and
+`riemann_pullback_eq_connD_values` is the assembly: `riemannLower` is expanded into its
+derivative and quadratic parts, each closed by its half, and the two outer sums are combined.
+`T31BridgeC2Parts.lean` now has no `sorry`; the whole chain still needs `ContDiffAt 2` only.
+
+The first two published targets of this split report back.  `development_isometry_witness_comp`
+is **accepted** (`120b916f`).  `gauss_formula` and `gauss_relation` came back WA with a parse
+error rather than a proof error: the verifier concatenates the target's stored `preamble` with
+the uploaded file, so a file that begins with `import` breaks the composition, and a file that
+also defines `connD` itself clashes with the `Definitions.Def_wcc_connD` the preamble imports.
+Both were resubmitted as header-free bodies with the duplicate definitions removed
+(`dabff50c`, `4197a53a`); the composed files compile locally, and the early gate had passed
+because it composes the solution with the *statement* only, never with the preamble.
 
 G1 is the smallest honest unit of the ambient half and is published first, because everything else on
 this list multiplies two of its instances and then contracts. It is also a useful test of the
