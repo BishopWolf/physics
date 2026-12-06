@@ -928,8 +928,8 @@ The trace side of T31 is closed. The inverse metric derivative is a platform tar
 trace identity is stated with a hypothesis that actually implies it.
 
 - `WeakCosmicCensorship.pd3_ginv3` (`4652d5ed`), `Proved` by submission `541b82a1`.
-- `WeakCosmicCensorship.trace_derivative3_symm` (`d579d2e5`), published with its proof submitted as
-  `b4a19d37`; the old `trace_derivative3` (`d35af1ab`) is deprecated, because its hypothesis is
+- `WeakCosmicCensorship.trace_derivative3_symm` (`d579d2e5`), `Proved` by submission `b4a19d37`; the
+  old `trace_derivative3` (`d35af1ab`) is deprecated, because its hypothesis is
   symmetry of `h` at the point only and the identity fails for a field that is symmetric at the
   point but varies antisymmetrically nearby.
 - Library: `Gravitation/WeakCosmicCensorship/TraceDerivative.lean` holds `pd3_sum` and
@@ -941,7 +941,7 @@ trace identity is stated with a hypothesis that actually implies it.
   Christoffel identity and the trace identity, with the private helpers copied because the platform
   preamble carries only `Definitions`.
 
-The platform now holds 41 `WeakCosmicCensorship` targets, 28 `Proved` and 13 `Open`, and 52
-submissions, 41 of them accepted. The 13 open targets are the hard ones -- the Gauss and Codazzi
+The platform now holds 41 `WeakCosmicCensorship` targets, 29 `Proved` and 12 `Open`, and 53
+submissions, 43 of them accepted. The 12 open targets are the hard ones -- the Gauss and Codazzi
 equations in coordinates, first-pair antisymmetry, and the three large statement targets -- so the
 trace target was the last of the medium obligations.
