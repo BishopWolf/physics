@@ -12,19 +12,22 @@ public import Gravitation.WeakCosmicCensorship.Spacetime
 /-!
 # Mixed chart derivatives commute
 
-The chart partial derivatives of a twice continuously differentiable scalar field commute, in four dimensions.
+The chart partial derivatives of a `C^2` scalar field commute, and a product of differentiable fields obeys the product rule.
 
 ## i. Overview
 
-Every curvature identity below differentiates Christoffel symbols, so it needs the symmetry of second derivatives in the chart.  This module supplies it from the symmetry of the second Fréchet derivative.
+Every curvature identity below differentiates Christoffel symbols, so it needs the symmetry of second derivatives in the chart.  This module supplies it from the symmetry of the second Fréchet derivative.  It also supplies the product rule, which is what lets a derivative be pushed through the contractions of the metric with a tensor.
 
 ## ii. Key results
 
 - `pd_pd_comm` — Mixed chart partial derivatives of a `C^2` scalar field commute
+- `pd_mul` — The four-dimensional chart derivative of a product
+- `pd3_mul` — The three-dimensional chart derivative of a product
 
 ## iii. Table of contents
 
 - `A. Mixed chart derivatives commute in four dimensions`
+- `B. The chart derivative of a product`
 
 ## iv. References
 
@@ -58,6 +61,33 @@ lemma pd_pd_comm (a b : Fin 4) (f : Coords → ℝ) (x : Coords)
   simp only [pd, h1.fderiv, h2.fderiv, ContinuousLinearMap.comp_zero, zero_add,
     ContinuousLinearMap.flip_apply]
   exact (hf.isSymmSndFDerivAt (by simp)).eq (dir a) (dir b)
+
+/-! ## B. The chart derivative of a product
+
+The product rule for the chart derivatives of both charts, stated on the pointwise product of two
+scalar fields.
+
+### B.1. Four dimensions
+
+-/ 
+
+/-- The four-dimensional chart derivative of a product of two differentiable fields. -/
+lemma pd_mul (a : Fin 4) (f g : Coords → ℝ) (x : Coords)
+    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
+    pd a (fun y => f y * g y) x = pd a f x * g x + f x * pd a g x := by
+  have hEq : (fun y => f y * g y) = (f * g : Coords → ℝ) := rfl
+  simp only [pd, hEq, fderiv_mul hf hg]
+  simp [Pi.mul_apply, smul_eq_mul]
+  ring
+
+/-- The three-dimensional chart derivative of a product of two differentiable fields. -/
+lemma pd3_mul (a : Fin 3) (f g : Coords3 → ℝ) (x : Coords3)
+    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
+    pd3 a (fun y => f y * g y) x = pd3 a f x * g x + f x * pd3 a g x := by
+  have hEq : (fun y => f y * g y) = (f * g : Coords3 → ℝ) := rfl
+  simp only [pd3, hEq, fderiv_mul hf hg]
+  simp [Pi.mul_apply, smul_eq_mul]
+  ring
 
 end WeakCosmicCensorship
 
