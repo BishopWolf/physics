@@ -209,6 +209,45 @@ Two points learned while packaging, worth keeping: the definitions of `Coords3`,
 and the postfix transpose notation does not elaborate on a parenthesised term, so
 `Matrix.transpose (h x)` has to be written out.
 
+### The flat and affine slice layer, and the development bridge
+
+Fourteen further statements were ready and are now published. Ten describe the flat and affine
+slices: the connection and curvature of a metric that does not vary with the point, in four and in
+three dimensions; the ambient side of the Gauss equation for a flat ambient metric; the constant
+Jacobian, the induced metric and the vanishing second fundamental form of an affine embedding; and
+the Gauss equation for an affine slice of flat spacetime, whose three terms all vanish. Four
+describe the bridge from a smooth development to the chart calculus: twice differentiability of the
+embedding and of the normal, and the identification of `h` and `k` with the induced metric and the
+second fundamental form as functions.
+
+Each statement was compiled under its preamble before being sent, and each corresponding theorem
+already has a proof in the library. All fourteen are queued and pending:
+
+| target | publish job |
+| --- | --- |
+| `christoffel_eq_zero_of_const` | `5d72de2d-4047-4e5f-a30e-36696aea2f60` |
+| `riemann_eq_zero_of_const` | `1b17faab-9aa4-43a1-9a4c-a7fb54edd06e` |
+| `riemannLower_eq_zero_of_const` | `3d2ad82c-26c3-42f4-8ef6-1f23b426ebd4` |
+| `christoffel3_eq_zero_of_const` | `b58a41d8-59c4-4bd2-b755-5c67b2a9036d` |
+| `riemann3_eq_zero_of_const` | `c51ed58d-a7d8-4042-a1c0-d7b06d490c3a` |
+| `gauss_ambient_side_eq_zero` | `dbc51800-403a-4360-a8d7-4d3883197436` |
+| `jac34_linear` | `24372025-b8e3-46a5-9dbd-8cde2a0d7063` |
+| `inducedMetric_linear_eq` | `58b36ea7-f48e-48fd-9916-94d60cf637f8` |
+| `secondFundForm_linear_zero` | `c0f3e4de-bb09-4a59-9563-15b4823aacba` |
+| `gauss_curvature_flat_linear` | `28b5d1f8-1407-495b-9659-5a1a271d9544` |
+| `SmoothDevelopment.contDiffAt_iota` | `7e1954f3-fc5f-4fa5-a8c7-56a80dfbf154` |
+| `SmoothDevelopment.contDiffAt_n` | `60f6d11f-a068-41b6-bbad-e86bc29ff294` |
+| `SmoothDevelopment.h_eq_fun` | `3c58d4bd-9cc3-4963-ab13-77a62469f89b` |
+| `SmoothDevelopment.k_eq_fun` | `d9a8dab7-94de-4c4b-8d91-fdb59a47b9ae` |
+
+Two things to keep in mind. The platform rejects `ι` in a theorem name, so the smoothness statement
+for the embedding is published as `SmoothDevelopment.contDiffAt_iota`; the local statement file uses
+that name, and a solution file must use it too. And four library lemmas were deliberately *not*
+published as targets, because they are bookkeeping rather than independent statements: `pd_const` and
+`pd3_const'` (the derivative of a constant vanishes), `sum_swap_prod` (`Finset.sum_comm`) and
+`pd_pd_comm` (Mathlib's mixed-partial theorem restated). The policy in `docs/Target-Policy.md` says
+such steps stay inside the proof of the target that needs them.
+
 ### The two assembly proofs
 
 `hamiltonian_of_gauss` and `momentum_of_codazzi` are the two steps that turn the contracted Gauss
