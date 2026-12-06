@@ -1106,7 +1106,7 @@ The five open pieces of the assembly are split further. Two are now proved.
 | # | target | status | needs |
 | - | ------ | ------ | ----- |
 | G1 | `WeakCosmicCensorship.pd3_christoffel_comp` (`9e50e67b`) | **proved**, submission `3583afe3` | nothing; the chain rule for the ambient symbol along the slice, proved from the Fréchet chain rule |
-| G2 | `WeakCosmicCensorship.pd3_christoffel_deriv_pair` | proposed | two instances of G1; the derivative half of the ambient Riemann tensor pulled back to the slice |
+| G2 | `WeakCosmicCensorship.pd3_christoffel_deriv_pair` (`73a8592a`) | **proved**, submission `f1cf9f0a` | two instances of G1; the derivative half of the ambient Riemann tensor pulled back to the slice |
 | G3 | `WeakCosmicCensorship.riemann3_lowered_firstKind` (`49b0fab1`) | **proved**, submission `a967a44e` | nothing; the intrinsic half, with the metric absorbed into the symbol of the first kind |
 | G4 | `WeakCosmicCensorship.gauss_quadratic_frame` | proposed | `gauss_formula` and `secondFundForm_eq_neg_gip`, both proved in the workspace but not yet promoted to the library; identifies the quadratic ambient part with $k_{ac}k_{bd} - k_{ad}k_{bc}$ |
 | G5 | `WeakCosmicCensorship.gauss_curvature_lowered_from_parts` | proposed | G2, G3 and G4; the assembly that would close `0283a848` |
@@ -1132,10 +1132,10 @@ pretended to be several. The uniqueness half does decompose.
 
 | # | target | status | needs |
 | - | ------ | ------ | ----- |
-| U1 | `WeakCosmicCensorship.development_isometry_witness_id` | proposed | `jac` of the identity; the identity is a witness for `D' = D`, which shows the five clauses of the predicate are simultaneously satisfiable and guards against a vacuous definition |
+| U1 | `WeakCosmicCensorship.development_isometry_witness_self` (`538786be`) | **proved**, submission `d2705347` | `jac` of the identity; the identity is a witness for `D' = D`, which shows the five clauses of the predicate are simultaneously satisfiable and guards against a vacuous definition |
 | U2 | `WeakCosmicCensorship.development_isometry_witness_comp` | proposed | the Fréchet chain rule for `jac`; witnesses compose, giving transitivity |
 | U3 | `WeakCosmicCensorship.development_secondFundForm_sign` | proposed | linearity of `secondFundForm` in the normal; if `n` witnesses `Development.induced` then so does `-n`, and $k$ changes sign — this is the defect that forced `SmoothDevelopment`, and stating it makes the correction a theorem rather than a remark |
-| U4 | `WeakCosmicCensorship.smoothDevelopment_to_development` | proposed | nothing beyond the two structures; every `SmoothDevelopment` is a `Development`, which is what lets T30 and T31 be compared at all |
+| U4 | `WeakCosmicCensorship.smoothDevelopment_to_development` (`2359b257`) | **proved**, submission `7cd194cb` | nothing beyond the two structures; every `SmoothDevelopment` is a `Development`, which is what lets T30 and T31 be compared at all |
 | U5 | `WeakCosmicCensorship.development_local_uniqueness` | proposed | analytic input not in the library: two vacuum developments of the same data agree on a neighbourhood of the slice |
 | U6 | `WeakCosmicCensorship.choquet_bruhat_geroch_existence` | **not decomposable now** | the existence of the maximal development itself; waiting on PDE existence, not on further splitting |
 
@@ -1143,3 +1143,30 @@ U3 and U4 are the two that earn their place: U4 is the bridge without which the 
 related, and U3 converts a recorded defect into a statement. U1 is cheap but worth its own target
 because a definition of the form "for every `D'` there exists an isometry" is exactly the shape that
 can be vacuously true, and a witness for `D' = D` is the smallest check that it is not.
+
+### G1, G2, U1 and U4: the split's first four targets, proved
+
+The two follow-up targets of the T31 split and the two structural targets of the T30 split are now
+published and accepted, each through the stored-statement gate:
+
+| target | id | submission | solution artefact |
+| ------ | -- | ---------- | ----------------- |
+| `pd3_christoffel_deriv_pair` | `73a8592a` | `f1cf9f0a` | `Solutions/Sol_WeakCosmicCensorship_pd3_christoffel_deriv_pair.lean` |
+| `development_isometry_witness_self` | `538786be` | `d2705347` | `Solutions/Sol_WeakCosmicCensorship_development_isometry_witness_self.lean` |
+| `smoothDevelopment_to_development` | `2359b257` | `7cd194cb` | `Solutions/Sol_WeakCosmicCensorship_smoothDevelopment_to_development.lean` |
+
+The chain rule that these build on is no longer confined to the scratch workspace:
+`pd3_comp` is now in `Gravitation.WeakCosmicCensorship.ChartCalculus` with its entry in the key
+results, so G2 onward can be developed in the library rather than in a package that shadows it.
+
+U4 had to be restated before it could be published, for a reason worth recording: `Development h k`
+is a structure in `Type`, not a `Prop`, so "every smooth development is a development" cannot be a
+theorem. The published form is the proposition that every smooth development *yields* a development
+with the same region, metric, embedding and time function,
+`∃ D' : Development h k, D'.U = D.U ∧ D'.g = D.g ∧ D'.ι = D.ι ∧ D'.T = D.T`,
+which is what the comparison actually needs; the proof is the structure literal and four `rfl`s.
+U1 likewise was published as `development_isometry_witness_self` — an existential witnessing the
+body of `IsMaximalDevelopment` at `D' = D` — rather than a statement about a bare `id` function, so
+that the statement recorded on the platform is the one the predicate demands. Proving it needed the
+Jacobian of the identity to be the identity matrix, which is `pd` of a coordinate projection plus
+`ContinuousLinearMap.fderiv`; it is the only real computation in these four.

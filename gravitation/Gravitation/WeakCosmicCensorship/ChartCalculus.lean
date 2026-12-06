@@ -27,6 +27,7 @@ Every curvature identity below differentiates Christoffel symbols, so it needs t
 - `pd_sum` — The chart derivative of a finite sum
 - `pd_mul` — The four-dimensional chart derivative of a product
 - `pd3_mul` — The three-dimensional chart derivative of a product
+- `pd3_comp` — The chart derivative of an ambient function composed with the embedding, as the ambient gradient contracted with the Jacobian
 
 ## iii. Table of contents
 
@@ -125,6 +126,39 @@ lemma pd3_mul (a : Fin 3) (f g : Coords3 → ℝ) (x : Coords3)
   simp only [pd3, hEq, fderiv_mul hf hg]
   simp [smul_eq_mul]
   ring
+
+/-- The chart derivative of a function of the ambient point composed with the embedding
+is the ambient gradient contracted with the Jacobian of the embedding. -/
+lemma pd3_comp (a : Fin 3) (φ : Coords → ℝ) (ι : Coords3 → Coords) (x : Coords3)
+    (hφ : DifferentiableAt ℝ φ (ι x)) (hι : DifferentiableAt ℝ ι x) :
+    pd3 a (fun y => φ (ι y)) x = ∑ A : Fin 4, pd A φ (ι x) * jac34 ι x A a := by
+  have hsingle : ∀ A : Fin 4, (fun j : Fin 4 => if A = j then 1 else 0) = dir A := by
+    intro A
+    funext j
+    by_cases hj : j = A
+    · subst hj; simp [dir]
+    · simp [dir, Ne.symm hj]
+  have hfun : (fun y => φ (ι y)) = φ ∘ ι := rfl
+  have hderiv : HasFDerivAt (φ ∘ ι) ((fderiv ℝ φ (ι x)).comp (fderiv ℝ ι x)) x :=
+    hφ.hasFDerivAt.comp x hι.hasFDerivAt
+  have h1 : pd3 a (fun y => φ (ι y)) x
+      = fderiv ℝ φ (ι x) (fderiv ℝ ι x (dir3 a)) := by
+    rw [hfun]
+    simp only [pd3, hderiv.fderiv, ContinuousLinearMap.comp_apply]
+  have hlin : ∀ v : Coords, fderiv ℝ φ (ι x) v = ∑ A : Fin 4, v A * pd A φ (ι x) := by
+    intro v
+    show (fderiv ℝ φ (ι x)).toLinearMap v
+      = ∑ A : Fin 4, v A * (fderiv ℝ φ (ι x)).toLinearMap (dir A)
+    rw [LinearMap.pi_apply_eq_sum_univ]
+    refine Finset.sum_congr rfl fun A _ => ?_
+    simp only [smul_eq_mul]
+    rw [hsingle A]
+  rw [h1, hlin]
+  refine Finset.sum_congr rfl fun A _ => ?_
+  rw [show (fderiv ℝ ι x (dir3 a)) A = jac34 ι x A a from by
+    simp [jac34, pd3, fderiv_apply hι A]]
+  ring
+
 
 end WeakCosmicCensorship
 
