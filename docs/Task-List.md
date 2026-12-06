@@ -189,6 +189,25 @@ open: publishing a target states it, it does not prove it.
 | 5 | `WeakCosmicCensorship.trace_derivative3` | `d35af1ab` | open | symbolic for all three directions on the same metric field |
 | 6 | `WeakCosmicCensorship.einstein_vacuum_contractions` | `ea0d4d3f` | open | symbolic on the vacuum pp-wave, Ricci exactly zero |
 
+### Audit of pushable content
+
+An audit before pushing found two defects in the library port, both now fixed: three module docs
+cited `[ref: poisson_toolkit]`, `[ref: gourgoulhon_3p1]` and `[ref: moortel_scc]`, none of which had
+an entry in `references.bib`; and three of the four `theorem` declarations carried no docstring. All
+four were converted to `lemma` -- which is what `AGENTS.md` asks for unless the result is well known
+in the literature -- so the subtree now contains no `theorem` at all and needs no entry in a
+`Theorems.txt` exemption list when it is ported. The library builds after the change.
+
+What the audit confirmed clean: no `sorry` or `axiom` in the subtree, no trailing whitespace or tabs,
+all sixteen modules with the required module-doc headings, the platform definitions and their library
+copies identical on a spot check of four declarations, and nothing from `.scratch/` or `.lake/` under
+version control (the 105 tracked files under `gravitation/vendor/` are the intentional vendored
+branch, documented in the lakefile).
+
+What cannot be checked here: `lake exe lint_all`, `theorem_lint`, `module_doc_lint` and the alpha
+linters live in the Physlib repository, not in this one, so they must be run where the subtree is
+pasted. Nothing in this audit should be read as those having passed.
+
 ### Algebraic targets published under the small-target rule
 
 `docs/Target-Policy.md` fixes the rule: many small targets rather than a few large ones. The first

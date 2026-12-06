@@ -48,7 +48,9 @@ and in vacuum the contracted curvature side vanishes.  What remains is a rewriti
 contraction terms: the first is the divergence `D_a k^a_b` written with the derivative index
 contracted, and the second is the derivative of the trace.  Both are taken as hypotheses here. -/
 
-theorem momentum_of_codazzi (g : MetricField) (ι n : Coords3 → Coords) (x : Coords3)
+/-- Contracting the Codazzi equation with the inverse induced metric gives the momentum
+constraint of the slice. -/
+lemma momentum_of_codazzi (g : MetricField) (ι n : Coords3 → Coords) (x : Coords3)
     (h k : Field3) (b : Fin 3)
     (hCodazzi : ∀ a c : Fin 3,
       (∑ A : Fin 4, ∑ B : Fin 4, ∑ C : Fin 4, ∑ D : Fin 4,

@@ -62,7 +62,7 @@ lemma riemannLower_bianchi (g : MetricField)
 
 /-- Pair exchange for the chart curvature, with antisymmetry in the first pair as the only
 hypothesis beyond the metric's Christoffel symmetry. -/
-theorem riemannLower_pair_exchange (g : MetricField)
+lemma riemannLower_pair_exchange (g : MetricField)
     (hΓ : ∀ y : Coords, ∀ a b c : Fin 4, christoffel g a b c y = christoffel g a c b y)
     (hA1 : ∀ a b c d : Fin 4, ∀ x : Coords,
       riemannLower g a b c d x = - riemannLower g b a c d x)

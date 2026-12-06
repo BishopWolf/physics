@@ -86,7 +86,9 @@ lemma secondFundForm_linear_zero (n : Coords3 → Coords) (x : Coords3) (a b : F
     secondFundForm (fun _ => G) (⇑M) n x a b = 0 := by
   simp [secondFundForm, jac34_linear, christoffel_eq_zero_of_const, pd3_const']
 
-theorem gauss_curvature_flat_linear (n : Coords3 → Coords) (x : Coords3) (a b c d : Fin 3) :
+/-- The Gauss equation for an affine slice of flat spacetime: every term of the identity is zero.
+-/
+lemma gauss_curvature_flat_linear (n : Coords3 → Coords) (x : Coords3) (a b c d : Fin 3) :
     (∑ A : Fin 4, ∑ B : Fin 4, ∑ C : Fin 4, ∑ D : Fin 4,
       riemannLower (fun _ => G) A B C D (M x) * jac34 (⇑M) x A a * jac34 (⇑M) x B b
         * jac34 (⇑M) x C c * jac34 (⇑M) x D d)
