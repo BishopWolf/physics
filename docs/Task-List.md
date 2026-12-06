@@ -1122,6 +1122,12 @@ the workspace (`T31BridgeProof.lean`: `pd3_connD_sum` and `pd3_connD`), but it i
 G5.  The C2 assembly must keep `connD`, `Wmat` and the first derivatives of the Jacobian separate and
 use `gauss_formula` algebraically, without differentiating `connD`.
 
+The C2 bridge is formulated in the workspace as three smaller objects rather than one four-index
+identity (`T31BridgeC2Parts.lean`): `riemann_derivative_contraction` for the two `∂Γ` terms,
+`riemann_quadratic_contraction` for the two `ΓΓ` terms through `Wmat`, `connD` and
+`pd3 jac34`, and `riemann_pullback_eq_connD_values` for their assembly.  None of the three has a
+proof yet; the split is specifically to avoid the heartbeat blow-up of the monolithic goal.
+
 G1 is the smallest honest unit of the ambient half and is published first, because everything else on
 this list multiplies two of its instances and then contracts. It is also a useful test of the
 granularity: it is a one-line frame, so the value of publishing it lies entirely in fixing the
