@@ -184,7 +184,7 @@ open: publishing a target states it, it does not prove it.
 | - | ------ | -- | ------ | -------------------------- |
 | 1 | `WeakCosmicCensorship.gauss_curvature_lowered` | `0283a848` | open | lowered identity matches to $10^{-6}$ on a tilted Schwarzschild slice; the version with the first index up does not |
 | 2 | `WeakCosmicCensorship.codazzi` | `bf4f9519` | open | symbolic on the vacuum pp-wave, all four ambient indices lowered, normal index up |
-| 3 | `WeakCosmicCensorship.riemannLower_antisymm_first` | `5c5c7315` | open | all 256 index combinations symbolic on Schwarzschild at $r=3$, $\theta=1$ |
+| 3 | `WeakCosmicCensorship.riemannLower_antisymm_first_c2` | `f0763e57` | open | all 256 index combinations symbolic on Schwarzschild at $r=3$, $\theta=1$; the two earlier statements of it (`5c5c7315`, symmetric only at the point, and `93c226af`/`97d9979e`, symmetric as a field but with no differentiability) are deprecated as false, see the correction below |
 | 4 | `WeakCosmicCensorship.scalar_contraction_lowered3` | `003512fb` | open | symbolic on a non-diagonal symmetric metric field at one point |
 | 5 | `WeakCosmicCensorship.trace_derivative3` | `d35af1ab` | open | symbolic for all three directions on the same metric field |
 | 6 | `WeakCosmicCensorship.einstein_vacuum_contractions` | `ea0d4d3f` | open | symbolic on the vacuum pp-wave, Ricci exactly zero |
@@ -418,6 +418,23 @@ The corrected statement, with the symmetry assumed as a function of the point, i
 `WeakCosmicCensorship.riemannLower_antisymm_first_symm` (job `93c226af-a941-4573-a0f9-4057e50191d0`).
 No proof should be submitted against `5c5c7315`, and the obligation has to be replaced by the
 corrected version in the assembly of T31.
+
+**Second correction.** That corrected statement is false as well, and its target (`97d9979e`) is now
+deprecated. Symmetry of the field is necessary but not sufficient, because `riemann` is built from
+`fderiv` of the chart Christoffel symbols: at a point where those are not differentiable the two
+derivative terms are Lean's junk value `0`. A `C^1` metric whose first derivatives are continuous but
+not differentiable at the point (a `|t|` in one coefficient is enough) is symmetric as a field, has
+non-differentiable symbols there, and then only the quadratic part survives -- and the quadratic part
+alone does not vanish. On 200 random symmetric metrics with random first derivatives, the relative
+size of `R_abcd + R_bacd` computed from the quadratic part alone is $2.0$, against a tensor of size
+$5.35$ (`scripts/checks/check_riemannLower_antisymm_first_junk.py`). The statement that is provable,
+and the one the library's generic proof (`riemann_lower_skew_first` in `Gravitation/Bianchi.lean`)
+actually consumes, takes two further hypotheses: twice differentiability of the metric at the point
+and differentiability of the chart Christoffel symbols there, with the inverse relation assumed of the
+field rather than at a point. It is published as
+`WeakCosmicCensorship.riemannLower_antisymm_first_c2` (theorem id `f0763e57`), and it is open. This
+is the third statement of the same identity on the platform, and the two deprecations are the cost of
+having published from the symmetry hypothesis alone instead of from the hypotheses the proof uses.
 
 A second finding, from trying to prove the corrected version: the algebraic route does not work.
 Taking the 24 instances of the algebraic Bianchi identity `riemannLower_bianchi` together with the 24
@@ -941,10 +958,49 @@ trace identity is stated with a hypothesis that actually implies it.
   Christoffel identity and the trace identity, with the private helpers copied because the platform
   preamble carries only `Definitions`.
 
-The platform now holds 42 `WeakCosmicCensorship` targets, 30 `Proved` and 12 `Open`, and 53
-submissions, 43 of them accepted. The 12 open targets are the hard ones -- the Gauss and Codazzi
-equations in coordinates, first-pair antisymmetry, and the three large statement targets -- so the
-trace target was the last of the medium obligations.
+The platform now holds 45 `WeakCosmicCensorship` targets, 33 `Proved` and 12 `Open`, and 56
+submissions, 46 of them accepted. The 12 open targets are the hard ones -- the Gauss and Codazzi
+equations in coordinates, first-pair antisymmetry, the Bianchi identity and the three large statement
+targets -- so the trace target was the last of the medium obligations.
+
+### The four-dimensional metric-compatibility batch
+
+Three more small targets were published and proved in one batch, each the four-dimensional
+counterpart of a three-dimensional lemma already in the library, and each accepted on its first
+submission:
+
+| target | id | submission | statement |
+| ------ | -- | ---------- | --------- |
+| `WeakCosmicCensorship.sum_christoffel_mul_metric` | `21257140` | `2660cfa4` | $\sum_e \Gamma^e{}_{ab}\,g_{ec} = \tfrac12(\partial_a g_{cb} + \partial_b g_{ac} - \partial_c g_{ab})$ |
+| `WeakCosmicCensorship.christoffel_symm` | `59239169` | `01b937b3` | $\Gamma^k{}_{ij} = \Gamma^k{}_{ji}$ from symmetry of the field |
+| `WeakCosmicCensorship.pd_metric_eq_christoffel` | `dd363449` | `84c96226` | $\partial_a g_{bc} = \sum_e \Gamma^e{}_{ab}\,g_{ec} + \sum_e \Gamma^e{}_{ac}\,g_{be}$ |
+
+The proofs are section B of `Gravitation/WeakCosmicCensorship/MetricCompatibility.lean`, beside their
+three-dimensional analogues, and the standalone copies are `Solutions/Sol_WeakCosmicCensorship_sum_christoffel_mul_metric.lean`,
+`Solutions/Sol_WeakCosmicCensorship_christoffel_symm.lean` and
+`Solutions/Sol_WeakCosmicCensorship_pd_metric_eq_christoffel.lean`. The first needs only
+invertibility and symmetry at the single point, since every derivative it mentions is already one of
+the derivatives inside `christoffel`; the other two need symmetry of the *field*, for the reason
+recorded under `trace_derivative3_symm`. `pd_metric_eq_christoffel` also closes a documentation
+defect: the module doc of `MetricCompatibility.lean` had claimed that the four-dimensional statement
+"exists in the chart calculus", and it did not.
+
+### What the `\partial\Gamma` expansion still needs
+
+With the symbol of the first kind, torsion-freedom and metric compatibility in four dimensions, the
+remaining input for `riemannLower_antisymm_first_c2` is the second-derivative identity
+`\partial_p\partial_q g_{\alpha\sigma}` written through the derivatives of the Christoffel symbols,
+from which the antisymmetric part in the first pair is read off. That identity, and the
+antisymmetry itself, already exist in the library for the *generic* chart of `Gravitation.Bianchi`
+(`CoordinateCurvature.coordDeriv_coordDeriv_g` and `riemann_lower_skew_first`, in arbitrary
+dimension), so the four-dimensional proof can be assembled rather than discovered. One bridge is
+needed and is worth stating before it is crossed: the generic chart differentiates with
+`CoordinateCurvature.coordDeriv`, which is `lineDeriv` (a one-dimensional difference quotient),
+while the `WeakCosmicCensorship` chart differentiates with `pd`, which is `fderiv` along the same
+direction. The two agree where the field is differentiable -- which the hypotheses now assume -- and
+they differ only in their junk value, but they are not definitionally equal, so the transfer has to
+rewrite each occurrence of `lineDeriv` by `fderiv` under a differentiability side condition, or the
+proof has to be rewritten in terms of `pd`. Either way the statement to prove is now the correct one.
 
 ### A small chart-calculus target published alongside
 
