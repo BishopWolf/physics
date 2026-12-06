@@ -1083,3 +1083,63 @@ both identities); the induced metric was differentiated by complex step inside a
 (the induced metric derivative is now analytic); and Codazzi was evaluated with a pointwise normal
 instead of a normal *field*, which is invalid because $\partial k$ appears — the pointwise normal
 gives a fifty-seven percent error there while being harmless for Gauss.
+
+### T30 and T31 split into publishable targets
+
+Both rows are statements that no single proof will close. They are split here into targets that are
+each worth stating on their own, so that a proof of any one of them is a proof in its own right.
+The split records, for each target, what it needs and whether that is already available; targets
+marked *proposed* have not been published yet, and their statements have not all been compiled.
+
+Status update on the six-obligation table above: three of the six are now proved —
+`riemannLower_antisymm_first_c2` (`f0763e57`), `scalar_contraction_lowered3` (`003512fb`) and
+`einstein_vacuum_contractions` (`ea0d4d3f`) — while `gauss_curvature_lowered` (`0283a848`) and
+`codazzi` (`bf4f9519`) remain open. `trace_derivative3` was recorded as `d35af1ab`, but no target of
+that name is returned by the platform today, although
+`Theorems/Thm_WeakCosmicCensorship_trace_derivative3.lean` is in the tree; the recorded id has not
+been re-confirmed and should not be counted until it is.
+
+#### T31, `gauss_codazzi_constraints_smooth`
+
+The five open pieces of the assembly are split further. Two are now proved.
+
+| # | target | status | needs |
+| - | ------ | ------ | ----- |
+| G1 | `WeakCosmicCensorship.pd3_christoffel_comp` (`9e50e67b`) | **proved**, submission `3583afe3` | nothing; the chain rule for the ambient symbol along the slice, proved from the Fréchet chain rule |
+| G2 | `WeakCosmicCensorship.pd3_christoffel_deriv_pair` | proposed | two instances of G1; the derivative half of the ambient Riemann tensor pulled back to the slice |
+| G3 | `WeakCosmicCensorship.riemann3_lowered_firstKind` (`49b0fab1`) | **proved**, submission `a967a44e` | nothing; the intrinsic half, with the metric absorbed into the symbol of the first kind |
+| G4 | `WeakCosmicCensorship.gauss_quadratic_frame` | proposed | `gauss_formula` and `secondFundForm_eq_neg_gip`, both proved in the workspace but not yet promoted to the library; identifies the quadratic ambient part with $k_{ac}k_{bd} - k_{ad}k_{bc}$ |
+| G5 | `WeakCosmicCensorship.gauss_curvature_lowered_from_parts` | proposed | G2, G3 and G4; the assembly that would close `0283a848` |
+| C1 | `WeakCosmicCensorship.pd3_secondFundForm_comp` | proposed | `pd3_inducedMetric` and the smooth normal field of `SmoothDevelopment`; the derivative of the second fundamental form along the slice |
+| C2 | `WeakCosmicCensorship.codazzi_normal_term` | proposed | C1; the ambient Riemann tensor with its normal index contracted, matched against the antisymmetrised slice derivative of $k$ |
+| C3 | `WeakCosmicCensorship.codazzi_from_parts` | proposed | C2; the assembly that would close `bf4f9519` |
+| A1 | `WeakCosmicCensorship.constraints_from_gauss_codazzi` | proposed | G5 and C3; the double contraction giving the Hamiltonian constraint and the divergence giving the momentum constraint |
+
+G1 is the smallest honest unit of the ambient half and is published first, because everything else on
+this list multiplies two of its instances and then contracts. It is also a useful test of the
+granularity: it is a one-line frame, so the value of publishing it lies entirely in fixing the
+statement and its hypotheses, not in the proof.
+
+#### T30, `choquet_bruhat_geroch`
+
+The target asks for a maximal development of every asymptotically flat data set, unique up to a
+smooth isometry fixing the slice. Its predicate `IsMaximalDevelopment h k D` is *defined* as: every
+other development `D'` of the same data admits a map into `D` that is injective on `D'.U`, smooth
+there, fixes the slice, and preserves the metric. The existence half is a theorem of PDE theory —
+the maximal globally hyperbolic development of given data — and is not decomposable into statements
+provable with the current library, so it is recorded as one undivided open obligation rather than
+pretended to be several. The uniqueness half does decompose.
+
+| # | target | status | needs |
+| - | ------ | ------ | ----- |
+| U1 | `WeakCosmicCensorship.development_isometry_witness_id` | proposed | `jac` of the identity; the identity is a witness for `D' = D`, which shows the five clauses of the predicate are simultaneously satisfiable and guards against a vacuous definition |
+| U2 | `WeakCosmicCensorship.development_isometry_witness_comp` | proposed | the Fréchet chain rule for `jac`; witnesses compose, giving transitivity |
+| U3 | `WeakCosmicCensorship.development_secondFundForm_sign` | proposed | linearity of `secondFundForm` in the normal; if `n` witnesses `Development.induced` then so does `-n`, and $k$ changes sign — this is the defect that forced `SmoothDevelopment`, and stating it makes the correction a theorem rather than a remark |
+| U4 | `WeakCosmicCensorship.smoothDevelopment_to_development` | proposed | nothing beyond the two structures; every `SmoothDevelopment` is a `Development`, which is what lets T30 and T31 be compared at all |
+| U5 | `WeakCosmicCensorship.development_local_uniqueness` | proposed | analytic input not in the library: two vacuum developments of the same data agree on a neighbourhood of the slice |
+| U6 | `WeakCosmicCensorship.choquet_bruhat_geroch_existence` | **not decomposable now** | the existence of the maximal development itself; waiting on PDE existence, not on further splitting |
+
+U3 and U4 are the two that earn their place: U4 is the bridge without which the two rows cannot be
+related, and U3 converts a recorded defect into a statement. U1 is cheap but worth its own target
+because a definition of the form "for every `D'` there exists an isometry" is exactly the shape that
+can be vacuously true, and a witness for `D' = D` is the smallest check that it is not.
