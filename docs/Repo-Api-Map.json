@@ -1,7 +1,7 @@
 {
   "map_version": 1,
   "generated_by": "scripts/build_repo_map.py",
-  "as_of": "2026-12-07T00:52:10+01:00",
+  "as_of": "2026-12-07T00:52:58+01:00",
   "repository": "a formalisation of the Cauchy problem for Einstein's equations, in Lean 4 + Mathlib",
   "quick_start": {
     "build": "cd gravitation && lake build Gravitation",
@@ -852,14 +852,14 @@
         "id": "90d00a3b",
         "status": "Open (submitted)",
         "mirror": "Thm_WeakCosmicCensorship_riemann_derivative_contraction.lean",
-        "note": "resubmission 01fe9522"
+        "note": "library lemma proved; check_target_backing.sh"
       },
       {
         "name": "WeakCosmicCensorship.riemann_quadratic_contraction",
         "id": "dc1381da",
         "status": "Open (submitted)",
         "mirror": "Thm_WeakCosmicCensorship_riemann_quadratic_contraction.lean",
-        "note": "resubmission cfbb9a8e"
+        "note": "library lemma proved; check_target_backing.sh"
       },
       {
         "name": "WeakCosmicCensorship.riemannLower_antisymm_first_c2",

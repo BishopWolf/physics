@@ -404,6 +404,16 @@ itself, which is a chart computation of the size of `riemann_pullback_eq_connD_v
 where the third derivatives of the immersion appear (the target's `ContDiffAt ℝ 3`).  Nothing of
 it is written yet; the expansion above is the specification the remaining lemma has to meet.
 
+### The contraction targets are library theorems
+
+`WeakCosmicCensorship.riemann_derivative_contraction` and
+`WeakCosmicCensorship.riemann_quadratic_contraction` are not missing from the library: they are
+proved, sorry-free, in `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` (with the
+per-component helper `riemann_derivative_contraction_component`), and their published statements are
+those same lemmas.  `scripts/check_target_backing.sh` proves the two stored statements by applying the
+library lemmas, so the correspondence is checked rather than asserted: it fails if either library
+statement is weakened or reshaped.
+
 The Codazzi side has no library lemma at all --- `Momentum.lean` only assumes it --- and the
 published statement is stated in terms of `covDeriv3`, which exists in `Definitions` and in
 `InitialData.lean` with the expansion `pd3 a k_bc - Σ_d Γ³^d_{ab} k_dc - Σ_d Γ³^d_{ac} k_bd`.
