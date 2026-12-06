@@ -1329,3 +1329,53 @@ background before it can address the mass gap.  K6 is the first such model, and
 it is a criterion for a specified background rather than a claim about all
 compactifications.  K4 and K6 are independent of each other once their inputs
 are available.
+
+## 9. The other bridge programmes
+
+The same treatment is given to the three remaining bridges.  Each has a parent
+ledger here, a detailed task document, and a subtask ledger with 16–18 units.
+All items are open.  The order inside each programme is the order in the
+document; the stop/go gate is always the last task.
+
+### 9.1 Einstein–Cartan
+
+Detailed statements and 18 subtasks:
+[`docs/Einstein-Cartan-Tasks.md`](Einstein-Cartan-Tasks.md).
+
+| Id | Missing | Closing statement | Depends on |
+| --- | --- | --- | --- |
+| EC1 | Torsion decomposition | Every metric-compatible connection is the Levi-Civita connection plus a contortion, with the stated antisymmetry | — |
+| EC2 | Palatini variation | Varying the Einstein–Hilbert action with independent connection gives the torsion equation; torsion vanishes in vacuum | EC1 |
+| EC3 | Torsion-squared reduction | The curvature and action split into the Levi-Civita part plus contortion-squared terms, with no internal Yang–Mills kinetic term | EC2 |
+| EC4 | Fermion coupling | Integrating out torsion produces a spin–spin contact term, with no internal colour index | EC1 |
+| EC5 | Lorentz no-go | The Einstein–Cartan connection is a Lorentz connection, not an internal simple gauge connection; no natural identification exists without an extra bundle map | EC3, EC4 |
+
+### 9.2 Ashtekar
+
+Detailed statements and 18 subtasks:
+[`docs/Ashtekar-Tasks.md`](Ashtekar-Tasks.md).
+
+| Id | Missing | Closing statement | Depends on |
+| --- | --- | --- | --- |
+| A1 | Triad and metric | The densitised triad determines the spatial metric and is invertible on the nondegenerate locus | — |
+| A2 | Ashtekar connection | The connection $A=\Gamma+\gamma K$ is defined and has the stated canonical Poisson bracket with the densitised triad | A1 |
+| A3 | Constraints | The Gauss, diffeomorphism and Hamiltonian constraints are derived and their algebra is stated | A2 |
+| A4 | Curvature and gauge structure | The curvature $F(A)$ is a curvature for the spatial $SU(2)$ frame connection, not an internal colour connection | A3 |
+| A5 | Direction no-go | Reconstruction goes from Ashtekar data to a four-dimensional metric; it does not produce an internal Yang–Mills bundle or a mass gap | A4 |
+
+### 9.3 Gauge/gravity
+
+Detailed statements and 16 subtasks:
+[`docs/Gauge-Gravity-Tasks.md`](Gauge-Gravity-Tasks.md).
+
+| Id | Missing | Closing statement | Depends on |
+| --- | --- | --- | --- |
+| GG1 | Holographic dictionary | The bulk metric, boundary operators and two-point prescription are fixed for the model | — |
+| GG2 | Holographic mass gap | For a specified hard-wall or soft-wall background, the gauge-mode spectrum has a positive bottom | GG1 |
+| GG3 | Wilson-loop area law | For a specified bulk geometry, the holographic Wilson loop is a minimal surface and obeys an area law | GG1 |
+| GG4 | Limitation gate | The model is not pure four-dimensional Yang–Mills on $\mathbb R^4$: it has a different asymptotic geometry, a large-$N$/strong-coupling limit, and usually extra fields | GG2, GG3 |
+| GG5 | Lattice benchmark | The model's glueball spectrum and string tension are compared with lattice Yang–Mills in a stated parameter range | GG4 |
+
+None of the three programmes enters the dependency order of Section 6 or the
+Kaluza–Klein order.  They are parallel investigations, and each stop/go gate is
+allowed to close negatively.

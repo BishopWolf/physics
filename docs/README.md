@@ -27,6 +27,9 @@ conversation that produced it.
 - `Formalisation-Census.md` — Formalisation census and source format
 - `QUANTUM-GRAVITY-MAPPING.md` — Which modified-gravity theory matches which quantum-gravity approach?
 - `Kaluza-Klein-Tasks.md` — The Kaluza–Klein programme: tasks K1–K7
+- `Einstein-Cartan-Tasks.md` — The Einstein–Cartan programme: tasks EC1–EC5
+- `Ashtekar-Tasks.md` — The Ashtekar programme: tasks A1–A5
+- `Gauge-Gravity-Tasks.md` — The gauge/gravity programme: tasks GG1–GG5
 - `Task-List.md` — Everything Not Yet Achieved
 
 `figures/` holds the scripts and their generated figures; `scripts/check_figures.sh`
