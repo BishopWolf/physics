@@ -56,9 +56,9 @@ named in its header, and each records the statement it proves.
 | `Sol_WeakCosmicCensorship_connD_symm.lean` | `WeakCosmicCensorship.connD_symm` (target `1858589b-a15f-57ad-9d42-32080466bd52`) | submitted `3cf18270-71d3-4c39-ba22-d3f71219665b`, PENDING |
 | `Sol_WeakCosmicCensorship_pd_comp.lean` | `WeakCosmicCensorship.pd_comp` | target publish job `4deae3e4-0a14-4f85-8351-40a70a41aa07` queued |
 | `Sol_WeakCosmicCensorship_jac_comp.lean` | `WeakCosmicCensorship.jac_comp` | target publish job `314f1bf6-cddb-4356-a832-42dbe501fe52` queued |
-| `Sol_WeakCosmicCensorship_development_isometry_witness_comp.lean` | `WeakCosmicCensorship.development_isometry_witness_comp` | target publish job `09c961aa-7ea9-469e-9388-f646df759387` queued |
-| `Sol_WeakCosmicCensorship_gauss_formula.lean` | `WeakCosmicCensorship.gauss_formula` | reissued target job `aa9620ab-ddff-4226-9142-4e4cb569e9c5` queued, with `Def_wcc_connD`; local gate rc=0 |
-| `Sol_WeakCosmicCensorship_gauss_relation.lean` | `WeakCosmicCensorship.gauss_relation` | reissued target job `d5801264-648d-44ec-b390-da5b9f6c5870` queued, with `Def_wcc_connD`; local gate rc=0 |
+| `Sol_WeakCosmicCensorship_development_isometry_witness_comp.lean` | `WeakCosmicCensorship.development_isometry_witness_comp` (target `9a529f42-7564-57a1-94bf-70c4cbbfcc61`) | submitted `120b916f-a485-4b3b-a366-240c111550bb`, PENDING; stored-statement gate PASS |
+| `Sol_WeakCosmicCensorship_gauss_formula.lean` | `WeakCosmicCensorship.gauss_formula` (target `2eb69f4e-c56c-59d4-8d83-932a538b49f5`) | submitted `4e82271c-9a80-4714-9f15-b79676ceaaa4`, PENDING; stored-statement gate PASS |
+| `Sol_WeakCosmicCensorship_gauss_relation.lean` | `WeakCosmicCensorship.gauss_relation` (target `01f97511-0f5b-522c-b019-770bff3df3ba`) | submitted `0f8522ea-ed53-4a29-90e9-f3293e2d78d7`, PENDING; stored-statement gate PASS |
 
 Each statement is in `../Theorems/`; the library proofs are in
 `Gravitation.WeakCosmicCensorship.ChartCalculus`, `GaussFormula`, and `DevelopmentIsometry`.

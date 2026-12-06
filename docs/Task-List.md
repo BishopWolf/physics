@@ -1125,8 +1125,13 @@ use `gauss_formula` algebraically, without differentiating `connD`.
 The C2 bridge is formulated in the workspace as three smaller objects rather than one four-index
 identity (`T31BridgeC2Parts.lean`): `riemann_derivative_contraction` for the two `∂Γ` terms,
 `riemann_quadratic_contraction` for the two `ΓΓ` terms through `Wmat`, `connD` and
-`pd3 jac34`, and `riemann_pullback_eq_connD_values` for their assembly.  None of the three has a
-proof yet; the split is specifically to avoid the heartbeat blow-up of the monolithic goal.
+`pd3 jac34`, and `riemann_pullback_eq_connD_values` for their assembly.  The split is specifically to avoid the
+heartbeat blow-up of the monolithic goal.  In the workspace `riemann_derivative_contraction` is
+proved in `T31DerivFull.lean` (no `sorry`), built from `T31Calc`, `T31DerivProof` and
+`T31SumOrder`.  For the quadratic half, `connD_sub_pd3` cancels the chart derivatives and
+`quadratic_rhs_matrix` rewrites the whole right-hand side to
+`Jᵀ g ((W_c W_d - W_d W_c) J)`; the remaining step is the matching left-hand-side matrix identity
+and the assembly, both still `sorry` in `T31BridgeC2Parts.lean`.
 
 G1 is the smallest honest unit of the ambient half and is published first, because everything else on
 this list multiplies two of its instances and then contracts. It is also a useful test of the
@@ -1146,7 +1151,7 @@ pretended to be several. The uniqueness half does decompose.
 | # | target | status | needs |
 | - | ------ | ------ | ----- |
 | U1 | `WeakCosmicCensorship.development_isometry_witness_self` (`538786be`) | **proved**, submission `d2705347` | `jac` of the identity; the identity is a witness for `D' = D`, which shows the five clauses of the predicate are simultaneously satisfiable and guards against a vacuous definition |
-| U2 | `WeakCosmicCensorship.development_isometry_witness_comp` | proposed | the Fréchet chain rule for `jac`; witnesses compose, giving transitivity |
+| U2 | `WeakCosmicCensorship.development_isometry_witness_comp` (`9a529f42`) | **proved**, submission `120b916f`, PENDING | the Fréchet chain rule for `jac`; witnesses compose, giving transitivity |
 | U3 | `WeakCosmicCensorship.development_normal_sign` (`24f08e35`) | **proved**, submission `184272fd` | linearity of `secondFundForm` in the normal; if `n` witnesses `Development.induced` then so does `-n`, and $k$ changes sign — this is the defect that forced `SmoothDevelopment`, and stating it makes the correction a theorem rather than a remark |
 | U4 | `WeakCosmicCensorship.smoothDevelopment_to_development` (`2359b257`) | **proved**, submission `7cd194cb` | nothing beyond the two structures; every `SmoothDevelopment` is a `Development`, which is what lets T30 and T31 be compared at all |
 | U5 | `WeakCosmicCensorship.development_local_uniqueness` | proposed | analytic input not in the library: two vacuum developments of the same data agree on a neighbourhood of the slice |
@@ -1287,9 +1292,9 @@ than as part of the G5 assembly.  The first independent targets are:
 | `WeakCosmicCensorship.connD_symm` | symmetry of the covariant derivative of the Jacobian | published `1858589b-a15f-57ad-9d42-32080466bd52`; submission `3cf18270-71d3-4c39-ba22-d3f71219665b` pending |
 | `WeakCosmicCensorship.pd_comp` | four-dimensional chart chain rule, the base of `jac_comp` | target publish job `4deae3e4-0a14-4f85-8351-40a70a41aa07` |
 | `WeakCosmicCensorship.jac_comp` | Jacobian of a composition, the metric clause of U2 | target publish job `314f1bf6-cddb-4356-a832-42dbe501fe52` |
-| `WeakCosmicCensorship.development_isometry_witness_comp` | U2: isometry witnesses compose, giving transitivity of the maximal-development comparison | target publish job `09c961aa-7ea9-469e-9388-f646df759387` |
-| `WeakCosmicCensorship.gauss_formula` | the pointwise Gauss formula: the covariant derivative of the Jacobian splits into the induced connection and the second fundamental form | reissued target job `aa9620ab-ddff-4226-9142-4e4cb569e9c5` queued, with `Def_wcc_connD`; local gate rc=0 |
-| `WeakCosmicCensorship.gauss_relation` | the contracted Gauss relation, one step below the formula | reissued target job `d5801264-648d-44ec-b390-da5b9f6c5870` queued, with `Def_wcc_connD`; local gate rc=0 |
+| `WeakCosmicCensorship.development_isometry_witness_comp` | U2: isometry witnesses compose, giving transitivity of the maximal-development comparison | published `9a529f42-7564-57a1-94bf-70c4cbbfcc61`; submitted `120b916f-a485-4b3b-a366-240c111550bb` pending; gate PASS |
+| `WeakCosmicCensorship.gauss_formula` | the pointwise Gauss formula: the covariant derivative of the Jacobian splits into the induced connection and the second fundamental form | published `2eb69f4e-c56c-59d4-8d83-932a538b49f5`; submitted `4e82271c-9a80-4714-9f15-b79676ceaaa4` pending; gate PASS |
+| `WeakCosmicCensorship.gauss_relation` | the contracted Gauss relation, one step below the formula | published `01f97511-0f5b-522c-b019-770bff3df3ba`; submitted `0f8522ea-ed53-4a29-90e9-f3293e2d78d7` pending; gate PASS |
 | `WeakCosmicCensorship.christoffel_symm_slice` | Christoffel symmetry on the open spacetime region, bridging `IsSpacetime` to the global-symmetry lemmas | published `a0415d5f-8eb7-5332-9783-8b928599f8f7`; submission `c32a68b8-b90b-4d29-9d69-f52b25728ce5` pending (earlier `d26bd62d` superseded) |
 | `WeakCosmicCensorship.pd_metric_eq_christoffel_local` | metric compatibility at a point of the spacetime region | published `b5806849-c0e3-5e12-be75-c636afa467fc`; submission `181edcac-704b-4a83-80e8-552f5585831e` pending (earlier `9856b63a` superseded) |
 | `WeakCosmicCensorship.pd3_metric_eq_christoffel` | the same identity along an embedded slice, by the chain rule | published `7bb4c34e-b284-538c-b8ef-563ea8df7a33`; submission `a50308e5-c6bb-465a-86e5-e8cdef2f3941` pending (earlier `c0abaa9a` WA, superseded) |
