@@ -2,6 +2,7 @@ import Mathlib
 import Definitions.Def_scc_coordinate_framework
 import Definitions.Def_wcc_initial_data
 import Definitions.Def_wcc_spacetime
+import Definitions.Def_wcc_connD
 open Set Filter Topology StrongCosmicCensorship
 namespace WeakCosmicCensorship
 
@@ -585,18 +586,6 @@ tangential projection and identifies it with the Christoffel symbol of the induc
 section Gauss
 
 variable {U : Set Coords} {g : MetricField}
-
-/-- The covariant derivative of the `a`-th Jacobian column in the `c`-th slice direction,
-taken with the ambient connection: `∂_c J^A_a + Γ^A_{CD} J^C_c J^D_a`. -/
-noncomputable def connD (g : MetricField) (ι : Coords3 → Coords) (c a : Fin 3) (A : Fin 4)
-    (x : Coords3) : ℝ :=
-  pd3 c (fun y => jac34 ι y A a) x
-    + ∑ C : Fin 4, ∑ D : Fin 4, christoffel g A C D (ι x) * jac34 ι x C c * jac34 ι x D a
-
-/-- The covariant derivative of the Jacobian along the slice, as a `4 × 3` matrix. -/
-noncomputable def connDMat (g : MetricField) (ι : Coords3 → Coords) (c : Fin 3) (x : Coords3) :
-    Matrix (Fin 4) (Fin 3) ℝ :=
-  Matrix.of fun A a => connD g ι c a A x
 
 /-- The second fundamental form is minus the normal projection of the covariant derivative
 of the Jacobian. -/

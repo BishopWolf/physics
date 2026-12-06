@@ -1142,21 +1142,7 @@ finishes with `sum_mul_jac34`.  `riemann_quadratic_contraction` follows from
 derivative and quadratic parts, each closed by its half, and the two outer sums are combined.
 `T31BridgeC2Parts.lean` now has no `sorry`; the whole chain still needs `ContDiffAt 2` only.
 
-The first two published targets of this split report back.  `development_isometry_witness_comp`
-is **accepted** (`120b916f`).  `gauss_formula` and `gauss_relation` both come back with the same
-three-line verdict, `expected token` / ``Unknown identifier `WeakCosmicCensorship.<name>` `` /
-``Unknown constant `_check` ``: the platform's target-check parser fails before it ever compares
-types.  That verdict is not particular to these statements -- it is the open platform issue
-`prove2me/prove2me_feedback#3`, raised on four submissions in three unrelated namespaces, each of
-which type-checks locally.  The upload contract is settled by experiment rather than assumed:
-`GET /submissions/:id/solution` returns the file unchanged, and compiling the stored body of a
-header-free submission on its own reproduces the platform's compile-error list line for line
-(`10`, `14`, `21`, `31`, ...), so the verifier compiles the uploaded file **standalone** -- it
-prepends neither the stored `preamble` nor any import, which is why `references/prove.md` asks for
-a self-contained solution.  An earlier note here blamed a preamble/`connD` clash; that was wrong,
-the two header-free resubmissions (`dabff50c`, `4197a53a`) are compile errors, and the
-self-contained files (`4e82271c`, `0f8522ea`) pass the local gate.  The two targets stay unproved
-until the platform's target check is fixed, so no further submissions are spent on them.
+The first two published targets of this split report back, and both are now proved.  `development_isometry_witness_comp` is **accepted** (`120b916f`); `gauss_formula` (`2fef576b`) and `gauss_relation` (`818ea4c1`) were accepted after one diagnostic detour.  Their first submissions came back WA with `expected token` / ``Unknown identifier `WeakCosmicCensorship.<name>` `` / ``Unknown constant `_check` `` instead of a type mismatch, and the cause was in the file, not in the platform: the solutions redeclared `connD` and `connDMat`, which the target's `preamble` already supplies through `Definitions.Def_wcc_connD`, so the platform's `_check` block could not resolve the target and reported the failure as a parse error.  The fix is to import that module and delete the two local definitions, which are the same code; nothing else changed.  Two experiments settled the upload contract: `GET /submissions/:id/solution` returns the file unchanged, and compiling a stored header-free body on its own reproduces its CE error list line for line (`10`, `14`, `21`, `31`, ...), so the verifier compiles the upload **standalone** -- it prepends neither the `preamble` nor any import, which is why `references/prove.md` asks for a self-contained solution.  An 88 KB probe file and a 300-byte one receive the same type mismatch, so upload size is not a factor either.
 
 G1 is the smallest honest unit of the ambient half and is published first, because everything else on
 this list multiplies two of its instances and then contracts. It is also a useful test of the
