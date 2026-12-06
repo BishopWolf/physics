@@ -365,6 +365,19 @@ Lorentzian matrix from its `Pᵀ M P` decomposition, metric symmetry on the open
 eventual equality, and the local symmetry of the Christoffel symbols in a neighbourhood --- after
 which the algebraic identity closes by `ring`.  Submitted as `01240ce9`.
 
+The Codazzi side has no library lemma at all --- `Momentum.lean` only assumes it --- and the
+published statement is stated in terms of `covDeriv3`, which exists in `Definitions` and in
+`InitialData.lean` with the expansion `pd3 a k_bc - Σ_d Γ³^d_{ab} k_dc - Σ_d Γ³^d_{ac} k_bd`.  So the
+proof has to show
+$R_{ABCD}J^A_a J^B_b J^C_c n^D = \nabla_a k_{bc} - \nabla_b k_{ac}$ from the pieces already in the
+library: the ambient curvature expanded along the frame, the Gauss relation
+$\langle\nabla_b J_c, J_e\rangle = \Gamma^3{}_{bc}{}^e$ and the Weingarten pairing
+$\langle\nabla_b J_c, n\rangle = -k_{bc}$.  The route is the mixed Gauss identity: expand
+$\langle R(J_a, J_b)J_c, n\rangle$, differentiate $\langle\nabla_b J_c, n\rangle = -k_{bc}$ with the
+product rule, and note that the $\Gamma^3 k$ terms cancel between the two orderings because
+$\Gamma^3$ is symmetric in its lower pair while the $a \leftrightarrow b$ difference kills them.  That
+is the next piece of work; it is independent of the pending submissions.
+
 The text sent was rebuilt from the library lemmas rather than read from those files, because the
 earlier session had never run them against the platform preamble and the rebuild could be checked in
 the workspace first.  The proof term is the same one the stored packages end with: the two halves
