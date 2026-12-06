@@ -420,7 +420,8 @@ No proof should be submitted against `5c5c7315`, and the obligation has to be re
 corrected version in the assembly of T31.
 
 **Second correction.** That corrected statement is false as well, and its target (`97d9979e`) is now
-deprecated. Symmetry of the field is necessary but not sufficient, because `riemann` is built from
+deprecated; the original `5c5c7315` is deprecated too, rather than left open on the platform as a
+statement nobody should prove. Symmetry of the field is necessary but not sufficient, because `riemann` is built from
 `fderiv` of the chart Christoffel symbols: at a point where those are not differentiable the two
 derivative terms are Lean's junk value `0`. A `C^1` metric whose first derivatives are continuous but
 not differentiable at the point (a `|t|` in one coefficient is enough) is symmetric as a field, has
@@ -958,10 +959,12 @@ trace identity is stated with a hypothesis that actually implies it.
   Christoffel identity and the trace identity, with the private helpers copied because the platform
   preamble carries only `Definitions`.
 
-The platform now holds 45 `WeakCosmicCensorship` targets, 33 `Proved` and 12 `Open`, and 56
-submissions, 46 of them accepted. The 12 open targets are the hard ones -- the Gauss and Codazzi
+The platform now holds 44 `WeakCosmicCensorship` targets, 33 `Proved` and 11 `Open`, and 56
+submissions, 46 of them accepted. The 11 open targets are the hard ones -- the Gauss and Codazzi
 equations in coordinates, first-pair antisymmetry, the Bianchi identity and the three large statement
-targets -- so the trace target was the last of the medium obligations.
+targets -- so the trace target was the last of the medium obligations. Two further targets are
+deprecated: `riemannLower_antisymm_first` (`5c5c7315`) and `riemannLower_antisymm_first_symm`
+(`97d9979e`).
 
 ### The four-dimensional metric-compatibility batch
 
