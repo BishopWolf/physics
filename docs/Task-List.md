@@ -349,14 +349,26 @@ own in the platform workspace.
 or `theorem _root_.solution`, and rejects only a namespaced plain solution declaration --- the one
 the verifier rejects.  `scripts/submit_solution.py` sends a package and prints the submission id.
 
+The accepted packages on the platform confirm the shape, read back from
+`GET /submissions/<id>/solution` of theorems whose verdict is `ACCEPTED`: the file opens with the
+preamble's `import` block copied verbatim (never `import Theorems.Thm_<target>`), then the `open`s,
+then at most a `namespace` for the lemmas, then a root-level `theorem solution` whose binders are
+written out one by one.  Accepted samples open the namespace and use `theorem _root_.solution`, or
+skip the namespace and use `open` plus a plain `theorem solution`; both are accepted.  Two things
+none of them do: leave an identifier to `autoImplicit`, and set an `Option` to change how the file
+is elaborated.
+
 Those three resubmissions then came back **compile error**, not wrong answer: *line 1191: unknown
-identifier iota*, with the verifier's own note that the name could have been bound implicitly had
-`autoImplicit` been on.  The packages use `variable` blocks for `ι`, `U`, `g`, `n` and `x`, and the
-verifier's assembly does not carry those bindings, while a local `lake env lean` does.  The fix is
-`set_option autoImplicit true` in each package, so an unbound name becomes an implicit parameter
-instead of an error; the statements of the root theorems bind everything explicitly, so the result
-is unchanged.  One of the three (`8ee78b05`) was resubmitted as `1c34a8d8` to test that reading
-before spending the other two.
+identifier iota*.  The cause was ours, not the verifier's: the packages' `variable` lines bound only
+`U` and `g`, so the `ι` and `x` of the later lemmas were never bound at all, and Lean was silently
+supplying them as implicit binders through `autoImplicit`, which is on by default locally and off on
+the platform --- 97 such uses across the three files.  The documented rule is explicit: declare
+every type variable yourself.  The fix extends the `variable` lines to
+`{U : Set Coords} {g : MetricField} {ι : Coords3 → Coords} {x : Coords3}`, and `scripts/gate_solution.py`
+now compiles each package with `set_option autoImplicit false` inserted exactly as the verifier
+elaborates it, and rejects a package that touches that option, so this class of failure cannot pass
+the gate again.  Resubmitted as `5a2d07f1` (assembly), `e8f6fd0e` (derivative contraction) and
+`307d65ba` (quadratic contraction).
 
 `riemann_bianchi` (`03741e80`) is proved in `Bianchi.lean` but the published statement asks for the
 symmetry of the Christoffel symbol to be *derived* from `IsSpacetime`, and the platform preamble has

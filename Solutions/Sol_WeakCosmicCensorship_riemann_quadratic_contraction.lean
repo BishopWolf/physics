@@ -5,7 +5,6 @@ import Definitions.Def_wcc_spacetime
 import Definitions.Def_wcc_connD
 import Definitions.Def_wcc_Wmat
 
-set_option autoImplicit true
 open Set Filter Topology StrongCosmicCensorship
 open scoped Matrix
 namespace WeakCosmicCensorship
@@ -428,7 +427,7 @@ theorem inverse_eq_frame_decomposition (hsym : Matrix.transpose G = G)
 
 
 
-variable {U : Set Coords} {g : MetricField}
+variable {U : Set Coords} {g : MetricField} {ι : Coords3 → Coords} {x : Coords3}
 
 lemma gip_eq_dotProduct (g : MetricField) (x : Coords) (u v : Coords) :
     gip g x u v = dotProduct u (Matrix.mulVec (g x) v) := by
@@ -489,7 +488,7 @@ theorem ginv_eq_inducedMetric_sub {U : Set Coords} {g : MetricField} (hs : IsSpa
 
 
 
-variable {U : Set Coords} {g : MetricField}
+variable {U : Set Coords} {g : MetricField} {ι : Coords3 → Coords} {x : Coords3}
 
 lemma ginv_symm (hs : IsSpacetime U g) {x : Coords} (hx : x ∈ U) (d e : Fin 4) :
     ginv g x d e = ginv g x e d := by
@@ -572,7 +571,7 @@ lemma pd3_metric_eq_christoffel (hs : IsSpacetime U g) (ι : Coords3 → Coords)
 
 
 
-variable {U : Set Coords} {g : MetricField}
+variable {U : Set Coords} {g : MetricField} {ι : Coords3 → Coords} {x : Coords3}
 
 lemma secondFundForm_eq_connD (g : MetricField) (ι : Coords3 → Coords) (n : Coords3 → Coords)
     (x : Coords3) (a b : Fin 3) :

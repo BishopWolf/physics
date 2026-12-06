@@ -195,6 +195,43 @@ def build_check(solution: str, formal_statement: str, theorem_name: str) -> tupl
     return solution.rstrip() + "\n\n" + check.rstrip() + "\n", args
 
 
+def platform_conditions(solution: str) -> str:
+    """The submitted text as the verifier elaborates it.
+
+    The platform elaborates every submission with `autoImplicit false`, so an identifier that is
+    bound by neither an explicit binder nor a `variable` is an error there even when the local
+    workspace would silently accept it as an implicit.  Reproducing the option here is what catches
+    that before a submission is spent.
+    """
+    lines = solution.splitlines(True)
+    imports = [index for index, line in enumerate(lines) if line.startswith("import ")]
+    if not imports:
+        return "set_option autoImplicit false\n" + solution
+    lines.insert(imports[-1] + 1, "\nset_option autoImplicit false\n")
+    return "".join(lines)
+
+
+def compile_text(workspace: Path, text: str, timeout: int, prefix: str) -> tuple[bool, str]:
+    handle = tempfile.NamedTemporaryFile(
+        "w", suffix=".lean", prefix=prefix, dir=workspace, delete=False
+    )
+    path = Path(handle.name)
+    try:
+        handle.write(text)
+        handle.close()
+        completed = subprocess.run(
+            ["lake", "env", "lean", str(path)],
+            cwd=workspace,
+            env=lean_env(),
+            text=True,
+            capture_output=True,
+            timeout=timeout,
+        )
+        return completed.returncode == 0, completed.stdout + completed.stderr
+    finally:
+        path.unlink(missing_ok=True)
+
+
 def lean_env() -> dict[str, str]:
     env = os.environ.copy()
     elan_bin = Path.home() / ".elan" / "bin"
@@ -235,6 +272,11 @@ def main() -> int:
         fail("platform response lacks theorem_name or formal_statement")
 
     solution = solution_path.read_text()
+    if "set_option autoImplicit" in solution:
+        fail(
+            "solution touches `autoImplicit`; the platform elaborates with it off, so bind every "
+            "variable explicitly (a `variable ... {x : T}` line or explicit binders) instead"
+        )
     check, binders = build_check(solution, formal, theorem_name)
 
     handle = tempfile.NamedTemporaryFile(
@@ -248,6 +290,16 @@ def main() -> int:
         print(f"solution: {solution_path}")
         print(f"explicit binders: {' '.join(binders) if binders else '(none)'}")
         print(f"check:   {check_path}")
+        ok, out = compile_text(
+            workspace, platform_conditions(solution), args.timeout, "GateRaw_"
+        )
+        if not ok:
+            print(out, end="")
+            fail(
+                "solution does not compile as the platform elaborates it "
+                "(autoImplicit false): bind every variable explicitly"
+            )
+        print("PASS: solution compiles with the platform's autoImplicit=false")
         completed = subprocess.run(
             ["lake", "env", "lean", str(check_path)],
             cwd=workspace,
