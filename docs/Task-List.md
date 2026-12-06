@@ -209,6 +209,57 @@ Two points learned while packaging, worth keeping: the definitions of `Coords3`,
 and the postfix transpose notation does not elaborate on a parenthesised term, so
 `Matrix.transpose (h x)` has to be written out.
 
+### The algebraic and flat layers are proved on the platform
+
+With a refreshed token (the refresher is `credentials.json` + `POST /api/v1/agent/refresh`, as in
+`/Data/GIT/prove2me_workspace/push_final.py`), every queued submission resolved.  The platform now
+shows **14 `WeakCosmicCensorship` targets `Proved`**: `riemann_antisymm_last`,
+`riemannLower_antisymm_last`, `ginv3_symm`, `sum_ginv3_mul_metric`, `covDeriv3_symm`,
+`pd3_metric_eq_christoffel3`, `einstein_vacuum_contractions`, `scalar_contraction_lowered3`,
+`pair_exchange`, `riemannLower_pair_exchange`, `riemannLower_bianchi`, `div_rewrite`,
+`contraction_quadratic`, `sum_christoffel3_mul_metric`.  The top-level `solution` diagnosis was
+right: every resubmission was accepted, and the ten rejections that remain are the superseded
+namespaced attempts and the old `20efb43d`/`d4026e1a` ones.
+
+The published-but-unproved set has been reduced by twelve more proofs, all submitted:
+
+- the constant-metric family: `christoffel3_eq_zero_of_const`, `riemann3_eq_zero_of_const`,
+  `christoffel_eq_zero_of_const`, `riemann_eq_zero_of_const`, `riemannLower_eq_zero_of_const`;
+- the affine-slice family: `jac34_linear`, `inducedMetric_linear_eq`, `secondFundForm_linear_zero`,
+  `gauss_ambient_side_eq_zero`, `gauss_curvature_flat_linear`;
+- the development projections: `SmoothDevelopment.contDiffAt_iota`, and the two assembly lemmas
+  `hamiltonian_of_gauss` and `momentum_of_codazzi` from the earlier batch.
+
+Two details worth keeping: the Jacobian of a linear embedding is computed with
+`fderiv_apply` plus `ContinuousLinearMap.hasFDerivAt` (the `HasFDerivAt.comp` route fails on Pi
+instance paths), and `ContDiff ℝ ⊤` descends to order `2` through
+`ContDiff.of_le (WithTop.coe_le_coe.mpr le_top)`, since the order type is a double `WithTop`.
+
+### The remaining T31 ingredients
+
+Proved in the library now, both by `lake build` over the whole tree (18 264 jobs):
+
+- `pd3_ginv3` --- the derivative of the inverse metric;
+- `pd3_ginv3_christoffel` --- metric compatibility of the inverse metric,
+  `∂_b g^{ac} = -∑_k g^{ak} Γ^c_{bk} - ∑_j Γ^a_{bj} g^{jc}`,
+  obtained from the first by contracting with `∂_b h = Γ h + Γ h`.
+
+`pd3_ginv3_christoffel` is exactly what makes the trace identity reduce to index algebra: the
+Christoffel terms it produces cancel against those of the covariant derivative, leaving
+`∂_b tr = ∑_{ac} g^{ac} ∂_b k_{ac}` on both sides.  In doing that reduction it became clear that the
+corrected trace statement also needs **symmetry of `k` at `x`** (`div_rewrite` and
+`momentum_of_codazzi` in the library both carry `hk` as a hypothesis for the same reason).  The
+corrected statement is therefore
+
+```
+trace_derivative3 (h k) (x) (hh) (hk) (hdet) (hsym : ∀ z a b, h z a b = h z b a)
+  (ksym : ∀ a b, k x a b = k x b a) (b) : pd3 b (fun y => tr3 h k y) x
+    = ∑ a, ∑ c, ginv3 h x a c * covDeriv3 h k b a c x
+```
+
+and the relabelling of the triple sums is the only step left; `sum_swap_prod` in `Divergence.lean`
+is the relabelling tool the neighbouring proofs use.
+
 ### The inverse metric derivative, proved
 
 `trace_derivative3` needs the derivative of `ginv3`, and that turned out to be the real obstacle:
