@@ -1,3 +1,8 @@
+-- DEPRECATED.  The statement below assumes symmetry of the metric field only, and no
+-- differentiability: where the chart Christoffel symbols are not differentiable at `x`, Lean's
+-- `fderiv` is the junk value `0`, and the surviving quadratic part of `riemann` violates the
+-- identity (relative size 2, see `scripts/checks/check_riemannLower_antisymm_first_junk.py`).
+-- The corrected statement is `Thm_WeakCosmicCensorship_riemannLower_antisymm_first_c2.lean`.
 import Mathlib
 import Definitions.Def_scc_coordinate_framework
 import Definitions.Def_wcc_initial_data
