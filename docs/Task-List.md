@@ -189,6 +189,28 @@ open: publishing a target states it, it does not prove it.
 | 5 | `WeakCosmicCensorship.trace_derivative3` | `d35af1ab` | open | symbolic for all three directions on the same metric field |
 | 6 | `WeakCosmicCensorship.einstein_vacuum_contractions` | `ea0d4d3f` | open | symbolic on the vacuum pp-wave, Ricci exactly zero |
 
+### Audit of what is pushable to the platform
+
+The repository and the platform were compared name by name. Six definitions are published
+(`scc_coordinate_framework`, `wcc_initial_data`, `wcc_spacetime`, `WCC_SmoothDevelopment`,
+`wcc_smooth_development`, `wcc_complete_null_infinity`), so the definition layer is complete. The
+theorem layer is not: two published targets had no local statement file, `riemann_bianchi` and
+`gauss_codazzi_constraints_smooth`, and both stubs are now written from the platform statements and
+compile.
+
+Nothing else is ready to go up as it stands. The four algebraic targets `ginv3_symm`,
+`sum_ginv3_mul_metric`, `covDeriv3_symm` and `pd3_metric_eq_christoffel3` have proofs in the library
+but no submission-ready `theorem solution`, because the library states them over section variables
+while the published statements bind `h` and `x` explicitly; each solution file must be written by
+hand. Beyond those, eighteen library lemmas are not yet platform targets; the substantive ones
+(`contraction_quadratic`, `sum_christoffel3_mul_metric`, `sum_ginv3_mul_metric'`, `div_rewrite`,
+`sum_swap_prod`, `pair_exchange`, `riemannLower_bianchi`, `riemannLower_pair_exchange`,
+`hamiltonian_of_gauss`, `momentum_of_codazzi`, `pd_pd_comm`) are the natural next small targets, with
+`pd_pd_comm` the weakest of them as it only repackages Mathlib's mixed-partial result.
+
+What must not be sent up: the deprecated `gauss_curvature` target, whose index placement was wrong,
+and any statement whose sign has not been checked against a computation.
+
 ### Audit of pushable content
 
 An audit before pushing found two defects in the library port, both now fixed: three module docs
