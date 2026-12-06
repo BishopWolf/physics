@@ -1108,7 +1108,7 @@ The five open pieces of the assembly are split further. Two are now proved.
 | G1 | `WeakCosmicCensorship.pd3_christoffel_comp` (`9e50e67b`) | **proved**, submission `3583afe3` | nothing; the chain rule for the ambient symbol along the slice, proved from the Fréchet chain rule |
 | G2 | `WeakCosmicCensorship.pd3_christoffel_deriv_pair` (`73a8592a`) | **proved**, submission `f1cf9f0a` | two instances of G1; the derivative half of the ambient Riemann tensor pulled back to the slice |
 | G3 | `WeakCosmicCensorship.riemann3_lowered_firstKind` (`49b0fab1`) | **proved**, submission `a967a44e` | nothing; the intrinsic half, with the metric absorbed into the symbol of the first kind |
-| G4 | `WeakCosmicCensorship.gauss_quadratic_frame` | proposed | `gauss_formula` and `secondFundForm_eq_neg_gip`, both proved in the workspace but not yet promoted to the library; identifies the quadratic ambient part with $k_{ac}k_{bd} - k_{ad}k_{bc}$ |
+| G4 | ~~`WeakCosmicCensorship.gauss_quadratic_frame`~~ | **withdrawn**, see below | `gauss_formula` and `secondFundForm_eq_neg_gip`, both proved in the workspace but not yet promoted to the library; identifies the quadratic ambient part with $k_{ac}k_{bd} - k_{ad}k_{bc}$ |
 | G5 | `WeakCosmicCensorship.gauss_curvature_lowered_from_parts` | proposed | G2, G3 and G4; the assembly that would close `0283a848` |
 | C1 | `WeakCosmicCensorship.pd3_secondFundForm_comp` | proposed | `pd3_inducedMetric` and the smooth normal field of `SmoothDevelopment`; the derivative of the second fundamental form along the slice |
 | C2 | `WeakCosmicCensorship.codazzi_normal_term` | proposed | C1; the ambient Riemann tensor with its normal index contracted, matched against the antisymmetrised slice derivative of $k$ |
@@ -1134,7 +1134,7 @@ pretended to be several. The uniqueness half does decompose.
 | - | ------ | ------ | ----- |
 | U1 | `WeakCosmicCensorship.development_isometry_witness_self` (`538786be`) | **proved**, submission `d2705347` | `jac` of the identity; the identity is a witness for `D' = D`, which shows the five clauses of the predicate are simultaneously satisfiable and guards against a vacuous definition |
 | U2 | `WeakCosmicCensorship.development_isometry_witness_comp` | proposed | the Fréchet chain rule for `jac`; witnesses compose, giving transitivity |
-| U3 | `WeakCosmicCensorship.development_secondFundForm_sign` | proposed | linearity of `secondFundForm` in the normal; if `n` witnesses `Development.induced` then so does `-n`, and $k$ changes sign — this is the defect that forced `SmoothDevelopment`, and stating it makes the correction a theorem rather than a remark |
+| U3 | `WeakCosmicCensorship.development_normal_sign` (`24f08e35`) | **proved**, submission `184272fd` | linearity of `secondFundForm` in the normal; if `n` witnesses `Development.induced` then so does `-n`, and $k$ changes sign — this is the defect that forced `SmoothDevelopment`, and stating it makes the correction a theorem rather than a remark |
 | U4 | `WeakCosmicCensorship.smoothDevelopment_to_development` (`2359b257`) | **proved**, submission `7cd194cb` | nothing beyond the two structures; every `SmoothDevelopment` is a `Development`, which is what lets T30 and T31 be compared at all |
 | U5 | `WeakCosmicCensorship.development_local_uniqueness` | proposed | analytic input not in the library: two vacuum developments of the same data agree on a neighbourhood of the slice |
 | U6 | `WeakCosmicCensorship.choquet_bruhat_geroch_existence` | **not decomposable now** | the existence of the maximal development itself; waiting on PDE existence, not on further splitting |
@@ -1170,3 +1170,35 @@ body of `IsMaximalDevelopment` at `D' = D` — rather than a statement about a b
 that the statement recorded on the platform is the one the predicate demands. Proving it needed the
 Jacobian of the identity to be the identity matrix, which is `pd` of a coordinate projection plus
 `ContinuousLinearMap.fderiv`; it is the only real computation in these four.
+
+### U3 proved, G4 withdrawn, and the bottom of the Gauss-formula chain promoted
+
+`WeakCosmicCensorship.development_normal_sign` (`24f08e35`, submission `184272fd`, artefact
+`Solutions/Sol_WeakCosmicCensorship_development_normal_sign.lean`) is the T30 defect turned into a
+theorem: if a field $n$ is unit timelike and orthogonal to the slice, then so is $-n$, while the
+second fundamental form changes sign, so the pointwise existential of `Development.induced`
+determines $k$ only up to a pointwise sign. The proof is that the ambient inner product is even in
+both arguments and that `secondFundForm` is linear in the normal, entrywise through the defining
+sum. Note the name: the published target is `development_normal_sign`, not the
+`development_secondFundForm_sign` of the split table, because the statement has to carry the
+preserved clauses as well as the reversal to say anything the defect needs.
+
+**Correction to the split: G4 is withdrawn.** It was described there as "the quadratic ambient part
+identified with $k_{ac}k_{bd} - k_{ad}k_{bc}$", and that description is wrong. The Gauss equation
+says the *whole* ambient Riemann tensor equals the intrinsic Riemann tensor plus that quadratic
+term; it does not say that the $\Gamma\Gamma$ part of the ambient tensor is that term. The two
+cannot be equated: in a chart whose Christoffel symbols vanish at the point of the slice, the ambient
+quadratic part is zero while $k_{ac}k_{bd} - k_{ad}k_{bc}$ generally is not. So there is no honest
+standalone statement here, and G5 keeps the identity whole. This is the second split item to be
+corrected rather than published (the first being U4's `Type`/`Prop` mismatch), and both were caught
+by trying to state the target rather than by discovering the problem after publication.
+
+**The Gauss-formula chain, promoted as far as it is self-contained.** G5 needs `gauss_formula` in the
+library, and that lemma sits on about twenty workspace lemmas (`frameMap`, `frame_span`,
+`inverse_eq_frame_decomposition`, `ginv_eq_inducedMetric_sub`, `Wmat`, `pd3_metric_matrix`,
+`connD_unfold`, `connD_symm`, `gauss_secondFundForm`, `inducedMetric_isUnit_det_slice`,
+`christoffel3_contract`, `gauss_relation`, ...). The bottom of that chain is now in
+`Gravitation.WeakCosmicCensorship.Spacetime`, which builds with no errors: `connD`, `connDMat`,
+`secondFundForm_eq_connD` and `secondFundForm_eq_neg_gip`, with key-results entries. The rest is a
+port, not a proof, and is the precondition for stating G5 in the library; nothing of it has been
+done beyond these four.

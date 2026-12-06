@@ -24,6 +24,10 @@ A three-dimensional slice of the chart spacetime is described by an embedding `�
 - `jac34`
 - `inducedMetric`
 - `secondFundForm`
+- `connD`
+- `connDMat`
+- `secondFundForm_eq_connD`
+- `secondFundForm_eq_neg_gip`
 - `IsFutureCausalVec`
 - `CausalRel`
 - `causalFuture`
@@ -110,6 +114,35 @@ def IsMaximalDevelopment (h k : Field3) (D : Development h k) : Prop :=
     (∀ x ∈ D'.U, ∀ v w : Coords,
       gip D'.g x v w = gip D.g (F x) ((jac F x).mulVec v) ((jac F x).mulVec w)) ∧
     (∀ x : Coords3, F (D'.ι x) = D.ι x)
+
+/-- The covariant derivative of the `a`-th Jacobian column in the `c`-th slice direction, taken
+with the ambient connection: `∂_c J^A_a + Γ^A_{CD} J^C_c J^D_a`. -/
+noncomputable def connD (g : MetricField) (ι : Coords3 → Coords) (c a : Fin 3) (A : Fin 4)
+    (x : Coords3) : ℝ :=
+  pd3 c (fun y => jac34 ι y A a) x
+    + ∑ C : Fin 4, ∑ D : Fin 4, christoffel g A C D (ι x) * jac34 ι x C c * jac34 ι x D a
+
+/-- The covariant derivative of the Jacobian along the slice, as a `4 × 3` matrix. -/
+noncomputable def connDMat (g : MetricField) (ι : Coords3 → Coords) (c : Fin 3) (x : Coords3) :
+    Matrix (Fin 4) (Fin 3) ℝ :=
+  Matrix.of fun A a => connD g ι c a A x
+
+/-- The second fundamental form is minus the normal projection of the covariant derivative of the
+Jacobian. -/
+lemma secondFundForm_eq_connD (g : MetricField) (ι : Coords3 → Coords) (n : Coords3 → Coords)
+    (x : Coords3) (a b : Fin 3) :
+    secondFundForm g ι n x a b
+      = -∑ A : Fin 4, ∑ B : Fin 4, g (ι x) A B * connD g ι a b A x * n x B := rfl
+
+/-- The second fundamental form is minus the ambient inner product of the covariant derivative of
+the Jacobian with the unit normal. -/
+lemma secondFundForm_eq_neg_gip (g : MetricField) (ι : Coords3 → Coords)
+    (n : Coords3 → Coords) (x : Coords3) (a b : Fin 3) :
+    secondFundForm g ι n x a b
+      = -gip g (ι x) (fun A => connD g ι a b A x) (n x) := by
+  rw [secondFundForm_eq_connD]
+  simp only [gip]
+
 
 end WeakCosmicCensorship
 
