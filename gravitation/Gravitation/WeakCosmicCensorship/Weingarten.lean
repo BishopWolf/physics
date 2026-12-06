@@ -192,6 +192,124 @@ lemma pd3_metric_gip_split (hs : IsSpacetime U g) (hx : ι x ∈ U) (hι : ContD
   rw [pd3_metric_eq_christoffel_spacetime hs ι x hx hιd a b c]
   simp only [Finset.sum_mul, add_mul, Finset.sum_add_distrib]
 
+/-- Reindexing a fourfold sum over `Fin 4`: exchanging the outermost and the innermost position. -/
+lemma sum4_outer_inner (f : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ) :
+    (∑ a, ∑ b, ∑ c, ∑ d, f a b c d) = ∑ d, ∑ b, ∑ c, ∑ a, f a b c d := by
+  calc (∑ a, ∑ b, ∑ c, ∑ d, f a b c d)
+      = ∑ b, ∑ a, ∑ c, ∑ d, f a b c d := Finset.sum_comm
+    _ = ∑ b, ∑ c, ∑ a, ∑ d, f a b c d := by
+        refine Finset.sum_congr rfl fun b _ => ?_
+        exact Finset.sum_comm
+    _ = ∑ b, ∑ c, ∑ d, ∑ a, f a b c d := by
+        refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun c _ => ?_
+        exact Finset.sum_comm
+    _ = ∑ b, ∑ d, ∑ c, ∑ a, f a b c d := by
+        refine Finset.sum_congr rfl fun b _ => ?_
+        exact Finset.sum_comm
+    _ = ∑ d, ∑ b, ∑ c, ∑ a, f a b c d := Finset.sum_comm
+
+/-- Reindexing a fourfold sum over `Fin 4`: exchanging the second and the fourth position. -/
+lemma sum4_second_fourth (f : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ) :
+    (∑ a, ∑ b, ∑ c, ∑ d, f a b c d) = ∑ a, ∑ d, ∑ c, ∑ b, f a b c d := by
+  calc (∑ a, ∑ b, ∑ c, ∑ d, f a b c d)
+      = ∑ a, ∑ b, ∑ d, ∑ c, f a b c d := by
+        refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+        exact Finset.sum_comm
+    _ = ∑ a, ∑ d, ∑ b, ∑ c, f a b c d := by
+        refine Finset.sum_congr rfl fun a _ => ?_
+        exact Finset.sum_comm
+    _ = ∑ a, ∑ d, ∑ c, ∑ b, f a b c d := by
+        refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun d _ => ?_
+        exact Finset.sum_comm
+
+/-- The covariant derivative of the normal along the slice, `(∇_c n)^A`. -/
+noncomputable def connDN (g : MetricField) (ι : Coords3 → Coords) (n : Coords3 → Coords)
+    (c : Fin 3) (A : Fin 4) (x : Coords3) : ℝ :=
+  pd3 c (fun y => n y A) x
+    + ∑ C : Fin 4, ∑ D : Fin 4, christoffel g A C D (ι x) * jac34 ι x C c * n x D
+
+/-- The Weingarten relation: the tangential components of the covariant derivative of the normal
+are the second fundamental form, `⟨∇_c n, J_b⟩ = K_{cb}`. -/
+lemma gip_connDN_jac (hs : IsSpacetime U g) (hx : ι x ∈ U) (hι : ContDiffAt ℝ 2 ι x)
+    (hn : DifferentiableAt ℝ n x)
+    (hnorm : ∀ᶠ y in 𝓝 x, ∀ b : Fin 3,
+      ∑ A : Fin 4, ∑ B : Fin 4, g (ι y) A B * n y A * jac34 ι y B b = 0) (b c : Fin 3) :
+    (∑ A : Fin 4, ∑ B : Fin 4, g (ι x) A B * connDN g ι n c A x * jac34 ι x B b)
+      = secondFundForm g ι n x c b := by
+  -- the three pieces of the derivative of `g(n, J_b)` along the slice
+  set P : ℝ := ∑ A : Fin 4, ∑ B : Fin 4,
+    pd3 c (fun y => g (ι y) A B) x * n x A * jac34 ι x B b with hP
+  set Q : ℝ := ∑ A : Fin 4, ∑ B : Fin 4,
+    g (ι x) A B * pd3 c (fun y => n y A) x * jac34 ι x B b with hQ
+  set R : ℝ := ∑ A : Fin 4, ∑ B : Fin 4,
+    g (ι x) A B * n x A * pd3 c (fun y => jac34 ι y B b) x with hR
+  -- the two pieces of the Christoffel contraction of the metric
+  set part1 : ℝ := ∑ a : Fin 4, ∑ d : Fin 4, ∑ E : Fin 4, ∑ F : Fin 4,
+    christoffel g F E a (ι x) * g (ι x) F d * jac34 ι x E c * n x a * jac34 ι x d b with hpart1
+  set part2 : ℝ := ∑ a : Fin 4, ∑ d : Fin 4, ∑ E : Fin 4, ∑ F : Fin 4,
+    christoffel g F E d (ι x) * g (ι x) a F * jac34 ι x E c * n x a * jac34 ι x d b with hpart2
+  -- the Christoffel part of the goal's left side, summed outwards
+  set T1 : ℝ := ∑ A : Fin 4, ∑ B : Fin 4, ∑ C : Fin 4, ∑ D : Fin 4,
+    g (ι x) A B * christoffel g A C D (ι x) * jac34 ι x C c * n x D * jac34 ι x B b with hT1
+  -- the derivative of `g(n, J_b)` vanishes, since the normal is orthogonal to the frame
+  have hzero : P + Q + R = 0 := by
+    have h := pd3_gip_jac_eq_zero hs hx hι hn hnorm b c
+    have hsplit : (∑ A : Fin 4, ∑ B : Fin 4, g (ι x) A B *
+        (pd3 c (fun y => n y A) x * jac34 ι x B b
+          + n x A * pd3 c (fun y => jac34 ι y B b) x)) = Q + R := by
+      rw [hQ, hR]
+      simp only [mul_add, Finset.sum_add_distrib, mul_assoc]
+    rw [hP]
+    linarith [h, hsplit]
+  -- metric compatibility splits `P` into the two Christoffel contractions
+  have hPsplit : P = part1 + part2 := by
+    rw [hP, hpart1, hpart2,
+      pd3_metric_gip_split (hs := hs) (hx := hx) (hι := hι) (u := fun A => n x A)
+        (v := fun B => jac34 ι x B b) (c := c)]
+    simp only [add_mul, Finset.sum_add_distrib]
+  -- the same two pieces, read as the Christoffel part of `⟨∇n, J_b⟩`
+  have hT1part1 : T1 = part1 := by
+    rw [hT1, hpart1, sum4_outer_inner]
+    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun d _ =>
+      Finset.sum_congr rfl fun E _ => Finset.sum_congr rfl fun F _ => ?_
+    ring
+  -- the first term of `R` is `-K`, the second is `part2`
+  have hK : (∑ A : Fin 4, ∑ B : Fin 4, g (ι x) A B * n x A * connD g ι c b B x)
+      = - secondFundForm g ι n x c b := by
+    rw [secondFundForm_eq_connD, neg_neg]
+    conv_lhs => rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ => ?_
+    rw [metric_symm hs hx v u]
+    ring
+  have hRpart2 : (∑ A : Fin 4, ∑ B : Fin 4, g (ι x) A B * n x A *
+        (∑ C : Fin 4, ∑ D : Fin 4,
+          christoffel g B C D (ι x) * jac34 ι x C c * jac34 ι x D b)) = part2 := by
+    rw [hpart2]
+    simp only [Finset.mul_sum]
+    rw [sum4_second_fourth]
+    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun d _ =>
+      Finset.sum_congr rfl fun E _ => Finset.sum_congr rfl fun F _ => ?_
+    ring
+  have hpd : ∀ B : Fin 4, pd3 c (fun y => jac34 ι y B b) x
+      = connD g ι c b B x - ∑ C : Fin 4, ∑ D : Fin 4,
+          christoffel g B C D (ι x) * jac34 ι x C c * jac34 ι x D b := by
+    intro B
+    simp only [connD]
+    ring
+  have hR2 : R = - secondFundForm g ι n x c b - part2 := by
+    rw [hR, ← hK, ← hRpart2]
+    simp only [hpd, mul_sub, Finset.sum_sub_distrib]
+  -- the goal's left side is `Q + T1`
+  have hgoal : (∑ A : Fin 4, ∑ B : Fin 4, g (ι x) A B * connDN g ι n c A x * jac34 ι x B b)
+      = Q + T1 := by
+    rw [hQ, hT1, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun A _ => ?_
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun B _ => ?_
+    simp only [connDN, mul_add, add_mul, Finset.mul_sum, Finset.sum_mul, mul_assoc]
+  rw [hgoal]
+  linarith [hzero, hPsplit, hT1part1, hR2]
+
 end WeakCosmicCensorship
 
 end
