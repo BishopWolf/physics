@@ -226,15 +226,27 @@ In order:
    algebraic proofs), `4204f22b-2d89-4527-86f1-94fea5f3cb79` and
    `42417321-3c9e-46de-ac56-4c10215d2c95` (the two curvature symmetries). Read them with
    `GET /verify?submission_id=...`; the publish queue with `GET /publish-jobs/fcb24625-e145-4658-abce-65b00092c4ab`.
-2. **Pre-build the seven solutions while waiting.** Their statements are fixed and their proofs are
-   already in the library, so the files can be written and compiled before the platform assigns ids:
-   `sum_ginv3_mul_metric'` and `sum_christoffel3_mul_metric` from `MetricCompatibility.lean`,
-   `contraction_quadratic` from `Symmetry.lean`, `div_rewrite` from `Divergence.lean`,
-   `pair_exchange` from `PairExchange.lean`, `riemannLower_bianchi` and
-   `riemannLower_pair_exchange` from `PairChart.lean`. Use the recipe that worked for the four
-   packaged proofs: preamble, `namespace WeakCosmicCensorship`, explicit binders in the order of the
-   published statement, the library proof body with its helper lemmas as `have`s, and
-   `Matrix.transpose` written out where the postfix notation fails.
+2. **The seven solutions are pre-built and compiled** (step done): each file below states
+   `theorem solution` with the published binders and compiles with no errors under the platform
+   preamble, so submission only waits on the platform assigning ids. The file for
+   `sum_ginv3_mul_metric'` is spelled `..._sum_ginv3_mul_metricp.lean`, since the apostrophe is not
+   usable in a file name.
+
+   | target | solution file |
+   | --- | --- |
+   | `sum_ginv3_mul_metric'` | `Sol_WeakCosmicCensorship_sum_ginv3_mul_metricp.lean` |
+   | `sum_christoffel3_mul_metric` | `Sol_WeakCosmicCensorship_sum_christoffel3_mul_metric.lean` |
+   | `contraction_quadratic` | `Sol_WeakCosmicCensorship_contraction_quadratic.lean` |
+   | `div_rewrite` | `Sol_WeakCosmicCensorship_div_rewrite.lean` |
+   | `pair_exchange` | `Sol_WeakCosmicCensorship_pair_exchange.lean` |
+   | `riemannLower_bianchi` | `Sol_WeakCosmicCensorship_riemannLower_bianchi.lean` |
+   | `riemannLower_pair_exchange` | `Sol_WeakCosmicCensorship_riemannLower_pair_exchange.lean` |
+
+   Two more packaging points learned here: a `have` that packages a whole lemma has to be applied
+   afterwards, or the theorem's own goal is left unsolved; and a helper stated as
+   `∀ b c d, riemann g a b c d x = ...` with the first index fixed cannot be rewritten under a sum
+   over that index, so it must be stated with all four indices quantified.
+
 3. **Submit each of the seven** to `/verify` once its id exists.
 4. **Then the two assembly targets**, `hamiltonian_of_gauss` and `momentum_of_codazzi`, whose
    statements are already fixed in `Hamiltonian.lean` and `Momentum.lean` and whose proofs depend on
