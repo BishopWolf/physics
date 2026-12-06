@@ -9,6 +9,7 @@ module
 public import Mathlib
 public import Gravitation.WeakCosmicCensorship.Spacetime
 public import Gravitation.WeakCosmicCensorship.ChartCalculus
+public import Gravitation.WeakCosmicCensorship.MetricCompatibility
 public import PhyslibAlpha.Mathematics.Calculus.MatrixDeriv
 
 /-!
@@ -32,12 +33,14 @@ of the inverse, which is the classical formula `∂ g⁻¹ = - g⁻¹ (∂ g) g�
 - `eventually_ginv3_mul` --- the inverse metric contracts with the metric to the identity, near a point
 - `ginv3_differentiableAt` --- a component of the inverse metric is differentiable
 - `pd3_ginv3` --- the chart derivative of the inverse metric
+- `pd3_ginv3_christoffel` --- metric compatibility of the inverse metric
 
 ## iii. Table of contents
 
 - `A. Nonvanishing of the determinant near a point`
 - `B. Differentiability of the inverse metric`
 - `C. The derivative of the inverse metric`
+- `D. Metric compatibility of the inverse metric`
 
 ## iv. References
 
@@ -181,5 +184,124 @@ lemma pd3_ginv3 (h : Field3) {x : Coords3}
     ring
   rw [hgoal] at hmain
   linarith [hmain]
+
+/-! ## D. Metric compatibility of the inverse metric
+
+Contracting `∂ h⁻¹ = - h⁻¹ (∂ h) h⁻¹` with the metric compatibility of `h` and using that the metric
+and its inverse contract to the identity turns the derivative of the inverse metric into two
+Christoffel symbols.  This is `∇ g⁻¹ = 0` in components, and it is what cancels the Christoffel terms
+of the covariant derivative when the trace of a tensor is differentiated.
+-/
+
+
+/-- Metric compatibility of the inverse slice metric. -/
+lemma pd3_ginv3_christoffel (h : Field3) {x : Coords3}
+    (hh : ∀ a b, DifferentiableAt ℝ (fun y => h y a b) x) (hdet : (h x).det ≠ 0)
+    (hsym : ∀ z : Coords3, ∀ a b : Fin 3, h z a b = h z b a) (a c b : Fin 3) :
+    pd3 b (fun y => ginv3 h y a c) x
+      = -(∑ k : Fin 3, ginv3 h x a k * christoffel3 h c b k x)
+        - ∑ j : Fin 3, christoffel3 h a b j x * ginv3 h x j c := by
+  -- the right inverse, needed to contract the metric with the inverse metric
+  have hInvR : ∀ e c : Fin 3, ∑ j : Fin 3, h x e j * ginv3 h x j c = if e = c then 1 else 0 := by
+    intro e c
+    have hx' : IsUnit (h x).det := isUnit_iff_ne_zero.mpr hdet
+    have h' := Matrix.mul_nonsing_inv (h x) hx'
+    have := congrFun (congrFun h' e) c
+    simpa [ginv3, Matrix.mul_apply, Matrix.one_apply] using this
+  have hInvL : ∀ c k : Fin 3, ∑ a : Fin 3, ginv3 h x a k * h x a c = if k = c then 1 else 0 := by
+    intro c k
+    have hsymx : ∀ a b : Fin 3, h x a b = h x b a := hsym x
+    have h' := sum_ginv3_mul_metric' (h := h) (x := x) (isUnit_iff_ne_zero.mpr hdet) hsymx k c
+    simpa using h'
+  have hInvL' : ∀ a e : Fin 3, ∑ k : Fin 3, ginv3 h x a k * h x k e = if a = e then 1 else 0 := by
+    intro a e
+    have hsymg : ∀ d a : Fin 3, ginv3 h x d a = ginv3 h x a d :=
+      fun d a => ginv3_symm (h := h) (x := x) (isUnit_iff_ne_zero.mpr hdet) (hsym x) d a
+    rw [← hInvL e a]
+    refine Finset.sum_congr rfl fun d _ => ?_
+    rw [hsymg d a]
+  have hderiv : pd3 b (fun y => ginv3 h y a c) x
+      = -∑ j : Fin 3, ∑ k : Fin 3,
+          ginv3 h x a k * pd3 b (fun y => h y k j) x * ginv3 h x j c :=
+    pd3_ginv3 h hh hdet b a c
+  have hcompat : ∀ k j : Fin 3, pd3 b (fun y => h y k j) x
+      = (∑ e : Fin 3, christoffel3 h e b k x * h x e j)
+        + ∑ e : Fin 3, christoffel3 h e b j x * h x k e :=
+    fun k j => pd3_metric_eq_christoffel3 (h := h) (x := x) (isUnit_iff_ne_zero.mpr hdet)
+      hsym b k j
+  rw [hderiv]
+  -- expand the metric derivative and split the two Christoffel sums
+  have hexp : ∑ j : Fin 3, ∑ k : Fin 3,
+        ginv3 h x a k * pd3 b (fun y => h y k j) x * ginv3 h x j c
+      = (∑ k : Fin 3, ginv3 h x a k * christoffel3 h c b k x)
+        + ∑ j : Fin 3, christoffel3 h a b j x * ginv3 h x j c := by
+    have h1 : ∑ j : Fin 3, ∑ k : Fin 3,
+          ginv3 h x a k * (∑ e : Fin 3, christoffel3 h e b k x * h x e j) * ginv3 h x j c
+        = ∑ k : Fin 3, ginv3 h x a k * christoffel3 h c b k x := by
+      have : ∀ k : Fin 3, ∑ j : Fin 3,
+            ginv3 h x a k * (∑ e : Fin 3, christoffel3 h e b k x * h x e j) * ginv3 h x j c
+          = ginv3 h x a k * christoffel3 h c b k x := by
+        intro k
+        calc ∑ j : Fin 3,
+              ginv3 h x a k * (∑ e : Fin 3, christoffel3 h e b k x * h x e j) * ginv3 h x j c
+            = ∑ j : Fin 3, ∑ e : Fin 3,
+                ginv3 h x a k * christoffel3 h e b k x * (h x e j * ginv3 h x j c) := by
+                refine Finset.sum_congr rfl fun j _ => ?_
+                rw [Finset.mul_sum, Finset.sum_mul]
+                refine Finset.sum_congr rfl fun e _ => by ring
+          _ = ∑ e : Fin 3, ginv3 h x a k * christoffel3 h e b k x
+                * (∑ j : Fin 3, h x e j * ginv3 h x j c) := by
+                rw [Finset.sum_comm]
+                refine Finset.sum_congr rfl fun e _ => ?_
+                rw [Finset.mul_sum]
+          _ = ginv3 h x a k * christoffel3 h c b k x := by
+                simp only [hInvR]
+                simp
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun k _ => this k
+    -- the second sum
+    have h2 : ∑ j : Fin 3, ∑ k : Fin 3,
+          ginv3 h x a k * (∑ e : Fin 3, christoffel3 h e b j x * h x k e) * ginv3 h x j c
+        = ∑ j : Fin 3, christoffel3 h a b j x * ginv3 h x j c := by
+      have : ∀ j : Fin 3, ∑ k : Fin 3,
+            ginv3 h x a k * (∑ e : Fin 3, christoffel3 h e b j x * h x k e) * ginv3 h x j c
+          = christoffel3 h a b j x * ginv3 h x j c := by
+        intro j
+        calc ∑ k : Fin 3,
+              ginv3 h x a k * (∑ e : Fin 3, christoffel3 h e b j x * h x k e) * ginv3 h x j c
+            = ∑ k : Fin 3, ∑ e : Fin 3,
+                ginv3 h x a k * h x k e * (christoffel3 h e b j x * ginv3 h x j c) := by
+                refine Finset.sum_congr rfl fun k _ => ?_
+                rw [Finset.mul_sum, Finset.sum_mul]
+                refine Finset.sum_congr rfl fun e _ => by ring
+          _ = ∑ e : Fin 3, (∑ k : Fin 3, ginv3 h x a k * h x k e)
+                * (christoffel3 h e b j x * ginv3 h x j c) := by
+                rw [Finset.sum_comm]
+                refine Finset.sum_congr rfl fun e _ => ?_
+                rw [Finset.sum_mul]
+          _ = christoffel3 h a b j x * ginv3 h x j c := by
+                simp only [hInvL']
+                simp
+      exact Finset.sum_congr rfl fun j _ => this j
+    calc ∑ j : Fin 3, ∑ k : Fin 3,
+          ginv3 h x a k * pd3 b (fun y => h y k j) x * ginv3 h x j c
+        = ∑ j : Fin 3, ∑ k : Fin 3,
+            ginv3 h x a k * ((∑ e : Fin 3, christoffel3 h e b k x * h x e j)
+              + ∑ e : Fin 3, christoffel3 h e b j x * h x k e) * ginv3 h x j c := by
+            refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => ?_
+            rw [hcompat k j]
+      _ = (∑ j : Fin 3, ∑ k : Fin 3,
+              ginv3 h x a k * (∑ e : Fin 3, christoffel3 h e b k x * h x e j) * ginv3 h x j c)
+            + ∑ j : Fin 3, ∑ k : Fin 3,
+              ginv3 h x a k * (∑ e : Fin 3, christoffel3 h e b j x * h x k e) * ginv3 h x j c := by
+            rw [← Finset.sum_add_distrib]
+            refine Finset.sum_congr rfl fun j _ => ?_
+            rw [← Finset.sum_add_distrib]
+            refine Finset.sum_congr rfl fun k _ => ?_
+            rw [mul_add, add_mul]
+      _ = _ := by rw [h1, h2]
+  rw [hexp]
+  ring
+
 
 end WeakCosmicCensorship

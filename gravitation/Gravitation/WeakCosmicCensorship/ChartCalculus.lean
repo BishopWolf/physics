@@ -77,7 +77,7 @@ lemma pd_mul (a : Fin 4) (f g : Coords → ℝ) (x : Coords)
     pd a (fun y => f y * g y) x = pd a f x * g x + f x * pd a g x := by
   have hEq : (fun y => f y * g y) = (f * g : Coords → ℝ) := rfl
   simp only [pd, hEq, fderiv_mul hf hg]
-  simp [Pi.mul_apply, smul_eq_mul]
+  simp [smul_eq_mul]
   ring
 
 /-- The three-dimensional chart derivative of a product of two differentiable fields. -/
@@ -86,7 +86,7 @@ lemma pd3_mul (a : Fin 3) (f g : Coords3 → ℝ) (x : Coords3)
     pd3 a (fun y => f y * g y) x = pd3 a f x * g x + f x * pd3 a g x := by
   have hEq : (fun y => f y * g y) = (f * g : Coords3 → ℝ) := rfl
   simp only [pd3, hEq, fderiv_mul hf hg]
-  simp [Pi.mul_apply, smul_eq_mul]
+  simp [smul_eq_mul]
   ring
 
 end WeakCosmicCensorship
