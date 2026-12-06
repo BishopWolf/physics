@@ -209,6 +209,30 @@ Two points learned while packaging, worth keeping: the definitions of `Coords3`,
 and the postfix transpose notation does not elaborate on a parenthesised term, so
 `Matrix.transpose (h x)` has to be written out.
 
+### T31: the third obligation is false as published
+
+`riemannLower_antisymm_first` (`5c5c7315`) cannot be proved, because it is not true. Its hypotheses
+give the symmetry of `g` only at the point `x`; the chart Christoffel symbol is then not symmetric in
+its lower indices, the connection has torsion, and the lowered Riemann tensor is not antisymmetric in
+its first pair. A numerical counterexample is in `scripts/checks/check_riemannLower_antisymm_first.py`:
+with a metric symmetric at the point but with arbitrary first derivatives, `max |R_abcd + R_bacd|` is
+3.77 while `max |R|` is 3.24; with a metric symmetric as a function the same quantity is 6e-10, which
+is the sanity check that the computation itself is right.
+
+The corrected statement, with the symmetry assumed as a function of the point, is published as
+`WeakCosmicCensorship.riemannLower_antisymm_first_symm` (job `93c226af-a941-4573-a0f9-4057e50191d0`).
+No proof should be submitted against `5c5c7315`, and the obligation has to be replaced by the
+corrected version in the assembly of T31.
+
+A second finding, from trying to prove the corrected version: the algebraic route does not work.
+Taking the 24 instances of the algebraic Bianchi identity `riemannLower_bianchi` together with the 24
+instances of last-pair antisymmetry `riemannLower_antisymm_last` and closing by `linarith` **fails**,
+and it must fail: first-pair antisymmetry needs metric compatibility, not the Bianchi identity alone.
+So the corrected statement needs a direct computation from the definitions of `christoffel`,
+`riemann` and `riemannLower`, in the same spirit as the library's three-dimensional metric
+compatibility lemma `pd3_metric_eq_christoffel3`, only in four dimensions and with the `g`-derivative
+terms kept.
+
 ### T31: the second obligation proved, and a gap in the decomposition
 
 `scalar_contraction_lowered3` (`003512fb`) is now proved, submission
