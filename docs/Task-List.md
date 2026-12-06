@@ -1143,13 +1143,20 @@ derivative and quadratic parts, each closed by its half, and the two outer sums 
 `T31BridgeC2Parts.lean` now has no `sorry`; the whole chain still needs `ContDiffAt 2` only.
 
 The first two published targets of this split report back.  `development_isometry_witness_comp`
-is **accepted** (`120b916f`).  `gauss_formula` and `gauss_relation` came back WA with a parse
-error rather than a proof error: the verifier concatenates the target's stored `preamble` with
-the uploaded file, so a file that begins with `import` breaks the composition, and a file that
-also defines `connD` itself clashes with the `Definitions.Def_wcc_connD` the preamble imports.
-Both were resubmitted as header-free bodies with the duplicate definitions removed
-(`dabff50c`, `4197a53a`); the composed files compile locally, and the early gate had passed
-because it composes the solution with the *statement* only, never with the preamble.
+is **accepted** (`120b916f`).  `gauss_formula` and `gauss_relation` both come back with the same
+three-line verdict, `expected token` / ``Unknown identifier `WeakCosmicCensorship.<name>` `` /
+``Unknown constant `_check` ``: the platform's target-check parser fails before it ever compares
+types.  That verdict is not particular to these statements -- it is the open platform issue
+`prove2me/prove2me_feedback#3`, raised on four submissions in three unrelated namespaces, each of
+which type-checks locally.  The upload contract is settled by experiment rather than assumed:
+`GET /submissions/:id/solution` returns the file unchanged, and compiling the stored body of a
+header-free submission on its own reproduces the platform's compile-error list line for line
+(`10`, `14`, `21`, `31`, ...), so the verifier compiles the uploaded file **standalone** -- it
+prepends neither the stored `preamble` nor any import, which is why `references/prove.md` asks for
+a self-contained solution.  An earlier note here blamed a preamble/`connD` clash; that was wrong,
+the two header-free resubmissions (`dabff50c`, `4197a53a`) are compile errors, and the
+self-contained files (`4e82271c`, `0f8522ea`) pass the local gate.  The two targets stay unproved
+until the platform's target check is fixed, so no further submissions are spent on them.
 
 G1 is the smallest honest unit of the ambient half and is published first, because everything else on
 this list multiplies two of its instances and then contracts. It is also a useful test of the
