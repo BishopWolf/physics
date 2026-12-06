@@ -5,7 +5,7 @@ import Definitions.Def_wcc_spacetime
 
 open Set StrongCosmicCensorship
 
-namespace WeakCosmicCensorship
+open WeakCosmicCensorship
 
 /-- The algebraic Bianchi identity for the lowered Riemann tensor. -/
 theorem solution (g : MetricField)
@@ -48,4 +48,3 @@ theorem solution (g : MetricField)
   have h3 := bianchi 3 b c d
   linear_combination (g x a 0) * h0 + (g x a 1) * h1 + (g x a 2) * h2 + (g x a 3) * h3
 
-end WeakCosmicCensorship

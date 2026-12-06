@@ -209,6 +209,35 @@ Two points learned while packaging, worth keeping: the definitions of `Coords3`,
 and the postfix transpose notation does not elaborate on a parenthesised term, so
 `Matrix.transpose (h x)` has to be written out.
 
+### Checking the platform: two accepted, four rejected, and why
+
+The platform was polled for every open submission and job. Two proofs are **ACCEPTED**:
+`riemann_antisymm_last` (`4204f22b`) and `riemannLower_antisymm_last` (`42417321`). Both targets now
+show `Proved`, so the curvature-symmetry layer of the development is a platform result, not just a
+local one.
+
+Four submissions came back rejected with status `WA` and the message
+`Unknown identifier 'solution'`: `ginv3_symm`, `sum_ginv3_mul_metric`, `covDeriv3_symm` and
+`pd3_metric_eq_christoffel3`. The proofs were correct; the packaging was not. The verifier looks for
+a theorem named **`solution` at the top level of the file**, and those four declared it inside
+`namespace WeakCosmicCensorship`, which makes its name `WeakCosmicCensorship.solution`. The two
+accepted files are the ones written without a namespace wrapper. The four have been rewritten as
+top-level `theorem solution` with `open WeakCosmicCensorship` (the definitions are in that namespace,
+so `open` is what makes them visible) and resubmitted: `9174bed1`, `2b188911`, `3ed9ca00`,
+`3ae015fe`.
+
+`einstein_vacuum_contractions` and `scalar_contraction_lowered3` were still `PENDING` with the same
+packaging defect, and were resubmitted in the corrected form: `3a47b92e` and `897be51c`.
+
+All nine staged solutions without a submitted proof have been converted to the top-level form as well
+(`sum_ginv3_mul_metric'`, `sum_christoffel3_mul_metric`, `contraction_quadratic`, `div_rewrite`,
+`pair_exchange`, `riemannLower_bianchi`, `riemannLower_pair_exchange`, `hamiltonian_of_gauss`,
+`momentum_of_codazzi`), and all compile. The rule to remember: **a solution file declares
+`theorem solution` at the top level; the namespace goes in an `open`, never around the theorem.**
+
+The duplicate `pair_exchange` publish job failed as predicted, with `A theorem with name
+"WeakCosmicCensorship.pair_exchange" already exists`. The first job still holds the name.
+
 ### T31: the seventh ingredient identified and published
 
 The missing piece behind `hvac` is the tetrad completeness relation, now published as

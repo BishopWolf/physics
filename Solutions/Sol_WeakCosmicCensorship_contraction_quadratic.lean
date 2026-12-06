@@ -5,7 +5,7 @@ import Definitions.Def_wcc_spacetime
 
 open Set StrongCosmicCensorship
 
-namespace WeakCosmicCensorship
+open WeakCosmicCensorship
 
 /-- The quadratic contraction of two symmetric spatial tensors. -/
 theorem solution (h k : Field3) (x : Coords3)
@@ -18,4 +18,3 @@ theorem solution (h k : Field3) (x : Coords3)
   simp only [hk 1 0, hk 2 0, hk 2 1, hg 1 0, hg 2 0, hg 2 1]
   ring
 
-end WeakCosmicCensorship

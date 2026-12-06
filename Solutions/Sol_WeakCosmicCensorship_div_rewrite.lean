@@ -5,7 +5,7 @@ import Definitions.Def_wcc_spacetime
 
 open Set StrongCosmicCensorship
 
-namespace WeakCosmicCensorship
+open WeakCosmicCensorship
 
 /-- The divergence written with the contracted index on the derivative. -/
 theorem solution (h k : Field3) (x : Coords3)
@@ -38,4 +38,3 @@ theorem solution (h k : Field3) (x : Coords3)
         refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun c _ => ?_
         rw [hg a c, csymm c b a]
 
-end WeakCosmicCensorship

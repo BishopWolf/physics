@@ -5,7 +5,7 @@ import Definitions.Def_wcc_spacetime
 
 open Set StrongCosmicCensorship
 
-namespace WeakCosmicCensorship
+open WeakCosmicCensorship
 
 /-- The defining relation of the inverse metric, in summation form. -/
 theorem solution (h : Field3) (x : Coords3) (hdet : IsUnit (h x).det) (d c : Fin 3) :
@@ -14,4 +14,3 @@ theorem solution (h : Field3) (x : Coords3) (hdet : IsUnit (h x).det) (d c : Fin
   have hdc := congrFun (congrFun h' d) c
   simpa [ginv3, Matrix.mul_apply, Matrix.one_apply] using hdc
 
-end WeakCosmicCensorship

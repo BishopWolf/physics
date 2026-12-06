@@ -5,7 +5,7 @@ import Definitions.Def_wcc_spacetime
 
 open Set StrongCosmicCensorship
 
-namespace WeakCosmicCensorship
+open WeakCosmicCensorship
 
 /-- The derivative of the spatial metric is the symmetrised Christoffel contraction. -/
 theorem solution (h : Field3) (x : Coords3) (hdet : IsUnit (h x).det)
@@ -72,4 +72,3 @@ theorem solution (h : Field3) (x : Coords3) (hdet : IsUnit (h x).det)
   rw [hchr a b c, h2, hchr a c b, hbc]
   ring
 
-end WeakCosmicCensorship

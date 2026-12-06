@@ -5,7 +5,7 @@ import Definitions.Def_wcc_spacetime
 
 open Set StrongCosmicCensorship
 
-namespace WeakCosmicCensorship
+open WeakCosmicCensorship
 
 /-- The covariant derivative of a symmetric two-tensor is symmetric in its tensor indices. -/
 theorem solution (h k : Field3) (x : Coords3)
@@ -24,4 +24,3 @@ theorem solution (h k : Field3) (x : Coords3)
   simp only [covDeriv3, h1, e1, e2]
   ring
 
-end WeakCosmicCensorship

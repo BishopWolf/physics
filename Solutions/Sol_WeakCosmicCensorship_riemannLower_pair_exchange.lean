@@ -5,7 +5,7 @@ import Definitions.Def_wcc_spacetime
 
 open Set StrongCosmicCensorship
 
-namespace WeakCosmicCensorship
+open WeakCosmicCensorship
 
 /-- The lowered Riemann tensor is symmetric in its two pairs of indices. -/
 theorem solution (g : MetricField)
@@ -146,4 +146,3 @@ theorem solution (g : MetricField)
   exact pair (fun a b c d => riemannLower g a b c d x) (fun a b c d => hA1 a b c d x)
     rla rlb a b c d
 
-end WeakCosmicCensorship

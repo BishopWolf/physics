@@ -5,7 +5,7 @@ import Definitions.Def_wcc_spacetime
 
 open Set StrongCosmicCensorship
 
-namespace WeakCosmicCensorship
+open WeakCosmicCensorship
 
 /-- The metric-dual of the three-dimensional Christoffel symbol is the symbol of the first kind. -/
 theorem solution (h : Field3) (x : Coords3) (hdet : IsUnit (h x).det)
@@ -60,4 +60,3 @@ theorem solution (h : Field3) (x : Coords3) (hdet : IsUnit (h x).det)
         simp only [hsum]
         simp
 
-end WeakCosmicCensorship

@@ -5,7 +5,7 @@ import Definitions.Def_wcc_spacetime
 
 open Set StrongCosmicCensorship
 
-namespace WeakCosmicCensorship
+open WeakCosmicCensorship
 
 /-- The defining relation of the inverse metric, with the metric index on the left. -/
 theorem solution (h : Field3) (x : Coords3) (hdet : IsUnit (h x).det)
@@ -30,4 +30,3 @@ theorem solution (h : Field3) (x : Coords3) (hdet : IsUnit (h x).det)
   rw [← hbase d c]
   exact Finset.sum_congr rfl fun e _ => by rw [hsym' e d]
 
-end WeakCosmicCensorship

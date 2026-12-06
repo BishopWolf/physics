@@ -5,11 +5,11 @@ import Definitions.Def_wcc_spacetime
 
 open Set StrongCosmicCensorship
 
-namespace WeakCosmicCensorship
+open WeakCosmicCensorship
 
 /-- Contracting the Codazzi equation with the inverse induced metric gives the momentum
 constraint of the slice. -/
-theorem momentum_of_codazzi (g : MetricField) (ι n : Coords3 → Coords) (x : Coords3)
+theorem solution (g : MetricField) (ι n : Coords3 → Coords) (x : Coords3)
     (h k : Field3) (b : Fin 3)
     (hCodazzi : ∀ a c : Fin 3,
       (∑ A : Fin 4, ∑ B : Fin 4, ∑ C : Fin 4, ∑ D : Fin 4,
@@ -61,4 +61,3 @@ theorem momentum_of_codazzi (g : MetricField) (ι n : Coords3 → Coords) (x : C
   rw [dr, htrace] at key
   linarith
 
-end WeakCosmicCensorship

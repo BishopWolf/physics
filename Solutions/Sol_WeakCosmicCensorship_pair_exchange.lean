@@ -5,7 +5,7 @@ import Definitions.Def_wcc_spacetime
 
 open Set StrongCosmicCensorship
 
-namespace WeakCosmicCensorship
+open WeakCosmicCensorship
 
 /-- A four-index tensor with the algebraic symmetries of a curvature tensor is symmetric in its
 two pairs. -/
@@ -94,4 +94,3 @@ theorem solution (R : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ)
     linarith
   exact pair R hA1 hA2 hB a b c d
 
-end WeakCosmicCensorship

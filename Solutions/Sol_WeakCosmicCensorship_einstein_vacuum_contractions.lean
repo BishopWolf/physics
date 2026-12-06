@@ -5,7 +5,7 @@ import Definitions.Def_wcc_spacetime
 
 open Set StrongCosmicCensorship
 
-namespace WeakCosmicCensorship
+open WeakCosmicCensorship
 
 /-- In vacuum, both the normal-normal and the normal-tangential contractions of the Einstein tensor
 vanish at a point, for any unit timelike normal. -/
@@ -24,4 +24,3 @@ theorem solution (g : MetricField) (x : Coords)
   · intro v _
     simp [hS, hvac]
 
-end WeakCosmicCensorship

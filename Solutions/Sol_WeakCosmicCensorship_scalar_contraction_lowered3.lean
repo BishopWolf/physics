@@ -4,7 +4,7 @@ import Definitions.Def_wcc_initial_data
 import Definitions.Def_wcc_spacetime
 
 open Set StrongCosmicCensorship
-namespace WeakCosmicCensorship
+open WeakCosmicCensorship
 
 /-- The double contraction of the lowered three-dimensional Riemann tensor with the inverse metric
 is the scalar curvature. -/
@@ -83,4 +83,3 @@ theorem solution (h : Field3) (x : Coords3)
   refine Finset.sum_congr rfl fun b _ => ?_
   rw [Finset.sum_comm]
 
-end WeakCosmicCensorship

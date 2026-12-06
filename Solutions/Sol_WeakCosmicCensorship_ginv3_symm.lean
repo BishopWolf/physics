@@ -5,7 +5,7 @@ import Definitions.Def_wcc_spacetime
 
 open Set StrongCosmicCensorship
 
-namespace WeakCosmicCensorship
+open WeakCosmicCensorship
 
 /-- The inverse of a symmetric matrix is symmetric. -/
 theorem solution (h : Field3) (x : Coords3) (_hdet : IsUnit (h x).det)
@@ -20,4 +20,3 @@ theorem solution (h : Field3) (x : Coords3) (_hdet : IsUnit (h x).det)
     _ = ((h x)⁻¹) e d := rfl
     _ = ginv3 h x e d := rfl
 
-end WeakCosmicCensorship
