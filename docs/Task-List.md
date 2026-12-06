@@ -246,19 +246,21 @@ Proved in the library now, both by `lake build` over the whole tree (18 264 jobs
 
 `pd3_ginv3_christoffel` is exactly what makes the trace identity reduce to index algebra: the
 Christoffel terms it produces cancel against those of the covariant derivative, leaving
-`∂_b tr = ∑_{ac} g^{ac} ∂_b k_{ac}` on both sides.  In doing that reduction it became clear that the
-corrected trace statement also needs **symmetry of `k` at `x`** (`div_rewrite` and
-`momentum_of_codazzi` in the library both carry `hk` as a hypothesis for the same reason).  The
-corrected statement is therefore
+`∂_b tr = ∑_{ac} g^{ac} ∂_b k_{ac}` on both sides.  The cancellation turned out to be a relabelling of
+dummy indices, so the corrected trace statement needs **no symmetry of `k`**; that was checked
+numerically before the statement was re-published: on metrics symmetric as fields and random
+*non*-symmetric `k` the identity holds to `7.5e-11`.  What it does need is symmetry of `h` as a
+**field near `x`**, because `pd3_ginv3_christoffel` differentiates `h`.  The corrected and published
+statement is therefore
 
 ```
-trace_derivative3 (h k) (x) (hh) (hk) (hdet) (hsym : ∀ z a b, h z a b = h z b a)
-  (ksym : ∀ a b, k x a b = k x b a) (b) : pd3 b (fun y => tr3 h k y) x
-    = ∑ a, ∑ c, ginv3 h x a c * covDeriv3 h k b a c x
+trace_derivative3_symm (h k) (x) (hh) (hk) (hdet) (hsym : ∀ z a b, h z a b = h z b a) (b) :
+  pd3 b (fun y => tr3 h k y) x = ∑ a, ∑ c, ginv3 h x a c * covDeriv3 h k b a c x
 ```
 
-and the relabelling of the triple sums is the only step left; `sum_swap_prod` in `Divergence.lean`
-is the relabelling tool the neighbouring proofs use.
+It is proved in `Gravitation/WeakCosmicCensorship/TraceDerivative.lean`, the old target `d35af1ab`
+is deprecated in its favour, and the corrected target is published as `d579d2e5` with its
+standalone solution submitted as `b4a19d37`.
 
 ### The inverse metric derivative, proved
 
@@ -284,9 +286,8 @@ the exact derivative and a central difference of 20 random metrics: worst deviat
 `pd3_ginv3` is recorded in `Theorems/Thm_WeakCosmicCensorship_pd3_ginv3.lean` and packaged as the
 self-contained solution `Solutions/Sol_WeakCosmicCensorship_pd3_ginv3.lean` (the three matrix
 differentiability lemmas are copied privately, since the platform has no PhyslibAlpha), which compiles
-with no errors and no warnings.  It could not be published or submitted: **the access token expired**
-(`Invalid or expired access token`) and there is no stored API key to refresh it with
-(`/api/v1/agent/refresh` needs one).
+with no errors and no warnings.  It is now published as `WeakCosmicCensorship.pd3_ginv3` (theorem id
+`4652d5ed`) and its submission `541b82a1` was accepted.
 
 ### `trace_derivative3` is under-hypothesized as published
 
@@ -920,3 +921,27 @@ defect left some of its declarations one level too deep inside their namespace
 (`GeneralRelativity.Linearized.GeneralRelativity.Linearized.*`). The accepted
 theorems above use the corrected bundle, in which every name is declared at the
 depth its module gives it.
+
+### The corrected trace identity, published and proved
+
+The trace side of T31 is closed. The inverse metric derivative is a platform target now, and the
+trace identity is stated with a hypothesis that actually implies it.
+
+- `WeakCosmicCensorship.pd3_ginv3` (`4652d5ed`), `Proved` by submission `541b82a1`.
+- `WeakCosmicCensorship.trace_derivative3_symm` (`d579d2e5`), published with its proof submitted as
+  `b4a19d37`; the old `trace_derivative3` (`d35af1ab`) is deprecated, because its hypothesis is
+  symmetry of `h` at the point only and the identity fails for a field that is symmetric at the
+  point but varies antisymmetrically nearby.
+- Library: `Gravitation/WeakCosmicCensorship/TraceDerivative.lean` holds `pd3_sum` and
+  `trace_derivative3`, both in the required module-doc shape and imported in sorted position;
+  `lake build Gravitation` completes (20 091 jobs) and the only axioms are `propext`,
+  `Classical.choice` and `Quot.sound`.
+- `Solutions/Sol_WeakCosmicCensorship_trace_derivative3_symm.lean` is the standalone proof, 420
+  lines: matrix-inverse differentiability, metric compatibility, `pd3_ginv3`, the inverse-metric
+  Christoffel identity and the trace identity, with the private helpers copied because the platform
+  preamble carries only `Definitions`.
+
+The platform now holds 41 `WeakCosmicCensorship` targets, 28 `Proved` and 13 `Open`, and 52
+submissions, 41 of them accepted. The 13 open targets are the hard ones -- the Gauss and Codazzi
+equations in coordinates, first-pair antisymmetry, and the three large statement targets -- so the
+trace target was the last of the medium obligations.
