@@ -161,8 +161,10 @@ public import Gravitation.WeakCosmicCensorship.Bianchi
 public import Gravitation.WeakCosmicCensorship.Bridge
 public import Gravitation.WeakCosmicCensorship.ChartCalculus
 public import Gravitation.WeakCosmicCensorship.CoordinateFramework
+public import Gravitation.WeakCosmicCensorship.DevelopmentIsometry
 public import Gravitation.WeakCosmicCensorship.Divergence
 public import Gravitation.WeakCosmicCensorship.FlatSlice
+public import Gravitation.WeakCosmicCensorship.GaussFormula
 public import Gravitation.WeakCosmicCensorship.Hamiltonian
 public import Gravitation.WeakCosmicCensorship.InitialData
 public import Gravitation.WeakCosmicCensorship.MetricCompatibility

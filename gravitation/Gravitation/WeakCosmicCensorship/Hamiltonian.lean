@@ -53,7 +53,7 @@ two facts the constraint is pure algebra. -/
 /-- Contracting the Gauss equation twice with the inverse induced metric gives the Hamiltonian
 constraint, once the intrinsic term is recognised as the scalar curvature and the normal
 contraction of the Einstein tensor is known to vanish. -/
-lemma hamiltonian_of_gauss (g : MetricField) (ι n : Coords3 → Coords) (x : Coords3)
+lemma hamiltonian_of_gauss (g : MetricField) (ι _n : Coords3 → Coords) (x : Coords3)
     (h k : Field3)
     (hGauss : ∀ a b c d : Fin 3,
       (∑ A : Fin 4, ∑ B : Fin 4, ∑ C : Fin 4, ∑ D : Fin 4,
