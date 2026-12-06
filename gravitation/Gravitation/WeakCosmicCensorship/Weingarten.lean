@@ -45,6 +45,8 @@ public import Gravitation.WeakCosmicCensorship.PullbackCurvature
 - `gip_connDN_jac` -- the tangential components of `connDN` are the second fundamental form,
   `⟨∇_c n, J_b⟩ = K_cb`
 - `gip_connDN_normal` -- its normal component vanishes, `⟨∇_c n, n⟩ = 0`
+- `connDN_eq_secondFundForm` -- the Weingarten equation in vector form,
+  `∇_c n = Σ_a (h⁻¹ K_c·)_a J_a`, from the frame decomposition and the two pairings
 
 ## iii. Table of contents
 
@@ -392,6 +394,53 @@ lemma gip_connDN_normal (hs : IsSpacetime U g) (hx : ι x ∈ U) (hι : ContDiff
     simp only [connDN, mul_add, add_mul, Finset.mul_sum, Finset.sum_mul, mul_assoc]
   rw [hgoal]
   linarith [hzero, hPsplit, hpart2eq, hT1part1, hR2eq]
+
+/-- The Weingarten equation in vector form: the covariant derivative of the normal is the second
+fundamental form with its frame index raised,
+`∇_c n = Σ_a (h⁻¹ K_c·)_a J_a`.
+
+The frame decomposition writes any vector as its tangential part plus its normal part; the two
+pairings proved above give the tangential coefficients `K_cb` and kill the normal one. -/
+lemma connDN_eq_secondFundForm (hs : IsSpacetime U g) (hx : ι x ∈ U) (hι : ContDiffAt ℝ 2 ι x)
+    (hn : DifferentiableAt ℝ n x)
+    (himm : ∀ v : Coords3, v ≠ 0 → Matrix.mulVec (jac34 ι x) v ≠ 0)
+    (hnorm : ∀ᶠ y in 𝓝 x, ∀ b : Fin 3,
+      ∑ A : Fin 4, ∑ B : Fin 4, g (ι y) A B * n y A * jac34 ι y B b = 0)
+    (hunit : ∀ᶠ y in 𝓝 x, gip g (ι y) (n y) (n y) = -1) (c : Fin 3) :
+    (fun A : Fin 4 => connDN g ι n c A x)
+      = Matrix.mulVec (jac34 ι x) (fun a : Fin 3 =>
+          ∑ b : Fin 3, ginv3 (inducedMetric g ι) x a b * secondFundForm g ι n x c b) := by
+  have hnormFin : ∀ b : Fin 3,
+      ∑ A : Fin 4, ∑ B : Fin 4, g (ι x) A B * n x A * jac34 ι x B b = 0 :=
+    mem_of_mem_nhds hnorm
+  have hunitFin : gip g (ι x) (n x) (n x) = -1 := mem_of_mem_nhds hunit
+  have hw := vec_eq_frame_sum hs ι n x hx himm hnormFin hunitFin
+    (fun A : Fin 4 => connDN g ι n c A x)
+  -- the tangential coefficients of the covariant derivative of the normal
+  have h1 : Matrix.mulVec (Matrix.transpose (jac34 ι x))
+        (Matrix.mulVec (g (ι x)) (fun A : Fin 4 => connDN g ι n c A x))
+      = fun b : Fin 3 => secondFundForm g ι n x c b := by
+    funext b
+    have hgip := gip_connDN_jac hs hx hι hn hnorm b c
+    rw [← hgip]
+    simp only [Matrix.mulVec, Matrix.transpose_apply, dotProduct, Finset.mul_sum]
+    conv_lhs => rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ => ?_
+    rw [metric_symm hs hx v u]
+    ring
+  -- the normal coefficient vanishes
+  have h2 : dotProduct (n x)
+        (Matrix.mulVec (g (ι x)) (fun A : Fin 4 => connDN g ι n c A x)) = 0 := by
+    have hnorm0 := gip_connDN_normal hs hx hι hn hunit c
+    rw [← hnorm0]
+    simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
+    conv_lhs => rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ => ?_
+    rw [metric_symm hs hx v u]
+    ring
+  rw [hw, h1, h2]
+  simp only [zero_smul, sub_zero]
+  rfl
 
 end WeakCosmicCensorship
 

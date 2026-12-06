@@ -270,9 +270,11 @@ $\langle\nabla_c n, J_b\rangle = K_{cb}$, and the derivative of $g(n,n)=-1$ read
 $\langle\nabla_c n, n\rangle = 0$.  Both readings are now proved, as `gip_connDN_jac` and
 `gip_connDN_normal`, with `connDN` naming the covariant derivative of the normal; the fourfold
 sums are put in the order the frame decomposition needs by `sum4_outer_inner` and
-`sum4_second_fourth`.  What remains of the Gauss proof is to feed those two pairings into the frame
-decomposition, so that the normal component and the three tangential components determine the
-vector $\nabla n = K\cdot J$, and then to differentiate the Gauss formula and cancel the third
+`sum4_second_fourth`.  The frame decomposition then turns them into the Weingarten equation in
+vector form, `connDN_eq_secondFundForm`: the tangential coefficients are $K_{cb}$ and the normal one
+vanishes, so $\nabla_c n = \sum_a (h^{-1} K_{c\cdot})_a J_a$ --- note the raised index, because
+$K_{cb}$ is covariant in the frame index and the induced metric carries it back.  What remains of the
+Gauss proof is to substitute that into the derivative of the Gauss formula and cancel the third
 derivatives of the immersion.
 
 ### Submissions of the four packaged algebraic proofs
