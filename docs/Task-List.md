@@ -209,6 +209,28 @@ Two points learned while packaging, worth keeping: the definitions of `Coords3`,
 and the postfix transpose notation does not elaborate on a parenthesised term, so
 `Matrix.transpose (h x)` has to be written out.
 
+### T31: the first obligation proved
+
+`einstein_vacuum_contractions` (`ea0d4d3f`) is proved. In vacuum the Ricci tensor vanishes at the
+point, so the scalar curvature vanishes too -- it is `∑ g^{bd} R_{bd}` with every term zero -- and
+both contracted Einstein sums reduce to zero identically. The proof is eight lines, uses neither the
+normality of the normal nor the inverse metric, and was checked to contain no unused-hypothesis
+warning after the normals were renamed: the conclusion needs only `hvac`. Submitted as
+`8bf0ccd0-950e-438d-b2ee-448004e55f31`, pending like everything else in the queue.
+
+The remaining five obligations, and what each needs:
+
+| obligation | what it needs | difficulty |
+| --- | --- | --- |
+| `scalar_contraction_lowered3` (`003512fb`) | the delta relation `∑_a ginv3(a c) h(a e) = δ(c e)` applied inside a five-fold sum; the double contraction then reads `ricci3` by definition | medium, purely algebraic |
+| `trace_derivative3` (`d35af1ab`) | metric compatibility: the derivative of the trace against the Christoffel terms, using symmetry of `h` | medium |
+| `riemannLower_antisymm_first` (`5c5c7315`) | the first Christoffel term cancels against itself after swapping the two summed indices; needs second derivatives of `g` at the point | medium-hard |
+| `gauss_curvature_lowered` (`0283a848`) | the full Gauss equation in coordinates, the core geometric step | hard |
+| `codazzi` (`bf4f9519`) | the full Codazzi equation in coordinates | hard |
+
+After those, the assembly is short by construction: `hamiltonian_of_gauss` and `momentum_of_codazzi`
+already take exactly the hypotheses the obligations supply.
+
 ### The flat and affine slice layer, and the development bridge
 
 Fourteen further statements were ready and are now published. Ten describe the flat and affine
