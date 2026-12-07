@@ -368,10 +368,12 @@ every type variable yourself.  The fix extends the `variable` lines to
 now compiles each package with `set_option autoImplicit false` inserted exactly as the verifier
 elaborates it, and rejects a package that touches that option, so this class of failure cannot pass
 the gate again.  Resubmitted as `5a2d07f1` (assembly), `e8f6fd0e` (derivative contraction) and
-`307d65ba` (quadratic contraction).  The assembly was accepted --- both as `1c34a8d8`, the earlier
-attempt that only set the option, and as `5a2d07f1` with the bindings written out --- and
-`riemann_pullback_eq_connD_values` is Proved; the derivative and quadratic contractions were still
-verifying when this was written.
+`307d65ba` (quadratic contraction).  All three were accepted --- the assembly both as `1c34a8d8` and as `5a2d07f1`, the derivative
+contraction as `e8f6fd0e`, the quadratic contraction as `307d65ba` --- so
+`riemann_pullback_eq_connD_values`, `riemann_derivative_contraction` and
+`riemann_quadratic_contraction` are all Proved, together with `riemann_bianchi`.  Of the six
+obligations T31 waits on, the four bridge lemmas are closed and the two identities --- Gauss at
+$C^3$ and Codazzi --- remain open.
 
 `riemann_bianchi` (`03741e80`) is proved in `Bianchi.lean` but the published statement asks for the
 symmetry of the Christoffel symbol to be *derived* from `IsSpacetime`, and the platform preamble has
