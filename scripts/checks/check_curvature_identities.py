@@ -1,4 +1,4 @@
-"""Numerical check of the published Codazzi-Mainardi statement.
+"""Numerical check of the two published curvature identities of the slice.
 
 The target `WeakCosmicCensorship.codazzi` asserts, at a point of a slice,
 
@@ -13,9 +13,18 @@ differences, for two configurations:
   (b) a curved ambient metric and a slice that is not a coordinate plane -- both sides are nonzero.
 
 The statement is not under test in (a); it is a sanity check on the machinery.  In (b) the two sides
-must agree to the accuracy of the differences.  Run with
+must agree to the accuracy of the differences.
 
-    python3 scripts/checks/check_codazzi.py
+The same two configurations also check the published Gauss identity
+`WeakCosmicCensorship.gauss_curvature_lowered_c3`, whose right side pairs the intrinsic curvature of
+the induced metric with the quadratic term of the second fundamental form; that is where the sign
+convention of `k` is fixed, since it enters as `k_ac k_bd - k_ad k_bc`.
+
+Two relations sometimes assumed in this development are checked as well, because neither is an
+identity: `k_bc = -1/2 (d_n g)(J_b, J_c)`, and the normal contraction of the ambient Christoffel
+against a frame leg and the normal.  Both are reported, and both fail.  Run with
+
+    python3 scripts/checks/check_curvature_identities.py
 """
 import itertools
 
@@ -215,6 +224,41 @@ def normal_contraction(g, iota, x):
     return worst / scale if scale > 1e-6 else 0.0
 
 
+def riemann3_tensor(h, x):
+    """The chart curvature of a 3x3 metric field: riemann3 h a b c d x."""
+    G = christoffel3(h, x)
+    dG = [d3(lambda z, k=k: christoffel3(h, z), x, k) for k in range(3)]
+    R = np.zeros((3, 3, 3, 3))
+    for a, b, c, d in itertools.product(range(3), repeat=4):
+        R[a, b, c, d] = (dG[c][a, d, b] - dG[d][a, c, b]
+                         + sum(G[a, c, e] * G[e, d, b] - G[a, d, e] * G[e, c, b]
+                               for e in range(3)))
+    return R
+
+
+def gauss_check(label, g, iota, x):
+    """The published Gauss identity, both sides from g and iota."""
+    J = frame(iota, x)
+    n = unit_normal(g, iota, x)
+    R = riemann_lower(g, iota(x))
+    h = induced_metric(g, iota, x)
+    k = second_fund(g, iota, n, x)
+    R3 = riemann3_tensor(lambda y: induced_metric(g, iota, y), x)
+    lower3 = np.einsum('ae,ebcd->abcd', h, R3)
+
+    lhs = lambda a, b, c, d: sum(R[A, B, C, D] * J[A, a] * J[B, b] * J[C, c] * J[D, d]
+                                 for A, B, C, D in itertools.product(range(N), repeat=4))
+    rhs = lambda a, b, c, d: (lower3[a, b, c, d] + k[a, c] * k[b, d] - k[a, d] * k[b, c])
+    worst = 0.0
+    scale = 0.0
+    for a, b, c, d in itertools.product(range(3), repeat=4):
+        worst = max(worst, abs(lhs(a, b, c, d) - rhs(a, b, c, d)))
+        scale = max(scale, abs(lhs(a, b, c, d)), abs(rhs(a, b, c, d)))
+    rel = worst / scale if scale > 1e-6 else 0.0
+    print(f"{label}: max |LHS - RHS| = {worst:.3e}   scale = {scale:.3e}   relative = {rel:.3e}")
+    return worst if scale < 1e-6 else rel
+
+
 def main():
     x = np.array([0.21, -0.13, 0.17])
     print("Codazzi-Mainardi, both sides from g and iota by central differences")
@@ -229,11 +273,19 @@ def main():
     na = normal_contraction(flat(), parabolic_slice, x)
     nb = normal_contraction(curved(), parabolic_slice, x)
     print()
+    print()
+    print("the published Gauss identity (gauss_curvature_lowered_c3):")
+    ga = gauss_check("(a) flat ambient, curved slice ", flat(), parabolic_slice, x)
+    gb = gauss_check("(b) curved ambient, curved slice", curved(), parabolic_slice, x)
+    print()
     tol = 5e-3
     ok = max(a, b) < tol
     print("PASS: " if ok else "FAIL: ", end="")
     print("the two sides of the Codazzi statement agree, so the statement holds numerically."
           if ok else "the two sides disagree -- the statement is in doubt.")
+    okg = max(ga, gb) < tol
+    print("      Gauss: " + ("the two sides agree, so the stated Gauss identity holds."
+                             if okg else "the two sides disagree -- the Gauss statement is in doubt."))
     if max(na, nb) < tol:
         print("      the contracted identity sum_BD J^B_b n^D Gamma_cBD = k_bc does hold.")
     else:

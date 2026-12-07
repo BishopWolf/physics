@@ -398,6 +398,12 @@ derivative of $h$ ever appearing.  That is the advantage of pairing after differ
 differentiating the product: the earlier plan differentiated $\Gamma^3 h$ and needed metric
 compatibility to dispose of $\partial_c h_{ea}$.
 
+`scripts/checks/check_curvature_identities.py` validates the stated identity numerically before any Lean
+work: on a curved ambient metric with a non-planar slice the two sides agree to $2.7\times 10^{-6}$
+relative, and on a flat ambient with a curved slice both sides vanish at the level of the finite
+differences --- which also fixes the sign convention, since the quadratic term enters as
+$k_{ac}k_{bd} - k_{ad}k_{bc}$ with $k = -\langle\nabla_a J_b, n\rangle$.
+
 Everything in that expansion is available (`gauss_formula`, `gip_jac_cols`, `gip_normal_jac`,
 `gip_connDN_jac`, `secondFundForm_symm`); the one missing statement is the commutator identity
 itself, which is a chart computation of the size of `riemann_pullback_eq_connD_values` and is
@@ -478,8 +484,33 @@ circular rather than a foundation.
 The consequence for the proof is what the earlier revision already suspected and these numbers
 confirm: there is no independent "derivative" lemma to prove first.  Codazzi is the statement that
 the derivative part and the quadratic part of the two-leg pullback combine into
-$\nabla_a k_{bc} - \nabla_b k_{ac}$, and it has to be proved as that whole combination.  The identity
-remains unproved in Lean.
+$\nabla_a k_{bc} - \nabla_b k_{ac}$, and it has to be proved as that whole combination.
+
+### The assembly, and the one object it is missing
+
+The shortest honest route is the commutator form, and it uses only what the library has plus one
+definition it does not.  Write $\nabla$ for the ambient connection along the slice; then
+
+$$\langle [\nabla_a, \nabla_d] J_b, n\rangle = R_{ba dn}\text{ component}$$
+
+and the same left side computes with two product rules, because both pairings on the right are known:
+
+$$\langle \nabla_d J_b, n\rangle = -k_{db}\quad\text{(the definition of `secondFundForm`)}$$
+
+$$\nabla_a n = \sum_e (h^{-1}k_a)_e\, J_e\quad\text{(\texttt{connDN\_eq\_secondFundForm}, already proved)}$$
+
+Expanding $\langle[\nabla_a,\nabla_d]J_b,n\rangle$ with those two gives exactly
+$\nabla_d k_{ab} - \nabla_a k_{db}$ after the $\Gamma^3 k$ terms cancel, which is Codazzi up to the
+relabelling of the free indices.  Nothing else is needed geometrically.
+
+What is missing is the *second* covariant derivative along the slice,
+$(\nabla_a\nabla_d J_b)^E = \mathrm{pd3}_a(\mathrm{connD}\ldots) + \sum_F W^E{}_{aF}\mathrm{connD}\ldots$, and the
+commutator identity identifying $\langle\nabla_a\nabla_d J_b - \nabla_d\nabla_a J_b, n\rangle$ with the ambient
+curvature component.  That identity is the same second-derivative computation that the $C^3$ Gauss
+identity needs --- it is the inverse direction of `riemann_pullback_two_legs`, which goes from the
+curvature to the derivative slots.  Build it once and both remaining T31 obligations move: Codazzi
+through the commutator, Gauss by differentiating the Gauss formula.  Until it exists, neither can be
+assembled.  The identity remains unproved in Lean.
 
 The text sent was rebuilt from the library lemmas rather than read from those files, because the
 earlier session had never run them against the platform preamble and the rebuild could be checked in
