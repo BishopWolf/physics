@@ -2001,6 +2001,28 @@ lemma pd3_secondFundForm_normal {U : Set Coords} {g : MetricField} {ι : Coords3
   rw [pd3_mul (f := fun y => secondFundForm g ι n y d b) (g := fun y => n y A)
     (hf := hdiffK) (hg := hdiffN)]
 
+/-- The second covariant derivative fully evaluated through the Gauss formula: the derivative acts on
+the slice Christoffel symbols, the Jacobian, `k` and the normal, while the connection term is left as
+it stands.  This is the shape the commutator identity cancels terms in. -/
+lemma connDD_expand_two {U : Set Coords} {g : MetricField} {ι : Coords3 → Coords}
+    {n : Coords3 → Coords} {x : Coords3} (hs : IsSpacetime U g) (hx : ι x ∈ U)
+    (hι : ContDiffAt ℝ 3 ι x) (hn : ∀ B : Fin 4, DifferentiableAt ℝ (fun y => n y B) x)
+    (himm : ∀ y : Coords3, ∀ v : Coords3, v ≠ 0 → Matrix.mulVec (jac34 ι y) v ≠ 0)
+    (hnorm : ∀ y : Coords3, ∀ b : Fin 3, ∑ A : Fin 4, ∑ B : Fin 4,
+      g (ι y) A B * n y A * jac34 ι y B b = 0)
+    (hunit : ∀ y : Coords3, gip g (ι y) (n y) (n y) = -1)
+    (hdet : (g (ι x)).det ≠ 0) (c d b : Fin 3) (A : Fin 4) :
+    connDD g ι c d b A x
+      = (∑ c' : Fin 3, (pd3 c (fun y => christoffel3 (inducedMetric g ι) c' d b y) x
+            * jac34 ι x A c'
+          + christoffel3 (inducedMetric g ι) c' d b x * pd3 c (fun y => jac34 ι y A c') x))
+        + (pd3 c (fun y => secondFundForm g ι n y d b) x * n x A
+          + secondFundForm g ι n x d b * pd3 c (fun y => n y A) x)
+        + ∑ F : Fin 4, Wmat g ι c x A F * connD g ι d b F x := by
+  rw [connDD_expand hs hx hι hn himm hnorm hunit hdet,
+    pd3_sum_christoffel_jac hs hx hι himm hnorm hunit,
+    pd3_secondFundForm_normal hs hx hι hn hdet]
+
 end WeakCosmicCensorship
 
 end
