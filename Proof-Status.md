@@ -2390,6 +2390,12 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `WeakCosmicCensorship.jac34_contDiffAt` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.inducedMetric_contDiffAt` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.christoffel3_inducedMetric_differentiableAt` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.pd_differentiableAt_of_contDiffAt` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.ginv_differentiableAt` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.christoffel_differentiableAt` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.christoffel_comp_differentiableAt` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.connD_differentiableAt` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.secondFundForm_differentiableAt` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.Wmat` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.pd3_metric_matrix` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.connD_unfold` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
@@ -2441,6 +2447,9 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `WeakCosmicCensorship.riemann_pullback_two_legs` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.connDD` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.connDD_eq` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.connDD_expand` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.pd3_sum_christoffel_jac` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.pd3_secondFundForm_normal` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.SmoothDevelopment` | `Gravitation/WeakCosmicCensorship/SmoothDevelopment.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.jac34` | `Gravitation/WeakCosmicCensorship/Spacetime.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.inducedMetric` | `Gravitation/WeakCosmicCensorship/Spacetime.lean` | propext, Classical.choice, Quot.sound | proved |

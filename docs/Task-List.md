@@ -519,14 +519,18 @@ that are not in the library:
 - the *expanded* second derivative, obtained by substituting `gauss_formula` for `connD` pointwise in
 a neighbourhood and differentiating, which needs differentiability of `christoffel3 (inducedMetric g ι)`
 and of `secondFundForm g ι n`.  The first is now in the library (`PullbackCurvature.lean`):
-`pd3_differentiableAt_of_contDiffAt` (a chart derivative is differentiable where the function is
-$C^2$), `christoffel3_differentiableAt` (the slice symbols are differentiable where the metric is
-entrywise $C^2$ and its determinant nonzero), `jac34_contDiffAt` and `inducedMetric_contDiffAt` (a
-$C^3$ immersion has a $C^2$ induced metric, which is exactly what the $C^3$ Gauss target supplies),
-and `christoffel3_inducedMetric_differentiableAt`, which is the hypothesis `pd3_christoffel3` takes.
-The second is still missing: differentiability of `secondFundForm g ι n` needs the normal field `n`
-to be differentiable at `x`, and the development pins `n` pointwise, so that hypothesis has to be
-carried into the lemma;
+`pd3_differentiableAt_of_contDiffAt` and `pd_differentiableAt_of_contDiffAt` (a chart derivative is
+differentiable where the function is $C^2$), `christoffel3_differentiableAt` (the slice symbols are
+differentiable where the metric is entrywise $C^2$ and its determinant nonzero), `jac34_contDiffAt`
+and `inducedMetric_contDiffAt` (a $C^3$ immersion has a $C^2$ induced metric, which is exactly what
+the $C^3$ Gauss target supplies), `christoffel3_inducedMetric_differentiableAt` (the hypothesis
+`pd3_christoffel3` takes), `ginv_differentiableAt`, `christoffel_differentiableAt` and
+`christoffel_comp_differentiableAt` for the ambient half from the smooth metric, and
+`connD_differentiableAt` and `secondFundForm_differentiableAt`, the latter carrying differentiability
+of the normal field, which the development pins only pointwise.  On that base `connDD_expand`
+substitutes the Gauss formula on a neighbourhood and splits the derivative,
+`pd3_sum_christoffel_jac` and `pd3_secondFundForm_normal` evaluate the two halves by the product
+rule, so `(∇_c∇_d J_b)^E` is now expressed through `∂Γ³`, `∂J`, `∂k` and `∂n`;
 - the identification with the chart curvature, i.e. the inverse direction of
 `riemann_pullback_two_legs`.
 

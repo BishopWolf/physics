@@ -652,6 +652,161 @@ lemma christoffel3_inducedMetric_differentiableAt {U : Set Coords} {g : MetricFi
   christoffel3_differentiableAt (h := inducedMetric g ι) (x := x) a b c
     (fun p q => inducedMetric_contDiffAt hs hx hι p q) hdet
 
+/-- A chart derivative along a four-dimensional coordinate direction is differentiable where the
+function is twice continuously differentiable. -/
+lemma pd_differentiableAt_of_contDiffAt {f : Coords → ℝ} {x : Coords} (a : Fin 4)
+    (hf : ContDiffAt ℝ 2 f x) :
+    DifferentiableAt ℝ (fun y => pd a f y) x := by
+  have h1 : ContDiffAt ℝ 1 (fderiv ℝ f) x := hf.fderiv_right (m := 1) (by norm_num)
+  have h2 : DifferentiableAt ℝ (fderiv ℝ f) x := h1.differentiableAt (by simp)
+  simpa [pd] using h2.clm_apply (differentiableAt_const (dir a))
+
+/-- A component of the inverse metric is differentiable where the metric is entrywise
+differentiable and its determinant does not vanish at the point. -/
+lemma ginv_differentiableAt (g : MetricField) {x : Coords}
+    (hg : ∀ a b : Fin 4, DifferentiableAt ℝ (fun z => g z a b) x) (hdet : (g x).det ≠ 0)
+    (a b : Fin 4) : DifferentiableAt ℝ (fun y => ginv g y a b) x := by
+  simpa [ginv] using DifferentiableAt.matrix_inv (M := g) hg hdet a b
+
+/-- The chart Christoffel symbol is differentiable where the metric is entrywise twice
+continuously differentiable and its determinant does not vanish. -/
+lemma christoffel_differentiableAt (g : MetricField) {x : Coords}
+    (hh : ∀ a b : Fin 4, ContDiffAt ℝ 2 (fun z => g z a b) x) (hdet : (g x).det ≠ 0)
+    (a b c : Fin 4) : DifferentiableAt ℝ (christoffel g a b c) x := by
+  have hgD : ∀ p q : Fin 4, DifferentiableAt ℝ (fun y => g y p q) x :=
+    fun p q => (hh p q).differentiableAt (by simp)
+  have hpd : ∀ (e p q : Fin 4), DifferentiableAt ℝ (fun y => pd e (fun z => g z p q) y) x :=
+    fun e p q => pd_differentiableAt_of_contDiffAt e (hh p q)
+  have hT : ∀ d : Fin 4, DifferentiableAt ℝ
+      (fun y => pd b (fun z => g z d c) y + pd c (fun z => g z b d) y
+        - pd d (fun z => g z b c) y) x :=
+    fun d => ((hpd b d c).add (hpd c b d)).sub (hpd d b c)
+  have hterm : ∀ d : Fin 4, DifferentiableAt ℝ
+      (fun y => ginv g y a d * (pd b (fun z => g z d c) y + pd c (fun z => g z b d) y
+        - pd d (fun z => g z b c) y)) x :=
+    fun d => (ginv_differentiableAt g hgD hdet a d).mul (hT d)
+  have hsum : DifferentiableAt ℝ
+      (fun y => ∑ d : Fin 4, ginv g y a d * (pd b (fun z => g z d c) y
+        + pd c (fun z => g z b d) y - pd d (fun z => g z b c) y)) x := by
+    have hsumAll := DifferentiableAt.sum (u := Finset.univ)
+      (A := fun d y => ginv g y a d * (pd b (fun z => g z d c) y
+        + pd c (fun z => g z b d) y - pd d (fun z => g z b c) y)) (fun d _ => hterm d)
+    have hfun : (fun y : Coords => ∑ d : Fin 4, ginv g y a d * (pd b (fun z => g z d c) y
+        + pd c (fun z => g z b d) y - pd d (fun z => g z b c) y))
+        = ∑ d : Fin 4, fun y => ginv g y a d * (pd b (fun z => g z d c) y
+        + pd c (fun z => g z b d) y - pd d (fun z => g z b c) y) := by
+      funext y
+      simp
+    rw [hfun]
+    exact hsumAll
+  have hshow : christoffel g a b c = fun y => (1 / 2 : ℝ) *
+      ∑ d : Fin 4, ginv g y a d * (pd b (fun z => g z d c) y + pd c (fun z => g z b d) y
+        - pd d (fun z => g z b c) y) := rfl
+  rw [hshow]
+  exact hsum.const_mul (1 / 2 : ℝ)
+
+/-- The chart Christoffel symbol composed with the immersion is differentiable where the immersion
+is differentiable, the metric is smooth on the spacetime and the metric at the point is invertible. -/
+lemma christoffel_comp_differentiableAt {U : Set Coords} {g : MetricField} {ι : Coords3 → Coords}
+    {x : Coords3} (hs : IsSpacetime U g) (hx : ι x ∈ U) (hι : DifferentiableAt ℝ ι x)
+    (hdet : (g (ι x)).det ≠ 0) (a b c : Fin 4) :
+    DifferentiableAt ℝ (fun y => christoffel g a b c (ι y)) x :=
+  (christoffel_differentiableAt g
+    (fun p q => ((hs.smooth p q).contDiffAt (hs.isOpen.mem_nhds hx)).of_le (by simp))
+    hdet a b c).comp x hι
+
+/-- The covariant derivative of a Jacobian column along the slice is differentiable where the
+immersion is `C³`, the metric is smooth on the spacetime and its value at the point is invertible. -/
+lemma connD_differentiableAt {U : Set Coords} {g : MetricField} {ι : Coords3 → Coords}
+    {x : Coords3} (hs : IsSpacetime U g) (hx : ι x ∈ U) (hι : ContDiffAt ℝ 3 ι x)
+    (hdet : (g (ι x)).det ≠ 0) (a b : Fin 3) (A : Fin 4) :
+    DifferentiableAt ℝ (fun y => connD g ι a b A y) x := by
+  have hι2 : ContDiffAt ℝ 2 ι x := hι.of_le (by norm_num)
+  have hjac : ∀ (C : Fin 4) (c : Fin 3), DifferentiableAt ℝ (fun y => jac34 ι y C c) x :=
+    fun C c => jac34_differentiableAt hι2 C c
+  have hpd3 : DifferentiableAt ℝ (fun y => pd3 a (fun z => jac34 ι z A b) y) x :=
+    pd3_differentiableAt_of_contDiffAt a (jac34_contDiffAt hι A b)
+  have hG : ∀ C D : Fin 4, DifferentiableAt ℝ (fun y => christoffel g A C D (ι y)) x :=
+    fun C D => christoffel_comp_differentiableAt hs hx (hι2.differentiableAt (by norm_num)) hdet A C D
+  have hterm : ∀ C D : Fin 4, DifferentiableAt ℝ
+      (fun y => christoffel g A C D (ι y) * jac34 ι y C a * jac34 ι y D b) x :=
+    fun C D => ((hG C D).mul (hjac C a)).mul (hjac D b)
+  have houter : DifferentiableAt ℝ
+      (fun y => ∑ C : Fin 4, ∑ D : Fin 4,
+        christoffel g A C D (ι y) * jac34 ι y C a * jac34 ι y D b) x := by
+    have hsumAll := DifferentiableAt.sum (u := Finset.univ)
+      (A := fun C y => ∑ D : Fin 4,
+        christoffel g A C D (ι y) * jac34 ι y C a * jac34 ι y D b) (fun C _ => by
+        have hinner := DifferentiableAt.sum (u := Finset.univ)
+          (A := fun D y => christoffel g A C D (ι y) * jac34 ι y C a * jac34 ι y D b)
+          (fun D _ => hterm C D)
+        have hfun : (fun y : Coords3 => ∑ D : Fin 4,
+            christoffel g A C D (ι y) * jac34 ι y C a * jac34 ι y D b)
+            = ∑ D : Fin 4, fun y =>
+              christoffel g A C D (ι y) * jac34 ι y C a * jac34 ι y D b := by
+          funext y
+          simp
+        rw [hfun]
+        exact hinner)
+    have hfun : (fun y : Coords3 => ∑ C : Fin 4, ∑ D : Fin 4,
+        christoffel g A C D (ι y) * jac34 ι y C a * jac34 ι y D b)
+        = ∑ C : Fin 4, fun y => ∑ D : Fin 4,
+          christoffel g A C D (ι y) * jac34 ι y C a * jac34 ι y D b := by
+      funext y
+      simp
+    rw [hfun]
+    exact hsumAll
+  have hshow : connD g ι a b A = fun y => pd3 a (fun z => jac34 ι z A b) y
+      + ∑ C : Fin 4, ∑ D : Fin 4,
+        christoffel g A C D (ι y) * jac34 ι y C a * jac34 ι y D b := rfl
+  rw [hshow]
+  exact hpd3.add houter
+
+/-- The second fundamental form is differentiable where the immersion is `C³`, the metric is smooth
+on the spacetime, its value at the point is invertible and the normal field is differentiable. -/
+lemma secondFundForm_differentiableAt {U : Set Coords} {g : MetricField} {ι : Coords3 → Coords}
+    {n : Coords3 → Coords} {x : Coords3} (hs : IsSpacetime U g) (hx : ι x ∈ U)
+    (hι : ContDiffAt ℝ 3 ι x) (hn : ∀ B : Fin 4, DifferentiableAt ℝ (fun y => n y B) x)
+    (hdet : (g (ι x)).det ≠ 0) (a b : Fin 3) :
+    DifferentiableAt ℝ (fun y => secondFundForm g ι n y a b) x := by
+  have hι2 : ContDiffAt ℝ 2 ι x := hι.of_le (by norm_num)
+  have hg0 : ∀ A B : Fin 4, DifferentiableAt ℝ (fun z => g z A B) (ι x) :=
+    fun A B => ((hs.smooth A B).differentiableOn (by simp)).differentiableAt
+      (hs.isOpen.mem_nhds hx)
+  have hg : ∀ A B : Fin 4, DifferentiableAt ℝ (fun y => g (ι y) A B) x :=
+    fun A B => (hg0 A B).comp x (hι2.differentiableAt (by norm_num))
+  have hconn : ∀ A : Fin 4, DifferentiableAt ℝ (fun y => connD g ι a b A y) x :=
+    fun A => connD_differentiableAt hs hx hι hdet a b A
+  have hterm : ∀ A B : Fin 4, DifferentiableAt ℝ
+      (fun y => g (ι y) A B * connD g ι a b A y * n y B) x :=
+    fun A B => ((hg A B).mul (hconn A)).mul (hn B)
+  have houter : DifferentiableAt ℝ
+      (fun y => ∑ A : Fin 4, ∑ B : Fin 4, g (ι y) A B * connD g ι a b A y * n y B) x := by
+    have hsumAll := DifferentiableAt.sum (u := Finset.univ)
+      (A := fun A y => ∑ B : Fin 4, g (ι y) A B * connD g ι a b A y * n y B) (fun A _ => by
+        have hinner := DifferentiableAt.sum (u := Finset.univ)
+          (A := fun B y => g (ι y) A B * connD g ι a b A y * n y B)
+          (fun B _ => hterm A B)
+        have hfun : (fun y : Coords3 => ∑ B : Fin 4, g (ι y) A B * connD g ι a b A y * n y B)
+            = ∑ B : Fin 4, fun y => g (ι y) A B * connD g ι a b A y * n y B := by
+          funext y
+          simp
+        rw [hfun]
+        exact hinner)
+    have hfun : (fun y : Coords3 => ∑ A : Fin 4, ∑ B : Fin 4,
+        g (ι y) A B * connD g ι a b A y * n y B)
+        = ∑ A : Fin 4, fun y => ∑ B : Fin 4,
+          g (ι y) A B * connD g ι a b A y * n y B := by
+      funext y
+      simp
+    rw [hfun]
+    exact hsumAll
+  have hshow : (fun y => secondFundForm g ι n y a b)
+      = fun y => -∑ A : Fin 4, ∑ B : Fin 4,
+        g (ι y) A B * connD g ι a b A y * n y B := rfl
+  rw [hshow]
+  exact houter.neg
+
 noncomputable def Wmat (g : MetricField) (ι : Coords3 → Coords) (c : Fin 3) (x : Coords3) :
     Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of fun F A => ∑ E : Fin 4, christoffel g F E A (ι x) * jac34 ι x E c
@@ -1737,6 +1892,114 @@ lemma connDD_eq (g : MetricField) (ι : Coords3 → Coords) (c d b : Fin 3) (A :
     connDD g ι c d b A x
       = pd3 c (fun y => connD g ι d b A y) x
         + ∑ F : Fin 4, Wmat g ι c x A F * connD g ι d b F x := rfl
+
+/-- The second covariant derivative expanded through the Gauss formula.  Since `connD` is the sum of
+the slice Christoffel term and the second-fundamental-form term, its chart derivative splits into the
+derivative of the first and the derivative of the second, and no second derivative of the immersion
+appears.  The two derivatives are kept unevaluated here; `pd3_sum_christoffel_jac` and
+`pd3_secondFundForm_normal` evaluate them. -/
+lemma connDD_expand {U : Set Coords} {g : MetricField} {ι : Coords3 → Coords}
+    {n : Coords3 → Coords} {x : Coords3} (hs : IsSpacetime U g) (hx : ι x ∈ U)
+    (hι : ContDiffAt ℝ 3 ι x) (hn : ∀ B : Fin 4, DifferentiableAt ℝ (fun y => n y B) x)
+    (himm : ∀ y : Coords3, ∀ v : Coords3, v ≠ 0 → Matrix.mulVec (jac34 ι y) v ≠ 0)
+    (hnorm : ∀ y : Coords3, ∀ b : Fin 3, ∑ A : Fin 4, ∑ B : Fin 4,
+      g (ι y) A B * n y A * jac34 ι y B b = 0)
+    (hunit : ∀ y : Coords3, gip g (ι y) (n y) (n y) = -1)
+    (hdet : (g (ι x)).det ≠ 0) (c d b : Fin 3) (A : Fin 4) :
+    connDD g ι c d b A x
+      = pd3 c (fun y => ∑ c' : Fin 3,
+            christoffel3 (inducedMetric g ι) c' d b y * jac34 ι y A c') x
+        + pd3 c (fun y => secondFundForm g ι n y d b * n y A) x
+        + ∑ F : Fin 4, Wmat g ι c x A F * connD g ι d b F x := by
+  have hι2 : ContDiffAt ℝ 2 ι x := hι.of_le (by norm_num)
+  have hhdet : (inducedMetric g ι x).det ≠ 0 :=
+    (inducedMetric_isUnit_det_slice hs ι n x hx (himm x) (hnorm x) (hunit x)).ne_zero
+  have hcont : ContinuousAt ι x := (hι.differentiableAt (by norm_num)).continuousAt
+  have hu : ∀ᶠ y in 𝓝 x, ι y ∈ U := hcont.preimage_mem_nhds (hs.isOpen.mem_nhds hx)
+  have hevC : ∀ᶠ y in 𝓝 x, ContDiffAt ℝ 2 ι y :=
+    (hι.eventually (by simp)).mono fun y hy => hy.of_le (by norm_num)
+  have heq : (fun y => connD g ι d b A y) =ᶠ[𝓝 x] fun y =>
+      (∑ c' : Fin 3, christoffel3 (inducedMetric g ι) c' d b y * jac34 ι y A c')
+        + secondFundForm g ι n y d b * n y A := by
+    filter_upwards [hu, hevC] with y hy hcy
+    exact gauss_formula hs ι n y hy hcy (himm y) (hnorm y) (hunit y) d b A
+  have hdiffΓ : ∀ c' : Fin 3,
+      DifferentiableAt ℝ (fun y => christoffel3 (inducedMetric g ι) c' d b y) x :=
+    fun c' => christoffel3_inducedMetric_differentiableAt hs hx hι hhdet c' d b
+  have hdiffJ : ∀ c' : Fin 3, DifferentiableAt ℝ (fun y => jac34 ι y A c') x :=
+    fun c' => jac34_differentiableAt hι2 A c'
+  have hdiffS : DifferentiableAt ℝ
+      (fun y => ∑ c' : Fin 3, christoffel3 (inducedMetric g ι) c' d b y * jac34 ι y A c') x := by
+    have hall := DifferentiableAt.sum (u := Finset.univ)
+      (A := fun c' y => christoffel3 (inducedMetric g ι) c' d b y * jac34 ι y A c')
+      (fun c' _ => (hdiffΓ c').mul (hdiffJ c'))
+    have hfun : (fun y : Coords3 =>
+        ∑ c' : Fin 3, christoffel3 (inducedMetric g ι) c' d b y * jac34 ι y A c')
+        = ∑ c' : Fin 3, fun y =>
+          christoffel3 (inducedMetric g ι) c' d b y * jac34 ι y A c' := rfl
+    rw [hfun]
+    exact hall
+  have hdiffK : DifferentiableAt ℝ (fun y => secondFundForm g ι n y d b) x :=
+    secondFundForm_differentiableAt hs hx hι hn hdet d b
+  have hdiffN : DifferentiableAt ℝ (fun y => n y A) x := hn A
+  rw [connDD_eq, pd3_congr heq]
+  have h1 : pd3 c (fun y =>
+      (∑ c' : Fin 3, christoffel3 (inducedMetric g ι) c' d b y * jac34 ι y A c')
+        + secondFundForm g ι n y d b * n y A) x
+      = pd3 c (fun y => ∑ c' : Fin 3,
+          christoffel3 (inducedMetric g ι) c' d b y * jac34 ι y A c') x
+        + pd3 c (fun y => secondFundForm g ι n y d b * n y A) x :=
+    pd3_add (a := c)
+      (f := fun y => ∑ c' : Fin 3,
+        christoffel3 (inducedMetric g ι) c' d b y * jac34 ι y A c')
+      (g := fun y => secondFundForm g ι n y d b * n y A) x hdiffS (hdiffK.mul hdiffN)
+  rw [h1]
+
+/-- The product rule inside the slice sum: the derivative of `Γ³_{c'db} J^A_{c'}` acts once on the
+symbol and once on the Jacobian. -/
+lemma pd3_sum_christoffel_jac {U : Set Coords} {g : MetricField} {ι : Coords3 → Coords}
+    {n : Coords3 → Coords} {x : Coords3} (hs : IsSpacetime U g) (hx : ι x ∈ U)
+    (hι : ContDiffAt ℝ 3 ι x)
+    (himm : ∀ y : Coords3, ∀ v : Coords3, v ≠ 0 → Matrix.mulVec (jac34 ι y) v ≠ 0)
+    (hnorm : ∀ y : Coords3, ∀ b : Fin 3, ∑ A : Fin 4, ∑ B : Fin 4,
+      g (ι y) A B * n y A * jac34 ι y B b = 0)
+    (hunit : ∀ y : Coords3, gip g (ι y) (n y) (n y) = -1)
+    (c d b : Fin 3) (A : Fin 4) :
+    pd3 c (fun y => ∑ c' : Fin 3,
+        christoffel3 (inducedMetric g ι) c' d b y * jac34 ι y A c') x
+      = ∑ c' : Fin 3,
+          (pd3 c (fun y => christoffel3 (inducedMetric g ι) c' d b y) x * jac34 ι x A c'
+            + christoffel3 (inducedMetric g ι) c' d b x
+              * pd3 c (fun y => jac34 ι y A c') x) := by
+  have hι2 : ContDiffAt ℝ 2 ι x := hι.of_le (by norm_num)
+  have hhdet : (inducedMetric g ι x).det ≠ 0 :=
+    (inducedMetric_isUnit_det_slice hs ι n x hx (himm x) (hnorm x) (hunit x)).ne_zero
+  have hdiffΓ : ∀ c' : Fin 3,
+      DifferentiableAt ℝ (fun y => christoffel3 (inducedMetric g ι) c' d b y) x :=
+    fun c' => christoffel3_inducedMetric_differentiableAt hs hx hι hhdet c' d b
+  have hdiffJ : ∀ c' : Fin 3, DifferentiableAt ℝ (fun y => jac34 ι y A c') x :=
+    fun c' => jac34_differentiableAt hι2 A c'
+  rw [pd3_sum_finset (a := c)
+    (F := fun c' y => christoffel3 (inducedMetric g ι) c' d b y * jac34 ι y A c') (x := x)
+    (hF := fun c' _ => (hdiffΓ c').mul (hdiffJ c'))]
+  refine Finset.sum_congr rfl fun c' _ => ?_
+  rw [pd3_mul (f := fun y => christoffel3 (inducedMetric g ι) c' d b y)
+    (g := fun y => jac34 ι y A c') (hf := hdiffΓ c') (hg := hdiffJ c')]
+
+/-- The product rule on the second-fundamental-form term: the derivative of `k_{db} n^A` acts once
+on `k` and once on the normal. -/
+lemma pd3_secondFundForm_normal {U : Set Coords} {g : MetricField} {ι : Coords3 → Coords}
+    {n : Coords3 → Coords} {x : Coords3} (hs : IsSpacetime U g) (hx : ι x ∈ U)
+    (hι : ContDiffAt ℝ 3 ι x) (hn : ∀ B : Fin 4, DifferentiableAt ℝ (fun y => n y B) x)
+    (hdet : (g (ι x)).det ≠ 0) (c d b : Fin 3) (A : Fin 4) :
+    pd3 c (fun y => secondFundForm g ι n y d b * n y A) x
+      = pd3 c (fun y => secondFundForm g ι n y d b) x * n x A
+        + secondFundForm g ι n x d b * pd3 c (fun y => n y A) x := by
+  have hdiffK : DifferentiableAt ℝ (fun y => secondFundForm g ι n y d b) x :=
+    secondFundForm_differentiableAt hs hx hι hn hdet d b
+  have hdiffN : DifferentiableAt ℝ (fun y => n y A) x := hn A
+  rw [pd3_mul (f := fun y => secondFundForm g ι n y d b) (g := fun y => n y A)
+    (hf := hdiffK) (hg := hdiffN)]
 
 end WeakCosmicCensorship
 
