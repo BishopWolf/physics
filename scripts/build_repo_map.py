@@ -118,8 +118,8 @@ TARGETS = [
     ("WeakCosmicCensorship.gauss_formula", "2eb69f4e", "Proved", "", ""),
     ("WeakCosmicCensorship.gauss_curvature_flat_linear", "97ba1ce4", "Proved", "", ""),
     ("WeakCosmicCensorship.riemann_bianchi", "03741e80", "Proved", "Thm_WeakCosmicCensorship_riemann_bianchi.lean", "submission 01240ce9 accepted"),
-    ("WeakCosmicCensorship.pd_comp", "4347d122", "Open (submitted)", "Thm_WeakCosmicCensorship_pd_comp.lean", "submission a530ad87"),
-    ("WeakCosmicCensorship.jac_comp", "556c345b", "Open (submitted)", "Thm_WeakCosmicCensorship_jac_comp.lean", "submission e4f5f3c5"),
+    ("WeakCosmicCensorship.pd_comp", "4347d122", "Proved", "Thm_WeakCosmicCensorship_pd_comp.lean", "submission a530ad87 accepted"),
+    ("WeakCosmicCensorship.jac_comp", "556c345b", "Proved", "Thm_WeakCosmicCensorship_jac_comp.lean", "submission e4f5f3c5 accepted"),
 ]
 
 GATES = [

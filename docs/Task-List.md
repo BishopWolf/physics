@@ -1276,7 +1276,7 @@ trace identity is stated with a hypothesis that actually implies it.
   Christoffel identity and the trace identity, with the private helpers copied because the platform
   preamble carries only `Definitions`.
 
-The platform now holds 66 `WeakCosmicCensorship` targets, 55 `Proved` and 11 `Open`.  The four
+The platform now holds 66 `WeakCosmicCensorship` targets, 57 `Proved` and 9 `Open`.  The four
 bridge lemmas of the T31 assembly are closed --- `riemann_pullback_eq_connD_values`,
 `riemann_derivative_contraction`, `riemann_quadratic_contraction` and `riemann_bianchi`, the last
 three as submissions `e8f6fd0e`, `307d65ba` and `01240ce9` --- so what is left on the platform is:
@@ -1284,7 +1284,7 @@ the two identities, `prove2me:WeakCosmicCensorship.gauss_curvature_lowered_c3` a
 `prove2me:WeakCosmicCensorship.codazzi`; the two constraint assemblies,
 `prove2me:WeakCosmicCensorship.gauss_codazzi_constraints` and its `_smooth` form; five large
 statement targets of the mission; and the two chart-calculus lemmas `pd_comp` and `jac_comp`,
-which are submitted (`a530ad87`, `e4f5f3c5`) from the proofs already in `ChartCalculus.lean`. First-pair antisymmetry of
+which were accepted as `a530ad87` and `e4f5f3c5` from the proofs already in `ChartCalculus.lean`. First-pair antisymmetry of
 the lowered Riemann tensor -- the largest open obligation apart from the constraint assembly -- and
 the `\partial\Gamma` expansion it rests on are both proved, so the open targets are now the Gauss
 and Codazzi equations in coordinates, the Bianchi identity and the three large statement targets.
