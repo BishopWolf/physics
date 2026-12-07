@@ -503,14 +503,24 @@ Expanding $\langle[\nabla_a,\nabla_d]J_b,n\rangle$ with those two gives exactly
 $\nabla_d k_{ab} - \nabla_a k_{db}$ after the $\Gamma^3 k$ terms cancel, which is Codazzi up to the
 relabelling of the free indices.  Nothing else is needed geometrically.
 
-What is missing is the *second* covariant derivative along the slice,
-$(\nabla_a\nabla_d J_b)^E = \mathrm{pd3}_a(\mathrm{connD}\ldots) + \sum_F W^E{}_{aF}\mathrm{connD}\ldots$, and the
-commutator identity identifying $\langle\nabla_a\nabla_d J_b - \nabla_d\nabla_a J_b, n\rangle$ with the ambient
-curvature component.  That identity is the same second-derivative computation that the $C^3$ Gauss
-identity needs --- it is the inverse direction of `riemann_pullback_two_legs`, which goes from the
-curvature to the derivative slots.  Build it once and both remaining T31 obligations move: Codazzi
-through the commutator, Gauss by differentiating the Gauss formula.  Until it exists, neither can be
-assembled.  The identity remains unproved in Lean.
+`connDD` now exists (`PullbackCurvature.lean`), with `connDD_eq`,
+$(\nabla_c\nabla_d J_b)^E = \mathrm{pd3}_c(\mathrm{connD}^E{}_{db}) + \sum_F W^E{}_{cF}\mathrm{connD}^F{}_{db}$, so the object
+the commutator is stated with is in place.  Proving the commutator identity itself needs two things
+that are not in the library:
+
+- the *expanded* second derivative, obtained by substituting `gauss_formula` for `connD` pointwise in
+a neighbourhood and differentiating, which needs differentiability of `christoffel3 (inducedMetric g ι)`
+and of `secondFundForm g ι n`.  No such lemma exists: the library has differentiability lemmas for
+`jac34` and for the ambient `christoffel`, not for the induced ones;
+- the identification with the chart curvature, i.e. the inverse direction of
+`riemann_pullback_two_legs`.
+
+The commutator identity itself, identifying
+$\langle\nabla_a\nabla_d J_b - \nabla_d\nabla_a J_b, n\rangle$ with the ambient curvature component, is the same
+second-derivative computation the $C^3$ Gauss identity needs.  Once it exists both remaining T31
+obligations move: Codazzi through the commutator, Gauss by differentiating the Gauss formula.  What
+is in the library today is the object and its definitional unfolding, not the identity; Codazzi and
+the $C^3$ Gauss identity remain unproved in Lean.
 
 The text sent was rebuilt from the library lemmas rather than read from those files, because the
 earlier session had never run them against the platform preamble and the rebuild could be checked in

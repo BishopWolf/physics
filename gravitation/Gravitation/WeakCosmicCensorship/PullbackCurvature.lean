@@ -44,6 +44,9 @@ separate and the two halves -- the `∂Γ` terms and the `ΓΓ` terms -- are con
 - `riemann_derivative_contraction` -- the `∂Γ` half of the bridge
 - `riemann_quadratic_contraction` -- the `ΓΓ` half of the bridge
 - `riemann_pullback_eq_connD_values` -- their assembly
+- `sum_jac_mul_pd` -- one derivative slot folded against its frame column
+- `riemann_pullback_two_legs` -- the curvature pulled back along two frame legs
+- `connDD` -- the second covariant derivative of the frame along the slice
 
 ## iii. Table of contents
 
@@ -1627,6 +1630,23 @@ lemma riemann_pullback_two_legs (g : MetricField) (ι : Coords3 → Coords) (x :
           rw [sum_jac_mul_pd ι x hι (christoffel g E A D) (hΓ E A D) b]
   simp only [riemann, mul_add, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib]
   rw [hfirst, hsecond]
+
+/-- The second covariant derivative of the frame along the slice: `∇_c ∇_d J_b`, the covariant
+derivative of `connD` itself.  This is the object the commutator identity is stated with; both the
+Codazzi equation and the second-order Gauss identity are consequences of that identity, which is why
+neither can be assembled without it. -/
+noncomputable def connDD (g : MetricField) (ι : Coords3 → Coords) (c d b : Fin 3) (A : Fin 4)
+    (x : Coords3) : ℝ :=
+  pd3 c (fun y => connD g ι d b A y) x
+    + ∑ F : Fin 4, Wmat g ι c x A F * connD g ι d b F x
+
+/-- The second covariant derivative is the first one applied to the first: no new data enters, only
+the chart derivative and the connection matrix. -/
+lemma connDD_eq (g : MetricField) (ι : Coords3 → Coords) (c d b : Fin 3) (A : Fin 4)
+    (x : Coords3) :
+    connDD g ι c d b A x
+      = pd3 c (fun y => connD g ι d b A y) x
+        + ∑ F : Fin 4, Wmat g ι c x A F * connD g ι d b F x := rfl
 
 end WeakCosmicCensorship
 
