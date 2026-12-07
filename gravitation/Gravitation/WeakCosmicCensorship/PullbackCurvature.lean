@@ -1563,6 +1563,71 @@ lemma riemann_pullback_eq_connD_values (_hs : IsSpacetime U g) (hx : ι x ∈ U)
   refine Finset.sum_congr rfl fun E _ => ?_
   ring
 
+/-- One derivative slot of the chart curvature, contracted against its frame column, is the slice
+derivative of the same Christoffel symbol: this is the chain rule `pd3_comp` with the frame factor
+pulled out of the sum. -/
+lemma sum_jac_mul_pd (ι : Coords3 → Coords) (x : Coords3)
+    (hι : DifferentiableAt ℝ ι x) (φ : Coords → ℝ) (hφ : DifferentiableAt ℝ φ (ι x))
+    (a : Fin 3) :
+    (∑ A : Fin 4, jac34 ι x A a * pd A φ (ι x))
+      = pd3 a (fun y => φ (ι y)) x := by
+  rw [pd3_comp a φ ι x hφ hι]
+  exact Finset.sum_congr rfl fun A _ => mul_comm _ _
+
+/-- The two-leg pullback of the mixed chart curvature: contracting `riemann g E D A B` against the
+frame columns `a` and `b` moves both derivative slots onto the slice, where the chain rule turns
+`∂ Γ` into `pd3` of the Christoffel symbols composed with the immersion.  Only the quadratic part
+keeps the ambient Christoffel symbols. -/
+lemma riemann_pullback_two_legs (g : MetricField) (ι : Coords3 → Coords) (x : Coords3)
+    (hι : DifferentiableAt ℝ ι x)
+    (hΓ : ∀ A B C : Fin 4, DifferentiableAt ℝ (christoffel g A B C) (ι x))
+    (E D : Fin 4) (a b : Fin 3) :
+    (∑ A : Fin 4, ∑ B : Fin 4,
+      jac34 ι x A a * jac34 ι x B b * riemann g E D A B (ι x))
+      = (∑ B : Fin 4, jac34 ι x B b *
+            pd3 a (fun y => christoffel g E B D (ι y)) x)
+        - (∑ A : Fin 4, jac34 ι x A a *
+            pd3 b (fun y => christoffel g E A D (ι y)) x)
+        + (∑ A : Fin 4, ∑ B : Fin 4, jac34 ι x A a * jac34 ι x B b *
+            (∑ e : Fin 4, christoffel g E A e (ι x) * christoffel g e B D (ι x)))
+        - (∑ A : Fin 4, ∑ B : Fin 4, jac34 ι x A a * jac34 ι x B b *
+            (∑ e : Fin 4, christoffel g E B e (ι x) * christoffel g e A D (ι x))) := by
+  -- the first derivative term, folded over `B`
+  have hfirst :
+      (∑ A : Fin 4, ∑ B : Fin 4,
+        jac34 ι x A a * jac34 ι x B b * pd A (christoffel g E B D) (ι x))
+        = ∑ B : Fin 4, jac34 ι x B b *
+            pd3 a (fun y => christoffel g E B D (ι y)) x := by
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun B _ => ?_
+    calc (∑ A : Fin 4, jac34 ι x A a * jac34 ι x B b * pd A (christoffel g E B D) (ι x))
+        = ∑ A : Fin 4,
+            jac34 ι x B b * (jac34 ι x A a * pd A (christoffel g E B D) (ι x)) := by
+          exact Finset.sum_congr rfl fun A _ => by ring
+      _ = jac34 ι x B b *
+            (∑ A : Fin 4, jac34 ι x A a * pd A (christoffel g E B D) (ι x)) := by
+          rw [Finset.mul_sum]
+      _ = jac34 ι x B b * pd3 a (fun y => christoffel g E B D (ι y)) x := by
+          rw [sum_jac_mul_pd ι x hι (christoffel g E B D) (hΓ E B D) a]
+  -- the second derivative term, folded over `A`
+  have hsecond :
+      (∑ A : Fin 4, ∑ B : Fin 4,
+        jac34 ι x A a * jac34 ι x B b * pd B (christoffel g E A D) (ι x))
+        = ∑ A : Fin 4, jac34 ι x A a *
+            pd3 b (fun y => christoffel g E A D (ι y)) x := by
+    refine Finset.sum_congr rfl fun A _ => ?_
+    calc (∑ B : Fin 4, jac34 ι x A a * jac34 ι x B b * pd B (christoffel g E A D) (ι x))
+        = ∑ B : Fin 4,
+            jac34 ι x A a * (jac34 ι x B b * pd B (christoffel g E A D) (ι x)) := by
+          exact Finset.sum_congr rfl fun B _ => by ring
+      _ = jac34 ι x A a *
+            (∑ B : Fin 4, jac34 ι x B b * pd B (christoffel g E A D) (ι x)) := by
+          rw [Finset.mul_sum]
+      _ = jac34 ι x A a * pd3 b (fun y => christoffel g E A D (ι y)) x := by
+          rw [sum_jac_mul_pd ι x hι (christoffel g E A D) (hΓ E A D) b]
+  simp only [riemann, mul_add, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+  rw [hfirst, hsecond]
+
 end WeakCosmicCensorship
 
 end

@@ -439,12 +439,24 @@ computation: each derivative slot is contracted with a frame column, so the chai
 `pd3_comp` converts $\sum_A J^A{}_a\,\partial_A \Gamma$ into $\mathrm{pd3}_a(\Gamma \circ \iota)$, exactly as
 `riemann_pullback_eq_connD_values` does for four frame legs.
 
-Written so far for Codazzi: `covDeriv3_sub_symm` (the right-hand side in its normal form) and
-`codazzi_lhs_pair_exchange` (the left-hand side in the exchanged order), both in `Momentum.lean`.
-The remaining step is the double-sum expansion
-$\sum_{AB} J^A{}_a J^B{}_b\,R_{CDAB} = \sum_B J^B{}_b\,\mathrm{pd3}_a(\Gamma \circ \iota) - \sum_A J^A{}_a\,\mathrm{pd3}_b(\Gamma \circ \iota) + \Gamma\Gamma$
-followed by reconciliation of the quadratic terms against
-$\sum_{ef}\Gamma^3\Gamma^3 h + k k$.  Nothing of the identity itself is proved yet.
+Written so far for Codazzi:
+
+- `covDeriv3_sub_symm` (`Momentum.lean`), the right-hand side in its normal form;
+- `codazzi_lhs_pair_exchange` (`Momentum.lean`), the left-hand side in the exchanged order;
+- `sum_jac_mul_pd` (`PullbackCurvature.lean`), one derivative slot folded against its frame column:
+  $\sum_A J^A{}_a\,\partial_A \varphi = \mathrm{pd3}_a(\varphi \circ \iota)$;
+- `riemann_pullback_two_legs` (`PullbackCurvature.lean`), **the two-leg pullback itself**:
+
+$$\sum_{AB} J^A{}_a J^B{}_b\,R_{EDAB} = \sum_B J^B{}_b\,\mathrm{pd3}_a(\Gamma^E{}_{BD}\circ\iota)
+  - \sum_A J^A{}_a\,\mathrm{pd3}_b(\Gamma^E{}_{AD}\circ\iota)
+  + \sum_{AB} J^A{}_a J^B{}_b\sum_e\Gamma^E{}_{Ae}\Gamma^e{}_{BD}
+  - \sum_{AB} J^A{}_a J^B{}_b\sum_e\Gamma^E{}_{Be}\Gamma^e{}_{AD}.$$
+
+Both derivative slots now stand on the slice; only the quadratic part still carries ambient
+Christoffel symbols.  What remains for the identity is two things: writing
+$\mathrm{pd3}_a(\Gamma^E{}_{BD}\circ\iota)$ in terms of the induced Christoffel symbols $\Gamma^3$ and the
+second fundamental form, and matching the quadratic sums against
+$\sum_{ef}\Gamma^3\Gamma^3 h + k k$.  The identity itself is still not proved.
 
 The text sent was rebuilt from the library lemmas rather than read from those files, because the
 earlier session had never run them against the platform preamble and the rebuild could be checked in
