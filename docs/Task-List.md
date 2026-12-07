@@ -1259,8 +1259,16 @@ trace identity is stated with a hypothesis that actually implies it.
   Christoffel identity and the trace identity, with the private helpers copied because the platform
   preamble carries only `Definitions`.
 
-The platform now holds 45 `WeakCosmicCensorship` targets, 35 `Proved` and
-10 `Open`, and 60 submissions, 48 of them accepted. First-pair antisymmetry of
+The platform now holds 66 `WeakCosmicCensorship` targets, 55 `Proved` and 11 `Open`.  The four
+bridge lemmas of the T31 assembly are closed --- `riemann_pullback_eq_connD_values`,
+`riemann_derivative_contraction`, `riemann_quadratic_contraction` and `riemann_bianchi`, the last
+three as submissions `e8f6fd0e`, `307d65ba` and `01240ce9` --- so the open targets are the two
+identities (`gauss_curvature_lowered_c3`, `codazzi`), the two constraint statements
+(`gauss_codazzi_constraints`, `gauss_codazzi_constraints_smooth`), the large-statement targets
+(`choquet_bruhat_geroch`, `christodoulou_klainerman_stability`,
+`weak_cosmic_censorship_null_infinity`, `complete_outgoing_cone`, `metric_completeness`), and the two
+chart-calculus lemmas `pd_comp` and `jac_comp`, which are submitted (`a530ad87`, `e4f5f3c5`) from the
+proofs already in `ChartCalculus.lean`. First-pair antisymmetry of
 the lowered Riemann tensor -- the largest open obligation apart from the constraint assembly -- and
 the `\partial\Gamma` expansion it rests on are both proved, so the open targets are now the Gauss
 and Codazzi equations in coordinates, the Bianchi identity and the three large statement targets.

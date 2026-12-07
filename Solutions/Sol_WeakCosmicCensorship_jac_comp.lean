@@ -3,10 +3,9 @@ import Definitions.Def_scc_coordinate_framework
 
 open Set StrongCosmicCensorship
 
-namespace WeakCosmicCensorship
-
-/-- The four-dimensional chain rule for the chart derivative. -/
-lemma pd_comp (a : Fin 4) (φ : Coords → ℝ) (F : Coords → Coords) (x : Coords)
+/-- The four-dimensional chain rule for the chart derivative, used below for the coordinates of
+`F`.  It is a private copy because the platform preamble carries only the `Definitions` modules. -/
+private lemma pd_chain (a : Fin 4) (φ : Coords → ℝ) (F : Coords → Coords) (x : Coords)
     (hφ : DifferentiableAt ℝ φ (F x)) (hF : DifferentiableAt ℝ F x) :
     pd a (fun y => φ (F y)) x = ∑ A : Fin 4, pd A φ (F x) * jac F x A a := by
   have hsingle : ∀ A : Fin 4, (fun j : Fin 4 => if A = j then 1 else 0) = dir A := by
@@ -37,15 +36,13 @@ lemma pd_comp (a : Fin 4) (φ : Coords → ℝ) (F : Coords → Coords) (x : Coo
   ring
 
 /-- The Jacobian of a composition is the product of the Jacobians. -/
-theorem _root_.solution (F G : Coords → Coords) (x : Coords)
+theorem solution (F G : Coords → Coords) (x : Coords)
     (hF : DifferentiableAt ℝ F (G x)) (hG : DifferentiableAt ℝ G x) :
     jac (F ∘ G) x = jac F (G x) * jac G x := by
   ext a b
   simp only [jac, Matrix.of_apply, Matrix.mul_apply, Function.comp_apply]
   have hFcoord : DifferentiableAt ℝ (fun y => F y a) (G x) :=
     (differentiableAt_apply (𝕜 := ℝ) (i := a) (f := F (G x))).comp (G x) hF
-  rw [pd_comp b (fun y => F y a) G x hFcoord hG]
+  rw [pd_chain b (fun y => F y a) G x hFcoord hG]
   refine Finset.sum_congr rfl fun e _ => ?_
   simp [jac]
-
-end WeakCosmicCensorship

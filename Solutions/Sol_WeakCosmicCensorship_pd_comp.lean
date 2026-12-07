@@ -3,10 +3,9 @@ import Definitions.Def_scc_coordinate_framework
 
 open Set StrongCosmicCensorship
 
-namespace WeakCosmicCensorship
-
-/-- The four-dimensional chain rule for the chart derivative. -/
-theorem _root_.solution (a : Fin 4) (φ : Coords → ℝ) (F : Coords → Coords) (x : Coords)
+/-- The four-dimensional chain rule for the chart derivative: differentiating `φ ∘ F` composes the
+ambient gradient of `φ` with the Jacobian of `F`. -/
+theorem solution (a : Fin 4) (φ : Coords → ℝ) (F : Coords → Coords) (x : Coords)
     (hφ : DifferentiableAt ℝ φ (F x)) (hF : DifferentiableAt ℝ F x) :
     pd a (fun y => φ (F y)) x = ∑ A : Fin 4, pd A φ (F x) * jac F x A a := by
   have hsingle : ∀ A : Fin 4, (fun j : Fin 4 => if A = j then 1 else 0) = dir A := by
@@ -35,5 +34,3 @@ theorem _root_.solution (a : Fin 4) (φ : Coords → ℝ) (F : Coords → Coords
   rw [show (fderiv ℝ F x (dir a)) A = jac F x A a from by
     simp [jac, pd, fderiv_apply hF A]]
   ring
-
-end WeakCosmicCensorship
