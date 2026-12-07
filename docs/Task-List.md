@@ -455,35 +455,31 @@ $$\sum_{AB} J^A{}_a J^B{}_b\,R_{EDAB} = \sum_B J^B{}_b\,\mathrm{pd3}_a(\Gamma^E{
 Both derivative slots now stand on the slice; only the quadratic part still carries ambient
 Christoffel symbols.
 
-**The derivative slot cannot be removed on its own.**  There is no formula for
-$\mathrm{pd3}_a(\Gamma^E{}_{BD}\circ\iota)$ in terms of $\Gamma^3$ and $k$: take the ambient space flat, so
-that $\Gamma = 0$ and every derivative of $\Gamma$ vanishes, while a curved slice still has
-$\Gamma^3 \ne 0$ and $k \ne 0$.  A formula producing $0$ from that data would force $\Gamma^3$ and $k$ to
-vanish, which they do not.  What *is* expressible is the contraction with one frame leg and the
-normal, and the reason is the Weingarten equation:
+**The target is true, and both shortcuts to the derivative slot are false.**  Three questions were
+settled numerically by `scripts/checks/check_codazzi.py`, which computes both sides of the published
+statement from `g` and `\iota` alone by central differences:
 
-$$\sum_{BD} J^B{}_b\, n^D \sum_E g_{cE}\Gamma^E{}_{BD} = \langle J_c, \nabla_b n\rangle = k_{bc},$$
+1. The published Codazzi statement **holds**: on a curved ambient metric with a non-planar slice the
+two sides agree to $9.3\times 10^{-7}$ relative, and on a flat ambient with a curved slice both sides
+are zero at the level of the finite differences.  So the target is sound and the Lean work is not
+chasing a false statement.
+2. The pairing $k_{bc} = -\tfrac12 (\partial_n g)_{AB} J^A{}_b J^B{}_c$ is **not** an identity.  In flat
+ambient space $\partial_n g = 0$ while the slice still has $k \ne 0$, and the check reports a
+$100\%$ relative discrepancy there.  This reverses the reading recorded one revision earlier: $k$ is
+$\langle\nabla_b n, J_c\rangle$, and $\partial_n g$ knows nothing about the shape of a slice in a flat
+ambient.
+3. The contracted identity $\sum_{BD} J^B{}_b n^D \Gamma_{cBD} = k_{bc}$ is **also false**, by the same
+amount, and the discrepancy is exactly the plain derivative term: expanding
+$\langle J_c, \nabla_b n\rangle$ gives both a Christoffel part and
+$\sum_E g_{cE}\,\mathrm{pd3}_b n^E$, which is what `connDN` adds.  So the normal contraction of the
+ambient Christoffel is $k_{bc}$ *minus* that derivative, and pairing it with `gip_connDN_jac` is
+circular rather than a foundation.
 
-because $\Gamma_{cBD} = \langle \partial_c, \nabla_{\partial_B}\partial_D\rangle$ (first kind).  Concretely,
-`connDN` already is that contraction plus the plain derivative,
-$\mathrm{connDN}^E{}_b = \mathrm{pd3}_b n^E + \sum_{BD} J^B{}_b n^D \Gamma^E{}_{BD}$, so the contracted identity
-reads
-
-$$\sum_E g_{cE}\,\mathrm{connDN}^E{}_b - \sum_E g_{cE}\,\mathrm{pd3}_b n^E = k_{bc}.$$
-
-A tempting shortcut does **not** work, and it is worth writing down so it is not tried again.
-Differentiating $\langle n, J_c\rangle = 0$, which holds identically near the point, gives
-
-$$0 = \sum_{AB}\partial_b g_{AB}\, n^A J^B{}_c + \sum_{AB} g_{AB}\,\mathrm{pd3}_b n^A J^B{}_c
-     + \sum_{AB} g_{AB}\, n^A \mathrm{pd3}_b J^B{}_c,$$
-
-and the extra $\partial_b g$ term does not vanish; rewriting it with metric compatibility puts another
-copy of the same Christoffel contraction back in, so the identity closes only after relating the
-normal derivative of $g$ to $k$ (equivalently $k = -\tfrac12 \partial_n g$ on the slice, which is how the
-normal derivative of the metric, and hence of the Christoffel symbols, is slice data at all).  That
-relation is the real content, and it is what makes Codazzi impossible to factor into an independent
-"derivative" lemma and an independent "quadratic" lemma.  Neither the general formula, nor the
-contracted one, nor that relation is proved in the library; the identity itself remains open.
+The consequence for the proof is what the earlier revision already suspected and these numbers
+confirm: there is no independent "derivative" lemma to prove first.  Codazzi is the statement that
+the derivative part and the quadratic part of the two-leg pullback combine into
+$\nabla_a k_{bc} - \nabla_b k_{ac}$, and it has to be proved as that whole combination.  The identity
+remains unproved in Lean.
 
 The text sent was rebuilt from the library lemmas rather than read from those files, because the
 earlier session had never run them against the platform preamble and the rebuild could be checked in
