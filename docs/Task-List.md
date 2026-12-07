@@ -453,10 +453,37 @@ $$\sum_{AB} J^A{}_a J^B{}_b\,R_{EDAB} = \sum_B J^B{}_b\,\mathrm{pd3}_a(\Gamma^E{
   - \sum_{AB} J^A{}_a J^B{}_b\sum_e\Gamma^E{}_{Be}\Gamma^e{}_{AD}.$$
 
 Both derivative slots now stand on the slice; only the quadratic part still carries ambient
-Christoffel symbols.  What remains for the identity is two things: writing
-$\mathrm{pd3}_a(\Gamma^E{}_{BD}\circ\iota)$ in terms of the induced Christoffel symbols $\Gamma^3$ and the
-second fundamental form, and matching the quadratic sums against
-$\sum_{ef}\Gamma^3\Gamma^3 h + k k$.  The identity itself is still not proved.
+Christoffel symbols.
+
+**The derivative slot cannot be removed on its own.**  There is no formula for
+$\mathrm{pd3}_a(\Gamma^E{}_{BD}\circ\iota)$ in terms of $\Gamma^3$ and $k$: take the ambient space flat, so
+that $\Gamma = 0$ and every derivative of $\Gamma$ vanishes, while a curved slice still has
+$\Gamma^3 \ne 0$ and $k \ne 0$.  A formula producing $0$ from that data would force $\Gamma^3$ and $k$ to
+vanish, which they do not.  What *is* expressible is the contraction with one frame leg and the
+normal, and the reason is the Weingarten equation:
+
+$$\sum_{BD} J^B{}_b\, n^D \sum_E g_{cE}\Gamma^E{}_{BD} = \langle J_c, \nabla_b n\rangle = k_{bc},$$
+
+because $\Gamma_{cBD} = \langle \partial_c, \nabla_{\partial_B}\partial_D\rangle$ (first kind).  Concretely,
+`connDN` already is that contraction plus the plain derivative,
+$\mathrm{connDN}^E{}_b = \mathrm{pd3}_b n^E + \sum_{BD} J^B{}_b n^D \Gamma^E{}_{BD}$, so the contracted identity
+reads
+
+$$\sum_E g_{cE}\,\mathrm{connDN}^E{}_b - \sum_E g_{cE}\,\mathrm{pd3}_b n^E = k_{bc}.$$
+
+A tempting shortcut does **not** work, and it is worth writing down so it is not tried again.
+Differentiating $\langle n, J_c\rangle = 0$, which holds identically near the point, gives
+
+$$0 = \sum_{AB}\partial_b g_{AB}\, n^A J^B{}_c + \sum_{AB} g_{AB}\,\mathrm{pd3}_b n^A J^B{}_c
+     + \sum_{AB} g_{AB}\, n^A \mathrm{pd3}_b J^B{}_c,$$
+
+and the extra $\partial_b g$ term does not vanish; rewriting it with metric compatibility puts another
+copy of the same Christoffel contraction back in, so the identity closes only after relating the
+normal derivative of $g$ to $k$ (equivalently $k = -\tfrac12 \partial_n g$ on the slice, which is how the
+normal derivative of the metric, and hence of the Christoffel symbols, is slice data at all).  That
+relation is the real content, and it is what makes Codazzi impossible to factor into an independent
+"derivative" lemma and an independent "quadratic" lemma.  Neither the general formula, nor the
+contracted one, nor that relation is proved in the library; the identity itself remains open.
 
 The text sent was rebuilt from the library lemmas rather than read from those files, because the
 earlier session had never run them against the platform preamble and the rebuild could be checked in
