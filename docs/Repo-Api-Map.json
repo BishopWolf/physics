@@ -1,7 +1,7 @@
 {
   "map_version": 1,
   "generated_by": "scripts/build_repo_map.py",
-  "as_of": "2026-12-07T01:17:43+01:00",
+  "as_of": "2026-12-07T01:20:35+01:00",
   "repository": "a formalisation of the Cauchy problem for Einstein's equations, in Lean 4 + Mathlib",
   "quick_start": {
     "build": "cd gravitation && lake build Gravitation",
@@ -71,7 +71,7 @@
   "lean_library": {
     "root_module": "Gravitation.lean",
     "namespace": "WeakCosmicCensorship",
-    "total_declarations_in_WeakCosmicCensorship": 264,
+    "total_declarations_in_WeakCosmicCensorship": 269,
     "modules": {
       "AffineSlice": {
         "path": "gravitation/Gravitation/WeakCosmicCensorship/AffineSlice.lean",
@@ -420,7 +420,7 @@
         "path": "gravitation/Gravitation/WeakCosmicCensorship/PullbackCurvature.lean",
         "topic": "gauss",
         "purpose": "The pulled-back ambient Riemann tensor and its contraction with the frame.",
-        "declarations": 87,
+        "declarations": 92,
         "read_first": [
           "pd3_christoffel3",
           "riemann_derivative_contraction",
@@ -467,6 +467,11 @@
           "pd_metric_eq_christoffel_spacetime",
           "pd3_metric_eq_christoffel_spacetime",
           "jac34_differentiableAt",
+          "pd3_differentiableAt_of_contDiffAt",
+          "christoffel3_differentiableAt",
+          "jac34_contDiffAt",
+          "inducedMetric_contDiffAt",
+          "christoffel3_inducedMetric_differentiableAt",
           "Wmat",
           "pd3_metric_matrix",
           "connD_unfold",
@@ -485,12 +490,7 @@
           "gauss_relation",
           "vec_eq_frame_sum",
           "gauss_formula",
-          "gip_smul",
-          "gip_smul_right",
-          "normal_eq_smul",
-          "frameAug",
-          "frameAug_last",
-          "frameAug_castSucc"
+          "gip_smul"
         ]
       },
       "SmoothDevelopment": {

@@ -2385,6 +2385,11 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `WeakCosmicCensorship.pd_metric_eq_christoffel_spacetime` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.pd3_metric_eq_christoffel_spacetime` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.jac34_differentiableAt` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.pd3_differentiableAt_of_contDiffAt` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.christoffel3_differentiableAt` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.jac34_contDiffAt` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.inducedMetric_contDiffAt` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.christoffel3_inducedMetric_differentiableAt` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.Wmat` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.pd3_metric_matrix` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.connD_unfold` | `Gravitation/WeakCosmicCensorship/PullbackCurvature.lean` | propext, Classical.choice, Quot.sound | proved |

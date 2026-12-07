@@ -562,6 +562,96 @@ lemma jac34_differentiableAt {ι : Coords3 → Coords} {x : Coords3} (hι : Cont
     hd.clm_apply (differentiableAt_const (dir3 a))
   simpa [jac34, pd3] using happ
 
+/-- A chart derivative is differentiable where the function is twice continuously
+differentiable. -/
+lemma pd3_differentiableAt_of_contDiffAt {f : Coords3 → ℝ} {x : Coords3} (a : Fin 3)
+    (hf : ContDiffAt ℝ 2 f x) :
+    DifferentiableAt ℝ (fun y => pd3 a f y) x := by
+  have h1 : ContDiffAt ℝ 1 (fderiv ℝ f) x := hf.fderiv_right (m := 1) (by norm_num)
+  have h2 : DifferentiableAt ℝ (fderiv ℝ f) x := h1.differentiableAt (by simp)
+  simpa [pd3] using h2.clm_apply (differentiableAt_const (dir3 a))
+
+/-- The slice Christoffel symbol is differentiable where the metric is entrywise twice
+continuously differentiable and its determinant does not vanish at the point.  This is what the
+derivative half of the Gauss bridge needs and what its `ContDiffAt 2` hypothesis does not supply
+by itself: `∂h` differentiable is second differentiability of the metric. -/
+lemma christoffel3_differentiableAt (h : Field3) {x : Coords3} (a b c : Fin 3)
+    (hh : ∀ p q : Fin 3, ContDiffAt ℝ 2 (fun y => h y p q) x) (hdet : (h x).det ≠ 0) :
+    DifferentiableAt ℝ (christoffel3 h a b c) x := by
+  have hgD : ∀ p q : Fin 3, DifferentiableAt ℝ (fun y => h y p q) x :=
+    fun p q => (hh p q).differentiableAt (by simp)
+  have hpd : ∀ (e p q : Fin 3), DifferentiableAt ℝ (fun y => pd3 e (fun z => h z p q) y) x :=
+    fun e p q => pd3_differentiableAt_of_contDiffAt e (hh p q)
+  have hT : ∀ d : Fin 3, DifferentiableAt ℝ
+      (fun y => pd3 b (fun z => h z d c) y + pd3 c (fun z => h z b d) y
+        - pd3 d (fun z => h z b c) y) x :=
+    fun d => ((hpd b d c).add (hpd c b d)).sub (hpd d b c)
+  have hterm : ∀ d : Fin 3, DifferentiableAt ℝ
+      (fun y => ginv3 h y a d * (pd3 b (fun z => h z d c) y + pd3 c (fun z => h z b d) y
+        - pd3 d (fun z => h z b c) y)) x :=
+    fun d => (ginv3_differentiableAt h hgD hdet a d).mul (hT d)
+  have hsum : DifferentiableAt ℝ
+      (fun y => ∑ d : Fin 3, ginv3 h y a d * (pd3 b (fun z => h z d c) y
+        + pd3 c (fun z => h z b d) y - pd3 d (fun z => h z b c) y)) x := by
+    have hsumAll := DifferentiableAt.sum (u := Finset.univ)
+      (A := fun d y => ginv3 h y a d * (pd3 b (fun z => h z d c) y
+        + pd3 c (fun z => h z b d) y - pd3 d (fun z => h z b c) y)) (fun d _ => hterm d)
+    have hfun : (fun y : Coords3 => ∑ d : Fin 3, ginv3 h y a d * (pd3 b (fun z => h z d c) y
+        + pd3 c (fun z => h z b d) y - pd3 d (fun z => h z b c) y))
+        = ∑ d : Fin 3, fun y => ginv3 h y a d * (pd3 b (fun z => h z d c) y
+        + pd3 c (fun z => h z b d) y - pd3 d (fun z => h z b c) y) := by
+      funext y
+      simp
+    rw [hfun]
+    exact hsumAll
+  have hshow : christoffel3 h a b c = fun y => (1 / 2 : ℝ) *
+      ∑ d : Fin 3, ginv3 h y a d * (pd3 b (fun z => h z d c) y + pd3 c (fun z => h z b d) y
+        - pd3 d (fun z => h z b c) y) := rfl
+  rw [hshow]
+  exact hsum.const_mul (1 / 2 : ℝ)
+
+/-- A Jacobian column is twice continuously differentiable where the immersion is three times
+continuously differentiable. -/
+lemma jac34_contDiffAt {ι : Coords3 → Coords} {x : Coords3} (hι : ContDiffAt ℝ 3 ι x)
+    (A : Fin 4) (a : Fin 3) : ContDiffAt ℝ 2 (fun y => jac34 ι y A a) x := by
+  have hf : ContDiffAt ℝ 3 (fun z : Coords3 => ι z A) x := by
+    have hproj : ContDiff ℝ 3 (fun v : Coords => v A) :=
+      ContinuousLinearMap.contDiff (ContinuousLinearMap.proj A : Coords →L[ℝ] ℝ)
+    simpa [Function.comp_def] using hproj.contDiffAt.comp x hι
+  have h1 : ContDiffAt ℝ 2 (fderiv ℝ (fun z : Coords3 => ι z A)) x :=
+    hf.fderiv_right (m := 2) (by norm_num)
+  simpa [jac34, pd3] using h1.clm_apply contDiffAt_const
+
+/-- The induced metric of a slice is twice continuously differentiable where the immersion is
+three times continuously differentiable and the ambient metric is smooth.  This is the `C²`
+regularity of `h` that `christoffel3_differentiableAt` consumes, and the reason the Gauss target
+is published at `ContDiffAt 3` rather than at `ContDiffAt 2`. -/
+lemma inducedMetric_contDiffAt {U : Set Coords} {g : MetricField} {ι : Coords3 → Coords}
+    {x : Coords3} (hs : IsSpacetime U g) (hx : ι x ∈ U) (hι : ContDiffAt ℝ 3 ι x)
+    (a b : Fin 3) : ContDiffAt ℝ 2 (fun y => inducedMetric g ι y a b) x := by
+  have hg : ∀ A B : Fin 4, ContDiffAt ℝ 2 (fun z => g z A B) (ι x) :=
+    fun A B => ((hs.smooth A B).contDiffAt (hs.isOpen.mem_nhds hx)).of_le (by simp)
+  have hι2 : ContDiffAt ℝ 2 ι x := hι.of_le (by norm_num)
+  have hcomp : ∀ A B : Fin 4, ContDiffAt ℝ 2 (fun y => g (ι y) A B) x :=
+    fun A B => (hg A B).comp x hι2
+  have hj : ∀ (A : Fin 4) (c : Fin 3), ContDiffAt ℝ 2 (fun y => jac34 ι y A c) x :=
+    fun A c => jac34_contDiffAt hι A c
+  have hterm : ∀ A B : Fin 4, ContDiffAt ℝ 2
+      (fun y => g (ι y) A B * jac34 ι y A a * jac34 ι y B b) x :=
+    fun A B => ((hcomp A B).mul (hj A a)).mul (hj B b)
+  simp only [inducedMetric, Matrix.of_apply]
+  exact ContDiffAt.sum (fun A _ => ContDiffAt.sum (fun B _ => hterm A B))
+
+/-- The slice Christoffel symbols of a `C³` slice are differentiable at every point where the
+induced metric is invertible.  This is exactly the hypothesis `pd3_christoffel3` takes, so the
+`∂Γ` expansion of the Gauss identity is now available at the target's own regularity. -/
+lemma christoffel3_inducedMetric_differentiableAt {U : Set Coords} {g : MetricField}
+    {ι : Coords3 → Coords} {x : Coords3} (hs : IsSpacetime U g) (hx : ι x ∈ U)
+    (hι : ContDiffAt ℝ 3 ι x) (hdet : (inducedMetric g ι x).det ≠ 0) (a b c : Fin 3) :
+    DifferentiableAt ℝ (christoffel3 (inducedMetric g ι) a b c) x :=
+  christoffel3_differentiableAt (h := inducedMetric g ι) (x := x) a b c
+    (fun p q => inducedMetric_contDiffAt hs hx hι p q) hdet
+
 noncomputable def Wmat (g : MetricField) (ι : Coords3 → Coords) (c : Fin 3) (x : Coords3) :
     Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of fun F A => ∑ E : Fin 4, christoffel g F E A (ι x) * jac34 ι x E c
