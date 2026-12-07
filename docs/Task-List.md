@@ -178,16 +178,20 @@ right-hand side. None of them enters the dependency order of Section 6.
 `WeakCosmicCensorship.gauss_codazzi_constraints_smooth` (`4061c4e`) is not one statement but an
 assembly. Each of its six inputs is now a published target of its own, so that a proof of any one of
 them is a proof in its own right rather than a step buried inside an unprovable whole. All six are
-open: publishing a target states it, it does not prove it.
+open: publishing a target states it, it does not prove it.  Four of the six have since been proved
+-- the first-pair antisymmetry (`f0763e57`), the scalar contraction (`003512fb`), the trace identity
+in its corrected form (`d579d2e5`, the earlier `d35af1ab` being deprecated) and the vacuum
+contractions (`ea0d4d3f`) -- so what the assembly still waits on is the $C^3$ Gauss identity and
+Codazzi, which are rows 1 and 2.
 
 | # | target | id | status | checked before publication |
 | - | ------ | -- | ------ | -------------------------- |
 | 1 | `WeakCosmicCensorship.gauss_curvature_lowered_c3` | `dc075b66` | open | lowered identity holds exactly on a tilted Schwarzschild slice, at two tilts, with the third jet of the immersion shown to drop out; the superseded `ContDiffAt ℝ 2` form `0283a848` is **deprecated** as under-hypothesised (see below), and the version with the first index up does not hold at all |
 | 2 | `WeakCosmicCensorship.codazzi` | `bf4f9519` | open | symbolic on the vacuum pp-wave, all four ambient indices lowered, normal index up |
-| 3 | `WeakCosmicCensorship.riemannLower_antisymm_first_c2` | `f0763e57` | open | all 256 index combinations symbolic on Schwarzschild at $r=3$, $\theta=1$; the two earlier statements of it (`5c5c7315`, symmetric only at the point, and `93c226af`/`97d9979e`, symmetric as a field but with no differentiability) are deprecated as false, see the correction below |
-| 4 | `WeakCosmicCensorship.scalar_contraction_lowered3` | `003512fb` | open | symbolic on a non-diagonal symmetric metric field at one point |
+| 3 | `WeakCosmicCensorship.riemannLower_antisymm_first_c2` | `f0763e57` | **proved** | all 256 index combinations symbolic on Schwarzschild at $r=3$, $\theta=1$; the two earlier statements of it (`5c5c7315`, symmetric only at the point, and `93c226af`/`97d9979e`, symmetric as a field but with no differentiability) are deprecated as false, see the correction below |
+| 4 | `WeakCosmicCensorship.scalar_contraction_lowered3` | `003512fb` | **proved** | symbolic on a non-diagonal symmetric metric field at one point |
 | 5 | `WeakCosmicCensorship.trace_derivative3` | `d35af1ab` | **deprecated**, superseded by `d579d2e5` | symbolic for all three directions on the same metric field, but the symmetry hypothesis is too weak; the corrected statement is `trace_derivative3_symm`, proved |
-| 6 | `WeakCosmicCensorship.einstein_vacuum_contractions` | `ea0d4d3f` | open | symbolic on the vacuum pp-wave, Ricci exactly zero |
+| 6 | `WeakCosmicCensorship.einstein_vacuum_contractions` | `ea0d4d3f` | **proved** | symbolic on the vacuum pp-wave, Ricci exactly zero |
 
 ### The lowered Gauss target takes one derivative too few
 
@@ -371,9 +375,11 @@ the gate again.  Resubmitted as `5a2d07f1` (assembly), `e8f6fd0e` (derivative co
 `307d65ba` (quadratic contraction).  All three were accepted --- the assembly both as `1c34a8d8` and as `5a2d07f1`, the derivative
 contraction as `e8f6fd0e`, the quadratic contraction as `307d65ba` --- so
 `riemann_pullback_eq_connD_values`, `riemann_derivative_contraction` and
-`riemann_quadratic_contraction` are all Proved, together with `riemann_bianchi`.  Of the six
-obligations T31 waits on, the four bridge lemmas are closed and the two identities --- Gauss at
-$C^3$ and Codazzi --- remain open.
+`riemann_quadratic_contraction` are all Proved, together with `riemann_bianchi`.  These are the
+bridge lemmas and not the six obligations of the assembly table above: four of those six are proved
+for other reasons (rows 3, 4, 5 through the corrected trace identity, and 6), and the two that
+remain --- the $C^3$ Gauss identity and Codazzi --- are also the two the commutator route has to
+supply, so on both counts the assembly waits on the same two statements.
 
 `riemann_bianchi` (`03741e80`) is proved in `Bianchi.lean` but the published statement asks for the
 symmetry of the Christoffel symbol to be *derived* from `IsSpacetime`, and the platform preamble has
