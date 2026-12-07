@@ -1,7 +1,7 @@
 {
   "map_version": 1,
   "generated_by": "scripts/build_repo_map.py",
-  "as_of": "2026-12-07T00:52:58+01:00",
+  "as_of": "2026-12-07T00:57:44+01:00",
   "repository": "a formalisation of the Cauchy problem for Einstein's equations, in Lean 4 + Mathlib",
   "quick_start": {
     "build": "cd gravitation && lake build Gravitation",
@@ -71,7 +71,7 @@
   "lean_library": {
     "root_module": "Gravitation.lean",
     "namespace": "WeakCosmicCensorship",
-    "total_declarations_in_WeakCosmicCensorship": 259,
+    "total_declarations_in_WeakCosmicCensorship": 260,
     "modules": {
       "AffineSlice": {
         "path": "gravitation/Gravitation/WeakCosmicCensorship/AffineSlice.lean",
@@ -381,11 +381,12 @@
         "path": "gravitation/Gravitation/WeakCosmicCensorship/Momentum.lean",
         "topic": "constraints",
         "purpose": "The momentum constraint from the contracted Codazzi equation.",
-        "declarations": 2,
+        "declarations": 3,
         "read_first": [
           "momentum_of_codazzi"
         ],
         "names": [
+          "codazzi_lhs_pair_exchange",
           "covDeriv3_sub_symm",
           "momentum_of_codazzi"
         ]

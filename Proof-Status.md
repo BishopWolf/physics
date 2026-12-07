@@ -2343,6 +2343,7 @@ and that report stays inside `{propext, Classical.choice, Quot.sound}`.
 | `WeakCosmicCensorship.ginv3_differentiableAt` | `Gravitation/WeakCosmicCensorship/MetricInverse.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.pd3_ginv3` | `Gravitation/WeakCosmicCensorship/MetricInverse.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.pd3_ginv3_christoffel` | `Gravitation/WeakCosmicCensorship/MetricInverse.lean` | propext, Classical.choice, Quot.sound | proved |
+| `WeakCosmicCensorship.codazzi_lhs_pair_exchange` | `Gravitation/WeakCosmicCensorship/Momentum.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.covDeriv3_sub_symm` | `Gravitation/WeakCosmicCensorship/Momentum.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.momentum_of_codazzi` | `Gravitation/WeakCosmicCensorship/Momentum.lean` | propext, Classical.choice, Quot.sound | proved |
 | `WeakCosmicCensorship.riemannLower_bianchi` | `Gravitation/WeakCosmicCensorship/PairChart.lean` | propext, Classical.choice, Quot.sound | proved |

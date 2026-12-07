@@ -422,17 +422,29 @@ The algebra of the right-hand side is unproblematic: since $\Gamma^3$ is symmetr
 pair, $\nabla_a k_{bc} - \nabla_b k_{ac} = \partial_a k_{bc} - \partial_b k_{ac} + \sum_d \Gamma^3{}^d{}_{bc} k_{ad} - \sum_d \Gamma^3{}^d{}_{ac} k_{bd}$,
 and that is exactly what the product rule gives when $\langle\nabla_b J_c, n\rangle = -k_{bc}$ is
 differentiated and the Gauss relation $\langle\nabla_b J_c, J_e\rangle = \Gamma^3{}_{bc}{}^e$ is used for
-the frame components.  **Correction to an earlier reading of this note:** the ambient derivative in the
-normal slot does *not* vanish there.  Expanding $\partial_D$ in the frame
-$\{J_e, n\}$ gives $\sum_D n^D \partial_D = -\partial_n$, because
+the frame components.  In the original index order the ambient derivative in the normal slot does *not* vanish: expanding
+$\partial_D$ in the frame $\{J_e, n\}$ gives $\sum_D n^D \partial_D = -\partial_n$, because
 $\sum_D n^D\langle J_e, \partial_D\rangle = \langle J_e, n\rangle = 0$ while
-$\sum_D n^D\langle n, \partial_D\rangle = \langle n, n\rangle = -1$; so a normal derivative of the
-Christoffel symbols survives and has to be traded, inside the chart formula for $R$, for the slice
-data.  That trade is the actual content of Codazzi below the surface, and it is why the proof cannot
-be read off the Gauss identity: it needs the same full expansion of
-$\sum_{ABCD} R_{ABCD} u^A v^B w^C z^D$ that `riemann_pullback_eq_connD_values` performs for four
-frame legs, redone with the normal in the last slot.  That port is the concrete next step; nothing
-of it is written yet.
+$\sum_D n^D\langle n, \partial_D\rangle = \langle n, n\rangle = -1$.  That is why the naive
+expansion in this order is hopeless: it produces a normal derivative of the Christoffel symbols that
+slice data does not determine.
+
+Pair exchange removes the obstruction, and this is the route now being taken.  The chart curvature
+has a nonvanishing pair exchange $R_{ABCD} = R_{CDAB}$ (`riemannLower_pair_exchange` in
+`PairChart.lean`, from the Bianchi identity plus the two antisymmetries), and in the exchanged order
+the normal sits in the second slot while the two derivative slots carry frame indices:
+$\partial_c \Gamma^{a}{}_{db} - \partial_d \Gamma^{a}{}_{cb}$ with $c = A$ and $d = B$ both tangential.
+No normal derivative appears anywhere.  What then remains is a genuine but ordinary pullback
+computation: each derivative slot is contracted with a frame column, so the chain rule
+`pd3_comp` converts $\sum_A J^A{}_a\,\partial_A \Gamma$ into $\mathrm{pd3}_a(\Gamma \circ \iota)$, exactly as
+`riemann_pullback_eq_connD_values` does for four frame legs.
+
+Written so far for Codazzi: `covDeriv3_sub_symm` (the right-hand side in its normal form) and
+`codazzi_lhs_pair_exchange` (the left-hand side in the exchanged order), both in `Momentum.lean`.
+The remaining step is the double-sum expansion
+$\sum_{AB} J^A{}_a J^B{}_b\,R_{CDAB} = \sum_B J^B{}_b\,\mathrm{pd3}_a(\Gamma \circ \iota) - \sum_A J^A{}_a\,\mathrm{pd3}_b(\Gamma \circ \iota) + \Gamma\Gamma$
+followed by reconciliation of the quadratic terms against
+$\sum_{ef}\Gamma^3\Gamma^3 h + k k$.  Nothing of the identity itself is proved yet.
 
 The text sent was rebuilt from the library lemmas rather than read from those files, because the
 earlier session had never run them against the platform preamble and the rebuild could be checked in

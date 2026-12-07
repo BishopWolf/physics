@@ -8,6 +8,7 @@ module
 
 public import Mathlib
 public import Gravitation.WeakCosmicCensorship.Divergence
+public import Gravitation.WeakCosmicCensorship.PairChart
 
 /-!
 # From the Codazzi equation to the momentum constraint
@@ -21,6 +22,7 @@ Contracting the Codazzi identity with the inverse induced metric and summing ove
 ## ii. Key results
 
 - `covDeriv3_sub_symm`
+- `codazzi_lhs_pair_exchange`
 - `momentum_of_codazzi`
 
 ## iii. Table of contents
@@ -48,6 +50,26 @@ The Codazzi equation, contracted once with the induced inverse metric, reads
 and in vacuum the contracted curvature side vanishes.  What remains is a rewriting of the two
 contraction terms: the first is the divergence `D_a k^a_b` written with the derivative index
 contracted, and the second is the derivative of the trace.  Both are taken as hypotheses here. -/
+
+/-- The mixed component of the ambient curvature that the Codazzi equation constrains, with the
+normal in the last slot, rewritten so that the normal occupies the second slot instead.  By pair
+exchange the two derivative slots then both carry frame indices, so no derivative of a Christoffel
+symbol in the normal direction survives --- which is what makes the expansion of this side reduce to
+slice data. -/
+lemma codazzi_lhs_pair_exchange (g : MetricField)
+    (hΓ : ∀ y : Coords, ∀ a b c : Fin 4, christoffel g a b c y = christoffel g a c b y)
+    (hA1 : ∀ a b c d : Fin 4, ∀ x : Coords,
+      riemannLower g a b c d x = - riemannLower g b a c d x)
+    (ι n : Coords3 → Coords) (x : Coords3) (a b c : Fin 3) :
+    (∑ A : Fin 4, ∑ B : Fin 4, ∑ C : Fin 4, ∑ D : Fin 4,
+      riemannLower g A B C D (ι x) * jac34 ι x A a * jac34 ι x B b
+        * jac34 ι x C c * n x D)
+      = ∑ A : Fin 4, ∑ B : Fin 4, ∑ C : Fin 4, ∑ D : Fin 4,
+          riemannLower g C D A B (ι x) * jac34 ι x A a * jac34 ι x B b
+            * jac34 ι x C c * n x D := by
+  refine Finset.sum_congr rfl fun A _ => Finset.sum_congr rfl fun B _ =>
+    Finset.sum_congr rfl fun C _ => Finset.sum_congr rfl fun D _ => ?_
+  rw [riemannLower_pair_exchange g hΓ hA1 A B C D (ι x)]
 
 /-- The antisymmetrised covariant derivative of a symmetric field, in the normal form in which the
 mixed component of the ambient curvature can be compared with it term by term: the two Christoffel
